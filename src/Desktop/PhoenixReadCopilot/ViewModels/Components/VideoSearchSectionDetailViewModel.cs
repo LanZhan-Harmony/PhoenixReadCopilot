@@ -1,172 +1,46 @@
-using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
-using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Models.Search;
 using PhoenixReadCopilot.ViewModels.Items;
-using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Components;
 
 /// <summary>
-/// 视频/短剧搜索分区详情视图模型.
+/// 短剧搜索分区详情视图模型.
 /// </summary>
 internal sealed partial class VideoSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
     ILogger<VideoSearchSectionDetailViewModel> logger
-) : ViewModelBase, ISearchSectionDetailViewModel
+) : SearchSectionDetailViewModelBase<DramaItemViewModel>(searchService, dispatcherQueue, logger)
 {
-    private readonly ISearchService _searchService = searchService;
-    private readonly ILogger<VideoSearchSectionDetailViewModel> _logger = logger;
-    private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
+    public override SearchSectionType SectionType => SearchSectionType.Drama;
 
-    private bool _canRequest;
-    private int? _currentPage;
-    private string _keyword = string.Empty;
-    private bool _isPreventLoadMore;
-    private SearchPartition? _partition;
+    protected override string GetItemKey(DramaItemViewModel item) => item.Drama.Id;
 
-    [ObservableProperty]
-    public partial bool IsEmpty { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsLoading { get; set; }
-
-    [ObservableProperty]
-    public partial ComprehensiveSearchSortType Sort { get; set; }
-
-    [ObservableProperty]
-    public partial List<ComprehensiveSearchSortType> Sorts { get; set; } =
-    [.. Enum.GetValues<ComprehensiveSearchSortType>()];
-
-    /// <summary>
-    /// 列表已完成更新.
-    /// </summary>
-    public event EventHandler? ListUpdated;
-
-    /// <inheritdoc/>
-    public SearchSectionType SectionType => SearchSectionType.Drama;
-
-    /// <summary>
-    /// 条目列表.
-    /// </summary>
-    public ObservableCollection<DramaItemViewModel> Items { get; } = [];
-
-    /// <inheritdoc/>
-    public void Initialize(string keyword, SearchPartition partition)
+    protected override async Task<(
+        IReadOnlyList<DramaItemViewModel> Items,
+        int NextOffset,
+        bool HasMore,
+        string SearchId,
+        string Passback
+    )> FetchPageAsync(string keyword, int offset, string? searchId, string? passback)
     {
-        Clear();
-        _partition = partition;
-        Sort = ComprehensiveSearchSortType.Default;
-        _keyword = keyword;
-    }
-
-    /// <inheritdoc/>
-    public void Clear()
-    {
-        _keyword = string.Empty;
-        IsEmpty = false;
-        _isPreventLoadMore = false;
-        _canRequest = false;
-        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Items.Clear);
-    }
-
-    internal void SetFirstPageData(IReadOnlyList<Drama>? dramas, int? initialOffset)
-    {
-        _canRequest = true;
-        _currentPage = initialOffset;
-        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            Items.Clear();
-            _isPreventLoadMore = dramas is null || dramas.Count == 0;
-
-            if (!_isPreventLoadMore && dramas is not null)
-            {
-                foreach (Drama item in dramas)
-                {
-                    if (Items.Any(p => p.Drama?.Id == item.Id))
-                    {
-                        continue;
-                    }
-
-                    Items.Add(new DramaItemViewModel(item, VideoCardStyle.Search));
-                }
-
-                ListUpdated?.Invoke(this, EventArgs.Empty);
-            }
-
-            IsEmpty = Items.Count == 0;
-        });
-    }
-
-    public async Task TryFirstLoadAsync() => await Task.CompletedTask;
-
-    public async Task LoadItemsAsync()
-    {
-        if (!_canRequest || IsEmpty || _isPreventLoadMore || IsLoading)
-        {
-            return;
-        }
-
-        try
-        {
-            IsLoading = true;
-            SearchResult result = await _searchService.SearchAsync(
-                new SearchQuery
-                {
-                    Keyword = _keyword,
-                    Offset = _currentPage ?? 0,
-                    Count = 18,
-                }
-            );
-
-            _currentPage = result.NextOffset;
-            _canRequest = result.HasMore;
-            _isPreventLoadMore = !result.HasMore || result.Dramas.Count == 0;
-
-            foreach (Drama item in result.Dramas)
-            {
-                if (Items.Any(p => p.Drama?.Id == item.Id))
-                {
-                    continue;
-                }
-
-                Items.Add(new DramaItemViewModel(item, VideoCardStyle.Search));
-            }
-
-            ListUpdated?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            _isPreventLoadMore = true;
-            _logger.ZLogError(ex, $"加载短剧搜索结果时出错.");
-        }
-        finally
-        {
-            IsEmpty = Items.Count == 0;
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    public async Task RefreshAsync()
-    {
-        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, async () =>
-        {
-            string keyword = _keyword;
-            _currentPage = 0;
-            Clear();
-            _keyword = keyword;
-            _canRequest = true;
-            await LoadItemsAsync();
-        });
-
-        await Task.CompletedTask;
+        SearchPage<Drama> page = await SearchService.SearchDramasAsync(
+            keyword,
+            offset,
+            20,
+            searchId,
+            passback
+        );
+        return (
+            [.. page.Items.Select(d => new DramaItemViewModel(d, VideoCardStyle.Search))],
+            page.NextOffset,
+            page.HasMore,
+            page.SearchId,
+            page.Passback
+        );
     }
 }

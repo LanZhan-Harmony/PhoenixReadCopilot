@@ -45,7 +45,7 @@
         </essential:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.TimelineHasNoVideo}"
-                                Emoji="&#x1F92A;"
+                                Symbol="Calendar"
                                 Visibility="{x:Bind ViewModel.ShowTimelineEmptyHolder, Mode=OneWay}"/>
 
         <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsTimelineLoading, Mode=OneWay}"/>

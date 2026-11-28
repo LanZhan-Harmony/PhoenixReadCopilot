@@ -151,9 +151,9 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         try
         {
             bool next = !IsLiked;
-            PhoenixOperationResult res = await _commentService.SetDramaReviewLikeAsync(
+            PhoenixOperationResult res = await _commentService.SetCommentLikeAsync(
+                CommentTarget.FromDramaReview(_dramaId),
                 Id,
-                _dramaId,
                 next
             );
             if (res.Succeeded)
@@ -209,7 +209,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial string DramaScore { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial double Rating { get; set; } = 5.0; // 默认 5 星满分
+    public partial double Rating { get; set; } = 5.0;
 
     [ObservableProperty]
     public partial bool IsLoggedIn { get; set; }
@@ -234,7 +234,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial CommentSortOrder SortType { get; set; } = CommentSortOrder.Hot;
 
     [ObservableProperty]
-    public partial CommentDetailViewModel? SelectedItem { get; set; }
+    public partial CommentReplyViewModel? SelectedItem { get; set; }
 
     /// <summary>
     /// 是否有更多剧评可加载.
@@ -333,31 +333,17 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         try
         {
             double sendRating = Math.Clamp(Math.Round(Rating * 2.0) / 2.0, 0.5, 5.0);
-            PhoenixOperationResult result = await _commentService.SendDramaReviewAsync(
-                DramaId,
-                sendRating,
-                formatted
-            );
-            if (result.Succeeded)
-            {
-                _notificationService.ShowInAppNotification(
-                    "剧评发表成功",
-                    NotificationType.Success
-                );
-                await RefreshAsync();
-            }
-            else
-            {
-                _notificationService.ShowInAppNotification(
-                    result.Message ?? "发表失败",
-                    NotificationType.Error
-                );
-            }
+            await _commentService.SendDramaReviewAsync(DramaId, sendRating, formatted);
+            _notificationService.ShowInAppNotification("剧评发表成功", NotificationType.Success);
+            await RefreshAsync();
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"发送剧评失败.");
-            _notificationService.ShowInAppNotification("发送剧评失败", NotificationType.Error);
+            _notificationService.ShowInAppNotification(
+                $"发送剧评失败: {ex.Message}",
+                NotificationType.Error
+            );
         }
         finally
         {
@@ -371,25 +357,23 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
 
     private void ShowReviewDetail(DramaReviewItemViewModel item)
     {
+        CommentTarget reviewTarget = CommentTarget.FromDramaReview(DramaId);
         CommentItemViewModel commentItemVm = new(
             item.Data,
-            DramaId,
-            videoId: null,
+            reviewTarget,
             _commentService,
-            _authService,
-            isDramaReview: true
+            _authService
         );
 
-        SelectedItem = new CommentDetailViewModel(
+        SelectedItem = new CommentReplyViewModel(
             commentItemVm,
             showMoreAction: _ => { },
             _dispatcherQueue,
-            Ioc.Default.GetRequiredService<ILogger<CommentDetailViewModel>>(),
+            Ioc.Default.GetRequiredService<ILogger<CommentReplyViewModel>>(),
             _commentService,
             _authService,
             _notificationService,
-            DramaId,
-            videoId: null
+            reviewTarget
         );
         SelectedItem.Initialize();
     }

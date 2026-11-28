@@ -43,10 +43,10 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     public MediaType Type => MediaType.Drama;
 
     /// <inheritdoc/>
-    public string? InitialEpisodeId => null;
+    public string? InitialEpisodeId { get; init; }
 
     /// <inheritdoc/>
-    public long? InitialPositionMs => null;
+    public long? InitialPositionMs { get; init; }
 
     #endregion
 
@@ -227,7 +227,27 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         }
 
         bool targetState = !IsFavorited;
-        bool success = await ItemServices.Favorite.SetFavoriteAsync(Drama.Id, targetState, Drama);
+        string? videoId = InitialEpisodeId;
+        if (string.IsNullOrEmpty(videoId))
+        {
+            DramaDetails details = await ItemServices.Drama.GetDramaDetailsAsync(Drama.Id);
+            videoId = details.Episodes.FirstOrDefault()?.VideoId;
+        }
+
+        if (string.IsNullOrEmpty(videoId))
+        {
+            ItemServices.Notification.ShowInAppNotification(
+                Strings.Resources.FavoriteFailed,
+                NotificationType.Warning
+            );
+            return;
+        }
+
+        bool success = await ItemServices.Favorite.SetFavoriteAsync(
+            FavoriteTarget.FromDrama(Drama.Id, videoId),
+            targetState,
+            Drama
+        );
         if (success)
         {
             IsFavorited = targetState;

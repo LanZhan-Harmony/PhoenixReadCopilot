@@ -471,17 +471,23 @@
   <data name="NoFans" xml:space="preserve">
     <value>该用户还木有粉丝哟~</value>
   </data>
-  <data name="NoFavoriteVideos" xml:space="preserve">
-    <value>收藏夹内还没有视频~</value>
-  </data>
   <data name="NoFollows" xml:space="preserve">
     <value>空无一人的关注列表~</value>
   </data>
-  <data name="NoHistoryVideos" xml:space="preserve">
-    <value>没有最近的视频历史记录</value>
+  <data name="NoHistory" xml:space="preserve">
+    <value>没有该项的历史记录</value>
+  </data>
+  <data name="NoReservation" xml:space="preserve">
+    <value>没有预约的短剧</value>
+  </data>
+  <data name="NoComment" xml:space="preserve">
+    <value>目前还没有评论</value>
   </data>
   <data name="NoReply" xml:space="preserve">
-    <value>目前还没有评论</value>
+    <value>目前还没有回复</value>
+  </data>
+  <data name="NoDramaReview" xml:space="preserve">
+    <value>目前还没有剧评</value>
   </data>
   <data name="NoSelfIntroduce" xml:space="preserve">
     <value>TA还没有自我介绍哟~</value>
@@ -504,8 +510,8 @@
   <data name="NoUsers" xml:space="preserve">
     <value>没有找到符合要求的用户</value>
   </data>
-  <data name="NoViewLaterVideos" xml:space="preserve">
-    <value>没有视频被加入稍后再看列表</value>
+  <data name="NoViewLater" xml:space="preserve">
+    <value>稍后再看列表中还没有该项的内容</value>
   </data>
   <data name="OpenFolder" xml:space="preserve">
     <value>打开文件夹</value>
@@ -1031,13 +1037,52 @@
   <data name="BackdropLuminosityOpacity" xml:space="preserve">
     <value>不透明度</value>
   </data>
-  <data name="BackdropLuminosityOpacityDescription" xml:space="preserve">
-    <value>调整窗口背景材质的亮度不透明度</value>
-  </data>
   <data name="BackdropTintColor" xml:space="preserve">
     <value>窗口背景颜色</value>
   </data>
-  <data name="BackdropTintColorDescription" xml:space="preserve">
-    <value>自定义窗口背景材质的着色颜色</value>
+  <data name="RelatedWorks" xml:space="preserve">
+    <value>关联作品</value>
+  </data>
+  <data name="GuessYouLike" xml:space="preserve">
+    <value>猜你喜欢</value>
+  </data>
+  <data name="EpisodeComments" xml:space="preserve">
+    <value>集评</value>
+  </data>
+  <data name="VideoAlbum" xml:space="preserve">
+    <value>合集</value>
+  </data>
+  <data name="Post" xml:space="preserve">
+    <value>图文</value>
+  </data>
+  <data name="Novel" xml:space="preserve">
+    <value>小说</value>
+  </data>
+  <data name="Audiobook" xml:space="preserve">
+    <value>听书</value>
+  </data>
+  <data name="VideoAndAlbum" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="Discussion" xml:space="preserve">
+    <value>讨论</value>
+  </data>
+  <data name="ReservedWorks" xml:space="preserve">
+    <value>预约</value>
+  </data>
+  <data name="DramaReviews" xml:space="preserve">
+    <value>剧评</value>
+  </data>
+  <data name="Collections" xml:space="preserve">
+    <value>合集</value>
+  </data>
+  <data name="UnsupportedContentTip" xml:space="preserve">
+    <value>暂不支持打开小说或听书内容</value>
+  </data>
+  <data name="AuthorLabel" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="NoFavorite" xml:space="preserve">
+    <value>收藏夹内还没有该项的内容</value>
   </data>
 </root>

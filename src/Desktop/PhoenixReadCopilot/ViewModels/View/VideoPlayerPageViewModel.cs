@@ -11,6 +11,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
+using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
@@ -22,7 +23,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
-/// 短剧播放器页面视图模型.
+/// 统一媒体播放器页面视图模型（支持短剧、视频合集与独立短视频）.
 /// </summary>
 internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 {
@@ -38,18 +39,26 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private readonly IPlaybackMediaService _playbackMediaService;
     private readonly IFavoriteService _favoriteService;
     private readonly ILikeService _likeService;
+    private readonly IFollowService _followService;
 
-    private DramaDetails? _dramaDetails;
-    private string _dramaId = string.Empty;
+    private MediaType _mediaType = MediaType.Drama;
+    private string _mediaId = string.Empty;
     private string _currentVideoId = string.Empty;
+    private DramaDetails? _dramaDetails;
+    private VideoAlbumDetails? _albumDetails;
+    private ShortVideo? _currentShortVideo;
+    private User? _albumAuthor;
     private IReadOnlyList<PlaybackMedia>? _currentMediaList;
-    private IReadOnlyList<Episode>? _episodes;
-    private Episode? _currentEpisode;
+    private IReadOnlyList<PlayerPartItem>? _parts;
+    private PlayerPartItem? _currentPart;
+    private Drama? _endRecommendedDrama;
+    private Task<Drama?>? _endRecommendTask;
 
     private CancellationTokenSource? _pageLoadCancellationTokenSource;
     private CancellationTokenSource? _dashLoadCancellationTokenSource;
     private CancellationTokenSource? _preloadCancellationTokenSource;
-    private VideoPlayerRecommendSectionDetailViewModel? _recommendSection;
+    private VideoPlayerRelatedWorksSectionViewModel? _relatedWorksSection;
+    private VideoPlayerGuessYouLikeSectionViewModel? _guessYouLikeSection;
     private string? _preloadedEpisodeVideoId;
     private IReadOnlyList<PlaybackMedia>? _preloadedMediaList;
 
@@ -146,13 +155,27 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     [ObservableProperty]
     public partial List<IPlayerSectionDetailViewModel>? Sections { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAuthor))]
+    public partial string AuthorName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial Uri? AuthorAvatar { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AuthorFollowText))]
+    public partial bool IsAuthorFollowed { get; set; }
+
+    public bool HasAuthor => !string.IsNullOrEmpty(AuthorName);
+    public string AuthorFollowText => IsAuthorFollowed ? Resources.Followed : Resources.Follow;
+
     /// <summary>
-    /// 视图数据加载完成.
+    /// 视图初始化完毕.
     /// </summary>
     public event EventHandler? ViewInitialized;
 
     /// <summary>
-    /// 区块加载完成.
+    /// 分区列表已初始化.
     /// </summary>
     public event EventHandler? SectionInitialized;
 
@@ -166,30 +189,23 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     /// </summary>
     public SubtitleViewModel Subtitle { get; }
 
-    /// <summary>
-    /// 当前剧集 ID.
-    /// </summary>
-    public string DramaId => _dramaId;
-
-    /// <summary>
-    /// 当前剧集名称.
-    /// </summary>
-    public string DramaTitle => _dramaDetails?.Drama?.Title ?? Title ?? string.Empty;
-
-    /// <summary>
-    /// 当前封面 URL.
-    /// </summary>
-    public string CoverUrl => _dramaDetails?.Drama?.CoverUrl ?? Cover?.ToString() ?? string.Empty;
-
-    /// <summary>
-    /// 当前剧集所有分集.
-    /// </summary>
-    public IReadOnlyList<Episode>? Episodes => _episodes;
-
-    /// <summary>
-    /// 当前正在播放的分集.
-    /// </summary>
-    public Episode? CurrentEpisode => _currentEpisode;
+    public MediaType CurrentMediaType => _mediaType;
+    public string DramaId => _mediaId;
+    public string DramaTitle =>
+        _dramaDetails?.Drama?.Title
+        ?? _albumDetails?.Album?.Title
+        ?? _currentShortVideo?.Title
+        ?? Title;
+    public string CoverUrl =>
+        _dramaDetails?.Drama?.CoverUrl
+        ?? _albumDetails?.Album?.CoverUrl
+        ?? _currentShortVideo?.CoverUrl
+        ?? Cover?.ToString()
+        ?? string.Empty;
+    public IReadOnlyList<PlayerPartItem>? Parts => _parts;
+    public PlayerPartItem? CurrentPart => _currentPart;
+    public IReadOnlyList<Episode>? Episodes => _dramaDetails?.Episodes;
+    public Episode? CurrentEpisode => _currentPart?.Episode;
 
     public VideoPlayerPageViewModel(
         ILogger<VideoPlayerPageViewModel> logger,
@@ -207,7 +223,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         IHistoryService historyService,
         IPlaybackMediaService playbackMediaService,
         IFavoriteService favoriteService,
-        ILikeService likeService
+        ILikeService likeService,
+        IFollowService followService
     )
         : base(settingsService, windowService)
     {
@@ -223,6 +240,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _playbackMediaService = playbackMediaService;
         _favoriteService = favoriteService;
         _likeService = likeService;
+        _followService = followService;
         Danmaku = danmaku;
         Subtitle = subtitle;
         CurrentLoop = VideoLoopType.None;
@@ -242,11 +260,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         _dispatcherQueue.TryEnqueue(() =>
         {
-            string targetVideoId = _currentEpisode?.VideoId ?? _currentVideoId;
-            if (!string.IsNullOrEmpty(_dramaId) && !string.IsNullOrEmpty(targetVideoId))
+            if (string.IsNullOrEmpty(_mediaId) || string.IsNullOrEmpty(_currentVideoId))
             {
-                IsLiked = _likeService.IsLiked(_dramaId, targetVideoId);
+                return;
             }
+
+            IsLiked =
+                _mediaType == MediaType.Drama
+                    ? _likeService.IsLiked(_mediaId, _currentVideoId)
+                    : _likeService.IsLiked(_currentVideoId, LikeType.Video);
         });
     }
 
@@ -254,12 +276,27 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         _dispatcherQueue.TryEnqueue(() =>
         {
-            if (!string.IsNullOrEmpty(_dramaId))
+            if (string.IsNullOrEmpty(_mediaId))
             {
-                IsFavorited = _favoriteService.IsFavorited(_dramaId);
+                return;
+            }
+
+            HistoryContentType favType = GetFavoriteContentType();
+            string favId = _mediaType == MediaType.Video ? _currentVideoId : _mediaId;
+            if (!string.IsNullOrEmpty(favId))
+            {
+                IsFavorited = _favoriteService.IsFavorited(favId, favType);
             }
         });
     }
+
+    private HistoryContentType GetFavoriteContentType() =>
+        _mediaType switch
+        {
+            MediaType.VideoAlbum => HistoryContentType.VideoAlbum,
+            MediaType.Video => HistoryContentType.ShortVideo,
+            _ => HistoryContentType.Drama,
+        };
 
     /// <inheritdoc/>
     protected override string GetPageKey() => nameof(VideoPlayerPage);
@@ -278,25 +315,16 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CancelDashLoad();
         CancelPreload();
 
-        string dramaId = playable.MediaId;
-        string? initialEpisodeId = playable.InitialEpisodeId;
-
-        // 切换不同短剧时，先快照旧剧进度并在后台异步上报，绝不阻塞新剧加载
+        // 切换不同媒体时，先快照旧进度并在后台异步上报
         if (
-            !string.IsNullOrEmpty(_dramaId)
-            && _dramaId != dramaId
-            && _currentEpisode is not null
+            !string.IsNullOrEmpty(_mediaId)
+            && (_mediaId != playable.MediaId || _mediaType != playable.Type)
+            && !string.IsNullOrEmpty(_currentVideoId)
             && Player.Position > 0
             && !Player.IsPlayerDataLoading
         )
         {
-            _ = ReportProgressSnapshotAsync(
-                _dramaId,
-                _currentEpisode,
-                Player.Position,
-                DramaTitle,
-                CoverUrl
-            );
+            _ = ReportProgressSnapshotAsync(Player.Position);
         }
 
         Player.ReleaseCurrentSource();
@@ -306,91 +334,53 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         _pageLoadCancellationTokenSource = new CancellationTokenSource();
         CancellationToken pageToken = _pageLoadCancellationTokenSource.Token;
-        _dramaId = dramaId;
+        _mediaType = playable.Type;
+        _mediaId = playable.MediaId;
         IsPageLoading = true;
         Player.IsPlayerDataLoading = true;
 
-        // 0ms 预填导航入参已有数据并立即渲染首屏，播放器区域同步进入加载态
         ApplyInitialPlayableData(playable);
         LoadInitialProgress(playable.InitialPositionMs);
-        InitializeBaseSections(initialEpisodeId);
+        InitializeBaseSections(playable.InitialEpisodeId);
         InitializeLoops();
-        _ = RefreshFavoriteStateAsync(dramaId, pageToken);
 
-        // 若导航已携带起始分集 VideoId（如历史续播/新窗口打开），立刻与详情请求并发解析媒体与弹幕
-        bool hasPrelaunchedEpisodeMedia = false;
-        if (!string.IsNullOrEmpty(initialEpisodeId))
+        string? initialEpisodeId = playable.InitialEpisodeId;
+        if (_mediaType == MediaType.Video && string.IsNullOrEmpty(initialEpisodeId))
         {
-            hasPrelaunchedEpisodeMedia = true;
-            _currentVideoId = initialEpisodeId;
-            IsLiked = _likeService.IsLiked(_dramaId, initialEpisodeId);
-            Danmaku?.ResetData(_dramaId, initialEpisodeId);
-            _ = Danmaku?.LoadDanmakusAsync(0);
-            Subtitle?.ResetData(_dramaId, initialEpisodeId);
-            _ = Subtitle?.InitializeAsync();
-            _ = InitializeMediaByVideoIdAsync(_dramaId, initialEpisodeId, episodeNumber: null);
+            initialEpisodeId = playable.MediaId;
         }
 
-        // 关联推荐在后台异步加载，绝不阻塞首屏显示与起播
-        _recommendSection?.StartBackgroundLoad(pageToken);
+        _ = RefreshFavoriteStateAsync(
+            _mediaType == MediaType.Video ? initialEpisodeId! : _mediaId,
+            GetFavoriteContentType(),
+            pageToken
+        );
 
         try
         {
-            // 获取红果短剧详情与分集
-            DramaDetails details = await _dramaService.GetDramaDetailsAsync(
-                _dramaId,
-                cancellationToken: pageToken
-            );
-
-            if (pageToken.IsCancellationRequested || _dramaId != dramaId)
+            switch (_mediaType)
             {
-                return;
+                case MediaType.Drama:
+                    await InitializeDramaPageAsync(playable.MediaId, initialEpisodeId, pageToken);
+                    break;
+                case MediaType.VideoAlbum:
+                    await InitializeVideoAlbumPageAsync(
+                        playable.MediaId,
+                        initialEpisodeId,
+                        pageToken
+                    );
+                    break;
+                case MediaType.Video:
+                    await InitializeShortVideoPageAsync(initialEpisodeId!, pageToken);
+                    break;
             }
-
-            _dramaDetails = details;
-            _episodes = details.Episodes;
-
-            InitializeDramaView(details);
-            Episode initialPart = FindInitialPart(initialEpisodeId)
-                ?? throw new Exception("无法找到短剧的分集信息.");
-            _currentEpisode = initialPart;
-
-            _dramaReviews.Initialize(_dramaId, details.Drama.Score);
-            InsertPartSectionIfNeeded();
-            InitializeLoops();
-
-            if (hasPrelaunchedEpisodeMedia && initialPart.VideoId == initialEpisodeId)
-            {
-                IsLiked = _likeService.IsLiked(_dramaId, initialPart.VideoId);
-                InitializeNextVideo();
-                UpdateSelectedPartInSection(initialPart);
-                Player.InitializeSmtc(
-                    Cover?.ToString() ?? string.Empty,
-                    $"{Title} - 第{initialPart.Number}集"
-                );
-                if (_currentMediaList is { Count: > 0 })
-                {
-                    PreloadNextEpisodeMedia();
-                }
-            }
-            else
-            {
-                ChangePart(initialPart);
-            }
-
-            ViewInitialized?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
+            when (ex is not TaskCanceledException and not OperationCanceledException)
         {
-            if (ex is not TaskCanceledException && ex is not OperationCanceledException)
-            {
-                if (_dramaDetails is null)
-                {
-                    IsPageLoadFailed = true;
-                }
-                Player.IsPlayerDataLoading = false;
-                _logger.ZLogError(ex, $"尝试获取短剧 {dramaId} 详情时失败.");
-            }
+            IsPageLoadFailed = true;
+            Player.IsPlayerDataLoading = false;
+            _logger.ZLogError(ex, $"尝试加载媒体 {playable.MediaId} ({_mediaType}) 时失败.");
         }
         finally
         {
@@ -398,17 +388,260 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
     }
 
-    private Task InitializeDashMediaAsync(Episode episode, bool forceRefresh = false) =>
-        InitializeMediaByVideoIdAsync(_dramaId, episode.VideoId, episode.Number, forceRefresh);
+    private async Task InitializeDramaPageAsync(
+        string dramaId,
+        string? initialEpisodeId,
+        CancellationToken pageToken
+    )
+    {
+        bool hasPrelaunched = false;
+        if (!string.IsNullOrEmpty(initialEpisodeId))
+        {
+            hasPrelaunched = true;
+            _currentVideoId = initialEpisodeId;
+            IsLiked = _likeService.IsLiked(dramaId, initialEpisodeId);
+            Danmaku?.ResetData(dramaId, initialEpisodeId);
+            _ = Danmaku?.LoadDanmakusAsync(0);
+            Subtitle?.ResetData(dramaId, initialEpisodeId);
+            _ = Subtitle?.InitializeAsync();
+            _ = InitializeMediaByVideoIdAsync(dramaId, initialEpisodeId, forceRefresh: false);
+        }
+
+        _relatedWorksSection?.StartBackgroundLoad(pageToken);
+        _guessYouLikeSection?.StartBackgroundLoad(pageToken);
+
+        DramaDetails details = await _dramaService.GetDramaDetailsAsync(
+            dramaId,
+            cancellationToken: pageToken
+        );
+
+        if (pageToken.IsCancellationRequested || _mediaId != dramaId)
+        {
+            return;
+        }
+
+        _dramaDetails = details;
+        _parts =
+        [
+            .. details.Episodes.Select(ep => new PlayerPartItem(
+                ep.VideoId,
+                ep.Number,
+                string.IsNullOrWhiteSpace(ep.Title) ? $"第 {ep.Number} 集" : ep.Title,
+                ep.Duration,
+                ep.IsVertical,
+                Episode: ep
+            )),
+        ];
+
+        InitializeDramaView(details);
+        PlayerPartItem initialPart = FindInitialPart(initialEpisodeId)
+            ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
+        _currentPart = initialPart;
+
+        _dramaReviews.Initialize(dramaId, details.Drama.Score);
+        InsertPartSectionIfNeeded();
+        InitializeLoops();
+
+        if (hasPrelaunched && initialPart.VideoId == initialEpisodeId)
+        {
+            ApplyDramaEpisodeStats(initialPart.Episode!);
+            InitializeNextVideo();
+            UpdateSelectedPartInSection(initialPart);
+            Player.InitializeSmtc(CoverUrl, $"{Title} - 第{initialPart.Number}集");
+            if (_currentMediaList is { Count: > 0 })
+            {
+                PreloadNextEpisodeMedia();
+            }
+        }
+        else
+        {
+            ChangePart(initialPart);
+        }
+
+        ViewInitialized?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task InitializeVideoAlbumPageAsync(
+        string albumId,
+        string? initialVideoId,
+        CancellationToken pageToken
+    )
+    {
+        bool hasPrelaunched = false;
+        if (!string.IsNullOrEmpty(initialVideoId))
+        {
+            hasPrelaunched = true;
+            _currentVideoId = initialVideoId;
+            IsLiked = _likeService.IsLiked(initialVideoId, LikeType.Video);
+            Danmaku?.ResetShortVideoData(initialVideoId);
+            _ = Danmaku?.LoadDanmakusAsync(0);
+            _ = InitializeMediaByVideoIdAsync(albumId, initialVideoId, forceRefresh: false);
+        }
+
+        VideoAlbumDetails details = await _dramaService.GetVideoAlbumDetailsAsync(
+            albumId,
+            cancellationToken: pageToken
+        );
+
+        if (pageToken.IsCancellationRequested || _mediaId != albumId)
+        {
+            return;
+        }
+
+        _albumDetails = details;
+        InitializeVideoAlbumView(details.Album);
+        _parts =
+        [
+            .. details.Videos.Select(
+                (v, i) =>
+                {
+                    string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
+                    return new PlayerPartItem(
+                        vid,
+                        i + 1,
+                        string.IsNullOrWhiteSpace(v.Title) ? $"第 {i + 1} 集" : v.Title,
+                        TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
+                        IsVertical: true,
+                        ShortVideo: v
+                    );
+                }
+            ),
+        ];
+
+        PlayerPartItem initialPart = FindInitialPart(initialVideoId)
+            ?? throw new InvalidOperationException("该视频合集暂无可播放视频.");
+        _currentPart = initialPart;
+
+        InsertPartSectionIfNeeded();
+        InitializeLoops();
+
+        if (hasPrelaunched && initialPart.VideoId == initialVideoId)
+        {
+            ApplyShortVideoStats(initialPart.ShortVideo!);
+            _ = RefreshShortVideoDetailsAsync(initialPart.VideoId, pageToken);
+            InitializeNextVideo();
+            UpdateSelectedPartInSection(initialPart);
+            Player.InitializeSmtc(CoverUrl, $"{Title} - 第{initialPart.Number}集");
+            if (_currentMediaList is { Count: > 0 })
+            {
+                PreloadNextEpisodeMedia();
+            }
+        }
+        else
+        {
+            ChangePart(initialPart);
+        }
+
+        ViewInitialized?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task InitializeShortVideoPageAsync(string videoId, CancellationToken pageToken)
+    {
+        _currentVideoId = videoId;
+        _parts = null;
+        _currentPart = new PlayerPartItem(
+            videoId,
+            1,
+            Title,
+            _currentShortVideo is not null
+                ? TimeSpan.FromSeconds(Math.Max(0, _currentShortVideo.DurationSeconds))
+                : TimeSpan.Zero,
+            IsVertical: true,
+            ShortVideo: _currentShortVideo
+        );
+
+        IsLiked = _likeService.IsLiked(videoId, LikeType.Video);
+        Danmaku?.ResetShortVideoData(videoId);
+        _ = Danmaku?.LoadDanmakusAsync(_currentShortVideo?.DurationSeconds ?? 0);
+        _comments.Initialize(
+            CommentTarget.FromShortVideo(videoId),
+            CommentSortOrder.Hot,
+            Resources.Comments
+        );
+        _ = InitializeMediaByVideoIdAsync(videoId, videoId, forceRefresh: false);
+
+        ShortVideo details = await _dramaService.GetShortVideoDetailsAsync(
+            videoId,
+            forceRefresh: false,
+            cancellationToken: pageToken
+        );
+        if (pageToken.IsCancellationRequested || _currentVideoId != videoId)
+        {
+            return;
+        }
+
+        _currentShortVideo = details;
+        _currentPart = _currentPart with
+        {
+            Title = details.Title,
+            Duration = TimeSpan.FromSeconds(Math.Max(0, details.DurationSeconds)),
+            ShortVideo = details,
+        };
+        ApplyShortVideoView(details);
+        Player.InitializeSmtc(CoverUrl, Title);
+        InitializeNextVideo();
+        ViewInitialized?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task RefreshShortVideoDetailsAsync(string videoId, CancellationToken pageToken)
+    {
+        try
+        {
+            ShortVideo details = await _dramaService.GetShortVideoDetailsAsync(
+                videoId,
+                forceRefresh: false,
+                cancellationToken: pageToken
+            );
+            if (pageToken.IsCancellationRequested || _currentVideoId != videoId)
+            {
+                return;
+            }
+
+            _dispatcherQueue.TryEnqueue(() =>
+            {
+                if (pageToken.IsCancellationRequested || _currentVideoId != videoId)
+                {
+                    return;
+                }
+
+                _currentShortVideo = details;
+                ApplyShortVideoStats(details);
+
+                if (details.Author is { } author && !string.IsNullOrEmpty(author.Name))
+                {
+                    _albumAuthor = author;
+                    SetAuthorInfo(author);
+                }
+
+                if (details.Credits is { Count: > 0 })
+                {
+                    Credits =
+                    [
+                        .. details.Credits.Select(c => new DramaCreditItemViewModel(
+                            c,
+                            _notificationService
+                        )),
+                    ];
+                }
+            });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"获取子视频 {videoId} 详情失败.");
+        }
+    }
 
     private async Task InitializeMediaByVideoIdAsync(
-        string dramaId,
+        string mediaId,
         string videoId,
-        int? episodeNumber,
         bool forceRefresh = false
     )
     {
-        if (string.IsNullOrEmpty(dramaId) || string.IsNullOrEmpty(videoId))
+        if (
+            string.IsNullOrEmpty(videoId)
+            || (_mediaType == MediaType.Drama && string.IsNullOrEmpty(mediaId))
+        )
         {
             Player.IsPlayerDataLoading = false;
             return;
@@ -435,26 +668,31 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _currentVideoId = videoId;
 
             IReadOnlyList<PlaybackMedia>? mediaList;
-
-            // 优先检查下一集预载缓存
             if (isPreloadHit)
             {
                 mediaList = _preloadedMediaList;
                 _preloadedEpisodeVideoId = null;
                 _preloadedMediaList = null;
             }
+            else if (_mediaType == MediaType.Drama)
+            {
+                mediaList = await _playbackMediaService.ResolveDramaMediaAsync(
+                    mediaId,
+                    videoId,
+                    forceRefresh: forceRefresh,
+                    token
+                );
+            }
             else
             {
-                // 解析红果短剧媒体源（统一通过 PlaybackMediaService 调度与缓存）
-                mediaList = await _playbackMediaService.ResolveMediaAsync(
-                    dramaId,
+                mediaList = await _playbackMediaService.ResolveShortVideoMediaAsync(
                     videoId,
                     forceRefresh: forceRefresh,
                     token
                 );
             }
 
-            if (token.IsCancellationRequested || _dramaId != dramaId || _currentVideoId != videoId)
+            if (token.IsCancellationRequested || _mediaId != mediaId || _currentVideoId != videoId)
             {
                 return;
             }
@@ -471,16 +709,11 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             IsMediaLoading = false;
         }
         catch (Exception ex)
+            when (ex is not TaskCanceledException and not OperationCanceledException)
         {
-            if (ex is not TaskCanceledException && ex is not OperationCanceledException)
-            {
-                IsMediaLoadFailed = true;
-                Player.IsPlayerDataLoading = false;
-                _logger.ZLogError(
-                    ex,
-                    $"尝试获取短剧 {dramaId} 的第 {episodeNumber?.ToString() ?? videoId} 分集媒体时失败."
-                );
-            }
+            IsMediaLoadFailed = true;
+            Player.IsPlayerDataLoading = false;
+            _logger.ZLogError(ex, $"尝试解析视频 {mediaId} | {videoId} 媒体源失败.");
         }
         finally
         {
@@ -546,10 +779,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         string videoUrl = media.Url;
-
         bool isAutoPlay = !isFirstSet || _settings.ShouldAutoPlay;
 
-        // 切换清晰度时保持当前播放进度
         if (_initialProgress == 0 && Player.Position != 0)
         {
             _initialProgress = Player.Position;
@@ -557,7 +788,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         _settings.LastSelectedVideoQuality = vm.Data.Quality;
 
-        // 注入 CENC 解密密钥与 Referer 请求头
         Player.DecryptionKey = media.DecryptionKey;
         Player.CustomReferer = !string.IsNullOrEmpty(media.Referer)
             ? media.Referer
@@ -568,19 +798,18 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             null,
             isAutoPlay,
             _initialProgress < 0 ? 0 : _initialProgress,
-            extraOptions: _currentEpisode?.VideoId ?? _currentVideoId
+            extraOptions: _currentPart?.VideoId ?? _currentVideoId
         );
 
-        string smtcTitle = _currentEpisode is not null
-            ? $"{Title} - 第{_currentEpisode.Number}集"
-            : Title;
-        Player.InitializeSmtc(Cover?.ToString() ?? string.Empty, smtcTitle);
+        string smtcTitle =
+            _currentPart is not null && _parts is { Count: > 1 }
+                ? $"{Title} - 第{_currentPart.Number}集"
+                : Title;
+        Player.InitializeSmtc(CoverUrl, smtcTitle);
 
-        // 重置初始进度，避免影响其它视频
         _initialProgress = 0;
         _isFormatChanging = false;
 
-        // 后台轻量预载下一集，保持低内存且无缝秒切
         PreloadNextEpisodeMedia();
     }
 
@@ -592,19 +821,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CancelPreload();
 
         if (
-            !string.IsNullOrEmpty(_dramaId)
-            && _currentEpisode is not null
+            !string.IsNullOrEmpty(_mediaId)
+            && !string.IsNullOrEmpty(_currentVideoId)
             && Player.Position > 0
             && !Player.IsPlayerDataLoading
         )
         {
-            _ = ReportProgressSnapshotAsync(
-                _dramaId,
-                _currentEpisode,
-                Player.Position,
-                DramaTitle,
-                CoverUrl
-            );
+            _ = ReportProgressSnapshotAsync(Player.Position);
         }
 
         ClearView();
@@ -616,9 +839,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
     }
 
-    /// <summary>
-    /// 清理播放器与页面数据 (同步触发).
-    /// </summary>
     public void Clean() => _ = CleanAsync();
 
     public void SelectSection(IPlayerSectionDetailViewModel section)
@@ -635,8 +855,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private Task ReportProgressAsync(int progress)
     {
         if (
-            string.IsNullOrEmpty(_dramaId)
-            || _currentEpisode is null
+            string.IsNullOrEmpty(_mediaId)
+            || string.IsNullOrEmpty(_currentVideoId)
             || progress == 0
             || Player.IsPlayerDataLoading
         )
@@ -644,52 +864,72 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             return Task.CompletedTask;
         }
 
-        return ReportProgressSnapshotAsync(
-            _dramaId,
-            _currentEpisode,
-            progress,
-            _dramaDetails?.Drama?.Title ?? Title,
-            _dramaDetails?.Drama?.CoverUrl ?? Cover?.ToString() ?? string.Empty
-        );
+        return ReportProgressSnapshotAsync(progress);
     }
 
-    private async Task ReportProgressSnapshotAsync(
-        string dramaId,
-        Episode episode,
-        int progress,
-        string title,
-        string coverUrl
-    )
+    private async Task ReportProgressSnapshotAsync(int progress)
     {
         if (
             !_settings.ShouldReportProgress
-            || string.IsNullOrEmpty(dramaId)
+            || string.IsNullOrEmpty(_mediaId)
+            || string.IsNullOrEmpty(_currentVideoId)
             || progress <= 0
         )
         {
             return;
         }
 
+        MediaType mediaType = _mediaType;
+        string mediaId = _mediaId;
+        string videoId = _currentVideoId;
+        int epNumber = _currentPart?.Number ?? 1;
+        long posMs = progress * 1000L;
+        long durMs = _currentPart is not null ? (long)_currentPart.Duration.TotalMilliseconds : 0;
+        Drama? drama = _dramaDetails?.Drama;
+        VideoAlbum? album = _albumDetails?.Album;
+        ShortVideo? shortVideo = _currentShortVideo ?? _currentPart?.ShortVideo;
+
         try
         {
-            using CancellationTokenSource cancellationToken = new(TimeSpan.FromSeconds(2));
-            await _historyService.ReportProgressAsync(
-                new ProgressUpdate
-                {
-                    DramaId = dramaId,
-                    VideoId = episode.VideoId,
-                    EpisodeNumber = episode.Number,
-                    CurrentPositionMs = progress * 1000L,
-                    DurationMs = (long)episode.Duration.TotalMilliseconds,
-                },
-                title: title,
-                coverUrl: coverUrl,
-                cancellationToken: cancellationToken.Token
-            );
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(2));
+            switch (mediaType)
+            {
+                case MediaType.Drama:
+                    await _historyService.ReportDramaHistoryAsync(
+                        mediaId,
+                        videoId,
+                        epNumber,
+                        posMs,
+                        durMs,
+                        drama,
+                        cts.Token
+                    );
+                    break;
+                case MediaType.VideoAlbum:
+                    await _historyService.ReportVideoAlbumHistoryAsync(
+                        mediaId,
+                        videoId,
+                        epNumber,
+                        posMs,
+                        durMs,
+                        album,
+                        cts.Token
+                    );
+                    break;
+                case MediaType.Video:
+                    await _historyService.ReportShortVideoHistoryAsync(
+                        videoId,
+                        posMs,
+                        durMs,
+                        shortVideo,
+                        cts.Token
+                    );
+                    break;
+            }
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试上报短剧播放进度时失败.");
+            _logger.ZLogError(ex, $"尝试上报播放历史与进度时失败.");
         }
     }
 
@@ -702,33 +942,39 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         try
         {
-            string targetVideoId = _currentEpisode?.VideoId ?? _currentVideoId;
-            bool state = !IsLiked;
-            if (!string.IsNullOrEmpty(_dramaId) && !string.IsNullOrEmpty(targetVideoId))
+            string targetVideoId = _currentPart?.VideoId ?? _currentVideoId;
+            if (string.IsNullOrEmpty(_mediaId) || string.IsNullOrEmpty(targetVideoId))
             {
-                PhoenixOperationResult res = await _likeService.SetDramaEpisodeLikeAsync(
-                    _dramaId,
-                    targetVideoId,
-                    state,
-                    drama: _dramaDetails?.Drama
+                return;
+            }
+
+            bool state = !IsLiked;
+            PhoenixOperationResult res =
+                _mediaType == MediaType.Drama
+                    ? await _likeService.SetDramaEpisodeLikeAsync(
+                        _mediaId,
+                        targetVideoId,
+                        state,
+                        drama: _dramaDetails?.Drama
+                    )
+                    : await _likeService.SetLikeAsync(targetVideoId, state, LikeType.Video);
+
+            if (res.Succeeded)
+            {
+                IsLiked = state;
+                LikeCount = Math.Max(0, LikeCount + (state ? 1 : -1));
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    res.Message ?? "点赞操作失败",
+                    NotificationType.Warning
                 );
-                if (res.Succeeded)
-                {
-                    IsLiked = state;
-                    LikeCount += state ? 1 : -1;
-                }
-                else
-                {
-                    _notificationService.ShowInAppNotification(
-                        res.Message ?? "点赞操作失败",
-                        NotificationType.Warning
-                    );
-                }
             }
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试点赞/取消点赞分集时失败.");
+            _logger.ZLogError(ex, $"尝试点赞/取消点赞失败.");
         }
     }
 
@@ -737,22 +983,19 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         try
         {
-            if (string.IsNullOrEmpty(_dramaId))
+            FavoriteTarget? target = BuildFavoriteTarget(out object? metadata);
+            if (target is null)
             {
                 return;
             }
 
             bool targetState = !IsFavorited;
-            bool success = await _favoriteService.SetFavoriteAsync(
-                _dramaId,
-                targetState,
-                _dramaDetails?.Drama
-            );
+            bool success = await _favoriteService.SetFavoriteAsync(target, targetState, metadata);
 
             if (success)
             {
                 IsFavorited = targetState;
-                FavoriteCount += targetState ? 1 : -1;
+                FavoriteCount = Math.Max(0, FavoriteCount + (targetState ? 1 : -1));
                 string tip = targetState
                     ? Resources.AddFavoriteSucceed
                     : Resources.CancelFavoriteSucceed;
@@ -768,7 +1011,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试收藏/取消收藏剧集时失败.");
+            _logger.ZLogError(ex, $"尝试收藏/取消收藏失败.");
             _notificationService.ShowInAppNotification(
                 Resources.FavoriteFailed,
                 NotificationType.Error
@@ -776,24 +1019,135 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
     }
 
+    private FavoriteTarget? BuildFavoriteTarget(out object? metadata)
+    {
+        switch (_mediaType)
+        {
+            case MediaType.Drama:
+                string dramaVid = _currentPart?.VideoId ?? _currentVideoId;
+                if (string.IsNullOrEmpty(_mediaId) || string.IsNullOrEmpty(dramaVid))
+                {
+                    metadata = null;
+                    return null;
+                }
+                metadata = _dramaDetails?.Drama;
+                return FavoriteTarget.FromDrama(_mediaId, dramaVid);
+
+            case MediaType.VideoAlbum:
+                if (string.IsNullOrEmpty(_mediaId))
+                {
+                    metadata = null;
+                    return null;
+                }
+                metadata = _albumDetails?.Album;
+                return FavoriteTarget.FromVideoAlbum(_mediaId);
+
+            case MediaType.Video:
+                string shortVid = !string.IsNullOrEmpty(_currentVideoId)
+                    ? _currentVideoId
+                    : _mediaId;
+                if (string.IsNullOrEmpty(shortVid))
+                {
+                    metadata = null;
+                    return null;
+                }
+                metadata = _currentShortVideo;
+                return FavoriteTarget.FromShortVideo(shortVid);
+
+            default:
+                metadata = null;
+                return null;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleAuthorFollowAsync()
+    {
+        User? author = _currentShortVideo?.Author is { Id.Length: > 0 }
+            ? _currentShortVideo.Author
+            : _albumAuthor;
+        if (author is null || string.IsNullOrWhiteSpace(author.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            bool next = !IsAuthorFollowed;
+            PhoenixOperationResult res = await _followService.SetFollowAsync(
+                author.Id,
+                next,
+                author
+            );
+            if (res.Succeeded)
+            {
+                IsAuthorFollowed = next;
+                _notificationService.ShowInAppNotification(
+                    next ? "关注成功" : "已取消关注",
+                    NotificationType.Success
+                );
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    res.Message ?? "操作失败",
+                    NotificationType.Warning
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"关注作者操作失败.");
+        }
+    }
+
+    [RelayCommand]
+    private void OpenAuthorSpace()
+    {
+        User? author = _currentShortVideo?.Author is { Id.Length: > 0 }
+            ? _currentShortVideo.Author
+            : _albumAuthor;
+        if (author is null || string.IsNullOrWhiteSpace(author.Id))
+        {
+            return;
+        }
+
+        _navigationService.NavigateToOver(typeof(UserSpacePage), author);
+    }
+
     [RelayCommand]
     private async Task ShareAsync()
     {
         try
         {
-            string targetVideoId = _currentEpisode?.VideoId ?? _currentVideoId;
-            ShareLink shareInfo = await _dramaService.CreateShareLinkAsync(_dramaId, targetVideoId);
+            if (_mediaType != MediaType.Drama)
+            {
+                DataPackage textPkg = new();
+                textPkg.SetText(Title);
+                Clipboard.SetContent(textPkg);
+                _notificationService.ShowInAppNotification(
+                    Resources.Copied,
+                    NotificationType.Success
+                );
+                return;
+            }
+
+            string targetVideoId = _currentPart?.VideoId ?? _currentVideoId;
+            ShareLink shareInfo = await _dramaService.CreateShareLinkAsync(_mediaId, targetVideoId);
             string url = !string.IsNullOrEmpty(shareInfo.Url) ? shareInfo.Url : shareInfo.ShortUrl;
 
             DataPackage package = new();
             package.SetText(url);
-            package.SetWebLink(new Uri(url));
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri? shareUri))
+            {
+                package.SetWebLink(shareUri);
+            }
             Clipboard.SetContent(package);
             _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"分享短剧链接失败.");
+            _logger.ZLogError(ex, $"分享链接失败.");
         }
     }
 
@@ -802,26 +1156,25 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         try
         {
-            if (!string.IsNullOrEmpty(_dramaId))
+            FavoriteTarget? target = BuildFavoriteTarget(out object? metadata);
+            if (target is null)
             {
-                bool success = await _favoriteService.SetFavoriteAsync(
-                    _dramaId,
-                    true,
-                    _dramaDetails?.Drama
+                return;
+            }
+
+            bool success = await _favoriteService.SetFavoriteAsync(target, true, metadata);
+            if (success)
+            {
+                IsFavorited = true;
+                _notificationService.ShowInAppNotification(
+                    Resources.AddFavoriteSucceed,
+                    NotificationType.Success
                 );
-                if (success)
-                {
-                    IsFavorited = true;
-                    _notificationService.ShowInAppNotification(
-                        Resources.AddFavoriteSucceed,
-                        NotificationType.Success
-                    );
-                }
             }
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"加入追剧列表失败");
+            _logger.ZLogError(ex, $"加入收藏列表失败");
             _notificationService.ShowInAppNotification(
                 Resources.FavoriteFailed,
                 NotificationType.Error
@@ -832,12 +1185,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     [RelayCommand]
     public async Task PlayNextVideoAsync()
     {
-        if (_episodes is null || Player.IsPlayerDataLoading)
+        if (Player.IsPlayerDataLoading)
         {
             return;
         }
 
-        object? nextPart = FindNextVideo();
+        object? nextPart = await ResolveNextPlayTargetAsync();
         if (nextPart is null)
         {
             _notificationService.ShowInAppNotification(
@@ -850,14 +1203,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         _initialProgress = 0;
 
-        if (nextPart is Episode episode)
+        if (nextPart is PlayerPartItem part)
         {
-            ChangePart(episode);
+            ChangePart(part);
         }
         else if (nextPart is Drama rec)
         {
             _ = InitializePageAsync(
-                new PlayableMedia(rec.Id, rec.Title, rec.CoverUrl, Drama: rec)
+                new PlayableMedia(rec.Id, rec.Title, rec.CoverUrl, MediaType.Drama, Drama: rec)
             );
         }
         else
@@ -868,12 +1221,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     public async Task PlayPreviousVideoAsync()
     {
-        if (_episodes is null || Player.IsPlayerDataLoading)
+        if (_parts is null || Player.IsPlayerDataLoading)
         {
             return;
         }
 
-        Episode? prevPart = FindPreviousVideo();
+        PlayerPartItem? prevPart = FindPreviousVideo();
         if (prevPart is null)
         {
             _notificationService.ShowInAppNotification(
@@ -902,12 +1255,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         new PlayerWindow().OpenPlayable(
             new PlayableMedia(
-                _dramaId,
+                _mediaId,
                 DramaTitle,
                 CoverUrl,
-                InitialEpisodeId: _currentEpisode?.VideoId,
+                Type: _mediaType,
+                InitialEpisodeId: _currentPart?.VideoId ?? _currentVideoId,
                 InitialPositionMs: Player.Position > 0 ? Player.Position * 1000L : null,
-                Drama: _dramaDetails?.Drama
+                Drama: _dramaDetails?.Drama,
+                VideoAlbum: _albumDetails?.Album,
+                ShortVideo: _currentShortVideo
             )
         );
     }
@@ -915,7 +1271,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     [RelayCommand]
     private void Pin()
     {
-        PinItem pinItem = new(_dramaId, Title, Cover?.ToString() ?? string.Empty, PinType.Drama);
+        PinType pinType = _mediaType == MediaType.Drama ? PinType.Drama : PinType.Video;
+        PinItem pinItem = new(_mediaId, Title, Cover?.ToString() ?? string.Empty, pinType);
         _pinnerViewModel.AddItem(pinItem);
     }
 
@@ -928,14 +1285,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
     }
 
-    private void ChangePart(Episode episode)
+    private void ChangePart(PlayerPartItem part)
     {
-        if (episode is null)
+        if (part is null)
         {
             return;
         }
 
-        // 1. 抓取当前帧并锁定呈现到 SwapChainPanel 上（无闪黑平滑过渡）
         if (Player is FFmpegPlayerViewModel ffmpegVm)
         {
             byte[]? framePixels = ffmpegVm.CaptureCurrentFrame(out int frameW, out int frameH);
@@ -945,7 +1301,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             }
         }
 
-        // 2. 在发起网络请求前立即释放旧源，确保旧集瞬间停止播放，避免漏声音与画面
         Player.ReleaseCurrentSource();
 
         if (_initialProgress == 0)
@@ -953,42 +1308,59 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _initialProgress = -1;
         }
 
-        _currentEpisode = episode;
-        _currentVideoId = episode.VideoId;
-        IsLiked = _likeService.IsLiked(_dramaId, episode.VideoId);
+        _currentPart = part;
+        _currentVideoId = part.VideoId;
         Player.CancelNotification();
 
-        Danmaku?.ResetData(_dramaId, episode.VideoId);
-        var episodeDuration = (int)episode.Duration.TotalSeconds;
-        _ = Danmaku?.LoadDanmakusAsync(episodeDuration);
-        Subtitle?.ResetData(_dramaId, episode.VideoId);
+        if (_mediaType == MediaType.Drama && part.Episode is Episode ep)
+        {
+            IsLiked = _likeService.IsLiked(_mediaId, ep.VideoId);
+            ApplyDramaEpisodeStats(ep);
+            Danmaku?.ResetData(_mediaId, ep.VideoId);
+            Subtitle?.ResetData(_mediaId, ep.VideoId);
+            _comments.Initialize(
+                CommentTarget.FromEpisode(_mediaId, ep.VideoId),
+                CommentSortOrder.Hot,
+                Resources.EpisodeComments
+            );
+            _ = Subtitle?.InitializeAsync();
+        }
+        else if (part.ShortVideo is ShortVideo sv)
+        {
+            _currentShortVideo = sv;
+            IsLiked = _likeService.IsLiked(part.VideoId, LikeType.Video) || sv.IsLiked;
+            ApplyShortVideoStats(sv);
+            Danmaku?.ResetShortVideoData(part.VideoId);
+            _comments.Initialize(
+                CommentTarget.FromShortVideo(part.VideoId),
+                CommentSortOrder.Hot,
+                _mediaType == MediaType.VideoAlbum ? Resources.EpisodeComments : Resources.Comments
+            );
+            if (_pageLoadCancellationTokenSource is { } pageCts)
+            {
+                _ = RefreshShortVideoDetailsAsync(part.VideoId, pageCts.Token);
+            }
+        }
 
-        // 加载分集媒体
-        _ = InitializeDashMediaAsync(episode);
-        _ = Subtitle?.InitializeAsync();
+        int partDuration = (int)part.Duration.TotalSeconds;
+        _ = Danmaku?.LoadDanmakusAsync(partDuration);
+        _ = InitializeMediaByVideoIdAsync(_mediaId, part.VideoId);
 
-        // 切换分集评论
-        _comments.Initialize(_dramaId, episode.VideoId, CommentSortOrder.Hot);
         if (SelectedSection == _comments)
         {
             _ = _comments.TryFirstLoadAsync();
         }
 
         InitializeNextVideo();
-        VideoPlayerPartSectionDetailViewModel? partSection =
-            Sections?.FirstOrDefault(p => p is VideoPlayerPartSectionDetailViewModel)
-            as VideoPlayerPartSectionDetailViewModel;
-        partSection?.UpdateSelectedPart(episode);
+        UpdateSelectedPartInSection(part);
     }
 
     private void PlayerProgressChanged(int progress, int duration)
     {
-        // 兜底静默尝试：若当前分集尚未成功加载弹幕且未在加载中，发起一次加载尝试
         if (
             Danmaku is not null
             && Danmaku is { HasLoaded: false, IsLoading: false }
-            && !string.IsNullOrEmpty(_dramaId)
-            && !string.IsNullOrEmpty(_currentVideoId)
+            && !Danmaku.IsEmpty()
         )
         {
             _ = Danmaku.LoadDanmakusAsync(duration);
@@ -1000,7 +1372,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void PlayerStateChanged(PlayerState state)
     {
-        if (_currentEpisode is null && string.IsNullOrEmpty(_dramaId))
+        if (string.IsNullOrEmpty(_mediaId) && string.IsNullOrEmpty(_currentVideoId))
         {
             return;
         }
@@ -1013,13 +1385,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         {
             if (state == PlayerState.Paused)
             {
-                // 记录播放进度.
                 _ = ReportProgressAsync(Player.Position);
             }
-            else if (state == PlayerState.Failed && _currentEpisode is not null)
+            else if (state == PlayerState.Failed && !string.IsNullOrEmpty(_currentVideoId))
             {
-                // 播放失败/地址失效时使当前分集媒体缓存失效，便于重试时刷新覆盖
-                _ = _playbackMediaService.InvalidateCacheAsync(_dramaId, _currentEpisode.VideoId);
+                _ =
+                    _mediaType == MediaType.Drama
+                        ? _playbackMediaService.InvalidateDramaCacheAsync(_mediaId, _currentVideoId)
+                        : _playbackMediaService.InvalidateShortVideoCacheAsync(_currentVideoId);
             }
 
             Danmaku?.Pause();
@@ -1033,9 +1406,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void PlayerMediaEnded()
     {
-        _dispatcherQueue.TryEnqueue(() =>
+        _dispatcherQueue.TryEnqueue(async () =>
         {
-            // 抓取播完时的最后一帧并呈现到 SwapChainPanel 上，防止播放完毕切集或循环时闪黑
             if (Player is FFmpegPlayerViewModel ffmpegVm)
             {
                 byte[]? framePixels = ffmpegVm.CaptureCurrentFrame(out int frameW, out int frameH);
@@ -1045,12 +1417,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 }
             }
 
-            // 清除字幕（注意：不清除弹幕数据列表，以便单集循环或手动重播时仍能正常呈现弹幕）.
             Subtitle.ClearSubtitle();
-
             _ = ReportProgressAsync(Player.Duration);
 
-            // 单视频循环.
             if (CurrentLoop == VideoLoopType.Single)
             {
                 Danmaku?.UpdatePosition(0);
@@ -1058,8 +1427,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 return;
             }
 
-            object? next = FindNextVideo();
-            if (next is null)
+            // 独立短视频放完即停
+            if (_mediaType == MediaType.Video)
             {
                 if (!_isFormatChanging)
                 {
@@ -1068,33 +1437,44 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 return;
             }
 
-            // 判断下一项类型与对应自动播放设置
-            bool shouldAutoPlay = false;
-            if (next is Episode)
+            PlayerPartItem? nextEpisode = FindNextEpisodePart();
+            if (nextEpisode is not null)
             {
-                shouldAutoPlay = _settings.AutoPlayNextEpisode;
-            }
-            else if (next is Drama)
-            {
-                shouldAutoPlay = _settings.AutoPlayNextRecommendDrama;
-            }
-
-            if (!shouldAutoPlay)
-            {
-                if (!_isFormatChanging)
+                if (!_settings.AutoPlayNextEpisode)
                 {
-                    Player.BackToDefaultMode();
+                    if (!_isFormatChanging)
+                    {
+                        Player.BackToDefaultMode();
+                    }
+                    return;
                 }
+
+                await PlayNextVideoAsync();
                 return;
             }
 
-            if (_episodes is null || Player.IsPlayerDataLoading)
+            if (_settings.AutoPlayNextRecommendDrama)
             {
-                return;
+                Drama? rec = await GetOrFetchEndRecommendationAsync();
+                if (rec is not null)
+                {
+                    _ = InitializePageAsync(
+                        new PlayableMedia(
+                            rec.Id,
+                            rec.Title,
+                            rec.CoverUrl,
+                            MediaType.Drama,
+                            Drama: rec
+                        )
+                    );
+                    return;
+                }
             }
 
-            // 直接播放下一集或下一个短剧，无需触发倒计时浮层弹窗
-            _ = PlayNextVideoAsync();
+            if (!_isFormatChanging)
+            {
+                Player.BackToDefaultMode();
+            }
         });
     }
 
@@ -1103,6 +1483,19 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (playable.Drama is Drama drama)
         {
             InitializeDramaView(drama);
+            return;
+        }
+
+        if (playable.VideoAlbum is VideoAlbum album)
+        {
+            InitializeVideoAlbumView(album);
+            return;
+        }
+
+        if (playable.ShortVideo is ShortVideo sv)
+        {
+            _currentShortVideo = sv;
+            ApplyShortVideoView(sv);
             return;
         }
 
@@ -1116,19 +1509,29 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CalcPlayerHeight();
     }
 
-    private async Task RefreshFavoriteStateAsync(string dramaId, CancellationToken cancellationToken)
+    private async Task RefreshFavoriteStateAsync(
+        string id,
+        HistoryContentType contentType,
+        CancellationToken cancellationToken
+    )
     {
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
         try
         {
             bool favorited = await _favoriteService.IsFavoritedAsync(
-                dramaId,
+                id,
+                contentType,
                 cancellationToken: cancellationToken
             );
-            if (!cancellationToken.IsCancellationRequested && _dramaId == dramaId)
+            if (!cancellationToken.IsCancellationRequested)
             {
                 _dispatcherQueue.TryEnqueue(() =>
                 {
-                    if (_dramaId == dramaId)
+                    if (!cancellationToken.IsCancellationRequested)
                     {
                         IsFavorited = favorited;
                     }
@@ -1142,19 +1545,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InitializeDramaView(Drama drama)
     {
-        _dramaId = drama.Id;
+        _mediaId = drama.Id;
         Title = drama.Title;
         Description = drama.Description;
-        Cover =
-            !string.IsNullOrEmpty(drama.CoverUrl)
-            && Uri.TryCreate(drama.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-                ? coverUri
-                : null;
+        Cover = TryCreateUri(drama.CoverUrl);
         PlayCount =
             drama.PlayCount > 0
                 ? drama.PlayCount
                 : (double.TryParse(drama.Views, out double vc) ? vc : 0);
-        LikeCount = drama.LikeCount;
+        // 短剧整体无 LikeCount，单集赞数在分集加载/切换时从 Episode.LikeCount 填入
         FavoriteCount = drama.FollowCount;
         OnlineCountText = !string.IsNullOrEmpty(drama.Heat)
             ? drama.Heat
@@ -1174,9 +1573,94 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CalcPlayerHeight();
     }
 
+    private void InitializeVideoAlbumView(VideoAlbum album)
+    {
+        _mediaId = album.Id;
+        Title = album.Title;
+        Description = album.Description;
+        Cover = TryCreateUri(album.CoverUrl);
+        OnlineCountText = album.VideoCount > 0 ? $"共 {album.VideoCount} 集" : Resources.VideoAlbum;
+        Player.Title = Title;
+        CalcPlayerHeight();
+    }
+
+    private void ApplyShortVideoView(ShortVideo video)
+    {
+        Title = video.Title;
+        Description = video.Description;
+        Cover = TryCreateUri(video.CoverUrl);
+        OnlineCountText = Resources.ShortVideo;
+        if (video.Author is { Name.Length: > 0 } author)
+        {
+            SetAuthorInfo(author);
+        }
+
+        Credits = video
+            .Credits?.Select(c => new DramaCreditItemViewModel(c, _notificationService))
+            .ToList()
+            ?? [];
+        ApplyShortVideoStats(video);
+        Player.Title = Title;
+        CalcPlayerHeight();
+    }
+
+    private void ApplyDramaEpisodeStats(Episode episode)
+    {
+        LikeCount = episode.LikeCount;
+        if (episode.CommentCount > 0)
+        {
+            CommentCount = episode.CommentCount;
+        }
+    }
+
+    private void ApplyShortVideoStats(ShortVideo video)
+    {
+        LikeCount = video.LikeCount;
+        CommentCount = video.CommentCount;
+        if (video.ViewCount > 0)
+        {
+            PlayCount = video.ViewCount;
+        }
+
+        if (_mediaType == MediaType.Video)
+        {
+            FavoriteCount = video.CollectCount;
+            IsFavorited =
+                _favoriteService.IsFavorited(video.VideoId, HistoryContentType.ShortVideo)
+                || video.IsCollected;
+            if (video.IsCollected)
+            {
+                _favoriteService.SyncFavoritedState(
+                    video.VideoId,
+                    HistoryContentType.ShortVideo,
+                    true,
+                    video
+                );
+            }
+        }
+
+        if (video.IsLiked)
+        {
+            IsLiked = true;
+            _likeService.SyncLikedState(video.VideoId, LikeType.Video, true);
+        }
+    }
+
+    private void SetAuthorInfo(User author)
+    {
+        AuthorName = author.Name;
+        AuthorAvatar = TryCreateUri(author.AvatarUrl);
+        IsAuthorFollowed =
+            !string.IsNullOrEmpty(author.Id) && _followService.IsFollowing(author.Id);
+    }
+
+    private static Uri? TryCreateUri(string? url) =>
+        !string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            ? uri
+            : null;
+
     private void InitializePlaybackMedias(IReadOnlyList<PlaybackMedia> mediaList)
     {
-        // 按清晰度文案去重，每种清晰度只保留一条，优先保留带解密密钥与高码率的
         List<PlaybackMedia> distinctMedias =
         [
             .. mediaList
@@ -1191,7 +1675,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         Formats = [.. distinctMedias.Select(m => new PlayerFormatItemViewModel(m))];
 
-        // 选择最佳画质或用户偏好画质
         PlayerFormatItemViewModel? selectedFormat = Formats.FirstOrDefault();
         int lastSelectedQuality = _settings.LastSelectedVideoQuality;
         if (lastSelectedQuality > 0)
@@ -1213,26 +1696,63 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InitializeBaseSections(string? initialEpisodeId)
     {
-        _dramaReviews.Initialize(_dramaId, string.Empty);
-        if (!string.IsNullOrEmpty(initialEpisodeId))
-        {
-            _comments.Initialize(_dramaId, initialEpisodeId, CommentSortOrder.Hot);
-        }
-
-        _recommendSection = new VideoPlayerRecommendSectionDetailViewModel(
-            _dramaService,
-            _dispatcherQueue,
-            _logger
-        );
-        _recommendSection.Initialize(_dramaId);
-
         List<IPlayerSectionDetailViewModel> sections =
         [
             new VideoPlayerInfoSectionDetailViewModel(this),
-            _dramaReviews,
-            _comments,
-            _recommendSection,
         ];
+
+        if (_mediaType == MediaType.Drama)
+        {
+            _dramaReviews.Initialize(_mediaId, string.Empty);
+            if (!string.IsNullOrEmpty(initialEpisodeId))
+            {
+                _comments.Initialize(
+                    CommentTarget.FromEpisode(_mediaId, initialEpisodeId),
+                    CommentSortOrder.Hot,
+                    Resources.EpisodeComments
+                );
+            }
+
+            _relatedWorksSection = new VideoPlayerRelatedWorksSectionViewModel(
+                _dramaService,
+                _logger
+            );
+            _relatedWorksSection.Initialize(_mediaId);
+
+            _guessYouLikeSection = new VideoPlayerGuessYouLikeSectionViewModel(
+                _dramaService,
+                _logger
+            );
+            _guessYouLikeSection.Initialize(_mediaId);
+
+            sections.Add(_dramaReviews);
+            sections.Add(_comments);
+            sections.Add(_relatedWorksSection);
+            sections.Add(_guessYouLikeSection);
+        }
+        else if (_mediaType == MediaType.VideoAlbum)
+        {
+            if (!string.IsNullOrEmpty(initialEpisodeId))
+            {
+                _comments.Initialize(
+                    CommentTarget.FromShortVideo(initialEpisodeId),
+                    CommentSortOrder.Hot,
+                    Resources.EpisodeComments
+                );
+            }
+
+            sections.Add(_comments);
+        }
+        else
+        {
+            string vid = !string.IsNullOrEmpty(initialEpisodeId) ? initialEpisodeId : _mediaId;
+            _comments.Initialize(
+                CommentTarget.FromShortVideo(vid),
+                CommentSortOrder.Hot,
+                Resources.Comments
+            );
+            sections.Add(_comments);
+        }
 
         Sections = sections;
         SelectSection(Sections.First());
@@ -1244,7 +1764,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         if (
             Sections is null
-            || _episodes is not { Count: > 1 }
+            || _parts is not { Count: > 1 }
             || Sections.OfType<VideoPlayerPartSectionDetailViewModel>().Any()
         )
         {
@@ -1252,8 +1772,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         VideoPlayerPartSectionDetailViewModel partSection = new(
-            _episodes,
-            _currentEpisode?.VideoId ?? string.Empty,
+            _parts,
+            _currentPart?.VideoId ?? string.Empty,
             ChangePart,
             _settingsService
         );
@@ -1261,32 +1781,41 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         SectionInitialized?.Invoke(this, EventArgs.Empty);
     }
 
-    private void UpdateSelectedPartInSection(Episode episode)
+    private void UpdateSelectedPartInSection(PlayerPartItem part)
     {
-        VideoPlayerPartSectionDetailViewModel? partSection =
-            Sections?.FirstOrDefault(p => p is VideoPlayerPartSectionDetailViewModel)
-            as VideoPlayerPartSectionDetailViewModel;
-        partSection?.UpdateSelectedPart(episode);
+        VideoPlayerPartSectionDetailViewModel? partSection = Sections
+            ?.OfType<VideoPlayerPartSectionDetailViewModel>()
+            .FirstOrDefault();
+        partSection?.UpdateSelectedPart(part);
     }
 
     private void ClearView()
     {
         IsPageLoadFailed = false;
-        _dramaId = string.Empty;
+        _mediaId = string.Empty;
         _currentVideoId = string.Empty;
-        _episodes = null;
-        _currentEpisode = null;
+        _parts = null;
+        _currentPart = null;
         _dramaDetails = null;
+        _albumDetails = null;
+        _currentShortVideo = null;
+        _albumAuthor = null;
         _currentMediaList = null;
         _preloadedEpisodeVideoId = null;
         _preloadedMediaList = null;
-        _recommendSection = null;
+        _endRecommendedDrama = null;
+        _endRecommendTask = null;
+        _relatedWorksSection = null;
+        _guessYouLikeSection = null;
         _initialProgress = -1;
         Title = string.Empty;
         Description = string.Empty;
         Cover = null;
         OnlineCountText = string.Empty;
         PublishRelativeTime = string.Empty;
+        AuthorName = string.Empty;
+        AuthorAvatar = null;
+        IsAuthorFollowed = false;
         Credits = null;
         Tags = null;
         IsFollow = false;
@@ -1312,10 +1841,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             return;
         }
 
-        // 红果短剧默认为 9:16 竖屏短剧
         double ratioWidth = 9.0;
         double ratioHeight = 16.0;
-        if (_currentEpisode?.IsVertical == false)
+        if (_currentPart is { IsVertical: false })
         {
             ratioWidth = 16.0;
             ratioHeight = 9.0;
@@ -1324,104 +1852,199 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         PlayerHeight = PlayerWidth * ratioHeight / ratioWidth;
     }
 
-    private Episode? FindInitialPart(string? initialVideoId = null)
+    private PlayerPartItem? FindInitialPart(string? initialVideoId = null)
     {
-        if (_episodes?.Count == 1)
+        if (_parts?.Count == 1)
         {
-            return _episodes.First();
+            return _parts[0];
         }
 
-        Episode? part = null;
-        if (!string.IsNullOrEmpty(initialVideoId) && _episodes is not null)
+        PlayerPartItem? part = null;
+        if (!string.IsNullOrEmpty(initialVideoId) && _parts is not null)
         {
-            part = _episodes.FirstOrDefault(p => p.VideoId == initialVideoId);
+            part = _parts.FirstOrDefault(p => p.VideoId == initialVideoId);
         }
 
-        return part ?? _episodes?.FirstOrDefault();
+        return part ?? _parts?.FirstOrDefault();
     }
 
     private void LoadInitialProgress(long? initialPositionMs = null)
     {
-        _initialProgress = initialPositionMs is > 0
-            ? (int)(initialPositionMs.Value / 1000L)
-            : 0;
+        _initialProgress = initialPositionMs is > 0 ? (int)(initialPositionMs.Value / 1000L) : 0;
     }
 
-    private object? FindNextVideo()
+    private PlayerPartItem? FindNextEpisodePart()
     {
-        bool isListLoop = CurrentLoop == VideoLoopType.List;
-
-        // 1. 先检查分集列表中是否有下一集.
-        if (_episodes is not null && _currentEpisode is not null)
+        if (_parts is null || _currentPart is null)
         {
-            List<Episode> list = [.. _episodes];
-            int index = list.FindIndex(e => e.VideoId == _currentEpisode.VideoId);
-            if (index >= 0 && index < list.Count - 1)
-            {
-                return list[index + 1];
-            }
-
-            if (isListLoop && list.Count > 0)
-            {
-                return list[0];
-            }
+            return null;
         }
 
-        // 2. 检查推荐好剧中是否有下一个短剧.
-        bool isAutoPlayRecommendVideo = _settings.AutoPlayNextRecommendDrama;
+        List<PlayerPartItem> list = [.. _parts];
+        int index = list.FindIndex(e => e.VideoId == _currentPart.VideoId);
+        if (index >= 0 && index < list.Count - 1)
+        {
+            return list[index + 1];
+        }
+
+        if (CurrentLoop == VideoLoopType.List && list.Count > 0)
+        {
+            return list[0];
+        }
+
+        return null;
+    }
+
+    private object? FindCachedNextVideo()
+    {
+        if (_mediaType == MediaType.Video)
+        {
+            return null;
+        }
+
+        PlayerPartItem? nextEpisode = FindNextEpisodePart();
+        if (nextEpisode is not null)
+        {
+            return nextEpisode;
+        }
+
+        if (_settings.AutoPlayNextRecommendDrama)
+        {
+            return _endRecommendedDrama;
+        }
+
+        return null;
+    }
+
+    private async Task<object?> ResolveNextPlayTargetAsync()
+    {
+        if (_mediaType == MediaType.Video)
+        {
+            return null;
+        }
+
+        PlayerPartItem? nextPart = FindNextEpisodePart();
+        if (nextPart is not null)
+        {
+            return nextPart;
+        }
+
+        if (_settings.AutoPlayNextRecommendDrama)
+        {
+            return await GetOrFetchEndRecommendationAsync();
+        }
+
+        return null;
+    }
+
+    private PlayerPartItem? FindPreviousVideo()
+    {
+        if (_parts is null || _currentPart is null)
+        {
+            return null;
+        }
+
+        bool isListLoop = CurrentLoop == VideoLoopType.List;
+        List<PlayerPartItem> list = [.. _parts];
+        int index = list.FindIndex(e => e.VideoId == _currentPart.VideoId);
+        if (index > 0)
+        {
+            return list[index - 1];
+        }
+
+        if (isListLoop && list.Count > 0)
+        {
+            return list[^1];
+        }
+
+        return null;
+    }
+
+    private Task<Drama?> GetOrFetchEndRecommendationAsync()
+    {
         if (
-            isAutoPlayRecommendVideo
-            && Sections?.OfType<VideoPlayerRecommendSectionDetailViewModel>().FirstOrDefault()
-                is VideoPlayerRecommendSectionDetailViewModel recommendSection
+            _mediaType is not (MediaType.Drama or MediaType.VideoAlbum)
+            || string.IsNullOrEmpty(_mediaId)
         )
         {
-            DramaItemViewModel? firstItem = recommendSection.Items.FirstOrDefault();
-            return firstItem?.Drama;
+            return Task.FromResult<Drama?>(null);
         }
 
-        return null;
+        if (_endRecommendedDrama is not null)
+        {
+            return Task.FromResult<Drama?>(_endRecommendedDrama);
+        }
+
+        CancellationToken token = _pageLoadCancellationTokenSource?.Token ?? CancellationToken.None;
+        return _endRecommendTask ??= FetchEndRecommendationCoreAsync(
+            _mediaId,
+            _mediaType == MediaType.VideoAlbum,
+            token
+        );
     }
 
-    private Episode? FindPreviousVideo()
+    private async Task<Drama?> FetchEndRecommendationCoreAsync(
+        string mediaId,
+        bool isVideoAlbum,
+        CancellationToken cancellationToken
+    )
     {
-        bool isListLoop = CurrentLoop == VideoLoopType.List;
-
-        if (_episodes is not null && _currentEpisode is not null)
+        try
         {
-            List<Episode> list = [.. _episodes];
-            int index = list.FindIndex(e => e.VideoId == _currentEpisode.VideoId);
-            if (index > 0)
+            Drama? drama = await _dramaService.GetPlaybackEndRecommendationAsync(
+                mediaId,
+                isVideoAlbum,
+                cancellationToken
+            );
+            if (
+                !cancellationToken.IsCancellationRequested
+                && _mediaId == mediaId
+                && drama is not null
+            )
             {
-                return list[index - 1];
+                _endRecommendedDrama = drama;
+                _dispatcherQueue.TryEnqueue(InitializeNextVideo);
             }
 
-            if (isListLoop && list.Count > 0)
-            {
-                return list[^1];
-            }
+            return drama;
         }
-
-        return null;
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"获取播完推荐下一部短剧失败: {mediaId}");
+            return null;
+        }
     }
 
     /// <summary>
-    /// 后台轻量预加载下一集媒体播放元数据，不启动播放器实例，实现秒切并保持低内存.
+    /// 后台预加载下一集媒体元数据（并在最后一集且允许连播时预取播完推荐短剧）.
     /// </summary>
     private void PreloadNextEpisodeMedia()
     {
-        object? next = FindNextVideo();
-        if (
-            next is not Episode nextEpisode
-            || string.IsNullOrEmpty(_dramaId)
-            || string.IsNullOrEmpty(nextEpisode.VideoId)
-        )
+        if (_mediaType == MediaType.Video || string.IsNullOrEmpty(_mediaId))
         {
             return;
         }
 
+        PlayerPartItem? nextEpisode = FindNextEpisodePart();
+        if (nextEpisode is null)
+        {
+            if (_settings.AutoPlayNextRecommendDrama)
+            {
+                _ = GetOrFetchEndRecommendationAsync();
+            }
+            return;
+        }
+
         if (
-            _preloadedEpisodeVideoId == nextEpisode.VideoId
-            && _preloadedMediaList is { Count: > 0 }
+            string.IsNullOrEmpty(nextEpisode.VideoId)
+            || (
+                _preloadedEpisodeVideoId == nextEpisode.VideoId
+                && _preloadedMediaList is { Count: > 0 }
+            )
         )
         {
             return;
@@ -1431,13 +2054,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _preloadCancellationTokenSource?.Dispose();
         _preloadCancellationTokenSource = new CancellationTokenSource();
         CancellationToken token = _preloadCancellationTokenSource.Token;
+        MediaType mediaType = _mediaType;
+        string mediaId = _mediaId;
+        string nextVideoId = nextEpisode.VideoId;
 
         _ = Task.Run(
             async () =>
             {
                 try
                 {
-                    // 等待 1 秒避开当前集起播的网络高峰
                     await Task.Delay(1000, token);
                     if (token.IsCancellationRequested)
                     {
@@ -1445,18 +2070,24 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                     }
 
                     IReadOnlyList<PlaybackMedia> mediaList =
-                        await _playbackMediaService.ResolveMediaAsync(
-                            _dramaId,
-                            nextEpisode.VideoId,
-                            forceRefresh: false,
-                            token
-                        );
+                        mediaType == MediaType.Drama
+                            ? await _playbackMediaService.ResolveDramaMediaAsync(
+                                mediaId,
+                                nextVideoId,
+                                forceRefresh: false,
+                                token
+                            )
+                            : await _playbackMediaService.ResolveShortVideoMediaAsync(
+                                nextVideoId,
+                                forceRefresh: false,
+                                token
+                            );
+
                     if (mediaList is { Count: > 0 } && !token.IsCancellationRequested)
                     {
-                        _preloadedEpisodeVideoId = nextEpisode.VideoId;
+                        _preloadedEpisodeVideoId = nextVideoId;
                         _preloadedMediaList = mediaList;
 
-                        // 进一步在后台预载下一集 FFmpegMediaSource（提前解析 demuxer 与解密密钥，实现 0 秒瞬播）
                         int targetQuality = _settings.LastSelectedVideoQuality;
                         PlaybackMedia? matchedMedia = null;
                         if (targetQuality > 0)
@@ -1483,10 +2114,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         }
                     }
                 }
-                catch
-                {
-                    // 预载异常静默忽略，不影响主流程
-                }
+                catch { }
             },
             token
         );
@@ -1494,24 +2122,37 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InitializeNextVideo()
     {
-        object? next = FindNextVideo();
-        HasNextVideo = next is not null;
-        if (next is Episode episode)
-        {
-            NextVideoTip = string.Format(
-                Resources.PlayNextPartTipTemplate,
-                $"第 {episode.Number} 集"
+        object? next = FindCachedNextVideo();
+        HasNextVideo =
+            next is not null
+            || (
+                _mediaType is MediaType.Drama or MediaType.VideoAlbum
+                && _settings.AutoPlayNextRecommendDrama
             );
+        if (next is PlayerPartItem part)
+        {
+            NextVideoTip = string.Format(Resources.PlayNextPartTipTemplate, $"第 {part.Number} 集");
         }
         else if (next is Drama rec)
         {
             NextVideoTip = string.Format(Resources.PlayNextVideoTipTemplate, rec.Title);
         }
+        else if (
+            _mediaType is MediaType.Drama or MediaType.VideoAlbum
+            && _settings.AutoPlayNextRecommendDrama
+        )
+        {
+            NextVideoTip = Resources.GuessYouLike;
+        }
+        else
+        {
+            NextVideoTip = string.Empty;
+        }
     }
 
     private void ReloadPart()
     {
-        if (_currentEpisode is null)
+        if (string.IsNullOrEmpty(_currentVideoId))
         {
             return;
         }
@@ -1521,14 +2162,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _initialProgress = Player.Position;
         }
 
-        _ = InitializeDashMediaAsync(_currentEpisode, forceRefresh: true);
+        _ = InitializeMediaByVideoIdAsync(_mediaId, _currentVideoId, forceRefresh: true);
     }
 
     private void InitializeLoops()
     {
         VideoLoopType currentType = CurrentLoop;
         List<VideoLoopType> loops = [VideoLoopType.None, VideoLoopType.Single];
-        if (_episodes?.Count > 1)
+        if (_parts?.Count > 1)
         {
             loops.Add(VideoLoopType.List);
         }

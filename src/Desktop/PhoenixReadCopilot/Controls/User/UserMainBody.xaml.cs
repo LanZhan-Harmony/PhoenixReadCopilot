@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
 using WinUI3Package;
@@ -159,7 +160,19 @@ internal sealed partial class UserMainBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
-            UserDramaItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
+        }
+    }
+
+    private void ContentCardsRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            CompositionFactory.DisableStandardReposition(element);
+            CoverImage.Clear(element);
         }
     }
 
@@ -191,7 +204,7 @@ internal sealed partial class UserMainBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
-            UserReservationDramaItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 
@@ -213,7 +226,7 @@ internal sealed partial class UserMainBody : UserControl
     {
         if (args.Element is FrameworkElement element)
         {
-            UserReviewItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 
@@ -245,7 +258,7 @@ internal sealed partial class UserMainBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
-            CircleFeedItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 

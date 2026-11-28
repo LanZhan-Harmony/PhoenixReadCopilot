@@ -10,7 +10,7 @@ using CoreHotSearchItem = PhoenixReadCopilot.Core.Models.Search.HotSearchItem;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 搜索服务实现，提供剧集/用户搜索、热搜榜单与按用户隔离的本地搜索历史记录管理.
+/// 搜索服务实现，提供 6 路强类型搜索、热搜榜单与按用户隔离的本地搜索历史记录管理.
 /// </summary>
 public sealed class SearchService : ISearchService
 {
@@ -40,7 +40,6 @@ public sealed class SearchService : ISearchService
         _folderPath = pathService.SearchFolderPath;
 
         EnsureDirectory();
-
         _authService.StateChanged += OnAuthStateChanged;
     }
 
@@ -96,23 +95,129 @@ public sealed class SearchService : ISearchService
             : "anonymous";
 
     /// <inheritdoc/>
-    public Task<SearchResult> SearchAsync(
+    public Task<SearchPage<Drama>> SearchDramasAsync(
         string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        return _apiClient.SearchAsync(keyword, cancellationToken);
+        return _apiClient.SearchDramasAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
-    public Task<SearchResult> SearchAsync(
-        SearchQuery query,
+    public Task<SearchPage<VideoSearchItem>> SearchVideosAsync(
+        string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(query);
-        return _apiClient.SearchAsync(query, cancellationToken);
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
+        return _apiClient.SearchVideosAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<SearchPage<Post>> SearchDiscussionsAsync(
+        string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
+        return _apiClient.SearchDiscussionsAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<SearchPage<Novel>> SearchNovelsAsync(
+        string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
+        return _apiClient.SearchNovelsAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<SearchPage<User>> SearchUsersAsync(
+        string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
+        return _apiClient.SearchUsersAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<SearchPage<Audiobook>> SearchAudiobooksAsync(
+        string keyword,
+        int offset = 0,
+        int count = 20,
+        string? searchId = null,
+        string? passback = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
+        return _apiClient.SearchAudiobooksAsync(
+            keyword,
+            offset,
+            count,
+            searchId,
+            passback,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
@@ -138,7 +243,6 @@ public sealed class SearchService : ISearchService
         HotSearch hotSearch = await _apiClient.GetHotSearchAsync(cancellationToken);
         int index = 1;
 
-        // 优先加载短剧热搜榜，若无则使用第一张榜单或猜你想搜
         HotSearchBoard? board = hotSearch.Boards.FirstOrDefault(b => b.Title.Contains("短剧"))
             ?? hotSearch.Boards.FirstOrDefault();
 
@@ -226,7 +330,6 @@ public sealed class SearchService : ISearchService
                 _cachedUserKey = userKey;
             }
 
-            // 移除非区分大小写的相同词项，并将最新词项置于首位
             _historyCache.RemoveAll(k =>
                 string.Equals(k, trimmed, StringComparison.OrdinalIgnoreCase)
             );

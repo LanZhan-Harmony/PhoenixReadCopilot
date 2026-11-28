@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using PhoenixReadCopilot.Controls.Components;
 
 namespace PhoenixReadCopilot.Controls.Filter;
 
@@ -11,13 +10,5 @@ internal sealed partial class FilterDramaItemTemplate : ResourceDictionary
     public FilterDramaItemTemplate()
     {
         InitializeComponent();
-    }
-
-    /// <summary>
-    /// 当卡片容器被 ItemsRepeater 回收移出视口时释放图片资源，防止离屏容器常驻显存.
-    /// </summary>
-    public static void ClearImage(FrameworkElement container)
-    {
-        CoverImage.Clear(container);
     }
 }

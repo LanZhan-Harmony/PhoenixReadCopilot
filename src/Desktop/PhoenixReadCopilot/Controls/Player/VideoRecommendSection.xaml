@@ -21,7 +21,9 @@
 
     <Grid>
         <essential:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
-            <ScrollView x:Name="VideoScrollView" Style="{StaticResource PageScrollViewStyle}">
+            <ScrollView x:Name="VideoScrollView"
+                        Style="{StaticResource PageScrollViewStyle}"
+                        ViewChanged="VideoScrollView_ViewChanged">
                 <ItemsRepeater x:Name="VideoRepeater"
                                Margin="12"
                                ElementClearing="VideoRepeater_ElementClearing"
@@ -38,6 +40,10 @@
                 </ItemsRepeater>
             </ScrollView>
         </essential:RevealFocusPanel>
+
+        <components:EmptyHolder Description="{x:Bind strings:Resources.NoSpecificData}"
+                                Symbol="LineHorizontal4Search"
+                                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
         <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>
 </UserControl>

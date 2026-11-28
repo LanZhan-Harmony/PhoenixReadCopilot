@@ -9,16 +9,20 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 播放媒体源服务实现（提供短剧分集地址解析、规范化画质过滤与单剧单文件持久化缓存）.
+/// 播放媒体源服务实现（提供 Drama / ShortVideo 子目录隔离缓存、画质过滤与 3 天过期文件自动清理）.
 /// </summary>
 public sealed class PlaybackMediaService : IPlaybackMediaService
 {
+    private static readonly TimeSpan FileRetentionPeriod = TimeSpan.FromDays(3);
+
     private readonly PhoenixReadApiClient _apiClient;
     private readonly ILogger<PlaybackMediaService> _logger;
-    private readonly string _folderPath;
+    private readonly string _dramaFolderPath;
+    private readonly string _shortVideoFolderPath;
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
-    private readonly ConcurrentDictionary<string, DramaPlaybackMediaCache> _memoryCache = new();
+    private readonly ConcurrentDictionary<string, DramaPlaybackMediaCache> _dramaMemoryCache = new();
+    private readonly ConcurrentDictionary<string, List<PlaybackMedia>> _shortVideoMemoryCache = new();
 
     public PlaybackMediaService(
         PhoenixReadApiClient apiClient,
@@ -28,32 +32,82 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
     {
         _apiClient = apiClient;
         _logger = logger;
-        _folderPath = Path.Combine(pathService.MediaFolderPath);
-        EnsureDirectory();
+        _dramaFolderPath = Path.Combine(pathService.MediaFolderPath, "Drama");
+        _shortVideoFolderPath = Path.Combine(pathService.MediaFolderPath, "ShortVideo");
+
+        EnsureDirectories();
+        _ = Task.Run(CleanupExpiredCacheFiles);
     }
 
-    private void EnsureDirectory()
+    private void EnsureDirectories()
+    {
+        EnsureDirectory(_dramaFolderPath);
+        EnsureDirectory(_shortVideoFolderPath);
+    }
+
+    private void EnsureDirectory(string path)
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
+            if (!Directory.Exists(path))
             {
-                Directory.CreateDirectory(_folderPath);
+                Directory.CreateDirectory(path);
             }
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"创建播放媒体缓存目录失败: {_folderPath}");
+            _logger.ZLogError(ex, $"创建播放媒体缓存目录失败: {path}");
         }
     }
 
-    private SemaphoreSlim GetLock(string dramaId) =>
-        _locks.GetOrAdd(dramaId, _ => new SemaphoreSlim(1, 1));
+    private void CleanupExpiredCacheFiles()
+    {
+        DateTime thresholdUtc = DateTime.UtcNow - FileRetentionPeriod;
+        CleanupDirectory(_dramaFolderPath, thresholdUtc);
+        CleanupDirectory(_shortVideoFolderPath, thresholdUtc);
+    }
 
-    private string GetDramaFilePath(string dramaId) => Path.Combine(_folderPath, $"{dramaId}.json");
+    private void CleanupDirectory(string folderPath, DateTime thresholdUtc)
+    {
+        try
+        {
+            if (!Directory.Exists(folderPath))
+            {
+                return;
+            }
+
+            foreach (string file in Directory.EnumerateFiles(folderPath, "*.json"))
+            {
+                try
+                {
+                    if (File.GetLastWriteTimeUtc(file) < thresholdUtc)
+                    {
+                        File.Delete(file);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"删除过期媒体缓存文件失败: {file}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"清理过期媒体缓存目录失败: {folderPath}");
+        }
+    }
+
+    private SemaphoreSlim GetLock(string key) =>
+        _locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+
+    private string GetDramaFilePath(string dramaId) =>
+        Path.Combine(_dramaFolderPath, $"{dramaId}.json");
+
+    private string GetShortVideoFilePath(string videoId) =>
+        Path.Combine(_shortVideoFolderPath, $"{videoId}.json");
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<PlaybackMedia>> ResolveMediaAsync(
+    public async Task<IReadOnlyList<PlaybackMedia>> ResolveDramaMediaAsync(
         string dramaId,
         string videoId,
         bool forceRefresh = false,
@@ -65,35 +119,22 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
             return [];
         }
 
-        SemaphoreSlim gate = GetLock(dramaId);
+        SemaphoreSlim gate = GetLock($"drama:{dramaId}");
         await gate.WaitAsync(cancellationToken);
         try
         {
             DramaPlaybackMediaCache dramaCache = await LoadDramaCacheAsync(dramaId);
 
-            // 1. 若非强制刷新，优先检查缓存中的媒体地址及其有效性
             if (
                 !forceRefresh
                 && dramaCache.Episodes.TryGetValue(videoId, out List<PlaybackMedia>? cachedList)
+                && IsMediaListValidAndNotExpired(cachedList)
             )
             {
-                if (IsMediaListValidAndNotExpired(cachedList))
-                {
-                    _logger.ZLogDebug(
-                        $"命中文档本地媒体缓存: DramaId={dramaId}, VideoId={videoId}, 画质数={cachedList.Count}"
-                    );
-                    return cachedList;
-                }
-                else
-                {
-                    _logger.ZLogInformation(
-                        $"分集媒体地址已过期或失效，准备向服务端刷新: DramaId={dramaId}, VideoId={videoId}"
-                    );
-                }
+                return cachedList;
             }
 
-            // 2. 向服务端请求解析分集播放媒体源
-            IReadOnlyList<PlaybackMedia> freshMedias = await _apiClient.ResolveMediaAsync(
+            IReadOnlyList<PlaybackMedia> freshMedias = await _apiClient.ResolveDramaMediaAsync(
                 dramaId,
                 videoId,
                 cancellationToken
@@ -104,22 +145,12 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
                 return [];
             }
 
-            // 3. 校验规格：内存始终缓存有效媒体以实现同会话 0ms 复用；仅完整多清晰度规格写入磁盘持久化
             dramaCache.Episodes[videoId] = [.. freshMedias];
             dramaCache.LastUpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-            if (ShouldCacheMedias(freshMedias))
+            if (ShouldCacheDramaMedias(freshMedias))
             {
-                await SaveDramaCacheToFileAsync(dramaCache);
-                _logger.ZLogInformation(
-                    $"已将完整分集媒体缓存写入磁盘: DramaId={dramaId}, VideoId={videoId}, 规格数={freshMedias.Count}"
-                );
-            }
-            else
-            {
-                _logger.ZLogWarning(
-                    $"获取到的媒体列表仅有 {freshMedias.Count} 条地址，不符合完整多画质缓存条件，仅写入内存缓存，不写入磁盘持久化: DramaId={dramaId}, VideoId={videoId}"
-                );
+                await SaveJsonToFileAsync(GetDramaFilePath(dramaId), dramaCache);
             }
 
             return freshMedias;
@@ -131,45 +162,78 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
     }
 
     /// <inheritdoc/>
-    public async Task InvalidateCacheAsync(string dramaId, string? videoId = null)
+    public async Task<IReadOnlyList<PlaybackMedia>> ResolveShortVideoMediaAsync(
+        string videoId,
+        bool forceRefresh = false,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrWhiteSpace(videoId))
+        {
+            return [];
+        }
+
+        SemaphoreSlim gate = GetLock($"sv:{videoId}");
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!forceRefresh)
+            {
+                List<PlaybackMedia>? cached = await LoadShortVideoCacheAsync(videoId);
+                if (IsMediaListValidAndNotExpired(cached))
+                {
+                    return cached!;
+                }
+            }
+
+            IReadOnlyList<PlaybackMedia> freshMedias = await _apiClient.ResolveShortVideoMediaAsync(
+                videoId,
+                cancellationToken
+            );
+
+            if (freshMedias is null || freshMedias.Count == 0)
+            {
+                return [];
+            }
+
+            List<PlaybackMedia> list = [.. freshMedias];
+            _shortVideoMemoryCache[videoId] = list;
+            if (IsMediaListValidAndNotExpired(list))
+            {
+                await SaveJsonToFileAsync(GetShortVideoFilePath(videoId), list);
+            }
+
+            return freshMedias;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task InvalidateDramaCacheAsync(string dramaId, string? videoId = null)
     {
         if (string.IsNullOrWhiteSpace(dramaId))
         {
             return;
         }
 
-        SemaphoreSlim gate = GetLock(dramaId);
+        SemaphoreSlim gate = GetLock($"drama:{dramaId}");
         await gate.WaitAsync();
         try
         {
             if (string.IsNullOrWhiteSpace(videoId))
             {
-                // 清空整部剧的缓存
-                _memoryCache.TryRemove(dramaId, out _);
-                string filePath = GetDramaFilePath(dramaId);
-                if (File.Exists(filePath))
-                {
-                    try
-                    {
-                        File.Delete(filePath);
-                        _logger.ZLogInformation($"已删除整剧媒体缓存文件: {filePath}");
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.ZLogWarning(ex, $"删除短剧媒体缓存文件失败: {filePath}");
-                    }
-                }
+                _dramaMemoryCache.TryRemove(dramaId, out _);
+                DeleteFileSafe(GetDramaFilePath(dramaId));
             }
             else
             {
-                // 仅移除指定分集
                 DramaPlaybackMediaCache dramaCache = await LoadDramaCacheAsync(dramaId);
                 if (dramaCache.Episodes.Remove(videoId))
                 {
-                    await SaveDramaCacheToFileAsync(dramaCache);
-                    _logger.ZLogInformation(
-                        $"已从缓存中移除分集媒体: DramaId={dramaId}, VideoId={videoId}"
-                    );
+                    await SaveJsonToFileAsync(GetDramaFilePath(dramaId), dramaCache);
                 }
             }
         }
@@ -180,23 +244,19 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
     }
 
     /// <inheritdoc/>
-    public async Task<bool> HasValidCacheAsync(string dramaId, string videoId)
+    public async Task InvalidateShortVideoCacheAsync(string videoId)
     {
-        if (string.IsNullOrWhiteSpace(dramaId) || string.IsNullOrWhiteSpace(videoId))
+        if (string.IsNullOrWhiteSpace(videoId))
         {
-            return false;
+            return;
         }
 
-        SemaphoreSlim gate = GetLock(dramaId);
+        SemaphoreSlim gate = GetLock($"sv:{videoId}");
         await gate.WaitAsync();
         try
         {
-            DramaPlaybackMediaCache dramaCache = await LoadDramaCacheAsync(dramaId);
-            if (dramaCache.Episodes.TryGetValue(videoId, out List<PlaybackMedia>? cachedList))
-            {
-                return IsMediaListValidAndNotExpired(cachedList);
-            }
-            return false;
+            _shortVideoMemoryCache.TryRemove(videoId, out _);
+            DeleteFileSafe(GetShortVideoFilePath(videoId));
         }
         finally
         {
@@ -204,11 +264,24 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
         }
     }
 
-    /// <summary>
-    /// 判断返回的媒体源列表是否符合持久化存储标准.
-    /// 标准：如果只获取到一个地址则不存储；正常情况下每集包含 1080p, 720p, 540p, 480p, 360p（老剧可能无 1080p，但也应有至少 4 档清晰度）才存储.
-    /// </summary>
-    private static bool ShouldCacheMedias(IReadOnlyList<PlaybackMedia>? list)
+    private void DeleteFileSafe(string filePath)
+    {
+        if (!File.Exists(filePath))
+        {
+            return;
+        }
+
+        try
+        {
+            File.Delete(filePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"删除媒体缓存文件失败: {filePath}");
+        }
+    }
+
+    private static bool ShouldCacheDramaMedias(IReadOnlyList<PlaybackMedia>? list)
     {
         if (list is null || list.Count <= 1)
         {
@@ -216,7 +289,6 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
         }
 
         HashSet<MediaDefinition> definitions = [.. list.Select(m => m.Definition)];
-
         bool hasBaseline4 =
             definitions.Contains(MediaDefinition.P360)
             && definitions.Contains(MediaDefinition.P480)
@@ -253,7 +325,7 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
 
     private async Task<DramaPlaybackMediaCache> LoadDramaCacheAsync(string dramaId)
     {
-        if (_memoryCache.TryGetValue(dramaId, out DramaPlaybackMediaCache? cached))
+        if (_dramaMemoryCache.TryGetValue(dramaId, out DramaPlaybackMediaCache? cached))
         {
             return cached;
         }
@@ -268,7 +340,7 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
                     JsonAotSerializer.Deserialize<DramaPlaybackMediaCache>(json);
                 if (deserialized is not null)
                 {
-                    _memoryCache[dramaId] = deserialized;
+                    _dramaMemoryCache[dramaId] = deserialized;
                     return deserialized;
                 }
             }
@@ -283,21 +355,56 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
             DramaId = dramaId,
             LastUpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
         };
-        _memoryCache[dramaId] = newCache;
+        _dramaMemoryCache[dramaId] = newCache;
         return newCache;
     }
 
-    private async Task SaveDramaCacheToFileAsync(DramaPlaybackMediaCache cache)
+    private async Task<List<PlaybackMedia>?> LoadShortVideoCacheAsync(string videoId)
     {
-        string filePath = GetDramaFilePath(cache.DramaId);
+        if (_shortVideoMemoryCache.TryGetValue(videoId, out List<PlaybackMedia>? cached))
+        {
+            return cached;
+        }
+
+        string filePath = GetShortVideoFilePath(videoId);
+        if (File.Exists(filePath))
+        {
+            try
+            {
+                string json = await File.ReadAllTextAsync(filePath);
+                List<PlaybackMedia>? deserialized =
+                    JsonAotSerializer.Deserialize<List<PlaybackMedia>>(json);
+                if (deserialized is not null)
+                {
+                    _shortVideoMemoryCache[videoId] = deserialized;
+                    return deserialized;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"读取短视频媒体缓存文件失败: {filePath}");
+            }
+        }
+
+        return null;
+    }
+
+    private async Task SaveJsonToFileAsync<T>(string filePath, T payload)
+    {
         try
         {
-            string json = JsonAotSerializer.Serialize(cache);
+            string? dir = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            string json = JsonAotSerializer.Serialize(payload);
             await File.WriteAllTextAsync(filePath, json);
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"保存短剧媒体缓存文件失败: {filePath}");
+            _logger.ZLogError(ex, $"保存媒体缓存文件失败: {filePath}");
         }
     }
 }

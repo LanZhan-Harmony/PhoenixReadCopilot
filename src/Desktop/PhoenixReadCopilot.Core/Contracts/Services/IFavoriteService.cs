@@ -1,10 +1,9 @@
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Enums;
 
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 收藏/追剧服务接口（面向整部短剧，支持登录与未登录隔离存储，预留书籍与图文扩展）.
+/// 收藏服务接口（支持短剧、视频合集、独立短视频、图文帖子、小说、听书 6 种类型，支持登录与未登录隔离存储）.
 /// </summary>
 public interface IFavoriteService
 {
@@ -14,52 +13,85 @@ public interface IFavoriteService
     event EventHandler? FavoriteChanged;
 
     /// <summary>
-    /// 检查指定短剧是否已收藏（整部剧即时查询，内存秒级响应）.
+    /// 同步检查指定目标是否已收藏.
     /// </summary>
-    bool IsFavorited(string dramaId, FavoriteType type = FavoriteType.Drama);
+    bool IsFavorited(string id, HistoryContentType type = HistoryContentType.Drama);
 
     /// <summary>
-    /// 异步检查指定内容是否已收藏.
+    /// 异步检查指定目标是否已收藏.
     /// </summary>
     Task<bool> IsFavoritedAsync(
         string id,
-        FavoriteType type = FavoriteType.Drama,
+        HistoryContentType type = HistoryContentType.Drama,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取当前用户或匿名的短剧收藏/追剧列表（支持分页）.
+    /// 同步服务端返回的收藏状态到本地内存缓存.
     /// </summary>
-    Task<DramaPage> GetFavoritesAsync(
-        int count = 20,
-        int offset = 0,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 设置短剧收藏状态（收藏/取消收藏整部剧）.
-    /// 未登录保存至本地文件，已登录调用 API 并在本地建立缓存.
-    /// </summary>
-    Task<bool> SetFavoriteAsync(
-        string dramaId,
-        bool isFavorite,
-        Drama? drama = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 设置指定类型内容的收藏状态（预留图文、小说等扩展支持）.
-    /// </summary>
-    Task<bool> SetFavoriteAsync(
+    void SyncFavoritedState(
         string id,
-        bool isFavorite,
-        FavoriteType type,
-        Drama? drama = null,
+        HistoryContentType type,
+        bool isFavorited,
+        object? metadata = null
+    );
+
+    /// <summary>
+    /// 获取收藏的短剧列表.
+    /// </summary>
+    Task<IReadOnlyList<Drama>> GetDramaFavoritesAsync(
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 刷新收藏列表（重新从服务器或本地同步缓存）.
+    /// 获取收藏的视频合集列表.
+    /// </summary>
+    Task<IReadOnlyList<VideoAlbum>> GetVideoAlbumFavoritesAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取收藏的独立短视频列表.
+    /// </summary>
+    Task<IReadOnlyList<ShortVideo>> GetShortVideoFavoritesAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取收藏的图文帖子列表.
+    /// </summary>
+    Task<PostFavoritePage> GetPostFavoritesAsync(
+        int offset = 0,
+        int count = 20,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取收藏的小说列表.
+    /// </summary>
+    Task<IReadOnlyList<Novel>> GetNovelFavoritesAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取收藏的有声听书列表.
+    /// </summary>
+    Task<IReadOnlyList<Audiobook>> GetAudiobookFavoritesAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 收藏或取消收藏指定目标.
+    /// </summary>
+    Task<bool> SetFavoriteAsync(
+        FavoriteTarget target,
+        bool isFavorite,
+        object? metadata = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 刷新收藏缓存.
     /// </summary>
     Task RefreshAsync(CancellationToken cancellationToken = default);
 }

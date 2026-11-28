@@ -6,7 +6,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 评论与剧评服务实现，统一管理分集评论、整剧剧评与楼中楼回复.
+/// 评论与剧评服务实现，统一基于 <see cref="CommentTarget"/> 调度所有目标的评论、回复与互动.
 /// </summary>
 public sealed class CommentService(
     PhoenixReadApiClient apiClient,
@@ -17,40 +17,6 @@ public sealed class CommentService(
     private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly IAuthenticationService _authService = authService;
     private readonly ILogger<CommentService> _logger = logger;
-
-    /// <inheritdoc/>
-    public async Task<CommentPage> GetEpisodeCommentsAsync(
-        string dramaId,
-        string videoId,
-        int count = 20,
-        string cursor = "",
-        CommentSortOrder sort = CommentSortOrder.Hot,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
-
-        try
-        {
-            return await _apiClient.GetEpisodeCommentsAsync(
-                dramaId,
-                videoId,
-                count,
-                cursor,
-                sort,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(
-                ex,
-                $"获取分集评论失败: dramaId={dramaId}, videoId={videoId}, cursor={cursor}"
-            );
-            throw;
-        }
-    }
 
     /// <inheritdoc/>
     public async Task<DramaReviewPage> GetDramaReviewsAsync(
@@ -67,13 +33,13 @@ public sealed class CommentService(
         {
             return await _apiClient.GetDramaReviewsAsync(
                 dramaId,
-                count,
                 cursor,
+                count,
                 sort,
                 cancellationToken
             );
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取整剧剧评失败: dramaId={dramaId}, cursor={cursor}");
             throw;
@@ -81,103 +47,7 @@ public sealed class CommentService(
     }
 
     /// <inheritdoc/>
-    public async Task<CommentReplyPage> GetEpisodeCommentRepliesAsync(
-        string commentId,
-        string dramaId,
-        string videoId,
-        int count = 20,
-        string cursor = "",
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        try
-        {
-            return await _apiClient.GetEpisodeCommentRepliesAsync(
-                commentId,
-                dramaId,
-                videoId,
-                count,
-                cursor,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(
-                ex,
-                $"获取分集评论回复失败: commentId={commentId}, videoId={videoId}"
-            );
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<CommentReplyPage> GetDramaReviewRepliesAsync(
-        string commentId,
-        string dramaId,
-        int count = 20,
-        string cursor = "",
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        try
-        {
-            return await _apiClient.GetDramaReviewRepliesAsync(
-                commentId,
-                dramaId,
-                count,
-                cursor,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"获取剧评回复失败: commentId={commentId}, dramaId={dramaId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> SendEpisodeCommentAsync(
-        string dramaId,
-        string videoId,
-        string text,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.SendEpisodeCommentAsync(
-                dramaId,
-                videoId,
-                text,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"发送分集评论失败: dramaId={dramaId}, videoId={videoId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> SendDramaReviewAsync(
+    public async Task<DramaReview> SendDramaReviewAsync(
         string dramaId,
         double rating,
         string text,
@@ -186,17 +56,18 @@ public sealed class CommentService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
+        EnsureAuthenticated();
 
         try
         {
-            return await _apiClient.SendDramaReviewAsync(dramaId, rating, text, cancellationToken);
+            return await _apiClient.SendDramaReviewAsync(
+                dramaId,
+                rating,
+                text,
+                cancellationToken
+            );
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"发送剧评失败: dramaId={dramaId}, rating={rating}");
             throw;
@@ -204,91 +75,137 @@ public sealed class CommentService(
     }
 
     /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> SendEpisodeCommentReplyAsync(
-        string commentId,
-        string dramaId,
-        string videoId,
-        string text,
-        string replyToUserId = "",
+    public async Task<CommentPage> GetCommentsAsync(
+        CommentTarget target,
+        int count = 20,
+        string cursor = "",
+        CommentSortOrder sort = CommentSortOrder.Hot,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
+        ArgumentNullException.ThrowIfNull(target);
 
         try
         {
-            return await _apiClient.SendEpisodeCommentReplyAsync(
-                commentId,
-                dramaId,
-                videoId,
-                text,
-                replyToUserId,
+            return await _apiClient.GetCommentsAsync(
+                target,
+                cursor,
+                count,
+                sort,
                 cancellationToken
             );
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(
                 ex,
-                $"发送分集评论回复失败: commentId={commentId}, videoId={videoId}"
+                $"获取评论列表失败: kind={target.Kind}, primaryId={target.PrimaryId}, secondaryId={target.SecondaryId}"
             );
             throw;
         }
     }
 
     /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> SendDramaReviewReplyAsync(
+    public async Task<CommentReplyPage> GetCommentRepliesAsync(
+        CommentTarget target,
         string commentId,
-        string dramaId,
+        int count = 20,
+        string cursor = "",
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
+
+        try
+        {
+            return await _apiClient.GetCommentRepliesAsync(
+                target,
+                commentId,
+                cursor,
+                count,
+                cancellationToken
+            );
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogError(
+                ex,
+                $"获取回复列表失败: kind={target.Kind}, commentId={commentId}"
+            );
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task<Comment> SendCommentAsync(
+        CommentTarget target,
+        string text,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        EnsureAuthenticated();
+
+        try
+        {
+            return await _apiClient.SendCommentAsync(target, text, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogError(
+                ex,
+                $"发送评论失败: kind={target.Kind}, primaryId={target.PrimaryId}"
+            );
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task<CommentReply> SendCommentReplyAsync(
+        CommentTarget target,
+        string commentId,
         string text,
         string replyToUserId = "",
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
+        EnsureAuthenticated();
 
         try
         {
-            return await _apiClient.SendDramaReviewReplyAsync(
+            return await _apiClient.SendCommentReplyAsync(
+                target,
                 commentId,
-                dramaId,
                 text,
                 replyToUserId,
                 cancellationToken
             );
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"发送剧评回复失败: commentId={commentId}, dramaId={dramaId}");
+            _logger.ZLogError(
+                ex,
+                $"发送评论回复失败: kind={target.Kind}, commentId={commentId}"
+            );
             throw;
         }
     }
 
     /// <inheritdoc/>
     public async Task<PhoenixOperationResult> SetCommentLikeAsync(
+        CommentTarget target,
         string commentId,
-        string groupId,
         bool active = true,
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(groupId);
 
         if (!_authService.IsAuthenticated)
         {
@@ -298,49 +215,17 @@ public sealed class CommentService(
         try
         {
             return await _apiClient.SetCommentLikeAsync(
+                target,
                 commentId,
-                groupId,
                 active,
                 cancellationToken
             );
         }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"设置评论点赞状态失败: commentId={commentId}, active={active}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> SetDramaReviewLikeAsync(
-        string commentId,
-        string dramaId,
-        bool active = true,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.SetDramaReviewLikeAsync(
-                commentId,
-                dramaId,
-                active,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(
                 ex,
-                $"设置剧评点赞状态失败: commentId={commentId}, dramaId={dramaId}, active={active}"
+                $"设置评论点赞失败: kind={target.Kind}, commentId={commentId}, active={active}"
             );
             throw;
         }
@@ -348,14 +233,14 @@ public sealed class CommentService(
 
     /// <inheritdoc/>
     public async Task<PhoenixOperationResult> SetReplyLikeAsync(
+        CommentTarget target,
         string replyId,
-        string groupId,
         bool active = true,
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentException.ThrowIfNullOrWhiteSpace(replyId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(groupId);
 
         if (!_authService.IsAuthenticated)
         {
@@ -364,24 +249,32 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SetReplyLikeAsync(replyId, groupId, active, cancellationToken);
+            return await _apiClient.SetReplyLikeAsync(
+                target,
+                replyId,
+                active,
+                cancellationToken
+            );
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"设置回复点赞状态失败: replyId={replyId}, active={active}");
+            _logger.ZLogError(
+                ex,
+                $"设置回复点赞失败: kind={target.Kind}, replyId={replyId}, active={active}"
+            );
             throw;
         }
     }
 
     /// <inheritdoc/>
     public async Task<PhoenixOperationResult> DeleteCommentAsync(
+        CommentTarget target,
         string commentId,
-        string groupId,
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(groupId);
 
         if (!_authService.IsAuthenticated)
         {
@@ -390,47 +283,26 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.DeleteCommentAsync(commentId, groupId, cancellationToken);
+            return await _apiClient.DeleteCommentAsync(target, commentId, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"删除评论失败: commentId={commentId}, groupId={groupId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> DeleteDramaReviewAsync(
-        string commentId,
-        string dramaId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.DeleteDramaReviewAsync(commentId, dramaId, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"删除剧评失败: commentId={commentId}, dramaId={dramaId}");
+            _logger.ZLogError(
+                ex,
+                $"删除评论失败: kind={target.Kind}, commentId={commentId}"
+            );
             throw;
         }
     }
 
     /// <inheritdoc/>
     public async Task<PhoenixOperationResult> DeleteReplyAsync(
+        CommentTarget target,
         string replyId,
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentException.ThrowIfNullOrWhiteSpace(replyId);
 
         if (!_authService.IsAuthenticated)
@@ -440,170 +312,23 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.DeleteReplyAsync(replyId, cancellationToken);
+            return await _apiClient.DeleteReplyAsync(target, replyId, cancellationToken);
         }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"删除回复失败: replyId={replyId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<CommentPage> GetCirclePostCommentsAsync(
-        string postId,
-        int count = 20,
-        string cursor = "",
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-
-        try
-        {
-            return await _apiClient.GetCirclePostCommentsAsync(
-                postId,
-                count,
-                cursor,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"获取红果圈帖子评论失败: postId={postId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<CommentReplyPage> GetCirclePostCommentRepliesAsync(
-        string commentId,
-        string postId,
-        int count = 20,
-        string cursor = "",
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-
-        try
-        {
-            return await _apiClient.GetCirclePostCommentRepliesAsync(
-                commentId,
-                postId,
-                count,
-                cursor,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(
                 ex,
-                $"获取红果圈帖子回复失败: commentId={commentId}, postId={postId}"
+                $"删除回复失败: kind={target.Kind}, replyId={replyId}"
             );
             throw;
         }
     }
 
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> LikeCirclePostCommentAsync(
-        string commentId,
-        string postId,
-        bool active = true,
-        CancellationToken cancellationToken = default
-    )
+    private void EnsureAuthenticated()
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-
         if (!_authService.IsAuthenticated)
         {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.SetCirclePostCommentLikeAsync(
-                commentId,
-                postId,
-                active,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(
-                ex,
-                $"点赞红果圈帖子评论失败: commentId={commentId}, postId={postId}"
-            );
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> LikeCirclePostReplyAsync(
-        string replyId,
-        string postId,
-        bool active = true,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(replyId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.SetCirclePostReplyLikeAsync(
-                replyId,
-                postId,
-                active,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"点赞红果圈帖子回复失败: replyId={replyId}, postId={postId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<PhoenixOperationResult> DeleteCirclePostCommentAsync(
-        string commentId,
-        string postId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(commentId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-
-        if (!_authService.IsAuthenticated)
-        {
-            return new PhoenixOperationResult { Succeeded = false, Message = "请先登录" };
-        }
-
-        try
-        {
-            return await _apiClient.DeleteCirclePostCommentAsync(
-                commentId,
-                postId,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(
-                ex,
-                $"删除红果圈帖子评论失败: commentId={commentId}, postId={postId}"
-            );
-            throw;
+            throw new InvalidOperationException("请先登录");
         }
     }
 }

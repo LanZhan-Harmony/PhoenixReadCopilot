@@ -11,7 +11,27 @@ public enum SearchSectionType
     Drama = 0,
 
     /// <summary>
+    /// 视频（视频合集与独立短视频）.
+    /// </summary>
+    Video = 1,
+
+    /// <summary>
+    /// 讨论（图文帖子）.
+    /// </summary>
+    Discussion = 2,
+
+    /// <summary>
     /// 用户.
     /// </summary>
-    User = 1,
+    User = 3,
+
+    /// <summary>
+    /// 小说.
+    /// </summary>
+    Novel = 4,
+
+    /// <summary>
+    /// 听书.
+    /// </summary>
+    Audiobook = 5,
 }

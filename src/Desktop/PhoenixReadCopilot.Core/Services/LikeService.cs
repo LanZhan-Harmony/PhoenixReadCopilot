@@ -9,7 +9,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 点赞服务实现，负责短剧分集点赞、预留内容类型点赞状态维护与本地/云端隔离存储.
+/// 点赞服务实现，负责短剧分集、短视频及图文帖子点赞状态维护与本地/云端隔离存储.
 /// </summary>
 public sealed class LikeService : ILikeService
 {
@@ -26,6 +26,8 @@ public sealed class LikeService : ILikeService
     [
         with(StringComparer.OrdinalIgnoreCase),
     ];
+
+    private readonly Dictionary<LikeType, HashSet<string>> _simpleLikedIds = [];
     private string? _cachedUserKey;
 
     /// <inheritdoc/>
@@ -44,16 +46,14 @@ public sealed class LikeService : ILikeService
         _folderPath = pathService.LikeFolderPath;
 
         EnsureDirectory();
-
         _authService.StateChanged += OnAuthStateChanged;
 
-        // 启动后台预热加载短剧点赞数据
         _ = Task.Run(async () =>
         {
             await _lock.WaitAsync();
             try
             {
-                await EnsureLoadedLockedAsync();
+                await EnsureDramaLoadedLockedAsync();
             }
             catch (Exception ex)
             {
@@ -88,6 +88,7 @@ public sealed class LikeService : ILikeService
         {
             _dramaCache = null;
             _likedVideoIdsByDrama.Clear();
+            _simpleLikedIds.Clear();
             _cachedUserKey = null;
         }
         finally
@@ -98,13 +99,14 @@ public sealed class LikeService : ILikeService
         LikeChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private string GetCurrentUserKey() =>
+        _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
+            ? _authService.CurrentUser.Id
+            : "anonymous";
+
     private string GetStorageFilePath(LikeType type)
     {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-        string targetDir = Path.Combine(_folderPath, userFolder);
+        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
         if (!Directory.Exists(targetDir))
         {
             Directory.CreateDirectory(targetDir);
@@ -121,16 +123,17 @@ public sealed class LikeService : ILikeService
         return Path.Combine(targetDir, fileName);
     }
 
-    private async Task EnsureLoadedLockedAsync()
+    private async Task EnsureDramaLoadedLockedAsync()
     {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-
-        if (_dramaCache is not null && _cachedUserKey == userFolder)
+        string userKey = GetCurrentUserKey();
+        if (_dramaCache is not null && _cachedUserKey == userKey)
         {
             return;
+        }
+
+        if (_cachedUserKey != userKey)
+        {
+            _simpleLikedIds.Clear();
         }
 
         _likedVideoIdsByDrama.Clear();
@@ -140,9 +143,7 @@ public sealed class LikeService : ILikeService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath);
-                List<DramaLikeItem>? items = JsonAotSerializer.Deserialize<List<DramaLikeItem>>(
-                    json
-                );
+                List<DramaLikeItem>? items = JsonAotSerializer.Deserialize<List<DramaLikeItem>>(json);
                 _dramaCache = items ?? [];
                 foreach (DramaLikeItem item in _dramaCache)
                 {
@@ -166,10 +167,58 @@ public sealed class LikeService : ILikeService
             _dramaCache = [];
         }
 
-        _cachedUserKey = userFolder;
+        _cachedUserKey = userKey;
     }
 
-    private async Task SaveCacheLockedAsync()
+    private async Task<HashSet<string>> EnsureSimpleLoadedLockedAsync(
+        LikeType type,
+        CancellationToken cancellationToken
+    )
+    {
+        string userKey = GetCurrentUserKey();
+        if (_cachedUserKey != userKey)
+        {
+            _dramaCache = null;
+            _likedVideoIdsByDrama.Clear();
+            _simpleLikedIds.Clear();
+            _cachedUserKey = userKey;
+        }
+
+        if (_simpleLikedIds.TryGetValue(type, out HashSet<string>? existing))
+        {
+            return existing;
+        }
+
+        HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase)];
+        string filePath = GetStorageFilePath(type);
+        if (File.Exists(filePath))
+        {
+            try
+            {
+                string json = await File.ReadAllTextAsync(filePath, cancellationToken);
+                List<string>? items = JsonAotSerializer.Deserialize<List<string>>(json);
+                if (items is not null)
+                {
+                    foreach (string id in items)
+                    {
+                        if (!string.IsNullOrWhiteSpace(id))
+                        {
+                            set.Add(id);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"加载点赞缓存失败: {filePath}");
+            }
+        }
+
+        _simpleLikedIds[type] = set;
+        return set;
+    }
+
+    private async Task SaveDramaCacheLockedAsync()
     {
         try
         {
@@ -180,6 +229,24 @@ public sealed class LikeService : ILikeService
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"持久化点赞数据失败");
+        }
+    }
+
+    private async Task SaveSimpleCacheLockedAsync(
+        LikeType type,
+        HashSet<string> set,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            string filePath = GetStorageFilePath(type);
+            string json = JsonAotSerializer.Serialize<List<string>>([.. set]);
+            await File.WriteAllTextAsync(filePath, json, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"持久化点赞数据失败: {type}");
         }
     }
 
@@ -242,6 +309,11 @@ public sealed class LikeService : ILikeService
             return false;
         }
 
+        if (_simpleLikedIds.TryGetValue(type, out HashSet<string>? cached))
+        {
+            return cached.Contains(id);
+        }
+
         string filePath = GetStorageFilePath(type);
         if (!File.Exists(filePath))
         {
@@ -252,7 +324,9 @@ public sealed class LikeService : ILikeService
         {
             string json = File.ReadAllText(filePath);
             List<string>? items = JsonAotSerializer.Deserialize<List<string>>(json);
-            return items?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
+            HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase), .. items ?? []];
+            _simpleLikedIds[type] = set;
+            return set.Contains(id);
         }
         catch
         {
@@ -275,7 +349,7 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            await EnsureLoadedLockedAsync();
+            await EnsureDramaLoadedLockedAsync();
             return _likedVideoIdsByDrama.TryGetValue(dramaId, out HashSet<string>? set)
                 && set.Contains(videoId);
         }
@@ -300,19 +374,8 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            string filePath = GetStorageFilePath(type);
-            if (!File.Exists(filePath))
-            {
-                return false;
-            }
-
-            string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-            List<string>? items = JsonAotSerializer.Deserialize<List<string>>(json);
-            return items?.Contains(id, StringComparer.OrdinalIgnoreCase) ?? false;
-        }
-        catch
-        {
-            return false;
+            HashSet<string> set = await EnsureSimpleLoadedLockedAsync(type, cancellationToken);
+            return set.Contains(id);
         }
         finally
         {
@@ -333,12 +396,9 @@ public sealed class LikeService : ILikeService
             _ = IsLiked(dramaId, string.Empty);
         }
 
-        if (_likedVideoIdsByDrama.TryGetValue(dramaId, out HashSet<string>? set))
-        {
-            return set;
-        }
-
-        return EmptyVideoIdSet;
+        return _likedVideoIdsByDrama.TryGetValue(dramaId, out HashSet<string>? set)
+            ? set
+            : EmptyVideoIdSet;
     }
 
     /// <inheritdoc/>
@@ -383,7 +443,7 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            await EnsureLoadedLockedAsync();
+            await EnsureDramaLoadedLockedAsync();
 
             if (!_likedVideoIdsByDrama.TryGetValue(dramaId, out HashSet<string>? set))
             {
@@ -409,14 +469,16 @@ public sealed class LikeService : ILikeService
             {
                 if (item is null)
                 {
-                    item = new DramaLikeItem
-                    {
-                        DramaId = dramaId,
-                        Drama = drama ?? new Drama { Id = dramaId },
-                        LikedVideoIds = [.. set],
-                        UpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    };
-                    cache.Insert(0, item);
+                    cache.Insert(
+                        0,
+                        new DramaLikeItem
+                        {
+                            DramaId = dramaId,
+                            Drama = drama ?? new Drama { Id = dramaId },
+                            LikedVideoIds = [.. set],
+                            UpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                        }
+                    );
                 }
                 else
                 {
@@ -430,21 +492,18 @@ public sealed class LikeService : ILikeService
                     cache.Insert(0, item);
                 }
             }
-            else
+            else if (item is not null)
             {
-                if (item is not null)
+                item.LikedVideoIds = [.. set];
+                item.UpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (set.Count == 0)
                 {
-                    item.LikedVideoIds = [.. set];
-                    item.UpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    if (set.Count == 0)
-                    {
-                        cache.Remove(item);
-                        _likedVideoIdsByDrama.Remove(dramaId);
-                    }
+                    cache.Remove(item);
+                    _likedVideoIdsByDrama.Remove(dramaId);
                 }
             }
 
-            await SaveCacheLockedAsync();
+            await SaveDramaCacheLockedAsync();
         }
         finally
         {
@@ -478,38 +537,54 @@ public sealed class LikeService : ILikeService
             };
         }
 
+        if (_authService.IsAuthenticated)
+        {
+            try
+            {
+                PhoenixOperationResult apiResult = type switch
+                {
+                    LikeType.Video => await _apiClient.SetShortVideoLikeAsync(
+                        id,
+                        active,
+                        cancellationToken
+                    ),
+                    LikeType.Post => await _apiClient.SetPostLikeAsync(
+                        id,
+                        active,
+                        cancellationToken
+                    ),
+                    _ => new PhoenixOperationResult { Succeeded = true },
+                };
+
+                if (!apiResult.Succeeded)
+                {
+                    return apiResult;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"在线点赞异常，仍更新本地状态: id={id}, type={type}");
+            }
+        }
+
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            string filePath = GetStorageFilePath(type);
-            List<string> items = [];
-            if (File.Exists(filePath))
-            {
-                try
-                {
-                    string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                    items = JsonAotSerializer.Deserialize<List<string>>(json) ?? [];
-                }
-                catch
-                {
-                    items = [];
-                }
-            }
-
+            HashSet<string> set = await EnsureSimpleLoadedLockedAsync(type, cancellationToken);
             if (active)
             {
-                if (!items.Contains(id, StringComparer.OrdinalIgnoreCase))
-                {
-                    items.Insert(0, id);
-                }
+                set.Add(id);
             }
             else
             {
-                items.RemoveAll(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase));
+                set.Remove(id);
             }
 
-            string updatedJson = JsonAotSerializer.Serialize(items);
-            await File.WriteAllTextAsync(filePath, updatedJson, cancellationToken);
+            await SaveSimpleCacheLockedAsync(type, set, cancellationToken);
         }
         finally
         {
@@ -525,6 +600,32 @@ public sealed class LikeService : ILikeService
     }
 
     /// <inheritdoc/>
+    public void SyncLikedState(string id, LikeType type, bool isLiked)
+    {
+        if (string.IsNullOrWhiteSpace(id) || type == LikeType.Drama)
+        {
+            return;
+        }
+
+        _lock.Wait();
+        try
+        {
+            HashSet<string> set = EnsureSimpleLoadedLockedAsync(type, CancellationToken.None)
+                .GetAwaiter()
+                .GetResult();
+            bool changed = isLiked ? set.Add(id) : set.Remove(id);
+            if (changed)
+            {
+                _ = SaveSimpleCacheLockedAsync(type, set, CancellationToken.None);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
     public async Task<DramaPage> GetLikesAsync(
         int count = 20,
         int offset = 0,
@@ -535,9 +636,9 @@ public sealed class LikeService : ILikeService
         {
             try
             {
-                DramaPage onlinePage = await _apiClient.GetLikesAsync(
-                    count,
+                DramaPage onlinePage = await _apiClient.GetDramaLikesAsync(
                     offset,
+                    count,
                     cancellationToken
                 );
 
@@ -546,7 +647,7 @@ public sealed class LikeService : ILikeService
                     await _lock.WaitAsync(cancellationToken);
                     try
                     {
-                        await EnsureLoadedLockedAsync();
+                        await EnsureDramaLoadedLockedAsync();
                         List<DramaLikeItem> cache = _dramaCache ??= [];
                         foreach (Drama onlineDrama in onlinePage.Items)
                         {
@@ -582,7 +683,7 @@ public sealed class LikeService : ILikeService
                             }
                         }
 
-                        await SaveCacheLockedAsync();
+                        await SaveDramaCacheLockedAsync();
                     }
                     finally
                     {
@@ -601,7 +702,7 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            await EnsureLoadedLockedAsync();
+            await EnsureDramaLoadedLockedAsync();
             int safeCount = Math.Max(1, count);
             int safeOffset = Math.Max(0, offset);
 
@@ -643,8 +744,9 @@ public sealed class LikeService : ILikeService
         {
             _dramaCache = null;
             _likedVideoIdsByDrama.Clear();
+            _simpleLikedIds.Clear();
             _cachedUserKey = null;
-            await EnsureLoadedLockedAsync();
+            await EnsureDramaLoadedLockedAsync();
         }
         finally
         {

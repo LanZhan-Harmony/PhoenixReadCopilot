@@ -14,7 +14,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.Components;
 
 /// <summary>
-/// 评论主视图模型.
+/// 评论主视图模型（基于 <see cref="CommentTarget"/> 统一复用在短剧分集、合集子视频、短视频与图文帖子）.
 /// </summary>
 internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSectionDetailViewModel
 {
@@ -27,18 +27,16 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     private bool _preventLoadMore;
     private string _cursor = string.Empty;
-    private string _dramaId = string.Empty;
-    private string _videoId = string.Empty;
-    private string _postId = string.Empty;
+    private CommentTarget? _target;
     private CommentItemViewModel? _replyItem;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTopItem))]
-    public partial CommentDetailViewModel? TopItem { get; set; }
+    public partial CommentReplyViewModel? TopItem { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
-    public partial CommentDetailViewModel? SelectedItem { get; set; }
+    public partial CommentReplyViewModel? SelectedItem { get; set; }
 
     /// <summary>
     /// 是否存在置顶评论.
@@ -85,7 +83,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// <summary>
     /// 评论列表.
     /// </summary>
-    public ObservableCollection<CommentDetailViewModel> Comments { get; } = [];
+    public ObservableCollection<CommentReplyViewModel> Comments { get; } = [];
 
     /// <summary>
     /// 标识符.
@@ -93,7 +91,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     public string Id { get; private set; } = string.Empty;
 
     /// <inheritdoc/>
-    public string Title { get; } = Resources.Comments;
+    public string Title { get; private set; } = Resources.Comments;
 
     public CommentMainViewModel(
         ILogger<CommentMainViewModel> logger,
@@ -117,46 +115,33 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     }
 
     /// <summary>
+    /// 使用通用评论目标初始化评论区.
+    /// </summary>
+    public void Initialize(
+        CommentTarget target,
+        CommentSortOrder sortOrder = CommentSortOrder.Hot,
+        string? title = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        Clear();
+        _target = target;
+        Id = !string.IsNullOrEmpty(target.SecondaryId) ? target.SecondaryId : target.PrimaryId;
+        SortType = sortOrder;
+        Title = string.IsNullOrWhiteSpace(title) ? Resources.Comments : title;
+        UpdateLoginState();
+        Initialized?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
     /// 初始化红果短剧分集评论.
     /// </summary>
     public void Initialize(
         string dramaId,
         string videoId,
-        CommentSortOrder sortOrder = CommentSortOrder.Hot
-    )
-    {
-        Clear();
-        _dramaId = dramaId;
-        _videoId = videoId;
-        Id = videoId;
-        SortType = sortOrder;
-        UpdateLoginState();
-        Initialized?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// 初始化红果圈图文帖子评论.
-    /// </summary>
-    /// <param name="postId">图文帖子 ID.</param>
-    public void InitializeForCirclePost(string postId)
-    {
-        Clear();
-        _postId = postId;
-        Id = postId;
-        UpdateLoginState();
-        Initialized?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// 兼容模式初始化（供旧代码平滑调用）.
-    /// </summary>
-    public void Initialize(string sourceId, object? targetType = null, object? sortType = null)
-    {
-        Clear();
-        Id = sourceId;
-        UpdateLoginState();
-        Initialized?.Invoke(this, EventArgs.Empty);
-    }
+        CommentSortOrder sortOrder = CommentSortOrder.Hot,
+        string? title = null
+    ) => Initialize(CommentTarget.FromEpisode(dramaId, videoId), sortOrder, title);
 
     /// <summary>
     /// 刷新当前登录态.
@@ -179,17 +164,13 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     [RelayCommand]
     public async Task RefreshAsync()
     {
-        string targetDramaId = _dramaId;
-        string targetVideoId = _videoId;
-        string targetPostId = _postId;
+        CommentTarget? target = _target;
         string targetId = Id;
         CommentSortOrder sortType = SortType;
 
         Clear();
 
-        _dramaId = targetDramaId;
-        _videoId = targetVideoId;
-        _postId = targetPostId;
+        _target = target;
         Id = targetId;
         SortType = sortType;
 
@@ -198,45 +179,22 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     public async Task LoadItemsAsync()
     {
-        if (string.IsNullOrEmpty(Id) || IsLoading || _preventLoadMore || IsEmpty)
+        if (_target is null || string.IsNullOrEmpty(Id) || IsLoading || _preventLoadMore || IsEmpty)
         {
             return;
         }
 
         UpdateLoginState();
 
-        if (
-            string.IsNullOrEmpty(_postId)
-            && (string.IsNullOrEmpty(_dramaId) || string.IsNullOrEmpty(_videoId))
-        )
-        {
-            return;
-        }
-
         try
         {
             IsLoading = true;
-            CommentPage page;
-            bool isCircle = !string.IsNullOrEmpty(_postId);
-
-            if (isCircle)
-            {
-                page = await _commentService.GetCirclePostCommentsAsync(
-                    _postId,
-                    count: 20,
-                    cursor: _cursor
-                );
-            }
-            else
-            {
-                page = await _commentService.GetEpisodeCommentsAsync(
-                    _dramaId,
-                    _videoId,
-                    count: 20,
-                    cursor: _cursor,
-                    sort: SortType
-                );
-            }
+            CommentPage page = await _commentService.GetCommentsAsync(
+                _target,
+                count: 20,
+                cursor: _cursor,
+                sort: SortType
+            );
 
             _cursor = page.Cursor;
             _preventLoadMore = !page.HasMore;
@@ -251,25 +209,21 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
                 CommentItemViewModel itemVm = new(
                     item,
-                    isCircle ? string.Empty : _dramaId,
-                    isCircle ? _postId : _videoId,
+                    _target,
                     _commentService,
                     _authService,
-                    isDramaReview: false,
-                    markReplyTargetAction: SetReplyTarget,
-                    isCirclePost: isCircle
+                    markReplyTargetAction: SetReplyTarget
                 );
                 Comments.Add(
-                    new CommentDetailViewModel(
+                    new CommentReplyViewModel(
                         itemVm,
                         ShowMore,
                         _dispatcherQueue,
-                        _loggerFactory.CreateLogger<CommentDetailViewModel>(),
+                        _loggerFactory.CreateLogger<CommentReplyViewModel>(),
                         _commentService,
                         _authService,
                         _notificationService,
-                        isCircle ? string.Empty : _dramaId,
-                        isCircle ? _postId : _videoId
+                        _target
                     )
                 );
             }
@@ -278,7 +232,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试加载红果评论列表时失败");
+            _logger.ZLogError(ex, $"加载评论列表失败");
             _preventLoadMore = true;
         }
         finally
@@ -300,17 +254,12 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     [RelayCommand]
     private async Task SendReplyAsync(string content)
     {
-        if (IsReplying || string.IsNullOrWhiteSpace(content))
+        if (IsReplying || string.IsNullOrWhiteSpace(content) || _target is null)
         {
             return;
         }
 
         content = EmojiHelper.FormatEmojiText(content.Trim());
-
-        if (string.IsNullOrEmpty(_dramaId) || string.IsNullOrEmpty(_videoId))
-        {
-            return;
-        }
 
         if (!_authService.IsAuthenticated)
         {
@@ -324,40 +273,31 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         IsReplying = true;
         try
         {
-            PhoenixOperationResult result;
             if (_replyItem is null)
             {
-                result = await _commentService.SendEpisodeCommentAsync(_dramaId, _videoId, content);
+                await _commentService.SendCommentAsync(_target, content);
             }
             else
             {
-                result = await _commentService.SendEpisodeCommentReplyAsync(
-                    commentId: _replyItem.Id,
-                    dramaId: _dramaId,
-                    videoId: _videoId,
-                    text: content,
-                    replyToUserId: _replyItem.UserId
+                await _commentService.SendCommentReplyAsync(
+                    _target,
+                    _replyItem.Id,
+                    content,
+                    _replyItem.UserId
                 );
             }
 
-            if (result.Succeeded)
-            {
-                _notificationService?.ShowInAppNotification("评论已发表", NotificationType.Success);
-                ResetReplyTarget();
-                await RefreshAsync();
-            }
-            else
-            {
-                _notificationService?.ShowInAppNotification(
-                    result.Message ?? "发表失败",
-                    NotificationType.Error
-                );
-            }
+            _notificationService?.ShowInAppNotification("评论已发表", NotificationType.Success);
+            ResetReplyTarget();
+            await RefreshAsync();
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"发送红果评论失败");
-            _notificationService?.ShowInAppNotification("发送评论失败", NotificationType.Error);
+            _logger.ZLogError(ex, $"发送评论失败");
+            _notificationService?.ShowInAppNotification(
+                $"发送评论失败: {ex.Message}",
+                NotificationType.Error
+            );
         }
         finally
         {
@@ -378,14 +318,14 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         ReplyTarget = item?.UserName ?? string.Empty;
     }
 
-    private void ShowMore(CommentDetailViewModel vm) => SelectedItem = vm;
+    private void ShowMore(CommentReplyViewModel vm) => SelectedItem = vm;
 
     private void Clear()
     {
         TopItem?.Clear();
         if (Comments is not null)
         {
-            foreach (CommentDetailViewModel item in Comments)
+            foreach (CommentReplyViewModel item in Comments)
             {
                 item.Clear();
             }
@@ -395,9 +335,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         _cursor = string.Empty;
         _preventLoadMore = false;
         Id = string.Empty;
-        _dramaId = string.Empty;
-        _videoId = string.Empty;
-        _postId = string.Empty;
+        _target = null;
         IsEmpty = false;
         TopItem = null;
         SelectedItem = null;

@@ -2,10 +2,11 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
@@ -13,24 +14,30 @@ using PhoenixReadCopilot.ViewModels.Components;
 namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
-/// 红果圈图文详情视图模型（模仿小红书左图右文评交互）.
+/// 红果圈图文详情视图模型（支持图文浏览历史、点赞、收藏、关注与评论回复）.
 /// </summary>
 internal sealed partial class ArticlePageViewModel(
-    PhoenixReadApiClient apiClient,
+    IDramaService dramaService,
     IFollowService followService,
+    ILikeService likeService,
+    IFavoriteService favoriteService,
+    IHistoryService historyService,
+    IAuthenticationService authService,
     INavigationService navigationService,
     ILogger<ArticlePageViewModel> logger,
     INotificationService notificationService,
-    DispatcherQueue dispatcherQueue,
     CommentMainViewModel commentMainViewModel
 ) : ViewModelBase
 {
-    private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly IDramaService _dramaService = dramaService;
     private readonly IFollowService _followService = followService;
+    private readonly ILikeService _likeService = likeService;
+    private readonly IFavoriteService _favoriteService = favoriteService;
+    private readonly IHistoryService _historyService = historyService;
+    private readonly IAuthenticationService _authService = authService;
     private readonly INavigationService _navigationService = navigationService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
     private readonly INotificationService _notificationService = notificationService;
-    private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
 
     private string _postId = string.Empty;
 
@@ -41,7 +48,7 @@ internal sealed partial class ArticlePageViewModel(
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    public partial CirclePost? Post { get; set; }
+    public partial Post? Post { get; set; }
 
     [ObservableProperty]
     public partial ObservableCollection<CircleImage> Images { get; set; } = [];
@@ -100,60 +107,35 @@ internal sealed partial class ArticlePageViewModel(
     public partial long LikeCount { get; set; }
 
     [ObservableProperty]
+    public partial bool IsFavorited { get; set; }
+
+    [ObservableProperty]
+    public partial long FavoriteCount { get; set; }
+
+    [ObservableProperty]
     public partial long CommentCount { get; set; }
 
     [ObservableProperty]
     public partial string PublishTime { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial ObservableCollection<Comment> Comments { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string CommentInputText { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool IsEmptyComments { get; set; }
-
-    [ObservableProperty]
     public partial ObservableCollection<Drama> RelatedDramas { get; set; } = [];
 
     public async Task InitializeAsync(object parameter)
     {
-        string postId = string.Empty;
-        if (parameter is CircleItem circleItem)
+        Post? initialPost = parameter switch
         {
-            postId = circleItem.Id;
-            Title = circleItem.Title;
-            Content = circleItem.Text;
-            AuthorName = circleItem.Author.Name;
-            AuthorAvatarUrl = circleItem.Author.AvatarUrl;
-            AuthorId = circleItem.Author.Id;
-            LikeCount = circleItem.LikeCount;
-            CommentCount = circleItem.CommentCount;
-            if (!string.IsNullOrEmpty(circleItem.CoverUrl))
-            {
-                Images.Clear();
-                Images.Add(
-                    new CircleImage
-                    {
-                        Url = circleItem.CoverUrl,
-                        Width = circleItem.CoverWidth,
-                        Height = circleItem.CoverHeight,
-                    }
-                );
-                SelectedImageIndex = 0;
-                OnPropertyChanged(nameof(PipsPageCount));
-                OnPropertyChanged(nameof(ShowPipsPager));
-            }
-        }
-        else if (parameter is CirclePost post)
+            Post p => p,
+            CircleItem { Value: Post cp } => cp,
+            UserWork { Value: Post up } => up,
+            HistoryItem<Post> hp => hp.Target,
+            _ => null,
+        };
+
+        string postId = initialPost?.Id ?? (parameter as string ?? string.Empty);
+        if (initialPost is not null)
         {
-            postId = post.Id;
-            ApplyPost(post);
-        }
-        else if (parameter is string id)
-        {
-            postId = id;
+            ApplyPost(initialPost);
         }
 
         if (string.IsNullOrEmpty(postId))
@@ -162,18 +144,30 @@ internal sealed partial class ArticlePageViewModel(
         }
 
         _postId = postId;
-        CommentMainViewModel.InitializeForCirclePost(postId);
+        CommentMainViewModel.Initialize(CommentTarget.FromPost(postId));
         _ = CommentMainViewModel.TryFirstLoadAsync();
 
         IsLoading = true;
         try
         {
-            CirclePost detailedPost = await _apiClient.GetCirclePostAsync(postId);
+            Post detailedPost = await _dramaService.GetPostDetailsAsync(postId);
             ApplyPost(detailedPost);
+            _likeService.SyncLikedState(postId, LikeType.Post, detailedPost.IsLiked);
+            _favoriteService.SyncFavoritedState(
+                postId,
+                HistoryContentType.Post,
+                detailedPost.IsCollected,
+                detailedPost
+            );
+            _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "获取图文详情失败: {PostId}", postId);
+            if (initialPost is not null)
+            {
+                _ = _historyService.ReportPostHistoryAsync(postId, initialPost);
+            }
         }
         finally
         {
@@ -181,7 +175,7 @@ internal sealed partial class ArticlePageViewModel(
         }
     }
 
-    private void ApplyPost(CirclePost post)
+    private void ApplyPost(Post post)
     {
         Post = post;
         Title = post.Title;
@@ -190,9 +184,12 @@ internal sealed partial class ArticlePageViewModel(
         AuthorAvatarUrl = post.Author.AvatarUrl;
         AuthorId = post.Author.Id;
         LikeCount = post.LikeCount;
+        FavoriteCount = post.CollectCount;
         CommentCount = post.CommentCount;
-        IsLiked = post.IsLiked;
-        IsFollowed = _followService.IsFollowing(post.Author.Id);
+        IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
+        IsFavorited =
+            post.IsCollected || _favoriteService.IsFavorited(post.Id, HistoryContentType.Post);
+        IsFollowed = !string.IsNullOrEmpty(post.Author.Id) && _followService.IsFollowing(post.Author.Id);
 
         if (post.CreatedAtUnixSeconds > 0)
         {
@@ -200,6 +197,10 @@ internal sealed partial class ArticlePageViewModel(
                 .FromUnixTimeSeconds(post.CreatedAtUnixSeconds)
                 .ToLocalTime();
             PublishTime = time.ToString("yyyy-MM-dd HH:mm");
+        }
+        else
+        {
+            PublishTime = string.Empty;
         }
 
         Images.Clear();
@@ -219,9 +220,99 @@ internal sealed partial class ArticlePageViewModel(
         }
     }
 
-    public Task LoadCommentsAsync(bool reset = false)
+    [RelayCommand]
+    private async Task ToggleLikeAsync()
     {
-        return reset ? CommentMainViewModel.RefreshAsync() : CommentMainViewModel.LoadItemsAsync();
+        if (string.IsNullOrEmpty(_postId))
+        {
+            return;
+        }
+
+        if (!_authService.IsAuthenticated)
+        {
+            _notificationService.ShowInAppNotification("请先登录后再点赞", NotificationType.Warning);
+            return;
+        }
+
+        bool next = !IsLiked;
+        try
+        {
+            PhoenixOperationResult res = await _likeService.SetLikeAsync(_postId, next, LikeType.Post);
+            if (res.Succeeded)
+            {
+                IsLiked = next;
+                LikeCount = Math.Max(0, LikeCount + (next ? 1 : -1));
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    res.Message ?? "点赞失败",
+                    NotificationType.Warning
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "点赞图文帖子失败: {PostId}", _postId);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleFavoriteAsync()
+    {
+        if (string.IsNullOrEmpty(_postId))
+        {
+            return;
+        }
+
+        if (!_authService.IsAuthenticated)
+        {
+            _notificationService.ShowInAppNotification("请先登录后再收藏", NotificationType.Warning);
+            return;
+        }
+
+        bool next = !IsFavorited;
+        try
+        {
+            bool success = await _favoriteService.SetFavoriteAsync(
+                FavoriteTarget.FromPost(_postId),
+                next,
+                Post
+            );
+            if (success)
+            {
+                IsFavorited = next;
+                FavoriteCount = Math.Max(0, FavoriteCount + (next ? 1 : -1));
+                _notificationService.ShowInAppNotification(
+                    next ? Resources.AddFavoriteSucceed : Resources.CancelFavoriteSucceed,
+                    NotificationType.Success
+                );
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    Resources.FavoriteFailed,
+                    NotificationType.Warning
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "收藏图文帖子失败: {PostId}", _postId);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenAuthorSpace()
+    {
+        if (Post?.Author is { Id.Length: > 0 } author)
+        {
+            _navigationService.NavigateToOver(typeof(UserSpacePage), author);
+        }
+        else if (!string.IsNullOrEmpty(AuthorId))
+        {
+            _navigationService.NavigateToOver(typeof(UserSpacePage), AuthorId);
+        }
     }
 
     [RelayCommand]

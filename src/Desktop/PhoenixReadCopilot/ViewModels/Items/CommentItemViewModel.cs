@@ -11,7 +11,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
-/// 评论项视图模型.
+/// 评论项视图模型（统一支持剧评、分集评论、短视频评论与图文评论）.
 /// </summary>
 internal sealed partial class CommentItemViewModel : ViewModelBase
 {
@@ -71,24 +71,9 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public string UserId { get; init; } = string.Empty;
 
     /// <summary>
-    /// 所属剧集 ID.
+    /// 所属评论目标描述符.
     /// </summary>
-    public string? DramaId { get; init; }
-
-    /// <summary>
-    /// 所属分集视频 ID.
-    /// </summary>
-    public string? VideoId { get; init; }
-
-    /// <summary>
-    /// 是否为整剧剧评（false 则为分集评论）.
-    /// </summary>
-    public bool IsDramaReview { get; init; }
-
-    /// <summary>
-    /// 是否为红果圈图文帖子评论.
-    /// </summary>
-    public bool IsCirclePost { get; init; }
+    public CommentTarget Target { get; init; }
 
     /// <summary>
     /// 是否为二级回复.
@@ -101,7 +86,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public bool IsTop { get; init; }
 
     /// <summary>
-    /// 数据本身引用（保留向后兼容）.
+    /// 数据本身引用.
     /// </summary>
     public CommentItemViewModel Data => this;
 
@@ -111,25 +96,19 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public EmoteText Content { get; init; }
 
     /// <summary>
-    /// 红果评论构造函数（分集评论或整剧剧评）.
+    /// 一级评论或剧评构造函数.
     /// </summary>
     public CommentItemViewModel(
         Comment comment,
-        string dramaId,
-        string? videoId,
+        CommentTarget target,
         ICommentService? commentService = null,
         IAuthenticationService? authService = null,
-        bool isDramaReview = false,
-        Action<CommentItemViewModel>? markReplyTargetAction = null,
-        bool isCirclePost = false
+        Action<CommentItemViewModel>? markReplyTargetAction = null
     )
     {
         Id = comment.Id;
         Text = comment.Text;
-        DramaId = dramaId;
-        VideoId = videoId;
-        IsDramaReview = isDramaReview;
-        IsCirclePost = isCirclePost;
+        Target = target;
         IsReply = false;
         _commentService = commentService ?? ItemServices.Comment;
         _authService = authService ?? Ioc.Default.GetRequiredService<IAuthenticationService>();
@@ -143,63 +122,25 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         UserName = comment.Author?.Name ?? "匿名观众";
         UserId = comment.Author?.Id ?? string.Empty;
 
-        if (comment.CreatedAtUnixSeconds > 0)
-        {
-            DateTimeOffset time = DateTimeOffset
-                .FromUnixTimeSeconds(comment.CreatedAtUnixSeconds)
-                .ToLocalTime();
-            RelativeTime = time.Humanize();
-            ActualTime = time.ToString("yyyy-MM-dd HH:mm:ss");
-        }
-        else
-        {
-            RelativeTime = "刚刚";
-            ActualTime = string.Empty;
-        }
-
-        if (
-            !string.IsNullOrEmpty(comment.Author?.AvatarUrl)
-            && Uri.TryCreate(comment.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
-        )
-        {
-            Avatar = avatarUri;
-        }
-
-        List<AppImage>? pictures =
-            comment.Images?.Count > 0
-                ?
-                [
-                    .. comment
-                        .Images.Where(img =>
-                            !string.IsNullOrEmpty(img.Url)
-                            && Uri.TryCreate(img.Url, UriKind.Absolute, out _)
-                        )
-                        .Select(img => new AppImage(img)),
-                ]
-                : null;
-        Content = new EmoteText(comment.Text, pictures);
+        (RelativeTime, ActualTime) = FormatTimestamp(comment.CreatedAtUnixSeconds);
+        Avatar = TryCreateUri(comment.Author?.AvatarUrl);
+        Content = new EmoteText(comment.Text, BuildPictures(comment.Images));
     }
 
     /// <summary>
-    /// 红果二级评论回复构造函数.
+    /// 二级评论回复构造函数.
     /// </summary>
     public CommentItemViewModel(
         CommentReply reply,
-        string dramaId,
-        string? videoId,
+        CommentTarget target,
         ICommentService? commentService = null,
         IAuthenticationService? authService = null,
-        bool isDramaReview = false,
-        Action<CommentItemViewModel>? markReplyTargetAction = null,
-        bool isCirclePost = false
+        Action<CommentItemViewModel>? markReplyTargetAction = null
     )
     {
         Id = reply.Id;
         Text = reply.Text;
-        DramaId = dramaId;
-        VideoId = videoId;
-        IsDramaReview = isDramaReview;
-        IsCirclePost = isCirclePost;
+        Target = target;
         IsReply = true;
         _commentService = commentService ?? ItemServices.Comment;
         _authService = authService ?? Ioc.Default.GetRequiredService<IAuthenticationService>();
@@ -207,53 +148,51 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
 
         IsTop = false;
         IsLiked = false;
-        LikeCount = Convert.ToInt32(reply.LikeCount);
+        LikeCount = reply.LikeCount;
         ChildCount = 0;
 
         UserName = reply.Author?.Name ?? "匿名观众";
         UserId = reply.Author?.Id ?? string.Empty;
 
-        if (reply.CreatedAtUnixSeconds > 0)
-        {
-            DateTimeOffset time = DateTimeOffset
-                .FromUnixTimeSeconds(reply.CreatedAtUnixSeconds)
-                .ToLocalTime();
-            RelativeTime = time.Humanize();
-            ActualTime = time.ToString("yyyy-MM-dd HH:mm:ss");
-        }
-        else
-        {
-            RelativeTime = "刚刚";
-            ActualTime = string.Empty;
-        }
-
-        if (
-            !string.IsNullOrEmpty(reply.Author?.AvatarUrl)
-            && Uri.TryCreate(reply.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
-        )
-        {
-            Avatar = avatarUri;
-        }
-
-        List<AppImage>? pictures =
-            reply.Images?.Count > 0
-                ?
-                [
-                    .. reply
-                        .Images.Where(img =>
-                            !string.IsNullOrEmpty(img.Url)
-                            && Uri.TryCreate(img.Url, UriKind.Absolute, out _)
-                        )
-                        .Select(img => new AppImage(img)),
-                ]
-                : null;
-        Content = new EmoteText(reply.Text, pictures);
+        (RelativeTime, ActualTime) = FormatTimestamp(reply.CreatedAtUnixSeconds);
+        Avatar = TryCreateUri(reply.Author?.AvatarUrl);
+        Content = new EmoteText(reply.Text, BuildPictures(reply.Images));
     }
+
+    private static (string Relative, string Actual) FormatTimestamp(long createdAtUnixSeconds)
+    {
+        if (createdAtUnixSeconds <= 0)
+        {
+            return ("刚刚", string.Empty);
+        }
+
+        DateTimeOffset time = DateTimeOffset
+            .FromUnixTimeSeconds(createdAtUnixSeconds)
+            .ToLocalTime();
+        return (time.Humanize(), time.ToString("yyyy-MM-dd HH:mm:ss"));
+    }
+
+    private static Uri? TryCreateUri(string? url) =>
+        !string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            ? uri
+            : null;
+
+    private static List<AppImage>? BuildPictures(IReadOnlyList<CommentImage>? images) =>
+        images is { Count: > 0 }
+            ?
+            [
+                .. images
+                    .Where(img =>
+                        !string.IsNullOrEmpty(img.Url) && Uri.TryCreate(img.Url, UriKind.Absolute, out _)
+                    )
+                    .Select(img => new AppImage(img)),
+            ]
+            : null;
 
     [RelayCommand]
     private async Task ToggleLikeAsync()
     {
-        if (!_authService.IsAuthenticated)
+        if (!_authService.IsAuthenticated || Target is null)
         {
             return;
         }
@@ -261,40 +200,9 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         bool state = !IsLiked;
         try
         {
-            PhoenixOperationResult res;
-            if (IsCirclePost)
-            {
-                string? targetId = !string.IsNullOrEmpty(VideoId) ? VideoId : DramaId;
-                if (string.IsNullOrEmpty(targetId))
-                {
-                    return;
-                }
-                res = IsReply
-                    ? await _commentService.LikeCirclePostReplyAsync(Id, targetId, state)
-                    : await _commentService.LikeCirclePostCommentAsync(Id, targetId, state);
-            }
-            else if (IsReply)
-            {
-                string? targetId = !string.IsNullOrEmpty(VideoId) ? VideoId : DramaId;
-                if (string.IsNullOrEmpty(targetId))
-                {
-                    return;
-                }
-                res = await _commentService.SetReplyLikeAsync(Id, targetId, state);
-            }
-            else if (IsDramaReview && !string.IsNullOrEmpty(DramaId))
-            {
-                res = await _commentService.SetDramaReviewLikeAsync(Id, DramaId, state);
-            }
-            else
-            {
-                string? targetId = !string.IsNullOrEmpty(VideoId) ? VideoId : DramaId;
-                if (string.IsNullOrEmpty(targetId))
-                {
-                    return;
-                }
-                res = await _commentService.SetCommentLikeAsync(Id, targetId, state);
-            }
+            PhoenixOperationResult res = IsReply
+                ? await _commentService.SetReplyLikeAsync(Target, Id, state)
+                : await _commentService.SetCommentLikeAsync(Target, Id, state);
 
             if (res.Succeeded)
             {
@@ -314,6 +222,11 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     [RelayCommand]
     private void ShowUserSpace()
     {
-        // 红果短剧暂无读者空间，预留空命令以防 XAML 绑定失败
+        if (string.IsNullOrWhiteSpace(UserId))
+        {
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(Pages.UserSpacePage), UserId);
     }
 }

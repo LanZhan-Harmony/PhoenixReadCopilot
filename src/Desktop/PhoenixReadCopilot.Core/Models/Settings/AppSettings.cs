@@ -141,12 +141,6 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool DownloadWithDanmaku { get; set; } = false;
 
-    [ObservableProperty]
-    public partial bool OnlyCopyCommandWhenDownload { get; set; } = false;
-
-    [ObservableProperty]
-    public partial bool WithoutCredentialWhenGenDownloadCommand { get; set; } = false;
-
     // ================= 通知与交互 =================
     [ObservableProperty]
     public partial bool IsNotificationEnabled { get; set; } = true;
@@ -161,25 +155,13 @@ public sealed partial class AppSettings : ObservableObject
     public partial bool ShouldAskBeforeWindowClosed { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool ShouldSkipStartup { get; set; } = false;
-
-    [ObservableProperty]
     public partial string LastSelectedFeaturePage { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string BewlyExtensionVersion { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial int LastSelectedVideoQuality { get; set; } = 0;
 
     [ObservableProperty]
     public partial bool IsVideoPlayerPartsOnlyIndex { get; set; } = false;
-
-    [ObservableProperty]
-    public partial bool IsOpenGLSupport { get; set; } = false;
-
-    [ObservableProperty]
-    public partial bool IsGpuChecked { get; set; } = false;
 
     [ObservableProperty]
     public partial string AppVersion { get; set; } = string.Empty;

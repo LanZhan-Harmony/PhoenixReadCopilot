@@ -43,4 +43,14 @@ public interface IPlayableMedia
     /// 可选关联的短剧基础信息（用于在详情接口返回前 0ms 预填界面）.
     /// </summary>
     Drama? Drama => null;
+
+    /// <summary>
+    /// 可选关联的视频合集基础信息（用于在详情接口返回前 0ms 预填界面）.
+    /// </summary>
+    VideoAlbum? VideoAlbum => null;
+
+    /// <summary>
+    /// 可选关联的短视频基础信息（用于在详情接口返回前 0ms 预填界面）.
+    /// </summary>
+    ShortVideo? ShortVideo => null;
 }

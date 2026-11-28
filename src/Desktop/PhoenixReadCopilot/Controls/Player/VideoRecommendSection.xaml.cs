@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Components;
 using WinUI3Package;
@@ -8,19 +9,19 @@ using WinUI3Package;
 namespace PhoenixReadCopilot.Controls.Player;
 
 /// <summary>
-/// 视频推荐区域.
+/// 视频推荐区域（关联作品与猜你喜欢共用）.
 /// </summary>
 internal sealed partial class VideoRecommendSection : UserControl
 {
-    public VideoPlayerRecommendSectionDetailViewModel? ViewModel
+    public VideoPlayerRecommendSectionViewModelBase? ViewModel
     {
-        get => (VideoPlayerRecommendSectionDetailViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerRecommendSectionViewModelBase?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerRecommendSectionDetailViewModel),
+        typeof(VideoPlayerRecommendSectionViewModelBase),
         typeof(VideoRecommendSection),
         new PropertyMetadata(null)
     );
@@ -28,6 +29,19 @@ internal sealed partial class VideoRecommendSection : UserControl
     public VideoRecommendSection()
     {
         InitializeComponent();
+    }
+
+    private void VideoScrollView_ViewChanged(ScrollView sender, object args)
+    {
+        if (ViewModel is null || !ViewModel.HasMore || ViewModel.IsLoading)
+        {
+            return;
+        }
+
+        if (sender.ScrollableHeight - sender.VerticalOffset <= 240)
+        {
+            _ = ViewModel.LoadMoreAsync();
+        }
     }
 
     private void VideoRepeater_ElementPrepared(
@@ -55,7 +69,7 @@ internal sealed partial class VideoRecommendSection : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
-            PlayerRecommendedDramaItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 }

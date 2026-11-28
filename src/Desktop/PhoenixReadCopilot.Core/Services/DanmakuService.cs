@@ -6,7 +6,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 弹幕服务实现，负责分集弹幕在线拉取、发送与互动操作（不缓存到本地，每次均重新获取最新弹幕）.
+/// 弹幕服务实现，负责短剧分集与短视频弹幕在线拉取、发送与互动操作.
 /// </summary>
 public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<DanmakuService> logger)
     : IDanmakuService
@@ -15,12 +15,11 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
     private readonly ILogger<DanmakuService> _logger = logger;
 
     /// <inheritdoc/>
-    public async Task<DanmakuPage> GetDanmakuAsync(
+    public async Task<DanmakuPage> GetDramaEpisodeDanmakuAsync(
         string dramaId,
         string videoId,
         long startMs = 0,
         long durationMs = 3600000,
-        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     )
     {
@@ -29,7 +28,7 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
 
         try
         {
-            return await _apiClient.GetDanmakuAsync(
+            return await _apiClient.GetDramaEpisodeDanmakuAsync(
                 dramaId,
                 videoId,
                 startMs,
@@ -37,22 +36,45 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
                 cancellationToken
             );
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"拉取分集弹幕失败: dramaId={dramaId}, videoId={videoId}");
+            _logger.ZLogError(ex, $"拉取短剧分集弹幕失败: dramaId={dramaId}, videoId={videoId}");
             throw;
         }
     }
 
     /// <inheritdoc/>
-    public Task<PhoenixOperationResult> SendDanmakuAsync(
+    public async Task<DanmakuPage> GetShortVideoDanmakuAsync(
+        string videoId,
+        long startMs = 0,
+        long durationMs = 3600000,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
+
+        try
+        {
+            return await _apiClient.GetShortVideoDanmakuAsync(
+                videoId,
+                startMs,
+                durationMs,
+                cancellationToken
+            );
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogError(ex, $"拉取短视频弹幕失败: videoId={videoId}");
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<DanmakuItem> SendDramaEpisodeDanmakuAsync(
         string dramaId,
         string videoId,
         string text,
+        long offsetMs = 0,
         CancellationToken cancellationToken = default
     )
     {
@@ -60,7 +82,32 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
-        return _apiClient.SendDanmakuAsync(dramaId, videoId, text.Trim(), cancellationToken);
+        return _apiClient.SendDramaEpisodeDanmakuAsync(
+            dramaId,
+            videoId,
+            text.Trim(),
+            Math.Max(0, offsetMs),
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<DanmakuItem> SendShortVideoDanmakuAsync(
+        string videoId,
+        string text,
+        long offsetMs = 0,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+
+        return _apiClient.SendShortVideoDanmakuAsync(
+            videoId,
+            text.Trim(),
+            Math.Max(0, offsetMs),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
@@ -88,15 +135,5 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
 
         return _apiClient.DeleteDanmakuAsync(commentId, videoId, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public Task ClearDanmakuCacheAsync(
-        string dramaId,
-        string? videoId = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return Task.CompletedTask;
     }
 }

@@ -46,6 +46,46 @@
                 </StackPanel>
             </Grid>
 
+            <!--  作者栏（视频合集 / 短视频）  -->
+            <Grid Padding="8"
+                  Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                  CornerRadius="8"
+                  ColumnSpacing="12"
+                  Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}"
+                        CornerRadius="20">
+                    <PersonPicture Width="36"
+                                   Height="36"
+                                   DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar), Mode=OneWay}"/>
+                </Button>
+                <Button Grid.Column="1"
+                        Padding="4"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}">
+                    <TextBlock FontSize="14"
+                               FontWeight="SemiBold"
+                               Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                               TextTrimming="CharacterEllipsis"/>
+                </Button>
+                <Button Grid.Column="2"
+                        Padding="14,4"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.ToggleAuthorFollowCommand, Mode=OneWay}"
+                        Content="{x:Bind ViewModel.AuthorFollowText, Mode=OneWay}"/>
+            </Grid>
+
             <!--  Tag  -->
             <ItemsRepeater x:Name="TagRepeater" ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}">
                 <ItemsRepeater.ItemTemplate>

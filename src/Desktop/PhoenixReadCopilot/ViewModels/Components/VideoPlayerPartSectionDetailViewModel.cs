@@ -1,35 +1,35 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.Components;
 
 /// <summary>
-/// 短剧分集详情视图模型.
+/// 播放器选集区域详情视图模型（统一支持短剧与视频合集）.
 /// </summary>
 internal sealed partial class VideoPlayerPartSectionDetailViewModel
     : ViewModelBase,
         IPlayerSectionDetailViewModel
 {
-    private readonly Action<Episode> _partSelectedAction;
+    private readonly Action<PlayerPartItem> _partSelectedAction;
     private readonly AppSettings _settings;
 
     [ObservableProperty]
-    public partial List<Episode> Parts { get; set; }
+    public partial List<PlayerPartItem> Parts { get; set; }
 
     [ObservableProperty]
-    public partial Episode? SelectedPart { get; set; }
+    public partial PlayerPartItem? SelectedPart { get; set; }
 
     [ObservableProperty]
     public partial bool OnlyIndex { get; set; }
 
     public VideoPlayerPartSectionDetailViewModel(
-        IReadOnlyList<Episode> parts,
+        IReadOnlyList<PlayerPartItem> parts,
         string currentVideoId,
-        Action<Episode> action,
+        Action<PlayerPartItem> action,
         ISettingsService settingsService
     )
     {
@@ -41,7 +41,7 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
     }
 
     /// <summary>
-    /// 分集变更.
+    /// 分集变更事件.
     /// </summary>
     public event EventHandler? PartChanged;
 
@@ -50,7 +50,7 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
 
     public Task TryFirstLoadAsync() => Task.CompletedTask;
 
-    public void SelectPart(Episode part)
+    public void SelectPart(PlayerPartItem part)
     {
         SelectedPart = part;
         _partSelectedAction?.Invoke(part);
@@ -60,18 +60,15 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
     /// <summary>
     /// 更新当前选中的分集.
     /// </summary>
-    public void UpdateSelectedPart(Episode part)
+    public void UpdateSelectedPart(PlayerPartItem part)
     {
-        if (SelectedPart != part)
+        if (SelectedPart?.VideoId != part.VideoId)
         {
             SelectedPart = Parts.FirstOrDefault(p => p.VideoId == part.VideoId);
             RaisePartChanged();
         }
     }
 
-    /// <summary>
-    /// 发送分集变更事件.
-    /// </summary>
     private void RaisePartChanged() => PartChanged?.Invoke(this, EventArgs.Empty);
 
     partial void OnOnlyIndexChanged(bool value) => _settings.IsVideoPlayerPartsOnlyIndex = value;

@@ -68,6 +68,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial string EmptyDescription { get; set; }
 
     [ObservableProperty]
+    public partial Symbol EmptySymbol { get; set; }
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanOpenFollows))]
     [NotifyPropertyChangedFor(nameof(CanOpenFans))]
     public partial bool IsMe { get; set; }
@@ -157,6 +160,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial ObservableCollection<DramaItemViewModel> Videos { get; set; }
 
     [ObservableProperty]
+    public partial ObservableCollection<UserContentCardItemViewModel> ContentCards { get; set; }
+
+    [ObservableProperty]
     public partial ObservableCollection<DailyReleaseItemViewModel> Reservations { get; set; }
 
     [ObservableProperty]
@@ -210,6 +216,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
         Sections = [];
         Videos = [];
+        ContentCards = [];
         Reservations = [];
         Reviews = [];
         CircleFeeds = [];
@@ -222,6 +229,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _likeService.LikeChanged += OnLikeServiceChanged;
 
         EmptyDescription = Resources.NoSpecificData;
+        EmptySymbol = Symbol.Warning;
         UserName = string.Empty;
         HongguoId = string.Empty;
         AvatarUrl = string.Empty;
@@ -401,6 +409,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 SelectedSection = null;
                 IsEmpty = true;
                 EmptyDescription = Resources.NoSpecificData;
+                EmptySymbol = Symbol.Warning;
                 IsLoading = false;
             }
         }
@@ -415,6 +424,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private void SetupCollectionWatchers()
     {
         Videos.CollectionChanged += (_, _) => OnAnyCollectionChanged();
+        ContentCards.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Reservations.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Reviews.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         CircleFeeds.CollectionChanged += (_, _) => OnAnyCollectionChanged();
@@ -427,8 +437,12 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         {
             bool hasContent = SelectedSection.Id switch
             {
-                "Works" => Videos.Count > 0 || Reviews.Count > 0,
-                "Reservations" => Reservations.Count > 0,
+                "History" or "Favorite" => Videos.Count > 0 || ContentCards.Count > 0,
+                "Works" => Videos.Count > 0
+                    || ContentCards.Count > 0
+                    || Reservations.Count > 0
+                    || Reviews.Count > 0,
+                "Reservation" or "Reservations" => Reservations.Count > 0,
                 "Circle" => CircleFeeds.Count > 0,
                 "Reviews" => Reviews.Count > 0,
                 "Follows" or "Fans" => Relations.Count > 0,
@@ -528,6 +542,41 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         IsAnonymous = IsMe && !_authService.IsAuthenticated;
     }
 
+    private static void AddLibraryContentSubTabs(UserSpaceSectionItemViewModel section)
+    {
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel("Drama", Resources.Drama, HistoryContentType.Drama)
+        );
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel(
+                "VideoAlbum",
+                Resources.VideoAlbum,
+                HistoryContentType.VideoAlbum
+            )
+        );
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel(
+                "ShortVideo",
+                Resources.ShortVideo,
+                HistoryContentType.ShortVideo
+            )
+        );
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel("Post", Resources.Post, HistoryContentType.Post)
+        );
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel("Novel", Resources.Novel, HistoryContentType.Novel)
+        );
+        section.SubTabs.Add(
+            new UserSpaceSubTabItemViewModel(
+                "Audiobook",
+                Resources.Audiobook,
+                HistoryContentType.Audiobook
+            )
+        );
+        section.SelectedSubTab = section.SubTabs[0];
+    }
+
     private void BuildSections(UserProfile? profile)
     {
         Sections.Clear();
@@ -535,19 +584,23 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         if (IsMe)
         {
             // 个人主页模式
-            // 1. 播放历史（未登录支持本地持久化）
-            Sections.Add(
-                new UserSpaceSectionItemViewModel("History", Resources.History, Symbol.History)
+            // 1. 播放历史（6 种内容类型，未登录支持本地持久化）
+            UserSpaceSectionItemViewModel historySection = new(
+                "History",
+                Resources.History,
+                Symbol.History
             );
+            AddLibraryContentSubTabs(historySection);
+            Sections.Add(historySection);
 
-            // 2. 我的收藏（未登录支持本地持久化）
-            Sections.Add(
-                new UserSpaceSectionItemViewModel(
-                    "Favorite",
-                    Resources.Favorite,
-                    Symbol.StarLineHorizontal3
-                )
+            // 2. 我的收藏（6 种内容类型，未登录支持本地持久化）
+            UserSpaceSectionItemViewModel favoriteSection = new(
+                "Favorite",
+                Resources.Favorite,
+                Symbol.StarLineHorizontal3
             );
+            AddLibraryContentSubTabs(favoriteSection);
+            Sections.Add(favoriteSection);
 
             // 3. 稍后再看（未登录支持本地持久化）
             Sections.Add(
@@ -558,7 +611,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 )
             );
 
-            // 4. 作品（登录后可用）
+            // 4. 作品（登录后可用，只使用 Collection/Reservation/Drama/Review 四种之一，不含 All）
             if (_authService.IsAuthenticated)
             {
                 UserSpaceSectionItemViewModel worksSection = new(
@@ -595,12 +648,12 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             reservationSection.SelectedSubTab = reservationSection.SubTabs[0];
             Sections.Add(reservationSection);
 
-            // 6. 我的点赞（未登录支持本地离线分集存储，登录支持云端同步）
+            // 6. 我的点赞
             Sections.Add(
                 new UserSpaceSectionItemViewModel("Likes", Resources.UserLikes, Symbol.Heart)
             );
 
-            // 7. 我的评论（预留接口）
+            // 7. 我的评论
             if (_authService.IsAuthenticated)
             {
                 UserSpaceSectionItemViewModel reviewsSection = new(
@@ -631,7 +684,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                     bool isFavorites = tab.Type == UserProfileTabType.Favorite;
                     bool isLikes = tab.Type == UserProfileTabType.Like;
 
-                    // 数量为 0 的 Tab 不要显示（同时若本地有内容则保留）
                     long effectiveTotal = tab.Total;
                     if (isWorks && effectiveTotal <= 0 && profile.Works.Count > 0)
                     {
@@ -680,14 +732,14 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                         worksSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
                                 "Collection",
-                                Resources.UserCollections,
+                                Resources.Collections,
                                 UserWorkSubTab.Collection
                             )
                         );
                         worksSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
                                 "Review",
-                                Resources.UserReviews,
+                                Resources.DramaReviews,
                                 UserWorkSubTab.Review
                             )
                         );
@@ -706,14 +758,14 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                             new UserSpaceSubTabItemViewModel(
                                 "Post",
                                 Resources.Article,
-                                CircleItemType.Post
+                                "CirclePost"
                             )
                         );
                         circleSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
                                 "Video",
                                 Resources.ShortVideo,
-                                CircleItemType.Video
+                                "CircleVideo"
                             )
                         );
                         circleSection.SelectedSubTab = circleSection.SubTabs[0];
@@ -905,6 +957,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             ct = _loadingCts.Token;
 
             Videos.Clear();
+            ContentCards.Clear();
             Reservations.Clear();
             Reviews.Clear();
             CircleFeeds.Clear();
@@ -928,10 +981,10 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             switch (section.Id)
             {
                 case "History":
-                    await LoadHistoryDataAsync(requestId, ct);
+                    await LoadHistoryDataAsync(subTab, requestId, ct);
                     break;
                 case "Favorite":
-                    await LoadFavoriteDataAsync(requestId, ct);
+                    await LoadFavoriteDataAsync(subTab, requestId, ct);
                     break;
                 case "ViewLater":
                     await LoadViewLaterDataAsync(requestId, ct);
@@ -979,6 +1032,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 {
                     IsEmpty = true;
                     EmptyDescription = Resources.NoSpecificData;
+                    EmptySymbol = Symbol.Warning;
                 }
             }
         }
@@ -994,67 +1048,185 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         }
     }
 
-    private async Task LoadHistoryDataAsync(long requestId, CancellationToken ct)
+    private async Task LoadHistoryDataAsync(
+        UserSpaceSubTabItemViewModel? subTab,
+        long requestId,
+        CancellationToken ct
+    )
     {
-        ReadHistoryPage historyPage = await _historyService.GetHistoryAsync(
-            count: 30,
-            offset: _offset,
-            cancellationToken: ct
-        );
-        if (requestId != _currentRequestId || ct.IsCancellationRequested)
-        {
-            return;
-        }
+        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+            ? t
+            : HistoryContentType.Drama;
 
-        if (requestId != _currentRequestId || ct.IsCancellationRequested)
+        switch (contentType)
         {
-            return;
-        }
-
-        foreach (ReadHistoryItem item in historyPage.Items)
-        {
-            Drama drama = new()
+            case HistoryContentType.Drama:
             {
-                Id = item.DramaId,
-                Title = item.Title,
-                CoverUrl = item.CoverUrl,
-                Remark = item.EpisodeNumber > 0 ? $"第 {item.EpisodeNumber} 集" : string.Empty,
-            };
-            Videos.Add(new DramaItemViewModel(drama));
-        }
+                HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
 
-        _offset = historyPage.NextOffset;
-        HasMore = historyPage.HasMore;
+                foreach (HistoryItem<Drama> item in page.Items)
+                {
+                    Drama d = new()
+                    {
+                        Id = item.Target.Id,
+                        Title = item.Target.Title,
+                        CoverUrl = item.Target.CoverUrl,
+                        Category = item.Target.Category,
+                        Views = item.Target.Views,
+                        Heat = item.Target.Heat,
+                        PlayCount = item.Target.PlayCount,
+                        Remark =
+                            item.EpisodeNumber > 0
+                                ? $"看到第 {item.EpisodeNumber} 集"
+                                : item.Target.Remark,
+                    };
+                    Videos.Add(
+                        new DramaItemViewModel(d)
+                        {
+                            InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                ? null
+                                : item.VideoId,
+                            InitialPositionMs =
+                                item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
+                        }
+                    );
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.VideoAlbum:
+            {
+                HistoryPage<VideoAlbum> page = await _historyService.GetVideoAlbumHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (HistoryItem<VideoAlbum> item in page.Items)
+                {
+                    ContentCards.Add(
+                        new UserContentCardItemViewModel(
+                            item.Target,
+                            item.VideoId,
+                            item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
+                            item.EpisodeNumber
+                        )
+                    );
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.ShortVideo:
+            {
+                HistoryPage<ShortVideo> page = await _historyService.GetShortVideoHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (HistoryItem<ShortVideo> item in page.Items)
+                {
+                    ContentCards.Add(
+                        new UserContentCardItemViewModel(
+                            item.Target,
+                            item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null
+                        )
+                    );
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.Post:
+            {
+                HistoryPage<Post> page = await _historyService.GetPostHistoryAsync(30, _offset, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (HistoryItem<Post> item in page.Items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item.Target));
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.Novel:
+            {
+                HistoryPage<Novel> page = await _historyService.GetNovelHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (HistoryItem<Novel> item in page.Items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item.Target));
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.Audiobook:
+            {
+                HistoryPage<Audiobook> page = await _historyService.GetAudiobookHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (HistoryItem<Audiobook> item in page.Items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item.Target));
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+        }
     }
 
-    private async Task LoadFavoriteDataAsync(long requestId, CancellationToken ct)
+    private async Task LoadFavoriteDataAsync(
+        UserSpaceSubTabItemViewModel? subTab,
+        long requestId,
+        CancellationToken ct
+    )
     {
-        if (IsMe)
-        {
-            DramaPage page = await _favoriteService.GetFavoritesAsync(
-                count: 30,
-                offset: _offset,
-                cancellationToken: ct
-            );
-            if (requestId != _currentRequestId || ct.IsCancellationRequested)
-            {
-                return;
-            }
-
-            if (requestId != _currentRequestId || ct.IsCancellationRequested)
-            {
-                return;
-            }
-
-            foreach (Drama item in page.Items)
-            {
-                Videos.Add(new DramaItemViewModel(item));
-            }
-
-            _offset = page.NextOffset;
-            HasMore = page.HasMore;
-        }
-        else
+        if (!IsMe)
         {
             DramaPage page = await _userService.GetUserFavoritesAsync(
                 _userId,
@@ -1067,11 +1239,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 return;
             }
 
-            if (requestId != _currentRequestId || ct.IsCancellationRequested)
-            {
-                return;
-            }
-
             foreach (Drama item in page.Items)
             {
                 Videos.Add(new DramaItemViewModel(item));
@@ -1079,6 +1246,120 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
             _offset = page.NextOffset;
             HasMore = page.HasMore;
+            return;
+        }
+
+        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+            ? t
+            : HistoryContentType.Drama;
+
+        switch (contentType)
+        {
+            case HistoryContentType.Drama:
+            {
+                IReadOnlyList<Drama> items = await _favoriteService.GetDramaFavoritesAsync(ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (Drama item in items)
+                {
+                    Videos.Add(new DramaItemViewModel(item));
+                }
+
+                HasMore = false;
+                break;
+            }
+            case HistoryContentType.VideoAlbum:
+            {
+                IReadOnlyList<VideoAlbum> items =
+                    await _favoriteService.GetVideoAlbumFavoritesAsync(ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (VideoAlbum item in items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item));
+                }
+
+                HasMore = false;
+                break;
+            }
+            case HistoryContentType.ShortVideo:
+            {
+                IReadOnlyList<ShortVideo> items =
+                    await _favoriteService.GetShortVideoFavoritesAsync(ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (ShortVideo item in items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item));
+                }
+
+                HasMore = false;
+                break;
+            }
+            case HistoryContentType.Post:
+            {
+                PostFavoritePage page = await _favoriteService.GetPostFavoritesAsync(
+                    _offset,
+                    30,
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (Post item in page.Items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item));
+                }
+
+                _offset = page.NextOffset;
+                HasMore = page.HasMore;
+                break;
+            }
+            case HistoryContentType.Novel:
+            {
+                IReadOnlyList<Novel> items = await _favoriteService.GetNovelFavoritesAsync(ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (Novel item in items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item));
+                }
+
+                HasMore = false;
+                break;
+            }
+            case HistoryContentType.Audiobook:
+            {
+                IReadOnlyList<Audiobook> items = await _favoriteService.GetAudiobookFavoritesAsync(
+                    ct
+                );
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (Audiobook item in items)
+                {
+                    ContentCards.Add(new UserContentCardItemViewModel(item));
+                }
+
+                HasMore = false;
+                break;
+            }
         }
     }
 
@@ -1143,9 +1424,10 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                         CoverUrl = item.CoverUrl,
                     },
                     IsOnline = item.IsAvailable,
-                    PublishTime = item.ReleaseAtUnixSeconds > 0
-                        ? DateTimeOffset.FromUnixTimeSeconds(item.ReleaseAtUnixSeconds)
-                        : null,
+                    PublishTime =
+                        item.ReleaseAtUnixSeconds > 0
+                            ? DateTimeOffset.FromUnixTimeSeconds(item.ReleaseAtUnixSeconds)
+                            : null,
                 };
                 Reservations.Add(new DailyReleaseItemViewModel(releaseItem));
             }
@@ -1165,7 +1447,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         CancellationToken ct
     )
     {
-        UserWorkSubTab workSubTab = subTab?.Value is UserWorkSubTab st ? st : UserWorkSubTab.All;
+        UserWorkSubTab workSubTab = subTab?.Value is UserWorkSubTab st ? st : UserWorkSubTab.Drama;
         UserWorksQuery query = new()
         {
             SubTab = workSubTab,
@@ -1179,20 +1461,36 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        if (requestId != _currentRequestId || ct.IsCancellationRequested)
-        {
-            return;
-        }
-
         foreach (UserWork item in page.Items)
         {
-            if (item is Drama drama)
+            switch (item.Value)
             {
-                Videos.Add(new DramaItemViewModel(drama));
-            }
-            else if (item is UserReview review)
-            {
-                Reviews.Add(new UserReviewItemViewModel(review));
+                case Drama drama:
+                    if (workSubTab == UserWorkSubTab.Reservation)
+                    {
+                        Reservations.Add(
+                            new DailyReleaseItemViewModel(
+                                new DailyReleaseItem { Drama = drama, IsOnline = false }
+                            )
+                        );
+                    }
+                    else
+                    {
+                        Videos.Add(new DramaItemViewModel(drama));
+                    }
+                    break;
+                case VideoAlbum album:
+                    ContentCards.Add(new UserContentCardItemViewModel(album));
+                    break;
+                case ShortVideo sv:
+                    ContentCards.Add(new UserContentCardItemViewModel(sv));
+                    break;
+                case Post post:
+                    ContentCards.Add(new UserContentCardItemViewModel(post));
+                    break;
+                case UserReview review:
+                    Reviews.Add(new UserReviewItemViewModel(review));
+                    break;
             }
         }
 
@@ -1206,7 +1504,11 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         CancellationToken ct
     )
     {
-        CircleItemType targetType = subTab?.Value is CircleItemType t ? t : CircleItemType.Post;
+        bool wantVideo = string.Equals(
+            subTab?.Value as string,
+            "CircleVideo",
+            StringComparison.Ordinal
+        );
         CirclePage page = await _userService.GetUserCircleAsync(
             _userId,
             count: 30,
@@ -1218,14 +1520,10 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        if (requestId != _currentRequestId || ct.IsCancellationRequested)
-        {
-            return;
-        }
-
         foreach (CircleItem item in page.Items)
         {
-            if (item.Type == targetType)
+            bool isVideo = item.Value is ShortVideo;
+            if (isVideo == wantVideo)
             {
                 CircleFeeds.Add(new CircleFeedItemViewModel(item));
             }
@@ -1306,7 +1604,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
         foreach (UserWork item in page.Items)
         {
-            if (item is UserReview review)
+            if (item.Value is UserReview review)
             {
                 Reviews.Add(new UserReviewItemViewModel(review));
             }
@@ -1408,7 +1706,12 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     {
         bool hasContent = section.Id switch
         {
-            "Works" => Videos.Count > 0 || Reviews.Count > 0,
+            "History" or "Favorite" => Videos.Count > 0 || ContentCards.Count > 0,
+            "Works" => Videos.Count > 0
+                || ContentCards.Count > 0
+                || Reservations.Count > 0
+                || Reviews.Count > 0,
+            "Reservation" => Reservations.Count > 0,
             "Circle" => CircleFeeds.Count > 0,
             "Reviews" => Reviews.Count > 0,
             "Follows" or "Fans" => Relations.Count > 0,
@@ -1420,12 +1723,23 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         {
             EmptyDescription = section.Id switch
             {
-                "History" => Resources.NoHistoryVideos,
-                "Favorite" => Resources.NoFavoriteVideos,
-                "ViewLater" => Resources.NoViewLaterVideos,
+                "History" => Resources.NoHistory,
+                "Favorite" => Resources.NoFavorite,
+                "ViewLater" => Resources.NoViewLater,
+                "Reservation" => Resources.NoReservation,
                 "Follows" => Resources.NoFollows,
                 "Fans" => Resources.NoFans,
                 _ => Resources.NoSpecificData,
+            };
+            EmptySymbol = section.Id switch
+            {
+                "History" => Symbol.History,
+                "Favorite" => Symbol.StarLineHorizontal3,
+                "ViewLater" => Symbol.CalendarClock,
+                "Reservation" => Symbol.Calendar,
+                "Follows" => Symbol.PeopleEye,
+                "Fans" => Symbol.People,
+                _ => Symbol.Warning,
             };
         }
     }
@@ -1520,8 +1834,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     [RelayCommand]
     private void Login()
     {
-        StartupWindow startupWindow = new();
-        startupWindow.Activate();
+        LoginWindow LoginWindow = new();
+        LoginWindow.Activate();
     }
 
     private static UserCard CreateUserCard(UserProfile profile, string name, string avatarUrl)

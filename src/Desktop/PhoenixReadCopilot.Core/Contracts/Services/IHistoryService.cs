@@ -1,10 +1,9 @@
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Enums;
 
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 播放/阅读历史记录服务接口（支持短剧，并预留视频、图文、书籍等扩展，支持登录与未登录隔离分文件存储）.
+/// 播放/阅读历史记录服务契约（支持 6 种内容类型，上报同时维护历史记录与播放进度）.
 /// </summary>
 public interface IHistoryService
 {
@@ -14,56 +13,118 @@ public interface IHistoryService
     event EventHandler? HistoryChanged;
 
     /// <summary>
-    /// 上报播放进度（同时发送到服务端并在本地持久化保存）.
+    /// 上报短剧观看历史与精细播放进度.
     /// </summary>
-    Task ReportProgressAsync(
-        ProgressUpdate update,
-        string? title = null,
-        string? coverUrl = null,
-        HistoryType type = HistoryType.Drama,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 上报播放进度重载方法.
-    /// </summary>
-    Task ReportProgressAsync(
+    Task ReportDramaHistoryAsync(
         string dramaId,
         string videoId,
         int episodeNumber,
         long currentPositionMs,
         long durationMs,
-        string? title = null,
-        string? coverUrl = null,
-        HistoryType type = HistoryType.Drama,
+        Drama? drama = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 分页获取播放/阅读历史.
+    /// 上报视频合集观看历史与精细播放进度.
     /// </summary>
-    Task<ReadHistoryPage> GetHistoryAsync(
+    Task ReportVideoAlbumHistoryAsync(
+        string albumId,
+        string videoId,
+        int videoIndex,
+        long currentPositionMs,
+        long durationMs,
+        VideoAlbum? album = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 上报独立短视频观看历史与精细播放进度.
+    /// </summary>
+    Task ReportShortVideoHistoryAsync(
+        string videoId,
+        long currentPositionMs,
+        long durationMs,
+        ShortVideo? video = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 上报图文帖子浏览历史（图文类型不上报播放进度）.
+    /// </summary>
+    Task ReportPostHistoryAsync(
+        string postId,
+        Post? post = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取短剧观看历史.
+    /// </summary>
+    Task<HistoryPage<Drama>> GetDramaHistoryAsync(
         int count = 20,
         int offset = 0,
-        HistoryType type = HistoryType.Drama,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 删除指定历史记录.
+    /// 分页获取视频合集观看历史.
+    /// </summary>
+    Task<HistoryPage<VideoAlbum>> GetVideoAlbumHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取短视频观看历史.
+    /// </summary>
+    Task<HistoryPage<ShortVideo>> GetShortVideoHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取图文帖子浏览历史.
+    /// </summary>
+    Task<HistoryPage<Post>> GetPostHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取小说阅读历史.
+    /// </summary>
+    Task<HistoryPage<Novel>> GetNovelHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 分页获取有声书收听历史.
+    /// </summary>
+    Task<HistoryPage<Audiobook>> GetAudiobookHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 删除单条指定历史记录.
     /// </summary>
     Task DeleteHistoryAsync(
-        string dramaId,
-        string videoId,
-        HistoryType type = HistoryType.Drama,
+        HistoryDeleteEntry entry,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 清空播放历史.
+    /// 清空指定内容类型的历史记录.
     /// </summary>
     Task ClearHistoryAsync(
-        HistoryType type = HistoryType.Drama,
+        HistoryContentType contentType = HistoryContentType.Drama,
         CancellationToken cancellationToken = default
     );
 }

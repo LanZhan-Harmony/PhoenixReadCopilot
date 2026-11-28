@@ -6,7 +6,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 推荐服务实现，提供首页推荐流、新剧推荐与短剧关联推荐.
+/// 推荐服务实现，提供首页推荐流与新剧推荐.
 /// </summary>
 public sealed class RecommendService(
     PhoenixReadApiClient apiClient,
@@ -31,11 +31,7 @@ public sealed class RecommendService(
                 cancellationToken: cancellationToken
             );
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取发现页推荐失败: channel={channel}, cursor={cursor}");
             throw;
@@ -61,11 +57,7 @@ public sealed class RecommendService(
                 cancellationToken: cancellationToken
             );
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取短剧推荐流失败: genre={genre}, offset={offset}");
             throw;
@@ -87,36 +79,9 @@ public sealed class RecommendService(
                 cancellationToken: cancellationToken
             );
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取新剧推荐失败: offset={offset}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<DramaRecommendations> GetDramaRecommendationsAsync(
-        string dramaId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        try
-        {
-            return await _apiClient.GetDramaRecommendationsAsync(dramaId, cancellationToken);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"获取短剧关联推荐失败: dramaId={dramaId}");
             throw;
         }
     }

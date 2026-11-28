@@ -193,8 +193,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <components:EmptyHolder Description="暂无剧评，快来发表第一条评价吧！"
-                                    Emoji="&#x1FAE2;"
+            <components:EmptyHolder Description="{x:Bind strings:Resources.NoDramaReview}"
+                                    Symbol="CommentNote"
                                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
                 <components:EmptyHolder.ActionElement>
                     <HyperlinkButton Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Refresh}"/>
@@ -203,8 +203,8 @@
             <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
         </Grid>
 
-        <!--  剧评二级回复面板（复用 CommentDetailPanel）  -->
-        <local:CommentDetailPanel Grid.Row="1"
+        <!--  剧评二级回复面板（复用 CommentReplyPanel）  -->
+        <local:CommentReplyPanel Grid.Row="1"
                                   Grid.RowSpan="2"
                                   ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
                                   Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}"/>

@@ -66,7 +66,7 @@
                                               Visibility="{x:Bind ViewModel.HasTopItem, Mode=OneWay}"/>
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Comments, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="components1:CommentDetailViewModel">
+                            <DataTemplate x:DataType="components1:CommentReplyViewModel">
                                 <local:CommentItemControl Margin="0,2"
                                                           ShowMoreCommand="{x:Bind ShowMoreCommand}"
                                                           ViewModel="{x:Bind Data}"/>
@@ -75,8 +75,8 @@
                     </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
-            <components:EmptyHolder Description="{x:Bind strings:Resources.NoReply}"
-                                    Emoji="&#x1FAE2;"
+            <components:EmptyHolder Description="{x:Bind strings:Resources.NoComment}"
+                                    Symbol="Comment"
                                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
                 <components:EmptyHolder.ActionElement>
                     <HyperlinkButton Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Refresh}"/>
@@ -84,7 +84,7 @@
             </components:EmptyHolder>
             <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
         </Grid>
-        <local:CommentDetailPanel Grid.Row="1"
+        <local:CommentReplyPanel Grid.Row="1"
                                   Grid.RowSpan="2"
                                   ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.HasSelectedItem, Mode=OneWay}"/>

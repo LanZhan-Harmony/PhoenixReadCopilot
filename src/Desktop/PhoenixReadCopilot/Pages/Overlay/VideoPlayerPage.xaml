@@ -33,77 +33,77 @@
         </VisualStateManager.VisualStateGroups>
         <Grid Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsPageLoadFailed), Mode=OneWay}">
             <Grid.RowDefinitions>
-                    <RowDefinition x:Name="HeaderRow" Height="56"/>
-                    <RowDefinition Height="Auto"/>
+                <RowDefinition x:Name="HeaderRow" Height="56"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="{x:Bind cvt:Converter.DoubleToGridLength(ViewModel.NavColumnWidth), Mode=OneWay}"/>
+            </Grid.ColumnDefinitions>
+            <Grid.ChildrenTransitions>
+                <RepositionThemeTransition IsStaggeringEnabled="False"/>
+            </Grid.ChildrenTransitions>
+
+            <Border x:Name="HeaderDivider"
+                    Grid.Row="1"
+                    Grid.ColumnSpan="3"
+                    Height="1"
+                    HorizontalAlignment="Stretch"
+                    Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+            <player:VideoPlayerMainHeader x:Name="MainHeader" ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+
+            <Grid x:Name="VerticalHolderContainer"
+                  Grid.Row="2"
+                  Grid.Column="1"/>
+
+            <Grid x:Name="VideoContainer"
+                  Grid.Row="2"
+                  Margin="0,0,-6,0"
+                  Background="Black">
+                <Grid.RowDefinitions>
                     <RowDefinition/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="{x:Bind cvt:Converter.DoubleToGridLength(ViewModel.NavColumnWidth), Mode=OneWay}"/>
-                </Grid.ColumnDefinitions>
-                <Grid.ChildrenTransitions>
-                    <RepositionThemeTransition IsStaggeringEnabled="False"/>
-                </Grid.ChildrenTransitions>
-
-                <Border x:Name="HeaderDivider"
-                        Grid.Row="1"
-                        Grid.ColumnSpan="3"
-                        Height="1"
-                        HorizontalAlignment="Stretch"
-                        Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
-
-                <player:VideoPlayerMainHeader x:Name="MainHeader" ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
-
-                <Grid x:Name="VerticalHolderContainer"
-                      Grid.Row="2"
-                      Grid.Column="1"/>
-
-                <Grid x:Name="VideoContainer"
-                      Grid.Row="2"
-                      Margin="0,0,-6,0"
+                <Grid x:Name="PlayerContainer"
+                      MinHeight="200"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
                       Background="Black">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid x:Name="PlayerContainer"
-                          MinHeight="200"
-                          HorizontalAlignment="Stretch"
-                          VerticalAlignment="Stretch"
-                          Background="Black">
-                        <core:PhoenixReadPlayer x:Name="PhoenixReadPlayer" ViewModel="{x:Bind ViewModel.Player, Mode=OneWay}"/>
-                    </Grid>
+                    <core:PhoenixReadPlayer x:Name="PhoenixReadPlayer" ViewModel="{x:Bind ViewModel.Player, Mode=OneWay}"/>
                 </Grid>
-
-                <Grid x:Name="SideHeader"
-                      Grid.Column="2"
-                      Margin="-6,0,0,0">
-                    <player:VideoPlayerSideHeader ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
-                </Grid>
-
-                <Grid x:Name="SideBody"
-                      Grid.Row="2"
-                      Grid.Column="2"
-                      Margin="-6,0,0,0">
-                    <player:VideoPlayerSideBody ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
-                </Grid>
-
-                <!--  右侧分栏大小控制器  -->
-                <components:ColumnSplitter x:Name="SideSplitter"
-                                           Grid.RowSpan="3"
-                                           Grid.Column="1"
-                                           ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
-                                           HideTip="{x:Bind strings:Resources.Show}"
-                                           IsHide="{x:Bind ViewModel.IsNavColumnManualHide, Mode=OneWay}"
-                                           IsHideButtonEnabled="False"
-                                           IsInvertDirection="True"
-                                           MaxColumnWidth="500"
-                                           MinColumnWidth="300"
-                                           ShowTip="{x:Bind strings:Resources.Hide}"/>
             </Grid>
+
+            <Grid x:Name="SideHeader"
+                  Grid.Column="2"
+                  Margin="-6,0,0,0">
+                <player:VideoPlayerSideHeader ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
+            </Grid>
+
+            <Grid x:Name="SideBody"
+                  Grid.Row="2"
+                  Grid.Column="2"
+                  Margin="-6,0,0,0">
+                <player:VideoPlayerSideBody ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
+            </Grid>
+
+            <!--  右侧分栏大小控制器  -->
+            <components:ColumnSplitter x:Name="SideSplitter"
+                                       Grid.RowSpan="3"
+                                       Grid.Column="1"
+                                       ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
+                                       HideTip="{x:Bind strings:Resources.Show}"
+                                       IsHide="{x:Bind ViewModel.IsNavColumnManualHide, Mode=OneWay}"
+                                       IsHideButtonEnabled="False"
+                                       IsInvertDirection="True"
+                                       MaxColumnWidth="500"
+                                       MinColumnWidth="300"
+                                       ShowTip="{x:Bind strings:Resources.Hide}"/>
+        </Grid>
         <components:EmptyHolder Description="{x:Bind strings:Resources.RequestVideoFailed}"
-                                Emoji="&#x1F635;"
+                                Symbol="VideoClip"
                                 Visibility="{x:Bind ViewModel.IsPageLoadFailed, Mode=OneWay}"/>
     </Grid>
 

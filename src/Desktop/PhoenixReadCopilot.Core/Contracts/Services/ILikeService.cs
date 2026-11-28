@@ -4,7 +4,7 @@ using PhoenixReadCopilot.Core.Enums;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 点赞服务契约，负责短剧分集点赞、预留内容类型点赞状态维护与本地/云端持久化存储.
+/// 点赞服务契约，支持短剧分集、独立短视频/合集子视频及图文帖子的在线与本地同步点赞.
 /// </summary>
 public interface ILikeService
 {
@@ -14,28 +14,18 @@ public interface ILikeService
     event EventHandler? LikeChanged;
 
     /// <summary>
-    /// 同步检查指定短剧的特定单集是否已点赞（基于内存秒级响应）.
+    /// 同步检查指定短剧的特定单集是否已点赞.
     /// </summary>
-    /// <param name="dramaId">短剧 ID.</param>
-    /// <param name="videoId">单集视频 ID.</param>
-    /// <returns>是否已点赞.</returns>
     bool IsLiked(string dramaId, string videoId);
 
     /// <summary>
-    /// 同步检查指定内容是否已点赞（预留类型：单个视频、图文、小说）.
+    /// 同步检查指定内容是否已点赞（短视频或图文帖子）.
     /// </summary>
-    /// <param name="id">内容 ID.</param>
-    /// <param name="type">点赞内容类型.</param>
-    /// <returns>是否已点赞.</returns>
     bool IsLiked(string id, LikeType type);
 
     /// <summary>
-    /// 异步检查指定短剧的特定单集是否已点赞（确保本地/云端数据加载完毕）.
+    /// 异步检查指定短剧的特定单集是否已点赞.
     /// </summary>
-    /// <param name="dramaId">短剧 ID.</param>
-    /// <param name="videoId">单集视频 ID.</param>
-    /// <param name="cancellationToken">取消令牌.</param>
-    /// <returns>是否已点赞.</returns>
     Task<bool> IsLikedAsync(
         string dramaId,
         string videoId,
@@ -43,12 +33,8 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 异步检查指定内容是否已点赞（预留类型）.
+    /// 异步检查指定内容是否已点赞.
     /// </summary>
-    /// <param name="id">内容 ID.</param>
-    /// <param name="type">点赞内容类型.</param>
-    /// <param name="cancellationToken">取消令牌.</param>
-    /// <returns>是否已点赞.</returns>
     Task<bool> IsLikedAsync(
         string id,
         LikeType type,
@@ -58,19 +44,11 @@ public interface ILikeService
     /// <summary>
     /// 获取指定短剧中所有已点赞的分集视频 ID 集合.
     /// </summary>
-    /// <param name="dramaId">短剧 ID.</param>
-    /// <returns>已点赞的分集视频 ID 集合.</returns>
     IReadOnlySet<string> GetLikedVideoIds(string dramaId);
 
     /// <summary>
-    /// 点赞或取消点赞短剧中的指定单集（已登录双写云端与本地缓存，未登录离线持久化）.
+    /// 点赞或取消点赞短剧中的指定单集.
     /// </summary>
-    /// <param name="dramaId">短剧 ID.</param>
-    /// <param name="videoId">分集视频 ID.</param>
-    /// <param name="active">true 为点赞，false 为取消点赞.</param>
-    /// <param name="drama">可选的短剧基本信息（用于本地保存展示）.</param>
-    /// <param name="cancellationToken">取消令牌.</param>
-    /// <returns>操作结果.</returns>
     Task<PhoenixOperationResult> SetDramaEpisodeLikeAsync(
         string dramaId,
         string videoId,
@@ -80,13 +58,8 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 设置指定内容类型的点赞状态（预留单视频、图文、小说等扩展支持）.
+    /// 设置指定内容类型的点赞状态（支持短视频与图文帖子）.
     /// </summary>
-    /// <param name="id">内容 ID.</param>
-    /// <param name="active">true 为点赞，false 为取消点赞.</param>
-    /// <param name="type">点赞内容类型.</param>
-    /// <param name="cancellationToken">取消令牌.</param>
-    /// <returns>操作结果.</returns>
     Task<PhoenixOperationResult> SetLikeAsync(
         string id,
         bool active,
@@ -95,12 +68,13 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 获取当前用户（登录或未登录）已点赞的短剧列表（支持分页）.
+    /// 同步服务端返回的已点赞状态到本地内存缓存（如详情接口返回的 IsLiked）.
     /// </summary>
-    /// <param name="count">本页数量.</param>
-    /// <param name="offset">分页偏移量.</param>
-    /// <param name="cancellationToken">取消令牌.</param>
-    /// <returns>短剧分页数据.</returns>
+    void SyncLikedState(string id, LikeType type, bool isLiked);
+
+    /// <summary>
+    /// 获取当前用户已点赞的短剧列表（支持分页）.
+    /// </summary>
     Task<DramaPage> GetLikesAsync(
         int count = 20,
         int offset = 0,
@@ -108,7 +82,7 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 刷新点赞缓存（重新加载本地或同步服务器数据）.
+    /// 刷新点赞缓存.
     /// </summary>
     Task RefreshAsync(CancellationToken cancellationToken = default);
 }

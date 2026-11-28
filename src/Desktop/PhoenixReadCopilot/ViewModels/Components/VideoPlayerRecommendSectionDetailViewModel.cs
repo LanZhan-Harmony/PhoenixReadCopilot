@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -13,17 +12,15 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.Components;
 
 /// <summary>
-/// 视频播放器推荐区域详情视图模型（支持后台异步加载与增量填充）.
+/// 播放器侧栏推荐短剧列表基类（供"关联作品"与"猜你喜欢"共同复用）.
 /// </summary>
-internal sealed partial class VideoPlayerRecommendSectionDetailViewModel(
+internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
     IDramaService dramaService,
-    DispatcherQueue dispatcherQueue,
     ILogger logger
 ) : ViewModelBase, IPlayerSectionDetailViewModel
 {
-    private readonly IDramaService _dramaService = dramaService;
-    private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
-    private readonly ILogger _logger = logger;
+    protected readonly IDramaService DramaService = dramaService;
+    protected readonly ILogger Logger = logger;
 
     private string _dramaId = string.Empty;
     private Task? _loadingTask;
@@ -35,11 +32,17 @@ internal sealed partial class VideoPlayerRecommendSectionDetailViewModel(
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsEmpty { get; set; }
+
+    protected string DramaId => _dramaId;
+    public virtual bool HasMore => false;
+
     /// <inheritdoc/>
-    public string Title { get; } = Resources.Recommend;
+    public abstract string Title { get; }
 
     /// <summary>
-    /// 初始化推荐区块并重置旧数据.
+    /// 初始化区块并重置旧数据.
     /// </summary>
     public void Initialize(string dramaId)
     {
@@ -49,11 +52,15 @@ internal sealed partial class VideoPlayerRecommendSectionDetailViewModel(
         _loadingTask = null;
         _dramaId = dramaId;
         IsLoading = false;
+        IsEmpty = false;
+        ResetPagination();
         Items.Clear();
     }
 
+    protected virtual void ResetPagination() { }
+
     /// <summary>
-    /// 在后台启动关联推荐加载（不阻塞首屏）.
+    /// 在后台启动初始加载（不阻塞首屏）.
     /// </summary>
     public void StartBackgroundLoad(CancellationToken externalToken = default)
     {
@@ -63,7 +70,7 @@ internal sealed partial class VideoPlayerRecommendSectionDetailViewModel(
         }
 
         _loadCts = CancellationTokenSource.CreateLinkedTokenSource(externalToken);
-        _loadingTask = LoadCoreAsync(_dramaId, _loadCts.Token);
+        _loadingTask = LoadPageAsync(_dramaId, clearExisting: true, _loadCts.Token);
     }
 
     public async Task TryFirstLoadAsync()
@@ -86,60 +93,138 @@ internal sealed partial class VideoPlayerRecommendSectionDetailViewModel(
         }
     }
 
-    private async Task LoadCoreAsync(string dramaId, CancellationToken cancellationToken)
+    /// <summary>
+    /// 分页加载更多（若子类支持分页）.
+    /// </summary>
+    public async Task LoadMoreAsync()
+    {
+        if (IsLoading || !HasMore || string.IsNullOrEmpty(_dramaId))
+        {
+            return;
+        }
+
+        using CancellationTokenSource cts = new();
+        await LoadPageAsync(_dramaId, clearExisting: false, cts.Token);
+    }
+
+    protected abstract Task<IReadOnlyList<Drama>> FetchDramasAsync(
+        string dramaId,
+        CancellationToken cancellationToken
+    );
+
+    private async Task LoadPageAsync(
+        string dramaId,
+        bool clearExisting,
+        CancellationToken cancellationToken
+    )
     {
         IsLoading = true;
         try
         {
-            DramaRecommendations rec = await _dramaService.GetDramaRecommendationsAsync(
-                dramaId,
-                cancellationToken
-            );
-
+            IReadOnlyList<Drama> dramas = await FetchDramasAsync(dramaId, cancellationToken);
             if (cancellationToken.IsCancellationRequested || dramaId != _dramaId)
             {
                 return;
             }
 
-            if (rec?.Items is { Count: > 0 } recItems)
+            if (clearExisting)
             {
-                List<DramaItemViewModel> vms =
-                [
-                    .. recItems.Select(d => new DramaItemViewModel(d, VideoCardStyle.PlayerRecommend)),
-                ];
+                Items.Clear();
+            }
 
-                _dispatcherQueue.TryEnqueue(() =>
+            HashSet<string> existingIds = [with(StringComparer.OrdinalIgnoreCase)];
+            foreach (DramaItemViewModel existing in Items)
+            {
+                existingIds.Add(existing.Drama.Id);
+            }
+
+            foreach (Drama drama in dramas)
+            {
+                if (existingIds.Add(drama.Id))
                 {
-                    if (cancellationToken.IsCancellationRequested || dramaId != _dramaId)
-                    {
-                        return;
-                    }
-
-                    Items.Clear();
-                    foreach (DramaItemViewModel vm in vms)
-                    {
-                        Items.Add(vm);
-                    }
-                });
+                    Items.Add(new DramaItemViewModel(drama, VideoCardStyle.PlayerRecommend));
+                }
             }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"获取推荐好剧失败.");
+            Logger.ZLogError(ex, $"加载推荐短剧列表失败 ({Title}).");
         }
         finally
         {
             if (dramaId == _dramaId)
             {
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    if (dramaId == _dramaId)
-                    {
-                        IsLoading = false;
-                    }
-                });
+                IsLoading = false;
+                IsEmpty = Items.Count == 0;
             }
         }
+    }
+}
+
+/// <summary>
+/// 短剧侧栏：关联作品（仅筛选 Drama）.
+/// </summary>
+internal sealed partial class VideoPlayerRelatedWorksSectionViewModel(
+    IDramaService dramaService,
+    ILogger logger
+) : VideoPlayerRecommendSectionViewModelBase(dramaService, logger)
+{
+    public override string Title => Resources.RelatedWorks;
+
+    protected override async Task<IReadOnlyList<Drama>> FetchDramasAsync(
+        string dramaId,
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<RelatedWorkItem> works = await DramaService.GetDramaRelatedWorksAsync(
+            dramaId,
+            cancellationToken
+        );
+        return [.. works.Select(w => w.Value).OfType<Drama>()];
+    }
+}
+
+/// <summary>
+/// 短剧侧栏：猜你喜欢（仅筛选 Drama，支持滚动分页）.
+/// </summary>
+internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
+    IDramaService dramaService,
+    ILogger logger
+) : VideoPlayerRecommendSectionViewModelBase(dramaService, logger)
+{
+    private int _offset;
+    private string _cellId = string.Empty;
+    private string _sessionId = string.Empty;
+    private bool _hasMore = true;
+
+    public override string Title => Resources.GuessYouLike;
+    public override bool HasMore => _hasMore;
+
+    protected override void ResetPagination()
+    {
+        _offset = 0;
+        _cellId = string.Empty;
+        _sessionId = string.Empty;
+        _hasMore = true;
+    }
+
+    protected override async Task<IReadOnlyList<Drama>> FetchDramasAsync(
+        string dramaId,
+        CancellationToken cancellationToken
+    )
+    {
+        RecommendationFeedPage page = await DramaService.GetDramaGuessYouLikeAsync(
+            dramaId,
+            offset: _offset,
+            cellId: _cellId,
+            sessionId: _sessionId,
+            cancellationToken: cancellationToken
+        );
+        _offset = page.NextOffset;
+        _cellId = page.CellId;
+        _sessionId = page.SessionId;
+        _hasMore = page.HasMore;
+        return [.. page.Items.Select(item => item.Value).OfType<Drama>()];
     }
 }

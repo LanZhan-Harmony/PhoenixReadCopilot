@@ -162,7 +162,7 @@ internal sealed partial class PhoenixReadPlayer
         {
             Title = Strings.Resources.FailedToPlay,
             Description = Strings.Resources.FailedToPlayDescription,
-            Emoji = "😫",
+            Symbol = Symbol.VideoClip,
             Visibility = ViewModel?.IsFailed ?? false ? Visibility.Visible : Visibility.Collapsed,
             ActionElement = new Button
             {

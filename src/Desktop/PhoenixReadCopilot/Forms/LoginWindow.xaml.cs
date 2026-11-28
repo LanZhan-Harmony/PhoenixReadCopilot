@@ -13,15 +13,15 @@ namespace PhoenixReadCopilot.Forms;
 /// <summary>
 /// 初始窗口.
 /// </summary>
-internal sealed partial class StartupWindow : WindowEx
+internal sealed partial class LoginWindow : WindowEx
 {
     private readonly IWindowService _windowService = Ioc.Default.GetRequiredService<IWindowService>();
-    private readonly StartupPageViewModel _startupViewModel =
-        Ioc.Default.GetRequiredService<StartupPageViewModel>();
+    private readonly LoginPageViewModel _loginViewModel =
+        Ioc.Default.GetRequiredService<LoginPageViewModel>();
     private readonly IAuthenticationService _authService =
         Ioc.Default.GetRequiredService<IAuthenticationService>();
 
-    public StartupWindow()
+    public LoginWindow()
     {
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
@@ -40,10 +40,10 @@ internal sealed partial class StartupWindow : WindowEx
         SetTitleBar(TitleBar);
         _windowService.RegisterWindow(this);
 
-        RootFrame.Navigate(typeof(StartupPage), null, new SuppressNavigationTransitionInfo());
+        RootFrame.Navigate(typeof(LoginPage), null, new SuppressNavigationTransitionInfo());
 
         Closed += OnClosed;
-        _startupViewModel.RequestClose += OnRequestClose;
+        _loginViewModel.RequestClose += OnRequestClose;
     }
 
     private void OnRequestClose(object? sender, EventArgs e)
@@ -53,7 +53,7 @@ internal sealed partial class StartupWindow : WindowEx
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
-        _startupViewModel.RequestClose -= OnRequestClose;
+        _loginViewModel.RequestClose -= OnRequestClose;
         _windowService.UnregisterWindow(this);
         Closed -= OnClosed;
 
@@ -69,7 +69,7 @@ internal sealed partial class StartupWindow : WindowEx
 
         if (!isAuthenticated)
         {
-            _startupViewModel.Exit(false);
+            _loginViewModel.Exit(false);
         }
     }
 }

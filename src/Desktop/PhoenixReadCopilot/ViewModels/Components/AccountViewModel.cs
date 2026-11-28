@@ -134,8 +134,8 @@ internal sealed partial class AccountViewModel : ViewModelBase
 
         try
         {
-            DramaPage favs = await _favoriteService.GetFavoritesAsync(count: 1);
-            ReadHistoryPage history = await _historyService.GetHistoryAsync(count: 1);
+            IReadOnlyList<Drama> favs = await _favoriteService.GetDramaFavoritesAsync();
+            HistoryPage<Drama> history = await _historyService.GetDramaHistoryAsync(count: 1);
             UserRelationPage followings = await _followService.GetFollowingsAsync(count: 1);
             FollowCount = followings.Items.Count;
 

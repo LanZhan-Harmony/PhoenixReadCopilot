@@ -12,13 +12,12 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 短剧与媒体下载服务实现.
+/// 短剧与短视频媒体下载服务实现.
 /// </summary>
 public sealed class DownloadService(
     ILogger<DownloadService> logger,
     ISettingsService settingsService,
     INotificationService notificationService,
-    PhoenixReadApiClient apiClient,
     IPlaybackMediaService playbackMediaService,
     IDanmakuService danmakuService,
     IHttpClientFactory httpClientFactory
@@ -27,7 +26,6 @@ public sealed class DownloadService(
     private readonly ILogger<DownloadService> _logger = logger;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly INotificationService _notificationService = notificationService;
-    private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly IPlaybackMediaService _playbackMediaService = playbackMediaService;
     private readonly IDanmakuService _danmakuService = danmakuService;
     private readonly HttpClient _httpClient = httpClientFactory.CreateClient("PhoenixReadClient");
@@ -68,13 +66,12 @@ public sealed class DownloadService(
     }
 
     /// <inheritdoc/>
-    public async Task<string?> DownloadSingleEpisodeAsync(
+    public Task<string?> DownloadSingleEpisodeAsync(
         string dramaId,
         string videoId,
         int episodeNumber,
         string episodeTitle,
         string dramaTitle,
-        string? coverUrl = null,
         PlayerFormatInformation? preferFormat = null,
         CancellationToken cancellationToken = default
     )
@@ -82,19 +79,67 @@ public sealed class DownloadService(
         ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
 
-        return await Task.Run(
+        return DownloadVideoCoreWithNotificationAsync(
+            resolveAsync: ct =>
+                _playbackMediaService.ResolveDramaMediaAsync(
+                    dramaId,
+                    videoId,
+                    forceRefresh: false,
+                    ct
+                ),
+            index: episodeNumber,
+            folderTitle: dramaTitle,
+            itemLabel: $"第 {episodeNumber} 集",
+            preferFormat: preferFormat,
+            cancellationToken: cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<string?> DownloadShortVideoAsync(
+        string videoId,
+        int index,
+        string title,
+        string folderTitle,
+        PlayerFormatInformation? preferFormat = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
+        string itemLabel = index > 0 ? $"第 {index} 集" : title;
+
+        return DownloadVideoCoreWithNotificationAsync(
+            resolveAsync: ct =>
+                _playbackMediaService.ResolveShortVideoMediaAsync(videoId, forceRefresh: false, ct),
+            index: index > 0 ? index : 1,
+            folderTitle: folderTitle,
+            itemLabel: string.IsNullOrWhiteSpace(itemLabel) ? videoId : itemLabel,
+            preferFormat: preferFormat,
+            cancellationToken: cancellationToken
+        );
+    }
+
+    private Task<string?> DownloadVideoCoreWithNotificationAsync(
+        Func<CancellationToken, Task<IReadOnlyList<PlaybackMedia>>> resolveAsync,
+        int index,
+        string folderTitle,
+        string itemLabel,
+        PlayerFormatInformation? preferFormat,
+        CancellationToken cancellationToken
+    )
+    {
+        return Task.Run(
             async () =>
             {
-                string dramaDir = GetDramaFolderPath(dramaTitle);
-                string? logoUri = ResolveCoverUri(dramaDir, coverUrl);
+                string targetDir = GetDramaFolderPath(folderTitle);
 
                 try
                 {
-                    string? outputPath = await DownloadSingleEpisodeCoreAsync(
-                        dramaId,
-                        videoId,
-                        episodeNumber,
-                        dramaDir,
+                    IReadOnlyList<PlaybackMedia> mediaList = await resolveAsync(cancellationToken);
+                    string? outputPath = await DownloadMediaToFileAsync(
+                        mediaList,
+                        index,
+                        targetDir,
                         preferFormat,
                         cancellationToken
                     );
@@ -102,18 +147,16 @@ public sealed class DownloadService(
                     if (outputPath is not null)
                     {
                         _notificationService.ShowSystemNotification(
-                            title: $"下载完成 {dramaTitle}",
-                            message: $"第 {episodeNumber} 集下载完成！",
-                            logoUri: logoUri,
-                            folderPath: dramaDir
+                            title: $"下载完成 {folderTitle}",
+                            message: $"{itemLabel} 下载完成！",
+                            folderPath: targetDir
                         );
                     }
                     else
                     {
                         _notificationService.ShowSystemNotification(
-                            title: $"下载失败 {dramaTitle}",
-                            message: $"第 {episodeNumber} 集未获取到可用播放源",
-                            logoUri: logoUri
+                            title: $"下载失败 {folderTitle}",
+                            message: $"{itemLabel} 未获取到可用播放源"
                         );
                     }
 
@@ -121,16 +164,15 @@ public sealed class DownloadService(
                 }
                 catch (OperationCanceledException)
                 {
-                    _logger.ZLogInformation($"下载第 {episodeNumber} 集任务已取消.");
+                    _logger.ZLogInformation($"下载任务已取消: {itemLabel}");
                     return null;
                 }
                 catch (Exception ex)
                 {
-                    _logger.ZLogError(ex, $"下载第 {episodeNumber} 集失败: {ex.Message}");
+                    _logger.ZLogError(ex, $"下载失败 ({itemLabel}): {ex.Message}");
                     _notificationService.ShowSystemNotification(
-                        title: $"下载失败 {dramaTitle}",
-                        message: $"第 {episodeNumber} 集下载失败: {ex.Message}",
-                        logoUri: logoUri
+                        title: $"下载失败 {folderTitle}",
+                        message: $"{itemLabel} 下载失败: {ex.Message}"
                     );
                     return null;
                 }
@@ -144,7 +186,6 @@ public sealed class DownloadService(
         string dramaId,
         string dramaTitle,
         IReadOnlyList<Episode> episodes,
-        string? coverUrl = null,
         PlayerFormatInformation? preferFormat = null,
         CancellationToken cancellationToken = default
     )
@@ -159,17 +200,14 @@ public sealed class DownloadService(
         int total = list.Count;
         string tag = $"batch_download_{dramaId}";
         string dramaDir = GetDramaFolderPath(dramaTitle);
-        string? logoUri = ResolveCoverUri(dramaDir, coverUrl);
 
-        // 初始原生通知：顶部大标题为 "正在下载 剧名"，进度条上的标题为 "剧名"
         _notificationService.UpdateProgressNotification(
             tag: tag,
             headerTitle: $"正在下载 {dramaTitle}",
             progressBarTitle: dramaTitle,
             status: $"准备下载共 {total} 集...",
             progress: 0.0,
-            isCompleted: false,
-            logoUri: logoUri
+            isCompleted: false
         );
 
         int completedCount = 0;
@@ -185,9 +223,16 @@ public sealed class DownloadService(
         {
             try
             {
-                string? result = await DownloadSingleEpisodeCoreAsync(
-                    dramaId,
-                    ep.VideoId,
+                IReadOnlyList<PlaybackMedia> mediaList =
+                    await _playbackMediaService.ResolveDramaMediaAsync(
+                        dramaId,
+                        ep.VideoId,
+                        forceRefresh: false,
+                        ct
+                    );
+
+                string? result = await DownloadMediaToFileAsync(
+                    mediaList,
                     ep.Number,
                     dramaDir,
                     preferFormat,
@@ -205,8 +250,7 @@ public sealed class DownloadService(
                         progressBarTitle: dramaTitle,
                         status: $"已下载 {done}/{total} 集",
                         progress: progress,
-                        isCompleted: false,
-                        logoUri: logoUri
+                        isCompleted: false
                     );
                 }
                 else
@@ -221,7 +265,6 @@ public sealed class DownloadService(
             }
         });
 
-        // 批量完成后，先移除进度条通知，然后展示带“打开文件夹”按钮和封面 Logo 的完成系统通知
         await _notificationService.RemoveNotificationAsync(tag);
 
         if (failedEpisodes.IsEmpty)
@@ -229,7 +272,6 @@ public sealed class DownloadService(
             _notificationService.ShowSystemNotification(
                 title: $"下载完成 {dramaTitle}",
                 message: $"全部 {total} 集已下载完成！",
-                logoUri: logoUri,
                 folderPath: dramaDir
             );
         }
@@ -244,31 +286,19 @@ public sealed class DownloadService(
             _notificationService.ShowSystemNotification(
                 title: $"下载完成 {dramaTitle}",
                 message: $"成功 {successCount}/{total} 集，第 {failedEpNumbers} 集下载失败。",
-                logoUri: logoUri,
                 folderPath: dramaDir
             );
         }
     }
 
-    /// <summary>
-    /// 内部单集下载与解密核心实现（命名为 {episodeNumber}.mp4，纯后台执行）.
-    /// </summary>
-    private async Task<string?> DownloadSingleEpisodeCoreAsync(
-        string dramaId,
-        string videoId,
-        int episodeNumber,
-        string dramaDir,
+    private async Task<string?> DownloadMediaToFileAsync(
+        IReadOnlyList<PlaybackMedia>? mediaList,
+        int index,
+        string targetDir,
         PlayerFormatInformation? preferFormat,
         CancellationToken cancellationToken
     )
     {
-        IReadOnlyList<PlaybackMedia>? mediaList = await _playbackMediaService.ResolveMediaAsync(
-            dramaId,
-            videoId,
-            forceRefresh: false,
-            cancellationToken
-        );
-
         if (mediaList is null || mediaList.Count == 0)
         {
             return null;
@@ -286,12 +316,11 @@ public sealed class DownloadService(
             return null;
         }
 
-        string outputPath = Path.Combine(dramaDir, $"{episodeNumber}.mp4");
-        string tempPath = Path.Combine(dramaDir, $".temp_{episodeNumber}_{Guid.NewGuid():N}.mp4");
+        string outputPath = Path.Combine(targetDir, $"{index}.mp4");
+        string tempPath = Path.Combine(targetDir, $".temp_{index}_{Guid.NewGuid():N}.mp4");
 
         try
         {
-            // 1. 流式网络下载
             using (HttpRequestMessage request = new(HttpMethod.Get, targetMedia.Url))
             {
                 string referer = !string.IsNullOrEmpty(targetMedia.Referer)
@@ -321,7 +350,6 @@ public sealed class DownloadService(
                 await response.Content.CopyToAsync(fs, cancellationToken);
             }
 
-            // 2. 纯 C# CENC 就地解密
             if (!string.IsNullOrWhiteSpace(targetMedia.DecryptionKey))
             {
                 byte[] keyBytes = Convert.FromHexString(targetMedia.DecryptionKey);
@@ -337,7 +365,6 @@ public sealed class DownloadService(
                 Mp4CencDecryptor.DecryptInPlace(encFs, keyBytes, cancellationToken);
             }
 
-            // 3. 移动临时文件为正式目标分集文件
             if (File.Exists(outputPath))
             {
                 File.Delete(outputPath);
@@ -385,7 +412,6 @@ public sealed class DownloadService(
             _notificationService.ShowSystemNotification(
                 title: $"封面下载完成 {dramaTitle}",
                 message: "封面已成功保存至本地！",
-                logoUri: savePath,
                 folderPath: dramaDir
             );
 
@@ -403,50 +429,92 @@ public sealed class DownloadService(
     }
 
     /// <inheritdoc/>
-    public async Task<string?> DownloadDanmakuAsync(
+    public Task<string?> DownloadDanmakuAsync(
         string dramaId,
         string videoId,
         int episodeNumber,
         string dramaTitle,
-        string? coverUrl = null,
         CancellationToken cancellationToken = default
     )
     {
-        string dramaDir = GetDramaFolderPath(dramaTitle);
-        string? logoUri = ResolveCoverUri(dramaDir, coverUrl);
+        return DownloadDanmakuCoreAsync(
+            fetchAsync: ct =>
+                !string.IsNullOrWhiteSpace(dramaId) && !string.IsNullOrWhiteSpace(videoId)
+                    ? _danmakuService.GetDramaEpisodeDanmakuAsync(
+                        dramaId,
+                        videoId,
+                        0,
+                        3600000,
+                        cancellationToken: ct
+                    )
+                    : Task.FromResult(new DanmakuPage()),
+            videoId: videoId,
+            index: episodeNumber,
+            folderTitle: dramaTitle,
+            cancellationToken: cancellationToken
+        );
+    }
 
-        if (string.IsNullOrWhiteSpace(dramaId) || string.IsNullOrWhiteSpace(videoId))
+    /// <inheritdoc/>
+    public Task<string?> DownloadShortVideoDanmakuAsync(
+        string videoId,
+        int index,
+        string folderTitle,
+        CancellationToken cancellationToken = default
+    )
+    {
+        int epNum = index > 0 ? index : 1;
+        return DownloadDanmakuCoreAsync(
+            fetchAsync: ct =>
+                !string.IsNullOrWhiteSpace(videoId)
+                    ? _danmakuService.GetShortVideoDanmakuAsync(
+                        videoId,
+                        0,
+                        3600000,
+                        cancellationToken: ct
+                    )
+                    : Task.FromResult(new DanmakuPage()),
+            videoId: videoId,
+            index: epNum,
+            folderTitle: folderTitle,
+            cancellationToken: cancellationToken
+        );
+    }
+
+    private async Task<string?> DownloadDanmakuCoreAsync(
+        Func<CancellationToken, Task<DanmakuPage>> fetchAsync,
+        string videoId,
+        int index,
+        string folderTitle,
+        CancellationToken cancellationToken
+    )
+    {
+        string targetDir = GetDramaFolderPath(folderTitle);
+
+        if (string.IsNullOrWhiteSpace(videoId))
         {
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载提示 {dramaTitle}",
-                message: $"第 {episodeNumber} 集无可用弹幕数据",
-                logoUri: logoUri
+                title: $"弹幕下载提示 {folderTitle}",
+                message: $"第 {index} 集无可用弹幕数据"
             );
             return null;
         }
 
         try
         {
-            DanmakuPage danmakuPage = await _danmakuService.GetDanmakuAsync(
-                dramaId,
-                videoId,
-                0,
-                3600000,
-                cancellationToken: cancellationToken
-            );
+            DanmakuPage danmakuPage = await fetchAsync(cancellationToken);
 
             if (danmakuPage.Items is null || danmakuPage.Items.Count == 0)
             {
                 _notificationService.ShowSystemNotification(
-                    title: $"弹幕下载提示 {dramaTitle}",
-                    message: $"第 {episodeNumber} 集无可用弹幕数据",
-                    logoUri: logoUri,
-                    folderPath: dramaDir
+                    title: $"弹幕下载提示 {folderTitle}",
+                    message: $"第 {index} 集无可用弹幕数据",
+                    folderPath: targetDir
                 );
                 return null;
             }
 
-            string savePath = Path.Combine(dramaDir, $"{episodeNumber}.xml");
+            string savePath = Path.Combine(targetDir, $"{index}.xml");
 
             StringBuilder sb = new();
             sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -463,26 +531,25 @@ public sealed class DownloadService(
                     $"<d p=\"{timeSec:F2},1,25,16777215,0,0,0,0\">{SecurityElement.Escape(item.Text)}</d>"
                 );
             }
+
             sb.AppendLine("</i>");
 
             await File.WriteAllTextAsync(savePath, sb.ToString(), Encoding.UTF8, cancellationToken);
 
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载完成 {dramaTitle}",
-                message: $"第 {episodeNumber} 集弹幕已下载完成！",
-                logoUri: logoUri,
-                folderPath: dramaDir
+                title: $"弹幕下载完成 {folderTitle}",
+                message: $"第 {index} 集弹幕已下载完成！",
+                folderPath: targetDir
             );
 
             return savePath;
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"下载第 {episodeNumber} 集弹幕失败.");
+            _logger.ZLogError(ex, $"下载第 {index} 集弹幕失败.");
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载失败 {dramaTitle}",
-                message: $"下载第 {episodeNumber} 集弹幕失败: {ex.Message}",
-                logoUri: logoUri
+                title: $"弹幕下载失败 {folderTitle}",
+                message: $"下载第 {index} 集弹幕失败: {ex.Message}"
             );
             return null;
         }
@@ -499,17 +566,6 @@ public sealed class DownloadService(
         byte[] keyBytes = Convert.FromHexString(hexKey);
         Mp4CencDecryptor.DecryptFile(inputFilePath, outputFilePath, keyBytes, cancellationToken);
         return Task.CompletedTask;
-    }
-
-    private static string? ResolveCoverUri(string dramaDir, string? fallbackUrl)
-    {
-        string localCover = Path.Combine(dramaDir, "cover.jpg");
-        if (File.Exists(localCover))
-        {
-            return localCover;
-        }
-
-        return !string.IsNullOrWhiteSpace(fallbackUrl) ? fallbackUrl : null;
     }
 
     private static int GetQualityScore(PlaybackMedia media)

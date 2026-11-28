@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
-using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Search;
@@ -13,12 +12,11 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
-/// 搜索页面视图模型.
+/// 搜索页面视图模型（支持短剧、视频、讨论、用户、小说、听书 6 路搜索）.
 /// </summary>
 internal sealed partial class SearchPageViewModel(
     ISearchService searchService,
     ILogger<SearchPageViewModel> logger,
-    INavigationService navigationService,
     ISettingsService settingsService,
     DispatcherQueue dispatcherQueue,
     ILoggerFactory loggerFactory
@@ -26,7 +24,6 @@ internal sealed partial class SearchPageViewModel(
 {
     private readonly ISearchService _searchService = searchService;
     private readonly ILogger<SearchPageViewModel> _logger = logger;
-    private readonly INavigationService _navigationService = navigationService;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
     private readonly ILoggerFactory _loggerFactory = loggerFactory;
 
@@ -57,9 +54,9 @@ internal sealed partial class SearchPageViewModel(
 
     public async Task SearchAsync(string keyword)
     {
-        if (string.IsNullOrEmpty(keyword))
+        if (string.IsNullOrWhiteSpace(keyword))
         {
-            throw new ArgumentNullException(nameof(keyword));
+            return;
         }
 
         if (keyword == Keyword && Sections is { Count: > 0 })
@@ -74,22 +71,66 @@ internal sealed partial class SearchPageViewModel(
         try
         {
             IsSearching = true;
-            SearchResult searchResult = await _searchService.SearchAsync(keyword);
 
-            VideoSearchSectionDetailViewModel videoSection = CreateVideoSection(
-                searchResult.Dramas,
-                searchResult.NextOffset
+            VideoSearchSectionDetailViewModel dramaSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<VideoSearchSectionDetailViewModel>()
             );
-            UserSearchSectionDetailViewModel userSection = CreateUserSection();
+            dramaSection.Initialize(keyword, new SearchPartition(0, Resources.Drama));
 
-            List<ISearchSectionDetailViewModel> sections = [videoSection, userSection];
-            Sections = [.. sections];
-            SelectSection(Sections.FirstOrDefault());
+            ShortVideoSearchSectionDetailViewModel videoSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<ShortVideoSearchSectionDetailViewModel>()
+            );
+            videoSection.Initialize(keyword, new SearchPartition(1, Resources.VideoAndAlbum));
+
+            DiscussionSearchSectionDetailViewModel discussionSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<DiscussionSearchSectionDetailViewModel>()
+            );
+            discussionSection.Initialize(keyword, new SearchPartition(2, Resources.Discussion));
+
+            UserSearchSectionDetailViewModel userSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<UserSearchSectionDetailViewModel>()
+            );
+            userSection.Initialize(keyword, new SearchPartition(3, Resources.User));
+
+            NovelSearchSectionDetailViewModel novelSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<NovelSearchSectionDetailViewModel>()
+            );
+            novelSection.Initialize(keyword, new SearchPartition(4, Resources.Novel));
+
+            AudiobookSearchSectionDetailViewModel audiobookSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<AudiobookSearchSectionDetailViewModel>()
+            );
+            audiobookSection.Initialize(keyword, new SearchPartition(5, Resources.Audiobook));
+
+            Sections =
+            [
+                dramaSection,
+                videoSection,
+                discussionSection,
+                userSection,
+                novelSection,
+                audiobookSection,
+            ];
+            SelectSection(dramaSection);
             SectionInitialized?.Invoke(this, EventArgs.Empty);
+
+            await dramaSection.TryFirstLoadAsync();
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试获取搜索结果时失败.");
+            _logger.ZLogError(ex, $"尝试初始化搜索结果时失败.");
         }
         finally
         {
@@ -109,31 +150,5 @@ internal sealed partial class SearchPageViewModel(
 
         SelectedSection = section;
         _ = section.TryFirstLoadAsync();
-    }
-
-    private VideoSearchSectionDetailViewModel CreateVideoSection(
-        IReadOnlyList<Drama>? dramas,
-        int? page
-    )
-    {
-        VideoSearchSectionDetailViewModel newSection = new(
-            _searchService,
-            _dispatcherQueue,
-            _loggerFactory.CreateLogger<VideoSearchSectionDetailViewModel>()
-        );
-        newSection.Initialize(Keyword, new SearchPartition(0, Resources.Video));
-        newSection.SetFirstPageData(dramas, page);
-        return newSection;
-    }
-
-    private UserSearchSectionDetailViewModel CreateUserSection()
-    {
-        UserSearchSectionDetailViewModel userSection = new(
-            _searchService,
-            _dispatcherQueue,
-            _loggerFactory.CreateLogger<UserSearchSectionDetailViewModel>()
-        );
-        userSection.Initialize(Keyword, new SearchPartition(2, Resources.User));
-        return userSection;
     }
 }

@@ -1,85 +1,101 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
-/// 红果圈动态条目模型（图文或短视频）.
+/// 红果圈动态条目模型（适配 CircleItem 联合类型：Post 或 ShortVideo）.
 /// </summary>
-internal sealed partial class CircleFeedItemViewModel(CircleItem item) : ViewModelBase
+internal sealed partial class CircleFeedItemViewModel : ViewModelBase
 {
-    /// <summary>
-    /// 动态条目数据实体.
-    /// </summary>
-    public CircleItem Data { get; } = item;
-    public string Id => Data.Id;
+    public CircleItem Data { get; }
+    public Post? Post { get; }
+    public ShortVideo? ShortVideo { get; }
 
-    public CircleItemType Type => Data.Type;
+    public string Id { get; }
+    public bool IsVideo { get; }
+    public string Title { get; }
+    public string Text { get; }
+    public string CoverUrl { get; }
+    public string AuthorName { get; }
+    public string AuthorAvatarUrl { get; }
+    public long LikeCount { get; }
+    public long CommentCount { get; }
+    public long ViewCount { get; }
+    public string PublishTime { get; }
 
-    public bool IsVideo => Data.Type == CircleItemType.Video;
-
-    public string Title => Data.Title;
-
-    public string Text => Data.Text;
-
-    public string CoverUrl => Data.CoverUrl;
-
-    public int CoverWidth => Data.CoverWidth;
-
-    public int CoverHeight => Data.CoverHeight;
-
-    public string AuthorName => Data.Author.Name;
-
-    public string AuthorAvatarUrl => Data.Author.AvatarUrl;
-
-    public long LikeCount => Data.LikeCount;
-
-    public long CommentCount => Data.CommentCount;
-
-    public long ViewCount => Data.ViewCount;
-
-    public string DramaId => Data.DramaId;
-
-    public string DramaTitle => Data.DramaTitle;
-
-    public bool HasDrama => !string.IsNullOrEmpty(Data.DramaId);
-
-    public string PublishTime
+    public CircleFeedItemViewModel(CircleItem item)
     {
-        get
-        {
-            if (Data.CreatedAtUnixSeconds <= 0)
-            {
-                return string.Empty;
-            }
+        Data = item;
+        long createdAt = 0;
 
-            DateTimeOffset time = DateTimeOffset
-                .FromUnixTimeSeconds(Data.CreatedAtUnixSeconds)
-                .ToLocalTime();
-            return time.ToString("yyyy-MM-dd HH:mm");
+        if (item.Value is ShortVideo sv)
+        {
+            ShortVideo = sv;
+            IsVideo = true;
+            Id = !string.IsNullOrEmpty(sv.VideoId) ? sv.VideoId : sv.Id;
+            Title = sv.Title;
+            Text = sv.Description;
+            CoverUrl = sv.CoverUrl;
+            AuthorName = sv.Author.Name;
+            AuthorAvatarUrl = sv.Author.AvatarUrl;
+            LikeCount = sv.LikeCount;
+            CommentCount = sv.CommentCount;
+            ViewCount = sv.ViewCount;
+            createdAt = sv.CreatedAtUnixSeconds;
         }
+        else if (item.Value is Post post)
+        {
+            Post = post;
+            IsVideo = false;
+            Id = post.Id;
+            Title = !string.IsNullOrWhiteSpace(post.Title) ? post.Title : post.PureText;
+            Text = post.PureText;
+            CoverUrl = post.Images.FirstOrDefault()?.Url ?? string.Empty;
+            AuthorName = post.Author.Name;
+            AuthorAvatarUrl = post.Author.AvatarUrl;
+            LikeCount = post.LikeCount;
+            CommentCount = post.CommentCount;
+            ViewCount = 0;
+            createdAt = post.CreatedAtUnixSeconds;
+        }
+        else
+        {
+            Id = string.Empty;
+            Title = string.Empty;
+            Text = string.Empty;
+            CoverUrl = string.Empty;
+            AuthorName = string.Empty;
+            AuthorAvatarUrl = string.Empty;
+        }
+
+        PublishTime =
+            createdAt > 0
+                ? DateTimeOffset.FromUnixTimeSeconds(createdAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                : string.Empty;
     }
 
     [RelayCommand]
     private void Open()
     {
-        if (IsVideo)
+        if (IsVideo && ShortVideo is not null && !string.IsNullOrEmpty(Id))
         {
-            if (!string.IsNullOrEmpty(DramaId))
-            {
-                PlayableMedia playable = new(
-                    DramaId,
-                    !string.IsNullOrEmpty(DramaTitle) ? DramaTitle : Title,
-                    CoverUrl
-                );
-                ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
-            }
+            PlayableMedia playable = new(
+                Id,
+                Title,
+                CoverUrl,
+                MediaType.Video,
+                InitialEpisodeId: Id,
+                ShortVideo: ShortVideo
+            );
+            ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
-        else
+        else if (Post is not null && !string.IsNullOrEmpty(Id))
         {
-            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
+            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Post);
         }
     }
 }

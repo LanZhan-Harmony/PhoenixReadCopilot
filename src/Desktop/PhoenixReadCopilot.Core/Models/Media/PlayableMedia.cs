@@ -14,5 +14,7 @@ public sealed record PlayableMedia(
     MediaType Type = MediaType.Drama,
     string? InitialEpisodeId = null,
     long? InitialPositionMs = null,
-    Drama? Drama = null
+    Drama? Drama = null,
+    VideoAlbum? VideoAlbum = null,
+    ShortVideo? ShortVideo = null
 ) : IPlayableMedia;

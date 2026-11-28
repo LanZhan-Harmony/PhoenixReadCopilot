@@ -80,7 +80,12 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserFavoritesAsync(userId, count, offset, cancellationToken);
+            return await _apiClient.GetUserFavoritesAsync(
+                userId,
+                offset: offset,
+                count: count,
+                cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {
@@ -99,7 +104,12 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserLikesAsync(userId, count, offset, cancellationToken);
+            return await _apiClient.GetUserLikesAsync(
+                userId,
+                offset: offset,
+                count: count,
+                cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {
@@ -118,7 +128,12 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserCircleAsync(userId, count, cursor, cancellationToken);
+            return await _apiClient.GetUserCircleAsync(
+                userId,
+                cursor: cursor,
+                count: count,
+                cancellationToken: cancellationToken
+            );
         }
         catch (Exception ex)
         {

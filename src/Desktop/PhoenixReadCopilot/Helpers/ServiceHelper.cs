@@ -56,7 +56,7 @@ internal static class ServiceHelper
             .AddTransient<RankPageViewModel>()
             .AddTransient<SearchPageViewModel>()
             .AddSingleton<SettingsPageViewModel>()
-            .AddSingleton<StartupPageViewModel>()
+            .AddSingleton<LoginPageViewModel>()
             .AddTransient<UserSpacePageViewModel>()
             .AddTransient<ArticlePageViewModel>()
             .AddTransient<VideoPlayerPageViewModel>()

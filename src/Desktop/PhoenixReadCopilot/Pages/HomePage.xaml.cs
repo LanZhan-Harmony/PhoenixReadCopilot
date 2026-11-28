@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadCopilot.Controls.Home;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Helpers.Animations;
@@ -212,7 +212,7 @@ internal sealed partial class HomePage : Page
         {
             _pendingRepositionElements.Remove(element);
             CompositionFactory.DisableStandardReposition(element);
-            RecommendedDramaItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 

@@ -18,11 +18,28 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <local:UserDramaItemTemplate/>
+                <local:UserContentCardItemTemplate/>
                 <local:UserReservationDramaItemTemplate/>
                 <local:CircleFeedItemTemplate/>
                 <local:UserReviewItemTemplate/>
                 <local:UserItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!--  0. 通用多类型内容卡片网格模板 (视频合集 / 短视频 / 图文 / 小说 / 听书)  -->
+            <DataTemplate x:Key="ContentCardSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
+                    <ScrollViewer Loaded="OnScrollViewerLoaded"
+                                  Style="{StaticResource PageScrollViewerStyle}"
+                                  Unloaded="OnScrollViewerUnloaded">
+                        <ItemsRepeater Margin="16,12"
+                                       ElementClearing="ContentCardsRepeater_ElementClearing"
+                                       ElementPrepared="VideoItemsRepeater_ElementPrepared"
+                                       ItemTemplate="{StaticResource UserContentCardItemTemplate}"
+                                       ItemsSource="{x:Bind PageViewModel.ContentCards, Mode=OneWay}"
+                                       Layout="{StaticResource VideoLayout}"/>
+                    </ScrollViewer>
+                </essential:RevealFocusPanel>
+            </DataTemplate>
 
             <!--  1. 短剧网格模式模板  -->
             <DataTemplate x:Key="VideoSectionTemplate" x:DataType="items:IUserSpaceContentItem">
@@ -117,10 +134,11 @@
             <!--  数据模板选择器  -->
             <ext:UserSectionTemplateSelector x:Key="SectionSelector"
                                              CircleTemplate="{StaticResource CircleSectionTemplate}"
+                                             ContentCardTemplate="{StaticResource ContentCardSectionTemplate}"
+                                             DramaTemplate="{StaticResource VideoSectionTemplate}"
                                              RelationTemplate="{StaticResource RelationSectionTemplate}"
                                              ReservationTemplate="{StaticResource ReservationSectionTemplate}"
-                                             ReviewTemplate="{StaticResource ReviewSectionTemplate}"
-                                             DramaTemplate="{StaticResource VideoSectionTemplate}"/>
+                                             ReviewTemplate="{StaticResource ReviewSectionTemplate}"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -135,7 +153,7 @@
 
         <!--  空状态占位 (仅当非加载中且真正无数据时呈现)  -->
         <components:EmptyHolder Description="{x:Bind ViewModel.EmptyDescription, Mode=OneWay}"
-                                Emoji="&#x1F4DA;"
+                                Symbol="{x:Bind ViewModel.EmptySymbol, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.ShowEmptyHolder, Mode=OneWay}"/>
 
         <!--  加载动画  -->

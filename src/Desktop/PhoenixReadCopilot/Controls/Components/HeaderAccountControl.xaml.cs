@@ -34,7 +34,7 @@ internal sealed partial class HeaderAccountControl : UserControl
 
     private void OnSignInFlyoutItemClick(object sender, RoutedEventArgs e)
     {
-        Window? window = _windowService.GetWindow<StartupWindow>();
+        Window? window = _windowService.GetWindow<LoginWindow>();
         if (window is not null)
         {
             try
@@ -48,6 +48,6 @@ internal sealed partial class HeaderAccountControl : UserControl
             }
         }
 
-        new StartupWindow().Activate();
+        new LoginWindow().Activate();
     }
 }

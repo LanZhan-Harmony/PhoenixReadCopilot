@@ -22,7 +22,7 @@ internal sealed partial class PlayerSectionTemplateSelector : DataTemplateSelect
         {
             DramaReviewSectionDetailViewModel => DramaReviewTemplate,
             CommentMainViewModel => CommentTemplate,
-            VideoPlayerRecommendSectionDetailViewModel => RecommendTemplate,
+            VideoPlayerRecommendSectionViewModelBase => RecommendTemplate,
             VideoPlayerPartSectionDetailViewModel => PartTemplate,
             VideoPlayerInfoSectionDetailViewModel => InfoTemplate,
             _ => null,

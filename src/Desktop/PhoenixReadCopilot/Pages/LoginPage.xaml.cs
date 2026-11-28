@@ -8,14 +8,14 @@ namespace PhoenixReadCopilot.Pages;
 /// <summary>
 /// 初始登录页面.
 /// </summary>
-internal sealed partial class StartupPage : Page
+internal sealed partial class LoginPage : Page
 {
     /// <summary>
     /// 视图模型.
     /// </summary>
-    public StartupPageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<StartupPageViewModel>();
+    public LoginPageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<LoginPageViewModel>();
 
-    public StartupPage()
+    public LoginPage()
     {
         InitializeComponent();
     }

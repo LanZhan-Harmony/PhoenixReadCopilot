@@ -61,7 +61,8 @@
                                MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               ToolTipService.ToolTip="{x:Bind Title}"/>
 
                     <!--  底部行：题材分类 / 热度播放量  -->
                     <Grid Grid.Row="1" ColumnSpacing="10">

@@ -82,13 +82,10 @@
                         <StackPanel Grid.Column="0"
                                     Orientation="Horizontal"
                                     Spacing="6">
-                            <PersonPicture Width="18" Height="18">
-                                <PersonPicture.ProfilePicture>
-                                    <BitmapImage DecodePixelType="Logical"
-                                                 DecodePixelWidth="18"
-                                                 UriSource="{x:Bind AuthorAvatarUrl}"/>
-                                </PersonPicture.ProfilePicture>
-                            </PersonPicture>
+                            <PersonPicture Width="18"
+                                           Height="18"
+                                           DisplayName="{x:Bind AuthorName}"
+                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl)}"/>
                             <TextBlock VerticalAlignment="Center"
                                        FontSize="11"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"

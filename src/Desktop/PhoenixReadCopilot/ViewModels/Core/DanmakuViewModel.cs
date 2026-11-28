@@ -30,6 +30,7 @@ internal sealed partial class DanmakuViewModel(
     private string _dramaId = string.Empty;
     private string _videoId = string.Empty;
     private string _loadedVideoId = string.Empty;
+    private bool _isShortVideo;
     private int _position;
     private int _duration;
     private CancellationTokenSource? _loadCancellationTokenSource;
@@ -163,13 +164,27 @@ internal sealed partial class DanmakuViewModel(
     public event EventHandler<(byte[] Pixels, int Width, int Height)>? RequestShowFrozenFrame;
 
     /// <summary>
-    /// 重置数据.
+    /// 重置短剧分集弹幕数据.
     /// </summary>
     public void ResetData(string dramaId, string videoId)
     {
         ClearAll();
         _dramaId = dramaId;
         _videoId = videoId;
+        _isShortVideo = false;
+        _loadedVideoId = string.Empty;
+        ResetData();
+    }
+
+    /// <summary>
+    /// 重置短视频或合集子视频弹幕数据.
+    /// </summary>
+    public void ResetShortVideoData(string videoId)
+    {
+        ClearAll();
+        _dramaId = string.Empty;
+        _videoId = videoId;
+        _isShortVideo = true;
         _loadedVideoId = string.Empty;
         ResetData();
     }
@@ -239,6 +254,7 @@ internal sealed partial class DanmakuViewModel(
         _duration = 0;
         _dramaId = string.Empty;
         _videoId = string.Empty;
+        _isShortVideo = false;
         ClearDanmaku();
     }
 
@@ -256,14 +272,16 @@ internal sealed partial class DanmakuViewModel(
     /// 是否为空.
     /// </summary>
     /// <returns>结果.</returns>
-    public bool IsEmpty() => string.IsNullOrEmpty(_dramaId) || string.IsNullOrEmpty(_videoId);
+    public bool IsEmpty() =>
+        _isShortVideo
+            ? string.IsNullOrEmpty(_videoId)
+            : (string.IsNullOrEmpty(_dramaId) || string.IsNullOrEmpty(_videoId));
 
     public async Task LoadDanmakusAsync(int duration)
     {
         if (
             IsLoading
-            || string.IsNullOrEmpty(_dramaId)
-            || string.IsNullOrEmpty(_videoId)
+            || IsEmpty()
             || (_loadedVideoId == _videoId && !string.IsNullOrEmpty(_loadedVideoId))
         )
         {
@@ -277,19 +295,27 @@ internal sealed partial class DanmakuViewModel(
 
         IsLoading = true;
         _duration = duration;
-        var currentLoadingVideoId = _videoId;
-        var currentLoadingDramaId = _dramaId;
+        string currentLoadingVideoId = _videoId;
+        string currentLoadingDramaId = _dramaId;
+        bool currentIsShortVideo = _isShortVideo;
 
         try
         {
             long durationMs = duration > 0 ? duration * 1000L : 3600000L;
-            DanmakuPage page = await _danmakuService.GetDanmakuAsync(
-                currentLoadingDramaId,
-                currentLoadingVideoId,
-                0,
-                durationMs,
-                cancellationToken: token
-            );
+            DanmakuPage page = currentIsShortVideo
+                ? await _danmakuService.GetShortVideoDanmakuAsync(
+                    currentLoadingVideoId,
+                    0,
+                    durationMs,
+                    cancellationToken: token
+                )
+                : await _danmakuService.GetDramaEpisodeDanmakuAsync(
+                    currentLoadingDramaId,
+                    currentLoadingVideoId,
+                    0,
+                    durationMs,
+                    cancellationToken: token
+                );
 
             if (token.IsCancellationRequested)
             {
@@ -317,21 +343,15 @@ internal sealed partial class DanmakuViewModel(
                 CurrentDanmakus = danmakus;
                 CanShowDanmaku = true;
                 _logger.ZLogInformation(
-                    $"[Danmaku] 成功获取弹幕: 剧集={currentLoadingDramaId}, 分集={currentLoadingVideoId}, 弹幕条数={danmakus.Count}"
+                    $"[Danmaku] 成功获取弹幕: IsShortVideo={currentIsShortVideo}, 剧集={currentLoadingDramaId}, 分集={currentLoadingVideoId}, 弹幕条数={danmakus.Count}"
                 );
-                foreach (DanmakuCoreItem? sample in danmakus.Take(3))
-                {
-                    _logger.ZLogInformation(
-                        $"[Danmaku Sample] Id={sample.Id}, Text='{sample.Text}', StartMs={sample.StartMs}ms ({sample.StartMs / 1000.0:F1}s)"
-                    );
-                }
                 ListAdded?.Invoke(this, danmakus);
             }
             else
             {
                 CurrentDanmakus = [];
                 _logger.ZLogInformation(
-                    $"[Danmaku] 请求完成，分集 {currentLoadingVideoId} 弹幕数量为 0."
+                    $"[Danmaku] 请求完成，视频 {currentLoadingVideoId} 弹幕数量为 0."
                 );
             }
         }
@@ -343,7 +363,7 @@ internal sealed partial class DanmakuViewModel(
         {
             _logger.ZLogError(
                 ex,
-                $"加载短剧 {currentLoadingDramaId} | {currentLoadingVideoId} 的弹幕失败."
+                $"加载视频 {currentLoadingDramaId} | {currentLoadingVideoId} 的弹幕失败."
             );
         }
         finally
@@ -354,43 +374,40 @@ internal sealed partial class DanmakuViewModel(
 
     public async Task SendDanmakuAsync(string text)
     {
-        if (
-            string.IsNullOrWhiteSpace(text)
-            || string.IsNullOrEmpty(_dramaId)
-            || string.IsNullOrEmpty(_videoId)
-        )
+        if (string.IsNullOrWhiteSpace(text) || IsEmpty())
         {
             return;
         }
 
+        string trimmed = text.Trim();
+        long offsetMs = Math.Max(0, _position) * 1000L;
+
         try
         {
-            PhoenixOperationResult result = await _danmakuService.SendDanmakuAsync(
-                _dramaId,
-                _videoId,
-                text.Trim()
-            );
-
-            if (result.Succeeded)
+            if (_isShortVideo)
             {
-                RequestAddSingleDanmaku?.Invoke(this, text.Trim());
-                _notificationService.ShowInAppNotification(
-                    "弹幕发送成功",
-                    NotificationType.Success
-                );
+                await _danmakuService.SendShortVideoDanmakuAsync(_videoId, trimmed, offsetMs);
             }
             else
             {
-                _notificationService.ShowInAppNotification(
-                    result.Message ?? "弹幕发送失败",
-                    NotificationType.Warning
+                await _danmakuService.SendDramaEpisodeDanmakuAsync(
+                    _dramaId,
+                    _videoId,
+                    trimmed,
+                    offsetMs
                 );
             }
+
+            RequestAddSingleDanmaku?.Invoke(this, trimmed);
+            _notificationService.ShowInAppNotification("弹幕发送成功", NotificationType.Success);
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"弹幕发送失败.");
-            _notificationService.ShowInAppNotification("弹幕发送出现异常", NotificationType.Error);
+            _notificationService.ShowInAppNotification(
+                $"弹幕发送失败: {ex.Message}",
+                NotificationType.Error
+            );
         }
     }
 

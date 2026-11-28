@@ -12,31 +12,26 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.Components;
 
 /// <summary>
-/// 评论详情视图模型.
+/// 评论回复详情视图模型.
 /// </summary>
-/// <remarks>
-/// 红果短剧评论详情构造函数.
-/// </remarks>
-internal sealed partial class CommentDetailViewModel(
+internal sealed partial class CommentReplyViewModel(
     CommentItemViewModel data,
-    Action<CommentDetailViewModel>? showMoreAction,
+    Action<CommentReplyViewModel>? showMoreAction,
     DispatcherQueue dispatcherQueue,
-    ILogger<CommentDetailViewModel> logger,
+    ILogger<CommentReplyViewModel> logger,
     ICommentService commentService,
     IAuthenticationService authService,
     INotificationService? notificationService,
-    string? dramaId,
-    string? videoId
+    CommentTarget target
 ) : ViewModelBase
 {
-    private readonly ILogger<CommentDetailViewModel> _logger = logger;
-    private readonly Action<CommentDetailViewModel>? _showMoreAction = showMoreAction;
+    private readonly ILogger<CommentReplyViewModel> _logger = logger;
+    private readonly Action<CommentReplyViewModel>? _showMoreAction = showMoreAction;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
     private readonly ICommentService _commentService = commentService;
     private readonly IAuthenticationService _authService = authService;
     private readonly INotificationService? _notificationService = notificationService;
-    private readonly string? _dramaId = dramaId;
-    private readonly string? _videoId = videoId;
+    private readonly CommentTarget _target = target;
 
     /// <summary>
     /// 顶级主评论视图模型.
@@ -87,55 +82,15 @@ internal sealed partial class CommentDetailViewModel(
             return;
         }
 
-        string? effectiveDramaId = !string.IsNullOrEmpty(_dramaId) ? _dramaId : Data.DramaId;
-        string? postId = !string.IsNullOrEmpty(_videoId) ? _videoId : effectiveDramaId;
-
-        if (Data.IsCirclePost)
-        {
-            if (string.IsNullOrEmpty(postId))
-            {
-                return;
-            }
-        }
-        else if (string.IsNullOrEmpty(effectiveDramaId))
-        {
-            return;
-        }
-
         IsLoading = true;
         try
         {
-            CommentReplyPage replyPage;
-
-            // 圈子帖子回复、剧评回复还是分集评论回复
-            if (Data.IsCirclePost)
-            {
-                replyPage = await _commentService.GetCirclePostCommentRepliesAsync(
-                    commentId: Data.Id,
-                    postId: postId!,
-                    count: 20,
-                    cursor: _cursor
-                );
-            }
-            else if (Data.IsDramaReview || string.IsNullOrEmpty(_videoId))
-            {
-                replyPage = await _commentService.GetDramaReviewRepliesAsync(
-                    commentId: Data.Id,
-                    dramaId: effectiveDramaId!,
-                    count: 20,
-                    cursor: _cursor
-                );
-            }
-            else
-            {
-                replyPage = await _commentService.GetEpisodeCommentRepliesAsync(
-                    commentId: Data.Id,
-                    dramaId: effectiveDramaId!,
-                    videoId: _videoId,
-                    count: 20,
-                    cursor: _cursor
-                );
-            }
+            CommentReplyPage replyPage = await _commentService.GetCommentRepliesAsync(
+                _target,
+                Data.Id,
+                count: 20,
+                cursor: _cursor
+            );
 
             _cursor = replyPage.Cursor;
             _preventLoadMore = !replyPage.HasMore;
@@ -150,13 +105,10 @@ internal sealed partial class CommentDetailViewModel(
                 Comments.Add(
                     new CommentItemViewModel(
                         item,
-                        effectiveDramaId ?? string.Empty,
-                        _videoId,
+                        _target,
                         _commentService,
                         _authService,
-                        isDramaReview: Data.IsDramaReview,
-                        markReplyTargetAction: SetReplyTarget,
-                        isCirclePost: Data.IsCirclePost
+                        markReplyTargetAction: SetReplyTarget
                     )
                 );
             }
@@ -165,7 +117,7 @@ internal sealed partial class CommentDetailViewModel(
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"加载红果评论回复详情时出错");
+            _logger.ZLogError(ex, $"加载评论回复详情时出错");
             _preventLoadMore = true;
         }
         finally
@@ -219,58 +171,28 @@ internal sealed partial class CommentDetailViewModel(
             return;
         }
 
-        string? effectiveDramaId = !string.IsNullOrEmpty(_dramaId) ? _dramaId : Data.DramaId;
-        if (string.IsNullOrEmpty(effectiveDramaId))
-        {
-            return;
-        }
-
         IsReplying = true;
         try
         {
             string targetUserId = _replyItem?.UserId ?? Data.UserId;
-            PhoenixOperationResult res;
+            await _commentService.SendCommentReplyAsync(
+                _target,
+                Data.Id,
+                content,
+                targetUserId
+            );
 
-            if (Data.IsDramaReview || string.IsNullOrEmpty(_videoId))
-            {
-                // 回复整剧剧评
-                res = await _commentService.SendDramaReviewReplyAsync(
-                    commentId: Data.Id,
-                    dramaId: effectiveDramaId,
-                    text: content,
-                    replyToUserId: targetUserId
-                );
-            }
-            else
-            {
-                // 回复分集评论
-                res = await _commentService.SendEpisodeCommentReplyAsync(
-                    commentId: Data.Id,
-                    dramaId: effectiveDramaId,
-                    videoId: _videoId,
-                    text: content,
-                    replyToUserId: targetUserId
-                );
-            }
-
-            if (res.Succeeded)
-            {
-                _notificationService?.ShowInAppNotification("回复已发送", NotificationType.Success);
-                ResetReplyTarget();
-                Refresh();
-            }
-            else
-            {
-                _notificationService?.ShowInAppNotification(
-                    res.Message ?? "发送失败",
-                    NotificationType.Error
-                );
-            }
+            _notificationService?.ShowInAppNotification("回复已发送", NotificationType.Success);
+            ResetReplyTarget();
+            Refresh();
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"发送红果评论回复失败");
-            _notificationService?.ShowInAppNotification("发送回复失败", NotificationType.Error);
+            _logger.ZLogError(ex, $"发送评论回复失败");
+            _notificationService?.ShowInAppNotification(
+                $"发送回复失败: {ex.Message}",
+                NotificationType.Error
+            );
         }
         finally
         {

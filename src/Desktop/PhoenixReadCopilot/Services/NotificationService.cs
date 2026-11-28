@@ -108,12 +108,7 @@ internal sealed class NotificationService : INotificationService
     ) => _ = ShowInAppNotificationAsync(message, type);
 
     /// <inheritdoc/>
-    public void ShowSystemNotification(
-        string title,
-        string message,
-        string? logoUri = null,
-        string? folderPath = null
-    )
+    public void ShowSystemNotification(string title, string message, string? folderPath = null)
     {
         if (!_isAppNotificationSupported)
         {
@@ -125,12 +120,6 @@ internal sealed class NotificationService : INotificationService
             AppNotificationBuilder builder = new AppNotificationBuilder()
                 .AddText(title)
                 .AddText(message);
-
-            Uri? validLogo = TryGetValidLocalImageUri(logoUri);
-            if (validLogo is not null)
-            {
-                builder.SetAppLogoOverride(validLogo, AppNotificationImageCrop.Default);
-            }
 
             if (!string.IsNullOrWhiteSpace(folderPath) && Directory.Exists(folderPath))
             {
@@ -157,8 +146,7 @@ internal sealed class NotificationService : INotificationService
         string progressBarTitle,
         string status,
         double progress,
-        bool isCompleted = false,
-        string? logoUri = null
+        bool isCompleted = false
     )
     {
         if (!_isAppNotificationSupported)
@@ -185,12 +173,6 @@ internal sealed class NotificationService : INotificationService
                     )
                     .SetTag(tag)
                     .SetGroup(NotificationGroup);
-
-                Uri? validLogo = TryGetValidLocalImageUri(logoUri);
-                if (validLogo is not null)
-                {
-                    builder.SetAppLogoOverride(validLogo, AppNotificationImageCrop.Default);
-                }
 
                 AppNotification notification = builder.BuildNotification();
                 notification.Progress = new AppNotificationProgressData(seq)
@@ -307,35 +289,5 @@ internal sealed class NotificationService : INotificationService
         {
             _logger.ZLogWarning(ex, $"注销 Windows AppNotification 失败.");
         }
-    }
-
-    private static Uri? TryGetValidLocalImageUri(string? uriString)
-    {
-        if (string.IsNullOrWhiteSpace(uriString))
-        {
-            return null;
-        }
-
-        try
-        {
-            if (File.Exists(uriString))
-            {
-                return new Uri(Path.GetFullPath(uriString));
-            }
-
-            if (
-                Uri.TryCreate(uriString, UriKind.Absolute, out Uri? uri)
-                && (uri.IsFile || uri.Scheme is "ms-appx" or "ms-appdata")
-            )
-            {
-                return uri;
-            }
-        }
-        catch
-        {
-            // 忽略无效 URI 解析
-        }
-
-        return null;
     }
 }

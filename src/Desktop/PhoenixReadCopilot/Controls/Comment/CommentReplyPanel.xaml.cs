@@ -8,27 +8,27 @@ namespace PhoenixReadCopilot.Controls.Comment;
 /// <summary>
 /// 评论详情面板.
 /// </summary>
-internal sealed partial class CommentDetailPanel : UserControl
+internal sealed partial class CommentReplyPanel : UserControl
 {
-    public CommentDetailViewModel? ViewModel
+    public CommentReplyViewModel? ViewModel
     {
-        get => (CommentDetailViewModel?)GetValue(ViewModelProperty);
+        get => (CommentReplyViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(CommentDetailViewModel),
-        typeof(CommentDetailPanel),
+        typeof(CommentReplyViewModel),
+        typeof(CommentReplyPanel),
         new PropertyMetadata(null, (d, e) =>
-            ((CommentDetailPanel)d).OnViewModelChanged(
-                (CommentDetailViewModel?)e.OldValue,
-                (CommentDetailViewModel?)e.NewValue
+            ((CommentReplyPanel)d).OnViewModelChanged(
+                (CommentReplyViewModel?)e.OldValue,
+                (CommentReplyViewModel?)e.NewValue
             )
         )
     );
 
-    public CommentDetailPanel()
+    public CommentReplyPanel()
     {
         InitializeComponent();
     }
@@ -49,8 +49,8 @@ internal sealed partial class CommentDetailPanel : UserControl
     }
 
     private void OnViewModelChanged(
-        CommentDetailViewModel? oldValue,
-        CommentDetailViewModel? newValue
+        CommentReplyViewModel? oldValue,
+        CommentReplyViewModel? newValue
     )
     {
         oldValue?.ListUpdated -= OnCommentListUpdatedAsync;

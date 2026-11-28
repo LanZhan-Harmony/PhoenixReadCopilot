@@ -1,3 +1,4 @@
+using System.Collections;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadCopilot.Core.Enums;
@@ -21,9 +22,29 @@ public interface ISearchSectionDetailViewModel : INotifyPropertyChanged
     bool IsEmpty { get; }
 
     /// <summary>
+    /// 是否正在加载.
+    /// </summary>
+    bool IsLoading { get; }
+
+    /// <summary>
+    /// 列表项非泛型数据源（供通用列表容器绑定）.
+    /// </summary>
+    IEnumerable ItemsSource { get; }
+
+    /// <summary>
+    /// 列表更新通知.
+    /// </summary>
+    event EventHandler? ListUpdated;
+
+    /// <summary>
     /// 尝试首次加载.
     /// </summary>
     Task TryFirstLoadAsync();
+
+    /// <summary>
+    /// 分页加载更多.
+    /// </summary>
+    Task LoadItemsAsync();
 
     /// <summary>
     /// 刷新命令.

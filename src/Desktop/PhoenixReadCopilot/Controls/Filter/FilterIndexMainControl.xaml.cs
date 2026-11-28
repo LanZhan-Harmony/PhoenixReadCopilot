@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
 using WinUI3Package;
@@ -78,7 +79,7 @@ internal sealed partial class FilterIndexMainControl : UserControl
                 && IndexScrollView.ExtentHeight
                     - IndexScrollView.ViewportHeight
                     - IndexScrollView.VerticalOffset
-                <= 240
+                    <= 240
             )
             {
                 _ = ViewModel.RequestIndexAsync();
@@ -130,7 +131,7 @@ internal sealed partial class FilterIndexMainControl : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
-            FilterDramaItemTemplate.ClearImage(element);
+            CoverImage.Clear(element);
         }
     }
 }

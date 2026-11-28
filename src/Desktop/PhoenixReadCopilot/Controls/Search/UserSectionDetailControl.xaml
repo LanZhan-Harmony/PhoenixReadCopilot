@@ -46,7 +46,7 @@
         </essential:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.NoUsers}"
-                                Emoji="&#x1F937;"
+                                Symbol="PeopleSearch"
                                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
 
         <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>

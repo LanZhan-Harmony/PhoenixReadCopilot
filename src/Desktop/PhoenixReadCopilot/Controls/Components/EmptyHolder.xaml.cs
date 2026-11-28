@@ -1,5 +1,7 @@
+using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
@@ -41,19 +43,35 @@ internal sealed partial class EmptyHolder : UserControl
     );
 
     /// <summary>
-    /// Emoji.
+    /// Symbol.
     /// </summary>
-    public string Emoji
+    public Symbol Symbol
     {
-        get => (string)GetValue(EmojiProperty);
-        set => SetValue(EmojiProperty, value);
+        get => (Symbol)GetValue(SymbolProperty);
+        set => SetValue(SymbolProperty, value);
     }
 
-    public static readonly DependencyProperty EmojiProperty = DependencyProperty.Register(
-        nameof(Emoji),
-        typeof(string),
+    public static readonly DependencyProperty SymbolProperty = DependencyProperty.Register(
+        nameof(Symbol),
+        typeof(Symbol),
         typeof(EmptyHolder),
-        new PropertyMetadata(null)
+        new PropertyMetadata(Symbol.Warning)
+    );
+
+    /// <summary>
+    /// IconVariant
+    /// </summary>
+    public IconVariant IconVariant
+    {
+        get => (IconVariant)GetValue(IconVariantProperty);
+        set => SetValue(IconVariantProperty, value);
+    }
+
+    public static readonly DependencyProperty IconVariantProperty = DependencyProperty.Register(
+        nameof(IconVariant),
+        typeof(IconVariant),
+        typeof(EmptyHolder),
+        new PropertyMetadata(IconVariant.Regular)
     );
 
     /// <summary>

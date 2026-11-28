@@ -1,12 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
+using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.Controls.Player;
 
 /// <summary>
-/// 短剧播放器选集部分.
+/// 播放器选集区域.
 /// </summary>
 internal sealed partial class VideoPartsSection : UserControl
 {
@@ -71,11 +71,11 @@ internal sealed partial class VideoPartsSection : UserControl
         if (
             IsLoaded
             && ViewModel is not null
-            && sender.SelectedItem is Episode episode
-            && episode != ViewModel.SelectedPart
+            && sender.SelectedItem is PlayerPartItem part
+            && part != ViewModel.SelectedPart
         )
         {
-            ViewModel.SelectPart(episode);
+            ViewModel.SelectPart(part);
         }
     }
 
@@ -83,9 +83,9 @@ internal sealed partial class VideoPartsSection : UserControl
 
     private void UpdateSelection()
     {
-        if (ViewModel is { SelectedPart: Episode episode, Parts: not null })
+        if (ViewModel is { SelectedPart: PlayerPartItem part, Parts: not null })
         {
-            int index = ViewModel.Parts.ToList().IndexOf(episode);
+            int index = ViewModel.Parts.IndexOf(part);
             if (index >= 0)
             {
                 View.Select(index);
@@ -95,16 +95,17 @@ internal sealed partial class VideoPartsSection : UserControl
 
     private async void ScrollToCurrentAsync()
     {
-        if (ViewModel is { SelectedPart: Episode episode, Parts: not null })
+        if (ViewModel is { SelectedPart: PlayerPartItem part, Parts: not null })
         {
-            int index = ViewModel.Parts.ToList().IndexOf(episode);
+            int index = ViewModel.Parts.IndexOf(part);
             if (index >= 0)
             {
-                await Task.Delay(100);
-                View.StartBringItemIntoView(
-                    index,
-                    new BringIntoViewOptions { VerticalAlignmentRatio = 0.5 }
-                );
+                await Task.Delay(200);
+                try
+                {
+                    View.StartBringItemIntoView(index, new BringIntoViewOptions { AnimationDesired = true });
+                }
+                catch { }
             }
         }
     }

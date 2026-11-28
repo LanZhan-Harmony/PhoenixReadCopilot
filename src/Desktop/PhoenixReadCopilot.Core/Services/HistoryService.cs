@@ -1,14 +1,13 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 播放/阅读历史记录服务实现（支持短剧，并预留视频、图文、书籍等扩展，支持登录与未登录隔离分文件存储）.
+/// 播放/阅读历史记录服务实现（统一支持 6 种内容类型，登录与未登录隔离分文件缓存）.
 /// </summary>
 public sealed class HistoryService : IHistoryService
 {
@@ -18,8 +17,16 @@ public sealed class HistoryService : IHistoryService
     private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
-    private List<ReadHistoryItem>? _dramaCache;
+    private readonly Dictionary<HistoryContentType, object> _buckets = [];
     private string? _cachedUserKey;
+
+    private sealed class HistoryBucket<T>(Func<T, string> idSelector, string fileName)
+        where T : class
+    {
+        public Func<T, string> IdSelector { get; } = idSelector;
+        public string FileName { get; } = fileName;
+        public List<HistoryItem<T>>? Items { get; set; }
+    }
 
     /// <inheritdoc/>
     public event EventHandler? HistoryChanged;
@@ -36,8 +43,23 @@ public sealed class HistoryService : IHistoryService
         _logger = logger;
         _folderPath = pathService.HistoryFolderPath;
 
-        EnsureDirectory();
+        _buckets[HistoryContentType.Drama] = new HistoryBucket<Drama>(d => d.Id, "drama.json");
+        _buckets[HistoryContentType.VideoAlbum] = new HistoryBucket<VideoAlbum>(
+            a => a.Id,
+            "video_album.json"
+        );
+        _buckets[HistoryContentType.ShortVideo] = new HistoryBucket<ShortVideo>(
+            s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
+            "short_video.json"
+        );
+        _buckets[HistoryContentType.Post] = new HistoryBucket<Post>(p => p.Id, "post.json");
+        _buckets[HistoryContentType.Novel] = new HistoryBucket<Novel>(n => n.Id, "novel.json");
+        _buckets[HistoryContentType.Audiobook] = new HistoryBucket<Audiobook>(
+            a => a.Id,
+            "audiobook.json"
+        );
 
+        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
     }
 
@@ -61,8 +83,7 @@ public sealed class HistoryService : IHistoryService
         _lock.Wait();
         try
         {
-            _dramaCache = null;
-            _cachedUserKey = null;
+            ResetCachesLocked();
         }
         finally
         {
@@ -72,363 +93,577 @@ public sealed class HistoryService : IHistoryService
         HistoryChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private string GetStorageFilePath(HistoryType type)
+    private void ResetCachesLocked()
     {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-        string targetDir = Path.Combine(_folderPath, userFolder);
+        foreach (object bucketObj in _buckets.Values)
+        {
+            switch (bucketObj)
+            {
+                case HistoryBucket<Drama> b:
+                    b.Items = null;
+                    break;
+                case HistoryBucket<VideoAlbum> b:
+                    b.Items = null;
+                    break;
+                case HistoryBucket<ShortVideo> b:
+                    b.Items = null;
+                    break;
+                case HistoryBucket<Post> b:
+                    b.Items = null;
+                    break;
+                case HistoryBucket<Novel> b:
+                    b.Items = null;
+                    break;
+                case HistoryBucket<Audiobook> b:
+                    b.Items = null;
+                    break;
+            }
+        }
+
+        _cachedUserKey = null;
+    }
+
+    private string GetCurrentUserKey() =>
+        _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
+            ? _authService.CurrentUser.Id
+            : "anonymous";
+
+    private string GetStorageFilePath(string fileName)
+    {
+        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
         if (!Directory.Exists(targetDir))
         {
             Directory.CreateDirectory(targetDir);
         }
 
-        string fileName = type switch
-        {
-            HistoryType.Drama => "drama.json",
-            HistoryType.Video => "video.json",
-            HistoryType.Post => "post.json",
-            HistoryType.Novel => "novel.json",
-            _ => "drama.json",
-        };
         return Path.Combine(targetDir, fileName);
     }
 
-    private async Task EnsureLoadedLockedAsync(HistoryType type = HistoryType.Drama)
+    private HistoryBucket<T> GetBucket<T>(HistoryContentType type)
+        where T : class => (HistoryBucket<T>)_buckets[type];
+
+    private async Task<HistoryBucket<T>> EnsureLoadedLockedAsync<T>(
+        HistoryContentType type,
+        CancellationToken cancellationToken
+    )
+        where T : class
     {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-
-        if (type == HistoryType.Drama)
+        string userKey = GetCurrentUserKey();
+        if (_cachedUserKey != userKey)
         {
-            if (_dramaCache is not null && _cachedUserKey == userFolder)
-            {
-                return;
-            }
-
-            string filePath = GetStorageFilePath(HistoryType.Drama);
-            if (File.Exists(filePath))
-            {
-                try
-                {
-                    string json = await File.ReadAllTextAsync(filePath);
-                    List<ReadHistoryItem>? items = JsonAotSerializer.Deserialize<
-                        List<ReadHistoryItem>
-                    >(json);
-                    _dramaCache = items ?? [];
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogWarning(ex, $"加载本地历史记录失败: {filePath}");
-                    _dramaCache = [];
-                }
-            }
-            else
-            {
-                _dramaCache = [];
-            }
-
-            _cachedUserKey = userFolder;
+            ResetCachesLocked();
+            _cachedUserKey = userKey;
         }
+
+        HistoryBucket<T> bucket = GetBucket<T>(type);
+        if (bucket.Items is not null)
+        {
+            return bucket;
+        }
+
+        string filePath = GetStorageFilePath(bucket.FileName);
+        if (File.Exists(filePath))
+        {
+            try
+            {
+                string json = await File.ReadAllTextAsync(filePath, cancellationToken);
+                List<HistoryItem<T>>? items = JsonAotSerializer.Deserialize<List<HistoryItem<T>>>(
+                    json
+                );
+                bucket.Items = items ?? [];
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"加载本地历史记录文件失败: {filePath}");
+                bucket.Items = [];
+            }
+        }
+        else
+        {
+            bucket.Items = [];
+        }
+
+        return bucket;
     }
 
-    private async Task SaveCacheLockedAsync(HistoryType type = HistoryType.Drama)
+    private async Task SaveBucketLockedAsync<T>(
+        HistoryBucket<T> bucket,
+        CancellationToken cancellationToken
+    )
+        where T : class
     {
         try
         {
-            if (type == HistoryType.Drama)
-            {
-                string filePath = GetStorageFilePath(HistoryType.Drama);
-                string json = JsonAotSerializer.Serialize(_dramaCache ?? []);
-                await File.WriteAllTextAsync(filePath, json);
-            }
+            string filePath = GetStorageFilePath(bucket.FileName);
+            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
+            await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"持久化历史记录数据失败: 类型={type}");
+            _logger.ZLogWarning(ex, $"保存本地历史记录失败: {bucket.FileName}");
         }
     }
 
+    private async Task ReportOnlineAsync(
+        HistoryUpdate historyUpdate,
+        ProgressUpdate? progressUpdate,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!_authService.IsAuthenticated)
+        {
+            return;
+        }
+
+        try
+        {
+            await _apiClient.ReportHistoryAsync(historyUpdate, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(
+                ex,
+                $"上报历史记录失败: Type={historyUpdate.ContentType}, TargetId={historyUpdate.TargetId}"
+            );
+        }
+
+        if (progressUpdate is not null)
+        {
+            try
+            {
+                await _apiClient.ReportProgressAsync(progressUpdate, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(
+                    ex,
+                    $"上报精细播放进度失败: Type={progressUpdate.ContentType}, TargetId={progressUpdate.TargetId}"
+                );
+            }
+        }
+    }
+
+    private async Task UpsertLocalHistoryAsync<T>(
+        HistoryContentType type,
+        string targetId,
+        HistoryItem<T> item,
+        CancellationToken cancellationToken
+    )
+        where T : class
+    {
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+            bucket.Items!.RemoveAll(x =>
+                string.Equals(bucket.IdSelector(x.Target), targetId, StringComparison.OrdinalIgnoreCase)
+            );
+            bucket.Items.Insert(0, item);
+            await SaveBucketLockedAsync(bucket, cancellationToken);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+
+        HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <inheritdoc/>
-    public Task ReportProgressAsync(
+    public async Task ReportDramaHistoryAsync(
         string dramaId,
         string videoId,
         int episodeNumber,
         long currentPositionMs,
         long durationMs,
-        string? title = null,
-        string? coverUrl = null,
-        HistoryType type = HistoryType.Drama,
+        Drama? drama = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long posMs = Math.Max(0, currentPositionMs);
+        int epNum = episodeNumber > 0 ? episodeNumber : 1;
+
+        await ReportOnlineAsync(
+            HistoryUpdate.FromDrama(dramaId, videoId, epNum, posMs, posMs, nowMs),
+            ProgressUpdate.FromDrama(dramaId, videoId, posMs, Math.Max(0, durationMs), epNum - 1, nowMs),
+            cancellationToken
+        );
+
+        HistoryItem<Drama> item = new()
+        {
+            Id = dramaId,
+            Target = drama ?? new Drama { Id = dramaId },
+            VideoId = videoId,
+            EpisodeNumber = epNum,
+            CurrentPositionMs = posMs,
+            AccumulatedPlayTimeMs = posMs,
+            DurationMs = Math.Max(0, durationMs),
+            UpdatedAtUnixMilliseconds = nowMs,
+        };
+
+        await UpsertLocalHistoryAsync(HistoryContentType.Drama, dramaId, item, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task ReportVideoAlbumHistoryAsync(
+        string albumId,
+        string videoId,
+        int videoIndex,
+        long currentPositionMs,
+        long durationMs,
+        VideoAlbum? album = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long posMs = Math.Max(0, currentPositionMs);
+        int epNum = videoIndex > 0 ? videoIndex : 1;
+
+        await ReportOnlineAsync(
+            HistoryUpdate.FromVideoAlbum(albumId, videoId, epNum, posMs, posMs, nowMs),
+            ProgressUpdate.FromVideoAlbum(
+                albumId,
+                videoId,
+                posMs,
+                Math.Max(0, durationMs),
+                epNum - 1,
+                nowMs
+            ),
+            cancellationToken
+        );
+
+        HistoryItem<VideoAlbum> item = new()
+        {
+            Id = albumId,
+            Target = album ?? new VideoAlbum { Id = albumId },
+            VideoId = videoId,
+            EpisodeNumber = epNum,
+            CurrentPositionMs = posMs,
+            AccumulatedPlayTimeMs = posMs,
+            DurationMs = Math.Max(0, durationMs),
+            UpdatedAtUnixMilliseconds = nowMs,
+        };
+
+        await UpsertLocalHistoryAsync(
+            HistoryContentType.VideoAlbum,
+            albumId,
+            item,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task ReportShortVideoHistoryAsync(
+        string videoId,
+        long currentPositionMs,
+        long durationMs,
+        ShortVideo? video = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long posMs = Math.Max(0, currentPositionMs);
+
+        await ReportOnlineAsync(
+            HistoryUpdate.FromShortVideo(videoId, posMs, posMs, nowMs),
+            ProgressUpdate.FromShortVideo(videoId, posMs, Math.Max(0, durationMs), 0, nowMs),
+            cancellationToken
+        );
+
+        HistoryItem<ShortVideo> item = new()
+        {
+            Id = videoId,
+            Target = video ?? new ShortVideo { Id = videoId, VideoId = videoId },
+            VideoId = videoId,
+            EpisodeNumber = 1,
+            CurrentPositionMs = posMs,
+            AccumulatedPlayTimeMs = posMs,
+            DurationMs = Math.Max(0, durationMs),
+            UpdatedAtUnixMilliseconds = nowMs,
+        };
+
+        await UpsertLocalHistoryAsync(
+            HistoryContentType.ShortVideo,
+            videoId,
+            item,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task ReportPostHistoryAsync(
+        string postId,
+        Post? post = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        await ReportOnlineAsync(
+            HistoryUpdate.FromPost(postId, nowMs),
+            progressUpdate: null,
+            cancellationToken
+        );
+
+        HistoryItem<Post> item = new()
+        {
+            Id = postId,
+            Target = post ?? new Post { Id = postId },
+            UpdatedAtUnixMilliseconds = nowMs,
+        };
+
+        await UpsertLocalHistoryAsync(HistoryContentType.Post, postId, item, cancellationToken);
+    }
+
+    private async Task<HistoryPage<T>> GetHistoryCoreAsync<T>(
+        HistoryContentType type,
+        Func<int, int, CancellationToken, Task<HistoryPage<T>>> remoteFetcher,
+        int count,
+        int offset,
+        CancellationToken cancellationToken
+    )
+        where T : class
+    {
+        int clampedCount = Math.Clamp(count, 1, 50);
+        int normalizedOffset = Math.Max(0, offset);
+
+        if (_authService.IsAuthenticated)
+        {
+            try
+            {
+                HistoryPage<T> remotePage = await remoteFetcher(
+                    normalizedOffset,
+                    clampedCount,
+                    cancellationToken
+                );
+
+                if (normalizedOffset == 0)
+                {
+                    await _lock.WaitAsync(cancellationToken);
+                    try
+                    {
+                        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
+                            type,
+                            cancellationToken
+                        );
+                        bucket.Items = [.. remotePage.Items];
+                        await SaveBucketLockedAsync(bucket, cancellationToken);
+                    }
+                    finally
+                    {
+                        _lock.Release();
+                    }
+                }
+
+                return remotePage;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"获取在线历史失败 (Type={type})，回退到本地缓存");
+            }
+        }
+
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+            List<HistoryItem<T>> all = bucket.Items ?? [];
+            List<HistoryItem<T>> sliced = [.. all.Skip(normalizedOffset).Take(clampedCount)];
+            int nextOffset = normalizedOffset + sliced.Count;
+
+            return new HistoryPage<T>
+            {
+                Items = sliced,
+                Total = all.Count,
+                NextOffset = nextOffset,
+                HasMore = nextOffset < all.Count,
+            };
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<HistoryPage<Drama>> GetDramaHistoryAsync(
+        int count = 20,
+        int offset = 0,
         CancellationToken cancellationToken = default
     ) =>
-        ReportProgressAsync(
-            new ProgressUpdate
-            {
-                DramaId = dramaId,
-                VideoId = videoId,
-                EpisodeNumber = episodeNumber,
-                CurrentPositionMs = currentPositionMs,
-                DurationMs = durationMs,
-            },
-            title,
-            coverUrl,
-            type,
+        GetHistoryCoreAsync(
+            HistoryContentType.Drama,
+            (off, cnt, ct) =>
+                _apiClient.GetDramaHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
             cancellationToken
         );
 
     /// <inheritdoc/>
-    public async Task ReportProgressAsync(
-        ProgressUpdate update,
-        string? title = null,
-        string? coverUrl = null,
-        HistoryType type = HistoryType.Drama,
-        CancellationToken cancellationToken = default
-    )
-    {
-        if (type != HistoryType.Drama)
-        {
-            _logger.ZLogInformation($"图文或书籍暂无在线进度上报支持，仅记录操作: 类型={type}");
-            return;
-        }
-
-        if (string.IsNullOrEmpty(update.DramaId))
-        {
-            return;
-        }
-
-        // 1. 若已登录，尝试在线上报
-        if (_authService.IsAuthenticated)
-        {
-            try
-            {
-                await _apiClient.ReportProgressAsync(update, cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.ZLogWarning(ex, $"在线上报播放进度失败，保存至本地缓存: {update.DramaId}");
-            }
-        }
-        else
-        {
-            // 未登录模式：尝试在线请求（若支持），但不阻塞本地保存
-            try
-            {
-                await _apiClient.ReportProgressAsync(update, cancellationToken);
-            }
-            catch
-            {
-                // 匿名状态服务端可能拒绝，忽略并保存到本地
-            }
-        }
-
-        // 2. 本地持久化保存
-        await _lock.WaitAsync(cancellationToken);
-        try
-        {
-            await EnsureLoadedLockedAsync(HistoryType.Drama);
-
-            int index = _dramaCache!.FindIndex(p => p.DramaId == update.DramaId);
-            ReadHistoryItem item;
-            if (index >= 0)
-            {
-                ReadHistoryItem old = _dramaCache[index];
-                _dramaCache.RemoveAt(index);
-                item = new ReadHistoryItem
-                {
-                    DramaId = update.DramaId,
-                    VideoId = update.VideoId,
-                    Title = !string.IsNullOrEmpty(title) ? title : old.Title,
-                    CoverUrl = !string.IsNullOrEmpty(coverUrl) ? coverUrl : old.CoverUrl,
-                    EpisodeNumber =
-                        update.EpisodeNumber > 0 ? update.EpisodeNumber : old.EpisodeNumber,
-                    CurrentPositionMs = update.CurrentPositionMs,
-                    DurationMs = update.DurationMs > 0 ? update.DurationMs : old.DurationMs,
-                    UpdatedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                };
-            }
-            else
-            {
-                item = new ReadHistoryItem
-                {
-                    DramaId = update.DramaId,
-                    VideoId = update.VideoId,
-                    Title = title ?? string.Empty,
-                    CoverUrl = coverUrl ?? string.Empty,
-                    EpisodeNumber = update.EpisodeNumber,
-                    CurrentPositionMs = update.CurrentPositionMs,
-                    DurationMs = update.DurationMs,
-                    UpdatedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-                };
-            }
-
-            _dramaCache.Insert(0, item);
-            await SaveCacheLockedAsync(HistoryType.Drama);
-        }
-        finally
-        {
-            _lock.Release();
-        }
-
-        HistoryChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <inheritdoc/>
-    public async Task<ReadHistoryPage> GetHistoryAsync(
+    public Task<HistoryPage<VideoAlbum>> GetVideoAlbumHistoryAsync(
         int count = 20,
         int offset = 0,
-        HistoryType type = HistoryType.Drama,
         CancellationToken cancellationToken = default
-    )
-    {
-        if (type != HistoryType.Drama)
-        {
-            return new ReadHistoryPage
-            {
-                Items = [],
-                Total = 0,
-                NextOffset = 0,
-                HasMore = false,
-            };
-        }
+    ) =>
+        GetHistoryCoreAsync(
+            HistoryContentType.VideoAlbum,
+            (off, cnt, ct) =>
+                _apiClient.GetVideoAlbumHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
+            cancellationToken
+        );
 
-        // 1. 已登录模式优先在线拉取
-        if (_authService.IsAuthenticated)
-        {
-            try
-            {
-                ReadHistoryPage onlinePage = await _apiClient.GetHistoryAsync(
-                    count: count,
-                    offset: offset,
-                    cancellationToken: cancellationToken
-                );
+    /// <inheritdoc/>
+    public Task<HistoryPage<ShortVideo>> GetShortVideoHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetHistoryCoreAsync(
+            HistoryContentType.ShortVideo,
+            (off, cnt, ct) =>
+                _apiClient.GetShortVideoHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
+            cancellationToken
+        );
 
-                await _lock.WaitAsync(cancellationToken);
-                try
-                {
-                    await EnsureLoadedLockedAsync(HistoryType.Drama);
-                    if (onlinePage.Items is { Count: > 0 } items)
-                    {
-                        foreach (ReadHistoryItem onlineItem in items)
-                        {
-                            if (string.IsNullOrEmpty(onlineItem.DramaId))
-                            {
-                                continue;
-                            }
+    /// <inheritdoc/>
+    public Task<HistoryPage<Post>> GetPostHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetHistoryCoreAsync(
+            HistoryContentType.Post,
+            (off, cnt, ct) =>
+                _apiClient.GetPostHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
+            cancellationToken
+        );
 
-                            int idx = _dramaCache!.FindIndex(p => p.DramaId == onlineItem.DramaId);
-                            if (idx >= 0)
-                            {
-                                ReadHistoryItem local = _dramaCache[idx];
-                                _dramaCache[idx] = new ReadHistoryItem
-                                {
-                                    DramaId = onlineItem.DramaId,
-                                    VideoId = !string.IsNullOrEmpty(onlineItem.VideoId)
-                                        ? onlineItem.VideoId
-                                        : local.VideoId,
-                                    Title = !string.IsNullOrEmpty(onlineItem.Title)
-                                        ? onlineItem.Title
-                                        : local.Title,
-                                    CoverUrl = !string.IsNullOrEmpty(onlineItem.CoverUrl)
-                                        ? onlineItem.CoverUrl
-                                        : local.CoverUrl,
-                                    EpisodeNumber =
-                                        onlineItem.EpisodeNumber > 0
-                                            ? onlineItem.EpisodeNumber
-                                            : local.EpisodeNumber,
-                                    CurrentPositionMs =
-                                        onlineItem.CurrentPositionMs > 0
-                                            ? onlineItem.CurrentPositionMs
-                                            : local.CurrentPositionMs,
-                                    DurationMs =
-                                        onlineItem.DurationMs > 0
-                                            ? onlineItem.DurationMs
-                                            : local.DurationMs,
-                                    UpdatedAtUnixMilliseconds =
-                                        onlineItem.UpdatedAtUnixMilliseconds > 0
-                                            ? onlineItem.UpdatedAtUnixMilliseconds
-                                            : local.UpdatedAtUnixMilliseconds,
-                                };
-                            }
-                            else
-                            {
-                                _dramaCache.Add(onlineItem);
-                            }
-                        }
+    /// <inheritdoc/>
+    public Task<HistoryPage<Novel>> GetNovelHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetHistoryCoreAsync(
+            HistoryContentType.Novel,
+            (off, cnt, ct) =>
+                _apiClient.GetNovelHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
+            cancellationToken
+        );
 
-                        await SaveCacheLockedAsync(HistoryType.Drama);
-                    }
-                }
-                finally
-                {
-                    _lock.Release();
-                }
-
-                return onlinePage;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.ZLogWarning(ex, $"获取在线播放历史失败，降级使用本地历史记录.");
-            }
-        }
-
-        // 2. 未登录模式或在线降级：使用本地历史
-        await _lock.WaitAsync(cancellationToken);
-        try
-        {
-            await EnsureLoadedLockedAsync(HistoryType.Drama);
-
-            int safeCount = Math.Max(1, count);
-            int safeOffset = Math.Max(0, offset);
-            List<ReadHistoryItem> cache = _dramaCache ??= [];
-            List<ReadHistoryItem> slice = [.. cache.Skip(safeOffset).Take(safeCount)];
-            return new ReadHistoryPage
-            {
-                Items = slice,
-                Total = cache.Count,
-                NextOffset = safeOffset + slice.Count,
-                HasMore = safeOffset + slice.Count < cache.Count,
-            };
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    /// <inheritdoc/>
+    public Task<HistoryPage<Audiobook>> GetAudiobookHistoryAsync(
+        int count = 20,
+        int offset = 0,
+        CancellationToken cancellationToken = default
+    ) =>
+        GetHistoryCoreAsync(
+            HistoryContentType.Audiobook,
+            (off, cnt, ct) =>
+                _apiClient.GetAudiobookHistoryAsync(off, cnt, cancellationToken: ct),
+            count,
+            offset,
+            cancellationToken
+        );
 
     /// <inheritdoc/>
     public async Task DeleteHistoryAsync(
-        string dramaId,
-        string videoId,
-        HistoryType type = HistoryType.Drama,
+        HistoryDeleteEntry entry,
         CancellationToken cancellationToken = default
     )
     {
-        if (type != HistoryType.Drama || string.IsNullOrEmpty(dramaId))
-        {
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(entry);
 
         if (_authService.IsAuthenticated)
         {
             try
             {
-                await _apiClient.DeleteHistoryAsync(dramaId, videoId, cancellationToken);
+                await _apiClient.DeleteHistoryAsync([entry], cancellationToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException)
             {
-                _logger.ZLogWarning(ex, $"在线删除历史记录失败，仍同步从本地移除: {dramaId}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"删除在线历史记录失败: TargetId={entry.TargetId}");
             }
         }
 
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            await EnsureLoadedLockedAsync(HistoryType.Drama);
-            _dramaCache!.RemoveAll(p => p.DramaId == dramaId);
-            await SaveCacheLockedAsync(HistoryType.Drama);
+            switch (entry.ContentType)
+            {
+                case HistoryContentType.Drama:
+                    await RemoveLocalEntryLockedAsync<Drama>(
+                        entry.ContentType,
+                        entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.VideoAlbum:
+                    await RemoveLocalEntryLockedAsync<VideoAlbum>(
+                        entry.ContentType,
+                        entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.ShortVideo:
+                    await RemoveLocalEntryLockedAsync<ShortVideo>(
+                        entry.ContentType,
+                        !string.IsNullOrWhiteSpace(entry.VideoId) ? entry.VideoId : entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Post:
+                    await RemoveLocalEntryLockedAsync<Post>(
+                        entry.ContentType,
+                        entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Novel:
+                    await RemoveLocalEntryLockedAsync<Novel>(
+                        entry.ContentType,
+                        entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Audiobook:
+                    await RemoveLocalEntryLockedAsync<Audiobook>(
+                        entry.ContentType,
+                        entry.TargetId,
+                        cancellationToken
+                    );
+                    break;
+            }
         }
         finally
         {
@@ -436,44 +671,86 @@ public sealed class HistoryService : IHistoryService
         }
 
         HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task RemoveLocalEntryLockedAsync<T>(
+        HistoryContentType type,
+        string targetId,
+        CancellationToken cancellationToken
+    )
+        where T : class
+    {
+        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+        int removed = bucket.Items!.RemoveAll(x =>
+            string.Equals(bucket.IdSelector(x.Target), targetId, StringComparison.OrdinalIgnoreCase)
+        );
+        if (removed > 0)
+        {
+            await SaveBucketLockedAsync(bucket, cancellationToken);
+        }
     }
 
     /// <inheritdoc/>
     public async Task ClearHistoryAsync(
-        HistoryType type = HistoryType.Drama,
+        HistoryContentType contentType = HistoryContentType.Drama,
         CancellationToken cancellationToken = default
     )
     {
-        if (type != HistoryType.Drama)
-        {
-            return;
-        }
-
-        if (_authService.IsAuthenticated && _dramaCache is { Count: > 0 } items)
-        {
-            foreach (ReadHistoryItem item in items.ToList())
-            {
-                try
-                {
-                    await _apiClient.DeleteHistoryAsync(
-                        item.DramaId,
-                        item.VideoId,
-                        cancellationToken
-                    );
-                }
-                catch
-                {
-                    // 忽略单个删除异常
-                }
-            }
-        }
-
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            await EnsureLoadedLockedAsync(HistoryType.Drama);
-            _dramaCache!.Clear();
-            await SaveCacheLockedAsync(HistoryType.Drama);
+            List<HistoryDeleteEntry> remoteEntries = [];
+            switch (contentType)
+            {
+                case HistoryContentType.Drama:
+                    remoteEntries = await ClearBucketLockedAsync<Drama>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.VideoAlbum:
+                    remoteEntries = await ClearBucketLockedAsync<VideoAlbum>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.ShortVideo:
+                    remoteEntries = await ClearBucketLockedAsync<ShortVideo>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Post:
+                    remoteEntries = await ClearBucketLockedAsync<Post>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Novel:
+                    remoteEntries = await ClearBucketLockedAsync<Novel>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+                case HistoryContentType.Audiobook:
+                    remoteEntries = await ClearBucketLockedAsync<Audiobook>(
+                        contentType,
+                        cancellationToken
+                    );
+                    break;
+            }
+
+            if (_authService.IsAuthenticated && remoteEntries.Count > 0)
+            {
+                try
+                {
+                    await _apiClient.DeleteHistoryAsync(remoteEntries, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"清空在线历史失败: Type={contentType}");
+                }
+            }
         }
         finally
         {
@@ -481,5 +758,24 @@ public sealed class HistoryService : IHistoryService
         }
 
         HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task<List<HistoryDeleteEntry>> ClearBucketLockedAsync<T>(
+        HistoryContentType type,
+        CancellationToken cancellationToken
+    )
+        where T : class
+    {
+        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+        List<HistoryDeleteEntry> entries = [.. (bucket.Items ?? []).Select(HistoryDeleteEntry.FromItem)];
+        bucket.Items = [];
+
+        string filePath = GetStorageFilePath(bucket.FileName);
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+
+        return entries;
     }
 }

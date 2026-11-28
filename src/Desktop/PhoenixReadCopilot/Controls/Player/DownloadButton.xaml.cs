@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Player;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
@@ -10,7 +11,7 @@ using PhoenixReadCopilot.ViewModels.View;
 namespace PhoenixReadCopilot.Controls.Player;
 
 /// <summary>
-/// 下载按钮 (直接对接 IDownloadService).
+/// 下载按钮 (直接对接 IDownloadService，支持短剧、视频合集与短视频).
 /// </summary>
 internal sealed partial class DownloadButton : UserControl
 {
@@ -59,12 +60,12 @@ internal sealed partial class DownloadButton : UserControl
             {
                 PlayerFormatInformation info = formatItem.Data;
                 MenuFlyoutItem menuItem = new() { Text = info.Description, MinWidth = ActualWidth };
-                menuItem.Click += async (_, _) => await DownloadCurrentEpisodeAsync(info);
+                menuItem.Click += async (_, _) => await DownloadCurrentPartAsync(info);
                 DownloadFlyout.Items.Add(menuItem);
             }
         }
 
-        if (ViewModel.Episodes is { Count: > 0 })
+        if (ViewModel.Parts is { Count: > 1 })
         {
             DownloadFlyout.Items.Add(new MenuFlyoutSeparator());
             MenuFlyoutSeparator? partHeader =
@@ -120,52 +121,86 @@ internal sealed partial class DownloadButton : UserControl
         DownloadFlyout.Items.Add(downloadDanmakuItem);
     }
 
-    private async Task DownloadCurrentEpisodeAsync(PlayerFormatInformation? format)
+    private async Task DownloadCurrentPartAsync(PlayerFormatInformation? format)
     {
         if (ViewModel is null)
         {
             return;
         }
 
-        Episode? ep = ViewModel.CurrentEpisode ?? ViewModel.Episodes?.FirstOrDefault();
-        if (ep is null)
+        PlayerPartItem? part = ViewModel.CurrentPart ?? ViewModel.Parts?.FirstOrDefault();
+        if (part is null || string.IsNullOrWhiteSpace(part.VideoId))
         {
             _notificationService.ShowSystemNotification(
                 title: $"下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "未能获取当前分集信息"
+                message: "未能获取当前视频信息"
             );
             return;
         }
 
-        string epTitle = string.IsNullOrWhiteSpace(ep.Title) ? $"第{ep.Number}集" : ep.Title;
-        await _downloadService.DownloadSingleEpisodeAsync(
-            dramaId: ViewModel.DramaId,
-            videoId: ep.VideoId,
-            episodeNumber: ep.Number,
-            episodeTitle: epTitle,
-            dramaTitle: ViewModel.DramaTitle,
-            coverUrl: ViewModel.CoverUrl,
-            preferFormat: format
-        );
+        if (ViewModel.CurrentMediaType == MediaType.Drama)
+        {
+            string epTitle = string.IsNullOrWhiteSpace(part.Title)
+                ? $"第{part.Number}集"
+                : part.Title;
+            await _downloadService.DownloadSingleEpisodeAsync(
+                dramaId: ViewModel.DramaId,
+                videoId: part.VideoId,
+                episodeNumber: part.Number,
+                episodeTitle: epTitle,
+                dramaTitle: ViewModel.DramaTitle,
+                preferFormat: format
+            );
+        }
+        else
+        {
+            await _downloadService.DownloadShortVideoAsync(
+                videoId: part.VideoId,
+                index: ViewModel.CurrentMediaType == MediaType.VideoAlbum ? part.Number : 1,
+                title: part.Title,
+                folderTitle: ViewModel.DramaTitle,
+                preferFormat: format
+            );
+        }
     }
 
     private async Task BatchDownloadAllPartsAsync()
     {
-        if (
-            ViewModel is null
-            || string.IsNullOrWhiteSpace(ViewModel.DramaId)
-            || ViewModel.Episodes is not { Count: > 0 }
-        )
+        if (ViewModel is null || ViewModel.Parts is not { Count: > 0 })
         {
             return;
         }
 
-        await _downloadService.BatchDownloadEpisodesAsync(
-            dramaId: ViewModel.DramaId,
-            dramaTitle: ViewModel.DramaTitle,
-            episodes: ViewModel.Episodes,
-            coverUrl: ViewModel.CoverUrl
-        );
+        await BatchDownloadPartsAsync(ViewModel.Parts);
+    }
+
+    private async Task BatchDownloadPartsAsync(IReadOnlyList<PlayerPartItem> parts)
+    {
+        if (ViewModel is null || parts.Count == 0)
+        {
+            return;
+        }
+
+        if (ViewModel.CurrentMediaType == MediaType.Drama && ViewModel.Episodes is not null)
+        {
+            List<Episode> episodes = [.. parts.Select(p => p.Episode).OfType<Episode>()];
+            await _downloadService.BatchDownloadEpisodesAsync(
+                dramaId: ViewModel.DramaId,
+                dramaTitle: ViewModel.DramaTitle,
+                episodes: episodes
+            );
+            return;
+        }
+
+        foreach (PlayerPartItem part in parts)
+        {
+            await _downloadService.DownloadShortVideoAsync(
+                videoId: part.VideoId,
+                index: part.Number,
+                title: part.Title,
+                folderTitle: ViewModel.DramaTitle
+            );
+        }
     }
 
     private void ShowPartsSelectionTip()
@@ -183,7 +218,7 @@ internal sealed partial class DownloadButton : UserControl
         if (
             string.IsNullOrEmpty(text)
             || ViewModel is null
-            || ViewModel.Episodes is not { Count: > 0 }
+            || ViewModel.Parts is not { Count: > 0 }
         )
         {
             return;
@@ -192,7 +227,7 @@ internal sealed partial class DownloadButton : UserControl
         SelectionTip.IsOpen = false;
         SelectionBox.Text = string.Empty;
 
-        List<int> indices = ParseSelection(text, ViewModel.Episodes.Count);
+        List<int> indices = ParseSelection(text, ViewModel.Parts.Count);
         if (indices.Count == 0)
         {
             _notificationService.ShowSystemNotification(
@@ -202,11 +237,11 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        List<Episode> selectedEpisodes =
+        List<PlayerPartItem> selectedParts =
         [
-            .. ViewModel.Episodes.Where(e => indices.Contains(e.Number)),
+            .. ViewModel.Parts.Where(e => indices.Contains(e.Number)),
         ];
-        if (selectedEpisodes.Count == 0)
+        if (selectedParts.Count == 0)
         {
             _notificationService.ShowSystemNotification(
                 title: $"下载提示 {ViewModel.DramaTitle}".Trim(),
@@ -215,12 +250,7 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        await _downloadService.BatchDownloadEpisodesAsync(
-            dramaId: ViewModel.DramaId,
-            dramaTitle: ViewModel.DramaTitle,
-            episodes: selectedEpisodes,
-            coverUrl: ViewModel.CoverUrl
-        );
+        await BatchDownloadPartsAsync(selectedParts);
     }
 
     private static List<int> ParseSelection(string selection, int max)
@@ -269,23 +299,33 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        Episode? ep = ViewModel.CurrentEpisode ?? ViewModel.Episodes?.FirstOrDefault();
-        if (ep is null || string.IsNullOrWhiteSpace(ep.VideoId))
+        PlayerPartItem? part = ViewModel.CurrentPart ?? ViewModel.Parts?.FirstOrDefault();
+        if (part is null || string.IsNullOrWhiteSpace(part.VideoId))
         {
             _notificationService.ShowSystemNotification(
                 title: $"弹幕下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "未能获取当前分集信息"
+                message: "未能获取当前视频信息"
             );
             return;
         }
 
-        await _downloadService.DownloadDanmakuAsync(
-            dramaId: ViewModel.DramaId,
-            videoId: ep.VideoId,
-            episodeNumber: ep.Number,
-            dramaTitle: ViewModel.DramaTitle,
-            coverUrl: ViewModel.CoverUrl
-        );
+        if (ViewModel.CurrentMediaType == MediaType.Drama)
+        {
+            await _downloadService.DownloadDanmakuAsync(
+                dramaId: ViewModel.DramaId,
+                videoId: part.VideoId,
+                episodeNumber: part.Number,
+                dramaTitle: ViewModel.DramaTitle
+            );
+        }
+        else
+        {
+            await _downloadService.DownloadShortVideoDanmakuAsync(
+                videoId: part.VideoId,
+                index: part.Number,
+                folderTitle: ViewModel.DramaTitle
+            );
+        }
     }
 
     private void OnBtnClick(object sender, RoutedEventArgs e)
