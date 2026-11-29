@@ -20,9 +20,9 @@ public interface IPlayableMedia
     string Title { get; }
 
     /// <summary>
-    /// 媒体封面 URL.
+    /// 媒体封面 Uri.
     /// </summary>
-    string? CoverUrl { get; }
+    Uri? CoverUri { get; }
 
     /// <summary>
     /// 媒体类型 (短剧、独立视频等).

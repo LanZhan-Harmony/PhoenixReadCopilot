@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -359,7 +360,12 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (drama is not null && !string.IsNullOrEmpty(drama.Id))
         {
-            PlayableMedia playable = new(drama.Id, drama.Title, drama.CoverUrl, Drama: drama);
+            PlayableMedia playable = new(
+                drama.Id,
+                drama.Title,
+                UriHelper.TryCreateAbsolute(drama.CoverUrl),
+                Drama: drama
+            );
             _navigationService.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
     }

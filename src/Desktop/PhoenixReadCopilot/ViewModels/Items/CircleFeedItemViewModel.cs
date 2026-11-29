@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 
@@ -19,7 +20,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
     public bool IsVideo { get; }
     public string Title { get; }
     public string Text { get; }
-    public string CoverUrl { get; }
+    public Uri? CoverUri { get; }
     public string AuthorName { get; }
     public string AuthorAvatarUrl { get; }
     public long LikeCount { get; }
@@ -39,7 +40,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             Id = !string.IsNullOrEmpty(sv.VideoId) ? sv.VideoId : sv.Id;
             Title = sv.Title;
             Text = sv.Description;
-            CoverUrl = sv.CoverUrl;
+            CoverUri = UriHelper.TryCreateAbsolute(sv.CoverUrl);
             AuthorName = sv.Author.Name;
             AuthorAvatarUrl = sv.Author.AvatarUrl;
             LikeCount = sv.LikeCount;
@@ -54,7 +55,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             Id = post.Id;
             Title = !string.IsNullOrWhiteSpace(post.Title) ? post.Title : post.PureText;
             Text = post.PureText;
-            CoverUrl = post.Images.FirstOrDefault()?.Url ?? string.Empty;
+            CoverUri = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
             AuthorName = post.Author.Name;
             AuthorAvatarUrl = post.Author.AvatarUrl;
             LikeCount = post.LikeCount;
@@ -67,7 +68,6 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             Id = string.Empty;
             Title = string.Empty;
             Text = string.Empty;
-            CoverUrl = string.Empty;
             AuthorName = string.Empty;
             AuthorAvatarUrl = string.Empty;
         }
@@ -86,7 +86,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             PlayableMedia playable = new(
                 Id,
                 Title,
-                CoverUrl,
+                CoverUri,
                 MediaType.Video,
                 InitialEpisodeId: Id,
                 ShortVideo: ShortVideo

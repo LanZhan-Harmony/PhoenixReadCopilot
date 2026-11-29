@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.User;
@@ -51,7 +52,7 @@ internal sealed partial class Pinner : UserControl
         }
         else if (item.Type == PinType.Drama)
         {
-            PlayableMedia playable = new(item.Id, item.Title, item.Cover);
+            PlayableMedia playable = new(item.Id, item.Title, UriHelper.TryCreateAbsolute(item.Cover));
             navVM.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
 

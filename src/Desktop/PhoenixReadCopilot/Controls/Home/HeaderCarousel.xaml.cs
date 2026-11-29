@@ -179,7 +179,7 @@ internal sealed partial class HeaderCarousel : UserControl
             {
                 Header = drama.Title,
                 Description = description,
-                ImageUrl = drama.CoverUrl ?? string.Empty,
+                ImageUrl = drama.CoverUri?.AbsoluteUri ?? string.Empty,
                 SampleID = drama.MediaId,
                 ViewModel = drama,
                 TabIndex = 1,

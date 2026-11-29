@@ -388,13 +388,13 @@ public sealed class DownloadService(
 
     /// <inheritdoc/>
     public async Task<string?> DownloadCoverAsync(
-        string coverUrl,
+        Uri? coverUri,
         string dramaTitle,
         CancellationToken cancellationToken = default
     )
     {
         string dramaDir = GetDramaFolderPath(dramaTitle);
-        if (string.IsNullOrWhiteSpace(coverUrl))
+        if (coverUri is null)
         {
             _notificationService.ShowSystemNotification(
                 title: $"封面下载失败 {dramaTitle}",
@@ -406,7 +406,7 @@ public sealed class DownloadService(
         try
         {
             string savePath = Path.Combine(dramaDir, "cover.jpg");
-            byte[] bytes = await _httpClient.GetByteArrayAsync(coverUrl, cancellationToken);
+            byte[] bytes = await _httpClient.GetByteArrayAsync(coverUri, cancellationToken);
             await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
 
             _notificationService.ShowSystemNotification(

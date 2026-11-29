@@ -6,6 +6,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -42,7 +43,7 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
     public string Title => Drama.Title;
 
     /// <inheritdoc/>
-    public string? CoverUrl => Drama.CoverUrl;
+    public Uri? CoverUri { get; }
 
     /// <inheritdoc/>
     public MediaType Type => MediaType.Drama;
@@ -56,11 +57,6 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
     #endregion
 
     #region 视图展示属性
-
-    /// <summary>
-    /// 封面 Uri.
-    /// </summary>
-    public Uri? Cover { get; }
 
     /// <summary>
     /// 分类拼接文案.
@@ -184,13 +180,7 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
         _removeAction = removeAction;
         DailyRelease = item;
 
-        if (
-            !string.IsNullOrEmpty(item.Drama.CoverUrl)
-            && Uri.TryCreate(item.Drama.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-        )
-        {
-            Cover = coverUri;
-        }
+        CoverUri = UriHelper.TryCreateAbsolute(item.Drama.CoverUrl);
 
         Category = item.Categories is { Count: > 0 }
             ? string.Join(" · ", item.Categories)
@@ -258,7 +248,7 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
                 Drama.Id,
                 targetActive,
                 title: Drama.Title,
-                coverUrl: Drama.CoverUrl,
+                coverUri: CoverUri,
                 releaseAtUnixSeconds: releaseTimeSeconds
             );
 
@@ -319,7 +309,7 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
     [RelayCommand]
     private void Pin()
     {
-        string coverUri = Cover?.ToString() ?? string.Empty;
+        string coverUri = CoverUri?.AbsoluteUri ?? string.Empty;
         PinItem pinItem = new(Drama.Id, Drama.Title, coverUri, PinType.Drama);
         ItemServices.Pinner.AddItem(pinItem);
     }

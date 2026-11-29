@@ -115,7 +115,6 @@
 
             <!--  2. 正文与关联短剧  -->
             <ScrollViewer Grid.Row="1"
-                          MaxHeight="300"
                           Padding="16,12"
                           Style="{StaticResource PageScrollViewerStyle}">
                 <StackPanel Spacing="16">
@@ -183,16 +182,10 @@
                                                 CornerRadius="4">
                                             <Image Source="{x:Bind cvt:Converter.StringToBitmap(CoverUrl)}" Stretch="UniformToFill"/>
                                         </Border>
-                                        <StackPanel Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Spacing="2">
-                                            <TextBlock FontWeight="SemiBold"
-                                                       Text="{x:Bind Title}"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock FontSize="11"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                       Text="{x:Bind Score}"/>
-                                        </StackPanel>
+                                        <TextBlock Grid.Column="1"
+                                                   FontWeight="SemiBold"
+                                                   Text="{x:Bind Title}"
+                                                   TextTrimming="CharacterEllipsis"/>
                                         <Button Grid.Column="2"
                                                 VerticalAlignment="Center"
                                                 Click="OnPlayDramaButtonClick"

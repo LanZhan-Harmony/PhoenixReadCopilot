@@ -32,7 +32,7 @@
                     <components:CoverImage Width="120"
                                            CornerRadius="6"
                                            DecodePixelWidth="120"
-                                           Source="{x:Bind ViewModel.Cover, Mode=OneWay}"/>
+                                           Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"/>
                 </Button>
                 <StackPanel Grid.Column="1" Spacing="8">
                     <TextBlock FontSize="16"

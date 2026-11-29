@@ -119,7 +119,7 @@ internal abstract partial class PlayerViewModelBase(
     public partial bool IsSeparatorWindowPlayer { get; set; }
 
     [ObservableProperty]
-    public partial Uri? Cover { get; set; }
+    public partial Uri? CoverUri { get; set; }
 
     [ObservableProperty]
     public partial bool IsDanmakuInputFocused { get; set; }
@@ -157,24 +157,24 @@ internal abstract partial class PlayerViewModelBase(
     /// <summary>
     /// 初始化系统播放控制器.
     /// </summary>
-    public void InitializeSmtc(string cover, string title)
+    public void InitializeSmtc(Uri? coverUri, string title)
     {
         if (_smtc is null)
         {
             return;
         }
 
-        if (!string.IsNullOrEmpty(cover))
+        if (coverUri is not null)
         {
-            Cover = new Uri(cover);
+            CoverUri = coverUri;
         }
 
         SystemMediaTransportControlsDisplayUpdater updater = _smtc.DisplayUpdater;
         updater.ClearAll();
         updater.Type = MediaPlaybackType.Video;
-        if (!string.IsNullOrEmpty(cover))
+        if (coverUri is not null)
         {
-            updater.Thumbnail = RandomAccessStreamReference.CreateFromUri(new Uri(cover));
+            updater.Thumbnail = RandomAccessStreamReference.CreateFromUri(coverUri);
         }
 
         updater.VideoProperties.Title = title;

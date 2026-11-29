@@ -42,7 +42,7 @@
                                        Grid.Row="0"
                                        Margin="4"
                                        CornerRadius="5"
-                                       Source="{x:Bind Cover}"/>
+                                       Source="{x:Bind CoverUri}"/>
 
                 <!--  信息与元数据  -->
                 <Grid Grid.Row="1"

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 
@@ -14,7 +15,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
     public Post Data { get; } = post;
     public string Id => Data.Id;
     public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
-    public string CoverUrl => Data.Images.FirstOrDefault()?.Url ?? string.Empty;
+    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
     public long LikeCount => Data.LikeCount;
 
@@ -36,7 +37,7 @@ internal sealed partial class SearchNovelItemViewModel(Novel novel) : ViewModelB
     public Novel Data { get; } = novel;
     public string Id => Data.Id;
     public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.ShortTitle;
-    public string CoverUrl => Data.CoverUrl;
+    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(novel.CoverUrl);
     public string Author => Data.Author;
     public string StatusText =>
         !string.IsNullOrWhiteSpace(Data.StatusText)
@@ -61,7 +62,7 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
     public Audiobook Data { get; } = audiobook;
     public string Id => Data.Id;
     public string Title => Data.Title;
-    public string CoverUrl => Data.CoverUrl;
+    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
     public string Author => Data.Author;
     public string CategoryOrCount =>
         !string.IsNullOrWhiteSpace(Data.Category)

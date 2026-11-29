@@ -215,7 +215,7 @@ public sealed class ReservationService : IReservationService
         string dramaId,
         bool isReserved,
         string? title = null,
-        string? coverUrl = null,
+        Uri? coverUri = null,
         string? videoId = null,
         long releaseAtUnixSeconds = 0,
         CancellationToken cancellationToken = default
@@ -274,7 +274,7 @@ public sealed class ReservationService : IReservationService
                     DramaId = dramaId,
                     VideoId = videoId ?? string.Empty,
                     Title = title ?? string.Empty,
-                    CoverUrl = coverUrl ?? string.Empty,
+                    CoverUrl = coverUri?.AbsoluteUri ?? string.Empty,
                     ReservedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                     ReleaseAtUnixSeconds = releaseAtUnixSeconds,
                     IsAvailable = true,

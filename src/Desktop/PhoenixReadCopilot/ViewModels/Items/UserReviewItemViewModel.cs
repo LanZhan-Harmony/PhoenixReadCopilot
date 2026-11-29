@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 
@@ -31,9 +32,9 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     public string DramaTitle => Data.Drama.Title;
 
     /// <summary>
-    /// 短剧封面 URL.
+    /// 短剧封面 Uri.
     /// </summary>
-    public string DramaCoverUrl => Data.Drama.CoverUrl;
+    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(review.Drama.CoverUrl);
 
     /// <summary>
     /// 剧评内容.
@@ -97,7 +98,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
             PlayableMedia playable = new(
                 DramaId,
                 DramaTitle,
-                DramaCoverUrl,
+                CoverUri,
                 Drama: Data.Drama
             );
             ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);

@@ -24,7 +24,7 @@
                                        Grid.Column="0"
                                        DecodePixelWidth="72"
                                        IconSize="28"
-                                       Source="{x:Bind DramaCoverUrl}"/>
+                                       Source="{x:Bind CoverUri}"/>
 
                 <!--  剧评内容区域  -->
                 <Grid Grid.Column="1" RowSpacing="8">

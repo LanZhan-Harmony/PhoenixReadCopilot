@@ -58,7 +58,7 @@ public interface IDownloadService
     /// 下载封面图.
     /// </summary>
     Task<string?> DownloadCoverAsync(
-        string coverUrl,
+        Uri? coverUri,
         string dramaTitle,
         CancellationToken cancellationToken = default
     );

@@ -10,7 +10,7 @@ namespace PhoenixReadCopilot.Core.Models.Media;
 public sealed record PlayableMedia(
     string MediaId,
     string Title = "",
-    string? CoverUrl = null,
+    Uri? CoverUri = null,
     MediaType Type = MediaType.Drama,
     string? InitialEpisodeId = null,
     long? InitialPositionMs = null,

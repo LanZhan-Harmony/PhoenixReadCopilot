@@ -6,6 +6,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Helpers;
@@ -37,7 +38,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     public string Title => Drama.Title;
 
     /// <inheritdoc/>
-    public string? CoverUrl => Drama.CoverUrl;
+    public Uri? CoverUri { get; }
 
     /// <inheritdoc/>
     public MediaType Type => MediaType.Drama;
@@ -51,11 +52,6 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     #endregion
 
     #region 视图展示属性
-
-    /// <summary>
-    /// 封面 Uri.
-    /// </summary>
-    public Uri? Cover { get; }
 
     /// <summary>
     /// 副标题 / 备注.
@@ -172,13 +168,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         Drama = drama;
         Style = style;
 
-        if (
-            !string.IsNullOrEmpty(drama.CoverUrl)
-            && Uri.TryCreate(drama.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-        )
-        {
-            Cover = coverUri;
-        }
+        CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
 
         Category = !string.IsNullOrEmpty(drama.Category)
             ? drama.Category
@@ -289,7 +279,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     [RelayCommand]
     private void Pin()
     {
-        string coverUri = Cover?.ToString() ?? string.Empty;
+        string coverUri = CoverUri?.AbsoluteUri ?? string.Empty;
         PinItem pinItem = new(Drama.Id, Drama.Title, coverUri, PinType.Drama);
         ItemServices.Pinner.AddItem(pinItem);
     }

@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
@@ -78,7 +79,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public partial bool IsMediaLoadFailed { get; set; }
 
     [ObservableProperty]
-    public partial Uri? Cover { get; set; }
+    public partial Uri? CoverUri { get; set; }
 
     [ObservableProperty]
     public partial string Title { get; set; } = string.Empty;
@@ -196,12 +197,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         ?? _albumDetails?.Album?.Title
         ?? _currentShortVideo?.Title
         ?? Title;
-    public string CoverUrl =>
-        _dramaDetails?.Drama?.CoverUrl
-        ?? _albumDetails?.Album?.CoverUrl
-        ?? _currentShortVideo?.CoverUrl
-        ?? Cover?.ToString()
-        ?? string.Empty;
     public IReadOnlyList<PlayerPartItem>? Parts => _parts;
     public PlayerPartItem? CurrentPart => _currentPart;
     public IReadOnlyList<Episode>? Episodes => _dramaDetails?.Episodes;
@@ -447,7 +442,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ApplyDramaEpisodeStats(initialPart.Episode!);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUrl, $"{Title} - 第{initialPart.Number}集");
+            Player.InitializeSmtc(CoverUri, $"{Title} - 第{initialPart.Number}集");
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -521,7 +516,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _ = RefreshShortVideoDetailsAsync(initialPart.VideoId, pageToken);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUrl, $"{Title} - 第{initialPart.Number}集");
+            Player.InitializeSmtc(CoverUri, $"{Title} - 第{initialPart.Number}集");
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -578,7 +573,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ShortVideo = details,
         };
         ApplyShortVideoView(details);
-        Player.InitializeSmtc(CoverUrl, Title);
+        Player.InitializeSmtc(CoverUri, Title);
         InitializeNextVideo();
         ViewInitialized?.Invoke(this, EventArgs.Empty);
     }
@@ -805,7 +800,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _currentPart is not null && _parts is { Count: > 1 }
                 ? $"{Title} - 第{_currentPart.Number}集"
                 : Title;
-        Player.InitializeSmtc(CoverUrl, smtcTitle);
+        Player.InitializeSmtc(CoverUri, smtcTitle);
 
         _initialProgress = 0;
         _isFormatChanging = false;
@@ -1210,7 +1205,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         else if (nextPart is Drama rec)
         {
             _ = InitializePageAsync(
-                new PlayableMedia(rec.Id, rec.Title, rec.CoverUrl, MediaType.Drama, Drama: rec)
+                new PlayableMedia(
+                    rec.Id,
+                    rec.Title,
+                    UriHelper.TryCreateAbsolute(rec.CoverUrl),
+                    MediaType.Drama,
+                    Drama: rec
+                )
             );
         }
         else
@@ -1257,7 +1258,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             new PlayableMedia(
                 _mediaId,
                 DramaTitle,
-                CoverUrl,
+                CoverUri,
                 Type: _mediaType,
                 InitialEpisodeId: _currentPart?.VideoId ?? _currentVideoId,
                 InitialPositionMs: Player.Position > 0 ? Player.Position * 1000L : null,
@@ -1272,7 +1273,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private void Pin()
     {
         PinType pinType = _mediaType == MediaType.Drama ? PinType.Drama : PinType.Video;
-        PinItem pinItem = new(_mediaId, Title, Cover?.ToString() ?? string.Empty, pinType);
+        PinItem pinItem = new(_mediaId, Title, CoverUri?.AbsoluteUri ?? string.Empty, pinType);
         _pinnerViewModel.AddItem(pinItem);
     }
 
@@ -1462,7 +1463,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         new PlayableMedia(
                             rec.Id,
                             rec.Title,
-                            rec.CoverUrl,
+                            UriHelper.TryCreateAbsolute(rec.CoverUrl),
                             MediaType.Drama,
                             Drama: rec
                         )
@@ -1500,11 +1501,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         Title = playable.Title;
-        Cover =
-            !string.IsNullOrEmpty(playable.CoverUrl)
-            && Uri.TryCreate(playable.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-                ? coverUri
-                : null;
+        CoverUri = playable.CoverUri;
         Player.Title = Title;
         CalcPlayerHeight();
     }
@@ -1548,7 +1545,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _mediaId = drama.Id;
         Title = drama.Title;
         Description = drama.Description;
-        Cover = TryCreateUri(drama.CoverUrl);
+        CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
         PlayCount =
             drama.PlayCount > 0
                 ? drama.PlayCount
@@ -1578,7 +1575,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _mediaId = album.Id;
         Title = album.Title;
         Description = album.Description;
-        Cover = TryCreateUri(album.CoverUrl);
+        CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
         OnlineCountText = album.VideoCount > 0 ? $"共 {album.VideoCount} 集" : Resources.VideoAlbum;
         Player.Title = Title;
         CalcPlayerHeight();
@@ -1588,7 +1585,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         Title = video.Title;
         Description = video.Description;
-        Cover = TryCreateUri(video.CoverUrl);
+        CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
         OnlineCountText = Resources.ShortVideo;
         if (video.Author is { Name.Length: > 0 } author)
         {
@@ -1649,15 +1646,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private void SetAuthorInfo(User author)
     {
         AuthorName = author.Name;
-        AuthorAvatar = TryCreateUri(author.AvatarUrl);
+        AuthorAvatar = UriHelper.TryCreateAbsolute(author.AvatarUrl);
         IsAuthorFollowed =
             !string.IsNullOrEmpty(author.Id) && _followService.IsFollowing(author.Id);
     }
-
-    private static Uri? TryCreateUri(string? url) =>
-        !string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
-            ? uri
-            : null;
 
     private void InitializePlaybackMedias(IReadOnlyList<PlaybackMedia> mediaList)
     {
@@ -1810,7 +1802,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _initialProgress = -1;
         Title = string.Empty;
         Description = string.Empty;
-        Cover = null;
+        CoverUri = null;
         OnlineCountText = string.Empty;
         PublishRelativeTime = string.Empty;
         AuthorName = string.Empty;

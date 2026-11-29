@@ -39,7 +39,7 @@ public interface IReservationService
         string dramaId,
         bool isReserved,
         string? title = null,
-        string? coverUrl = null,
+        Uri? coverUri = null,
         string? videoId = null,
         long releaseAtUnixSeconds = 0,
         CancellationToken cancellationToken = default

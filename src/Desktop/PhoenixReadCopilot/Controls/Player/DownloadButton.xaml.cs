@@ -289,7 +289,7 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        await _downloadService.DownloadCoverAsync(ViewModel.CoverUrl, ViewModel.DramaTitle);
+        await _downloadService.DownloadCoverAsync(ViewModel.CoverUri, ViewModel.DramaTitle);
     }
 
     private async Task DownloadDanmakuAsync()

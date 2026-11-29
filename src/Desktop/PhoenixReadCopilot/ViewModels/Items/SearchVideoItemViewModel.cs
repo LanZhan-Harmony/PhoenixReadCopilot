@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -18,10 +19,9 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     public bool IsAlbum { get; }
     public string Id { get; }
     public string Title { get; }
-    public string CoverUrl { get; }
+    public Uri? CoverUri { get; }
     public string BadgeText { get; }
     public string SecondaryText { get; }
-    public Uri? Cover { get; }
 
     public SearchVideoItemViewModel(VideoSearchItem item)
     {
@@ -31,7 +31,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             Album = album;
             Id = album.Id;
             Title = album.Title;
-            CoverUrl = album.CoverUrl;
+            CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
             BadgeText =
                 album.VideoCount > 0 ? $"合集 · {album.VideoCount}集" : Resources.VideoAlbum;
             SecondaryText = !string.IsNullOrWhiteSpace(album.Description)
@@ -44,7 +44,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             ShortVideo = sv;
             Id = !string.IsNullOrEmpty(sv.VideoId) ? sv.VideoId : sv.Id;
             Title = sv.Title;
-            CoverUrl = sv.CoverUrl;
+            CoverUri = UriHelper.TryCreateAbsolute(sv.CoverUrl);
             BadgeText =
                 sv.DurationSeconds > 0
                     ? TimeSpan.FromSeconds(sv.DurationSeconds).ToString(@"mm\:ss")
@@ -57,7 +57,6 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
         {
             Id = string.Empty;
             Title = string.Empty;
-            CoverUrl = string.Empty;
             BadgeText = string.Empty;
             SecondaryText = string.Empty;
         }
@@ -76,14 +75,14 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                 ? new PlayableMedia(
                     Album.Id,
                     Album.Title,
-                    Album.CoverUrl,
+                    CoverUri,
                     MediaType.VideoAlbum,
                     VideoAlbum: Album
                 )
                 : new PlayableMedia(
                     Id,
                     Title,
-                    CoverUrl,
+                    CoverUri,
                     MediaType.Video,
                     InitialEpisodeId: Id,
                     ShortVideo: ShortVideo

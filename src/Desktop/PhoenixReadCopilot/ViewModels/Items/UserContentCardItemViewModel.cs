@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -16,7 +17,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
     public HistoryContentType ContentType { get; }
     public string Id { get; }
     public string Title { get; }
-    public string CoverUrl { get; }
+    public Uri? CoverUri { get; }
     public string BadgeText { get; }
     public string SecondaryText { get; }
     public string? ResumeVideoId { get; }
@@ -39,7 +40,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
         VideoAlbum = album;
         Id = album.Id;
         Title = album.Title;
-        CoverUrl = album.CoverUrl;
+        CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
         ResumeVideoId = resumeVideoId;
         ResumePositionMs = resumePositionMs;
         BadgeText = album.VideoCount > 0 ? $"合集 · {album.VideoCount}集" : Resources.VideoAlbum;
@@ -55,7 +56,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
         ShortVideo = video;
         Id = !string.IsNullOrEmpty(video.VideoId) ? video.VideoId : video.Id;
         Title = video.Title;
-        CoverUrl = video.CoverUrl;
+        CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
         ResumeVideoId = Id;
         ResumePositionMs = resumePositionMs;
         BadgeText =
@@ -73,7 +74,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
         Post = post;
         Id = post.Id;
         Title = !string.IsNullOrWhiteSpace(post.Title) ? post.Title : post.PureText;
-        CoverUrl = post.Images.FirstOrDefault()?.Url ?? string.Empty;
+        CoverUri = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
         BadgeText = Resources.Post;
         SecondaryText = !string.IsNullOrWhiteSpace(post.Author.Name)
             ? post.Author.Name
@@ -86,7 +87,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
         Novel = novel;
         Id = novel.Id;
         Title = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
-        CoverUrl = novel.CoverUrl;
+        CoverUri = UriHelper.TryCreateAbsolute(novel.CoverUrl);
         BadgeText = Resources.Novel;
         SecondaryText = !string.IsNullOrWhiteSpace(novel.Author)
             ? novel.Author
@@ -99,7 +100,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
         Audiobook = audiobook;
         Id = audiobook.Id;
         Title = audiobook.Title;
-        CoverUrl = audiobook.CoverUrl;
+        CoverUri = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
         BadgeText = Resources.Audiobook;
         SecondaryText = !string.IsNullOrWhiteSpace(audiobook.Author)
             ? audiobook.Author
@@ -117,7 +118,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
                     new PlayableMedia(
                         VideoAlbum.Id,
                         VideoAlbum.Title,
-                        VideoAlbum.CoverUrl,
+                        CoverUri,
                         MediaType.VideoAlbum,
                         InitialEpisodeId: ResumeVideoId,
                         InitialPositionMs: ResumePositionMs,
@@ -132,7 +133,7 @@ internal sealed partial class UserContentCardItemViewModel : ViewModelBase
                     new PlayableMedia(
                         Id,
                         ShortVideo.Title,
-                        ShortVideo.CoverUrl,
+                        CoverUri,
                         MediaType.Video,
                         InitialEpisodeId: Id,
                         InitialPositionMs: ResumePositionMs,

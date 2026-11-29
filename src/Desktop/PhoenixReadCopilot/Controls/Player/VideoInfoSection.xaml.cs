@@ -38,7 +38,7 @@ internal sealed partial class VideoInfoSection : UserControl
 
     private void OnCoverClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel?.Cover is { } coverUri)
+        if (ViewModel?.CoverUri is { } coverUri)
         {
             AppImage image = new(coverUri);
             new GalleryWindow(image, [image]).Activate();
