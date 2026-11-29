@@ -50,9 +50,9 @@ public interface ISearchService
     );
 
     /// <summary>
-    /// 搜索原著小说.
+    /// 搜索书籍内容（小说、漫画、有声听书联合类型）.
     /// </summary>
-    Task<SearchPage<Novel>> SearchNovelsAsync(
+    Task<SearchPage<BookSearchItem>> SearchBooksAsync(
         string keyword,
         int offset = 0,
         int count = 20,

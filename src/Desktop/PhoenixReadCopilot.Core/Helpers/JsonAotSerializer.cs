@@ -53,6 +53,8 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(List<Post>))]
 [JsonSerializable(typeof(Novel))]
 [JsonSerializable(typeof(List<Novel>))]
+[JsonSerializable(typeof(Comic))]
+[JsonSerializable(typeof(List<Comic>))]
 [JsonSerializable(typeof(Audiobook))]
 [JsonSerializable(typeof(List<Audiobook>))]
 [JsonSerializable(typeof(HistoryItem<Drama>))]

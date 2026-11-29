@@ -98,10 +98,14 @@
                                      VerticalAlignment="Center"/>
 
             <TitleBar.RightHeader>
-                <StackPanel Orientation="Horizontal">
-                    <local:Pinner Margin="0,0,16,0" VerticalAlignment="Center"/>
-                    <components:HeaderAccountControl/>
-                </StackPanel>
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <local:Pinner Grid.Column="0" VerticalAlignment="Center"/>
+                    <components:HeaderAccountControl Grid.Column="1"/>
+                </Grid>
             </TitleBar.RightHeader>
         </TitleBar>
 

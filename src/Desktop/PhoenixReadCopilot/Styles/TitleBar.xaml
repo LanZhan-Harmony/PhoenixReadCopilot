@@ -32,7 +32,9 @@
                             <ColumnDefinition Width="*"/>
                             <!--  9: Right Header Presenter (置顶、头像等)  -->
                             <ColumnDefinition Width="Auto"/>
-                            <!--  10: Right Padding Column (系统三键留白)  -->
+                            <!--  10: Min Drag Region  -->
+                            <ColumnDefinition Width="20"/>
+                            <!--  11: Right Padding Column (系统三键留白)  -->
                             <ColumnDefinition x:Name="RightPaddingColumn" Width="{ThemeResource TitleBarRightPaddingWidth}"/>
                         </Grid.ColumnDefinitions>
                         <VisualStateManager.VisualStateGroups>

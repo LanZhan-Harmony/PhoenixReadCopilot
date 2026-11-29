@@ -178,7 +178,7 @@ internal sealed class NavigationViewService : INavigationViewService
         List<AppNavigationItemViewModel> list =
         [
             GetItem<HomePage>(Resources.Home, Symbol.Home),
-            GetItem<RankPage>(Resources.Rank, Symbol.Rocket),
+            GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar),
             GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar),
             GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch),
         ];

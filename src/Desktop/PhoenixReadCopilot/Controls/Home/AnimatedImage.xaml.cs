@@ -9,14 +9,14 @@ internal partial class AnimatedImage : UserControl
 {
     private AnimationSet? selectAnimation;
 
-    public Uri ImageUrl
+    public Uri ImageUri
     {
-        get => (Uri)GetValue(ImageUrlProperty);
-        set => SetValue(ImageUrlProperty, value);
+        get => (Uri)GetValue(ImageUriProperty);
+        set => SetValue(ImageUriProperty, value);
     }
 
-    public static readonly DependencyProperty ImageUrlProperty = DependencyProperty.Register(
-        nameof(ImageUrl),
+    public static readonly DependencyProperty ImageUriProperty = DependencyProperty.Register(
+        nameof(ImageUri),
         typeof(Uri),
         typeof(AnimatedImage),
         new PropertyMetadata(defaultValue: null, (d, e) =>
@@ -47,7 +47,7 @@ internal partial class AnimatedImage : UserControl
 
     private void OnIsImageChanged()
     {
-        if (ImageUrl is null)
+        if (ImageUri is null)
         {
             BottomImage.Source = null;
             TopImage.Source = null;
@@ -55,7 +55,7 @@ internal partial class AnimatedImage : UserControl
         }
 
         // 背景图会经过大半径高斯模糊，按小尺寸解码即可大幅降低 GPU 上传与模糊开销
-        BottomImage.Source = new BitmapImage(ImageUrl)
+        BottomImage.Source = new BitmapImage(ImageUri)
         {
             DecodePixelType = DecodePixelType.Logical,
             DecodePixelWidth = 240,

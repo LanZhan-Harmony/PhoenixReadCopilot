@@ -124,19 +124,14 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
             {
                 MediaDefinition.P1080 => "1080P 超清",
                 MediaDefinition.P720 => "720P 高清",
-                MediaDefinition.P540 => "540P 高清",
+                MediaDefinition.P540 => "540P 准高清",
                 MediaDefinition.P480 => "480P 标清",
                 MediaDefinition.P360 => "360P 流畅",
                 _ => !string.IsNullOrWhiteSpace(media.QualityName)
                 && !media.QualityName.Equals("normal", StringComparison.OrdinalIgnoreCase)
                     ? media.QualityName
-                    : "标清",
+                    : "未知",
             };
-        }
-
-        if (media.Codec == MediaCodec.ByteVC1)
-        {
-            text += " (H.265)";
         }
 
         return text;

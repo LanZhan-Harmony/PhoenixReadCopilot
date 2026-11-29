@@ -4,7 +4,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:community="using:CommunityToolkit.WinUI.Controls"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
-             xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:essential="using:WinUI3Package"
@@ -46,46 +45,6 @@
                 </StackPanel>
             </Grid>
 
-            <!--  作者栏（视频合集 / 短视频）  -->
-            <Grid Padding="8"
-                  Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                  CornerRadius="8"
-                  ColumnSpacing="12"
-                  Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Button Padding="0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}"
-                        CornerRadius="20">
-                    <PersonPicture Width="36"
-                                   Height="36"
-                                   DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar), Mode=OneWay}"/>
-                </Button>
-                <Button Grid.Column="1"
-                        Padding="4"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}">
-                    <TextBlock FontSize="14"
-                               FontWeight="SemiBold"
-                               Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                               TextTrimming="CharacterEllipsis"/>
-                </Button>
-                <Button Grid.Column="2"
-                        Padding="14,4"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.ToggleAuthorFollowCommand, Mode=OneWay}"
-                        Content="{x:Bind ViewModel.AuthorFollowText, Mode=OneWay}"/>
-            </Grid>
-
             <!--  Tag  -->
             <ItemsRepeater x:Name="TagRepeater" ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}">
                 <ItemsRepeater.ItemTemplate>
@@ -109,7 +68,8 @@
                        IsTextSelectionEnabled="True"
                        LineHeight="28"
                        Text="{x:Bind ViewModel.Description, Mode=OneWay}"
-                       TextWrapping="Wrap"/>
+                       TextWrapping="Wrap"
+                       Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Description), Mode=OneWay}"/>
 
             <!--  操作按钮  -->
             <StackPanel Orientation="Horizontal" Spacing="16">
@@ -122,22 +82,53 @@
                 <local:ShareButton Command="{x:Bind ViewModel.ShareCommand}"/>
             </StackPanel>
 
-            <!--  循环播放按钮  -->
-            <ComboBox x:Name="LoopComboBox"
-                      HorizontalAlignment="Stretch"
-                      essential:ComboBoxHelper.AcrylicWorkaround="True"
-                      ItemsSource="{x:Bind ViewModel.LoopTypes, Mode=OneWay}"
-                      SelectedItem="{x:Bind ViewModel.CurrentLoop, Mode=OneWay}"
-                      SelectionChanged="OnLoopSelectionChanged">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="constants:VideoLoopType">
-                        <TextBlock Text="{x:Bind cvt:Converter.LoopTypeToText((constants:VideoLoopType))}"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-
             <!--  下载按钮  -->
             <local:DownloadButton ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+
+            <!--  作者（视频合集 / 短视频，与演职人员同样式）  -->
+            <TextBlock Margin="0,10,0,0"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="作者"
+                       Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}"/>
+            <Button Padding="12,6"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}"
+                    CornerRadius="4"
+                    Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PersonPicture Width="40"
+                                   Height="40"
+                                   DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar), Mode=OneWay}"/>
+                    <StackPanel Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Spacing="2">
+                        <TextBlock FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="作者"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Button Grid.Column="2"
+                            Padding="16,4"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.ToggleAuthorFollowCommand, Mode=OneWay}"
+                            Content="{x:Bind ViewModel.AuthorFollowText, Mode=OneWay}"/>
+                </Grid>
+            </Button>
 
             <!--  演职人员  -->
             <TextBlock Margin="0,10,0,0"

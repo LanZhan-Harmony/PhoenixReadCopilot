@@ -10,12 +10,13 @@
         <Button Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
-            <Grid>
+            <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="70"/>
                 </Grid.RowDefinitions>
 
+                <!--  海报封面容器  -->
                 <components:CoverImage x:Name="CoverImage"
                                        Grid.Row="0"
                                        Margin="6"
@@ -24,33 +25,33 @@
 
                 <!--  合集标注  -->
                 <Border Grid.Row="0"
-                        Margin="10"
-                        Padding="6,2"
-                        HorizontalAlignment="Right"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Bottom"
                         Background="{ThemeResource AccentFillColorDefaultBrush}"
                         CornerRadius="4"
                         Visibility="{x:Bind IsAlbum}">
-                    <TextBlock FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="White"
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
                                Text="{x:Bind BadgeText}"/>
                 </Border>
 
                 <!--  普通短视频时长标注  -->
                 <Border Grid.Row="0"
-                        Margin="10"
-                        Padding="6,2"
+                        Margin="12"
+                        Padding="4"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Bottom"
                         Background="#99000000"
                         CornerRadius="4"
                         Visibility="{x:Bind cvt:Converter.InvertVisibility(IsAlbum)}">
-                    <TextBlock FontSize="11"
-                               Foreground="White"
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
                                Text="{x:Bind BadgeText}"/>
                 </Border>
 
+                <!--  信息与元数据  -->
                 <Grid Grid.Row="1"
                       Padding="10,0,10,8"
                       RowSpacing="6">
@@ -63,12 +64,14 @@
                                MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               ToolTipService.ToolTip="{x:Bind Title}"/>
                     <TextBlock Grid.Row="1"
                                FontSize="12"
                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                Text="{x:Bind SecondaryText}"
-                               TextTrimming="CharacterEllipsis"/>
+                               TextTrimming="CharacterEllipsis"
+                               ToolTipService.ToolTip="{x:Bind SecondaryText}"/>
                 </Grid>
             </Grid>
         </Button>

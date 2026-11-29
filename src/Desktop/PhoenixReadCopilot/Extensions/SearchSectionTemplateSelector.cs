@@ -11,7 +11,7 @@ internal sealed partial class SearchSectionTemplateSelector : DataTemplateSelect
     public DataTemplate? VideoTemplate { get; set; }
     public DataTemplate? DiscussionTemplate { get; set; }
     public DataTemplate? UserTemplate { get; set; }
-    public DataTemplate? NovelTemplate { get; set; }
+    public DataTemplate? BookTemplate { get; set; }
     public DataTemplate? AudiobookTemplate { get; set; }
 
     protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
@@ -24,7 +24,7 @@ internal sealed partial class SearchSectionTemplateSelector : DataTemplateSelect
                 SearchSectionType.Video => VideoTemplate,
                 SearchSectionType.Discussion => DiscussionTemplate,
                 SearchSectionType.User => UserTemplate,
-                SearchSectionType.Novel => NovelTemplate,
+                SearchSectionType.Book => BookTemplate,
                 SearchSectionType.Audiobook => AudiobookTemplate,
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(vm.SectionType),

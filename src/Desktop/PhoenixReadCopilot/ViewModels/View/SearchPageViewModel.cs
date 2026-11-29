@@ -100,12 +100,12 @@ internal sealed partial class SearchPageViewModel(
             );
             userSection.Initialize(keyword, new SearchPartition(3, Resources.User));
 
-            NovelSearchSectionDetailViewModel novelSection = new(
+            BookSearchSectionDetailViewModel bookSection = new(
                 _searchService,
                 _dispatcherQueue,
-                _loggerFactory.CreateLogger<NovelSearchSectionDetailViewModel>()
+                _loggerFactory.CreateLogger<BookSearchSectionDetailViewModel>()
             );
-            novelSection.Initialize(keyword, new SearchPartition(4, Resources.Novel));
+            bookSection.Initialize(keyword, new SearchPartition(4, "书籍"));
 
             AudiobookSearchSectionDetailViewModel audiobookSection = new(
                 _searchService,
@@ -120,7 +120,7 @@ internal sealed partial class SearchPageViewModel(
                 videoSection,
                 discussionSection,
                 userSection,
-                novelSection,
+                bookSection,
                 audiobookSection,
             ];
             SelectSection(dramaSection);

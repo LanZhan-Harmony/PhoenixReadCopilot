@@ -20,8 +20,8 @@
                                        IconVariant="{TemplateBinding IconVarient}"
                                        Symbol="{TemplateBinding Symbol}"/>
                         <Image x:Name="PART_Image"
-                               HorizontalAlignment="Stretch"
-                               VerticalAlignment="Top"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
                                Canvas.ZIndex="1"
                                Opacity="0"
                                Stretch="{TemplateBinding Stretch}"/>

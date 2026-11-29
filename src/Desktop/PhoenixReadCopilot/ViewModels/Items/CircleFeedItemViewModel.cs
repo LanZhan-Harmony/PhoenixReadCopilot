@@ -83,15 +83,10 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
     {
         if (IsVideo && ShortVideo is not null && !string.IsNullOrEmpty(Id))
         {
-            PlayableMedia playable = new(
-                Id,
-                Title,
-                CoverUri,
-                MediaType.Video,
-                InitialEpisodeId: Id,
-                ShortVideo: ShortVideo
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromShortVideo(ShortVideo)
             );
-            ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
         else if (Post is not null && !string.IsNullOrEmpty(Id))
         {

@@ -158,6 +158,14 @@
                         </Button.Flyout>
                     </Button>
 
+                    <!--  循环播放  -->
+                    <Button Margin="0,0,8,0"
+                            Command="{x:Bind ViewModel.CycleLoopCommand, Mode=OneWay}"
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind cvt:Converter.LoopTypeToText(ViewModel.LoopType), Mode=OneWay}">
+                        <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.LoopTypeToSymbol(ViewModel.LoopType), Mode=OneWay}"/>
+                    </Button>
+
                     <!--  小窗  -->
                     <Button Margin="0,0,8,0"
                             Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"

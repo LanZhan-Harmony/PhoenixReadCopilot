@@ -12,6 +12,7 @@
       xmlns:search="using:PhoenixReadCopilot.Controls.Search"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       Loaded="OnLoaded"
+      NavigationCacheMode="Required"
       mc:Ignorable="d">
 
     <Page.Resources>
@@ -20,7 +21,7 @@
                 <search:SearchDramaItemTemplate/>
                 <search:SearchVideoItemTemplate/>
                 <search:SearchDiscussionItemTemplate/>
-                <search:SearchNovelItemTemplate/>
+                <search:SearchBookItemTemplate/>
                 <search:SearchAudiobookItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
 
@@ -40,8 +41,8 @@
                 <search:UserSectionDetailControl ViewModel="{x:Bind}"/>
             </DataTemplate>
 
-            <DataTemplate x:Key="NovelSectionTemplate" x:DataType="components1:NovelSearchSectionDetailViewModel">
-                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchNovelItemTemplate}" ViewModel="{x:Bind}"/>
+            <DataTemplate x:Key="BookSectionTemplate" x:DataType="components1:BookSearchSectionDetailViewModel">
+                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchBookItemTemplate}" ViewModel="{x:Bind}"/>
             </DataTemplate>
 
             <DataTemplate x:Key="AudiobookSectionTemplate" x:DataType="components1:AudiobookSearchSectionDetailViewModel">
@@ -50,9 +51,9 @@
 
             <ext:SearchSectionTemplateSelector x:Key="SectionSelector"
                                                AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
+                                               BookTemplate="{StaticResource BookSectionTemplate}"
                                                DiscussionTemplate="{StaticResource DiscussionSectionTemplate}"
                                                DramaTemplate="{StaticResource DramaSectionTemplate}"
-                                               NovelTemplate="{StaticResource NovelSectionTemplate}"
                                                UserTemplate="{StaticResource UserSectionTemplate}"
                                                VideoTemplate="{StaticResource VideoSectionTemplate}"/>
         </ResourceDictionary>

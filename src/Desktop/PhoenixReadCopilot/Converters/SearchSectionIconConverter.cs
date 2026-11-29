@@ -15,7 +15,7 @@ internal static partial class Converter
             SearchSectionType.Video => Symbol.MoviesAndTv,
             SearchSectionType.Discussion => Symbol.DocumentText,
             SearchSectionType.User => Symbol.People,
-            SearchSectionType.Novel => Symbol.BookOpen,
+            SearchSectionType.Book => Symbol.BookOpen,
             SearchSectionType.Audiobook => Symbol.Headphones,
             _ => throw new ArgumentOutOfRangeException(nameof(sectionType), sectionType, null),
         };

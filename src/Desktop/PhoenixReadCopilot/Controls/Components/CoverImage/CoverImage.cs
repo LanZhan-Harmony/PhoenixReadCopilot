@@ -237,7 +237,7 @@ internal sealed partial class CoverImage : Control
 
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            if (IsLoaded && Equals(_image.Tag, Source))
+            if (IsLoaded && _image is not null && Equals(_image.Tag, Source))
             {
                 if (_image.Source is not BitmapImage bitmap)
                 {
@@ -259,12 +259,17 @@ internal sealed partial class CoverImage : Control
 
     private void OnImageOpened(object sender, RoutedEventArgs e)
     {
-        if (_image is null)
+        if (!IsLoaded || _image is null)
         {
             return;
         }
 
-        Visual visual = _image.GetElementVisual()!;
+        Visual? visual = _image.GetElementVisual();
+        if (visual is null)
+        {
+            return;
+        }
+
         CompositionAnimation fadeAnimation = CompositionFactory.CreateFade(
             visual.Compositor,
             1f,
@@ -276,7 +281,7 @@ internal sealed partial class CoverImage : Control
 
     private void OnImageFailed(object sender, ExceptionRoutedEventArgs e)
     {
-        if (_image is null)
+        if (!IsLoaded || _image is null)
         {
             return;
         }
@@ -300,11 +305,14 @@ internal sealed partial class CoverImage : Control
         }
 
         _image.Tag = null;
-        Visual? visual = _image.GetElementVisual();
-        if (visual is not null)
+        if (IsLoaded && _image.IsLoaded)
         {
-            visual.StopAnimation(nameof(visual.Opacity));
-            visual.Opacity = 0f;
+            Visual? visual = _image.GetElementVisual();
+            if (visual is not null)
+            {
+                visual.StopAnimation(nameof(visual.Opacity));
+                visual.Opacity = 0f;
+            }
         }
 
         if (!IsLoaded)

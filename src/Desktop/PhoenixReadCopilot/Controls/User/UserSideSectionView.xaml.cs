@@ -41,13 +41,23 @@ internal sealed partial class UserSideSectionView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        ViewModel?.SectionInitialized += OnSectionInitialized;
+        if (ViewModel is not null)
+        {
+            ViewModel.SectionInitialized -= OnSectionInitialized;
+            ViewModel.SectionInitialized += OnSectionInitialized;
+            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
         CheckSectionSelection();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        ViewModel?.SectionInitialized -= OnSectionInitialized;
+        if (ViewModel is not null)
+        {
+            ViewModel.SectionInitialized -= OnSectionInitialized;
+            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        }
     }
 
     private void OnViewModelChanged(

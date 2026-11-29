@@ -95,9 +95,9 @@ public interface IHistoryService
     );
 
     /// <summary>
-    /// 分页获取小说阅读历史.
+    /// 分页获取小说与漫画阅读历史.
     /// </summary>
-    Task<HistoryPage<Novel>> GetNovelHistoryAsync(
+    Task<HistoryPage<BookHistoryItem>> GetBookHistoryAsync(
         int count = 20,
         int offset = 0,
         CancellationToken cancellationToken = default

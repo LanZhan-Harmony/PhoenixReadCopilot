@@ -3,10 +3,10 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -17,7 +17,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 上新日历与待播预约短剧项视图模型.
 /// </summary>
-internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayableMedia
+internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
 {
     private readonly Action<DailyReleaseItemViewModel>? _removeAction;
 
@@ -34,27 +34,15 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
     /// </summary>
     public Drama Drama => DailyRelease.Drama;
 
-    #region IPlayableMedia 契约实现
-
-    /// <inheritdoc/>
-    public string MediaId => Drama.Id;
-
-    /// <inheritdoc/>
+    /// <summary>
+    /// 标题.
+    /// </summary>
     public string Title => Drama.Title;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// 封面地址.
+    /// </summary>
     public Uri? CoverUri { get; }
-
-    /// <inheritdoc/>
-    public MediaType Type => MediaType.Drama;
-
-    /// <inheritdoc/>
-    public string? InitialEpisodeId => null;
-
-    /// <inheritdoc/>
-    public long? InitialPositionMs => null;
-
-    #endregion
 
     #region 视图展示属性
 
@@ -228,7 +216,10 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
             return;
         }
 
-        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), this);
+        ItemServices.Navigation.NavigateToOver(
+            typeof(VideoPlayerPage),
+            PlayableMedia.FromDrama(Drama)
+        );
     }
 
     [RelayCommand]
@@ -283,7 +274,7 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase, IPlayab
     }
 
     [RelayCommand]
-    private void OpenInNewWindow() => new PlayerWindow().OpenPlayable(this);
+    private void OpenInNewWindow() => new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(Drama));
 
     [RelayCommand]
     private async Task AddToViewLaterAsync()

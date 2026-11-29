@@ -230,40 +230,48 @@ internal sealed partial class DiscussionSearchSectionDetailViewModel(
 }
 
 /// <summary>
-/// 小说搜索分区视图模型.
+/// 书籍（小说与漫画）搜索分区视图模型.
 /// </summary>
-internal sealed partial class NovelSearchSectionDetailViewModel(
+internal sealed partial class BookSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
-    ILogger<NovelSearchSectionDetailViewModel> logger
-) : SearchSectionDetailViewModelBase<SearchNovelItemViewModel>(searchService, dispatcherQueue, logger)
+    ILogger<BookSearchSectionDetailViewModel> logger
+) : SearchSectionDetailViewModelBase<SearchBookItemViewModel>(searchService, dispatcherQueue, logger)
 {
-    public override SearchSectionType SectionType => SearchSectionType.Novel;
+    public override SearchSectionType SectionType => SearchSectionType.Book;
 
-    protected override string GetItemKey(SearchNovelItemViewModel item) => item.Id;
+    protected override string GetItemKey(SearchBookItemViewModel item) =>
+        $"{(item.IsComic ? "comic" : "novel")}:{item.Id}";
 
     protected override async Task<(
-        IReadOnlyList<SearchNovelItemViewModel> Items,
+        IReadOnlyList<SearchBookItemViewModel> Items,
         int NextOffset,
         bool HasMore,
         string SearchId,
         string Passback
     )> FetchPageAsync(string keyword, int offset, string? searchId, string? passback)
     {
-        SearchPage<Novel> page = await SearchService.SearchNovelsAsync(
+        SearchPage<BookSearchItem> page = await SearchService.SearchBooksAsync(
             keyword,
             offset,
             20,
             searchId,
             passback
         );
-        return (
-            [.. page.Items.Select(x => new SearchNovelItemViewModel(x))],
-            page.NextOffset,
-            page.HasMore,
-            page.SearchId,
-            page.Passback
-        );
+        List<SearchBookItemViewModel> items = [];
+        foreach (BookSearchItem entry in page.Items)
+        {
+            if (entry.Value is Novel novel)
+            {
+                items.Add(new SearchBookItemViewModel(novel));
+            }
+            else if (entry.Value is Comic comic)
+            {
+                items.Add(new SearchBookItemViewModel(comic));
+            }
+        }
+
+        return (items, page.NextOffset, page.HasMore, page.SearchId, page.Passback);
     }
 }
 

@@ -13,7 +13,7 @@
         <Button Command="{x:Bind PlayDramaCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource ListRepeaterItemStyle}">
-            <Grid ColumnSpacing="16">
+            <Grid x:Name="TemplateContent" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -22,6 +22,9 @@
                 <!--  短剧海报封面  -->
                 <components:CoverImage x:Name="CoverImage"
                                        Grid.Column="0"
+                                       Width="72"
+                                       MinHeight="90"
+                                       VerticalAlignment="Top"
                                        DecodePixelWidth="72"
                                        IconSize="28"
                                        Source="{x:Bind CoverUri}"/>
@@ -29,6 +32,7 @@
                 <!--  剧评内容区域  -->
                 <Grid Grid.Column="1" RowSpacing="8">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -79,23 +83,26 @@
                                    Text="{x:Bind RatingText}"/>
                     </StackPanel>
 
+                    <!--  评论内容  -->
+                    <TextBlock Grid.Row="2"
+                               FontSize="13"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="{x:Bind Content}"
+                               TextWrapping="Wrap"/>
+
                     <!--  底部数据: 获赞与回复  -->
-                    <StackPanel Grid.Row="2"
+                    <StackPanel Grid.Row="3"
                                 VerticalAlignment="Bottom"
                                 Orientation="Horizontal"
-                                Spacing="16">
+                                Spacing="14">
                         <components:IconTextBlock IconSize="12"
-                                                  IconTextSpacing="6"
                                                   Symbol="ThumbLike"
                                                   Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
-                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  TextSize="14"/>
+                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"/>
                         <components:IconTextBlock IconSize="12"
-                                                  IconTextSpacing="6"
                                                   Symbol="Comment"
                                                   Text="{x:Bind cvt:Converter.LongCountToText(ReplyCount)}"
-                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  TextSize="14"/>
+                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"/>
                     </StackPanel>
                 </Grid>
             </Grid>

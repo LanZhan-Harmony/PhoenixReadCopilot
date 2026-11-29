@@ -238,7 +238,12 @@ internal sealed partial class ArticlePageViewModel(
         bool next = !IsLiked;
         try
         {
-            PhoenixOperationResult res = await _likeService.SetLikeAsync(_postId, next, LikeType.Post);
+            PhoenixOperationResult res = await _likeService.SetLikeAsync(
+                _postId,
+                next,
+                LikeType.Post,
+                Post
+            );
             if (res.Succeeded)
             {
                 IsLiked = next;
@@ -360,13 +365,10 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (drama is not null && !string.IsNullOrEmpty(drama.Id))
         {
-            PlayableMedia playable = new(
-                drama.Id,
-                drama.Title,
-                UriHelper.TryCreateAbsolute(drama.CoverUrl),
-                Drama: drama
+            _navigationService.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromDrama(drama)
             );
-            _navigationService.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
     }
 }

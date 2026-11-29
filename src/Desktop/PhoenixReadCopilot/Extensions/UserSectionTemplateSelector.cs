@@ -1,17 +1,22 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.Extensions;
 
 /// <summary>
-/// 用户空间主体内容数据模板选择器（基于选中的 Section 或 SubTab 自动选择对应视图模板）.
+/// 用户空间主体内容数据模板选择器（基于选中的 Section 或 SubTab 自动选择对应专用视图模板）.
 /// </summary>
 internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? DramaTemplate { get; set; }
-    public DataTemplate? ContentCardTemplate { get; set; }
+    public DataTemplate? VideoAlbumTemplate { get; set; }
+    public DataTemplate? ShortVideoTemplate { get; set; }
+    public DataTemplate? PostTemplate { get; set; }
+    public DataTemplate? BookTemplate { get; set; }
+    public DataTemplate? AudiobookTemplate { get; set; }
     public DataTemplate? ReviewTemplate { get; set; }
     public DataTemplate? CircleTemplate { get; set; }
     public DataTemplate? RelationTemplate { get; set; }
@@ -40,9 +45,41 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
         {
             if (subTab.Value is HistoryContentType contentType)
             {
-                return contentType == HistoryContentType.Drama
-                    ? DramaTemplate
-                    : ContentCardTemplate ?? DramaTemplate;
+                return contentType switch
+                {
+                    HistoryContentType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
+                    HistoryContentType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    HistoryContentType.Post => PostTemplate ?? DramaTemplate,
+                    HistoryContentType.Novel => BookTemplate ?? DramaTemplate,
+                    HistoryContentType.Audiobook => AudiobookTemplate ?? DramaTemplate,
+                    _ => DramaTemplate,
+                };
+            }
+
+            if (subTab.Value is ViewLaterType vlType)
+            {
+                return vlType switch
+                {
+                    ViewLaterType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
+                    ViewLaterType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    ViewLaterType.Post => PostTemplate ?? DramaTemplate,
+                    ViewLaterType.Novel or ViewLaterType.Comic => BookTemplate ?? DramaTemplate,
+                    ViewLaterType.Audiobook => AudiobookTemplate ?? DramaTemplate,
+                    _ => DramaTemplate,
+                };
+            }
+
+            if (subTab.Value is LikeType likeType)
+            {
+                return likeType switch
+                {
+                    LikeType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
+                    LikeType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    LikeType.Post => PostTemplate ?? DramaTemplate,
+                    LikeType.Novel or LikeType.Comic => BookTemplate ?? DramaTemplate,
+                    LikeType.Audiobook => AudiobookTemplate ?? DramaTemplate,
+                    _ => DramaTemplate,
+                };
             }
 
             if (subTab.Value is UserWorkSubTab workTab)
@@ -51,7 +88,7 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 {
                     UserWorkSubTab.Review => ReviewTemplate,
                     UserWorkSubTab.Reservation => ReservationTemplate ?? DramaTemplate,
-                    UserWorkSubTab.Collection => ContentCardTemplate ?? DramaTemplate,
+                    UserWorkSubTab.Collection => VideoAlbumTemplate ?? DramaTemplate,
                     _ => DramaTemplate,
                 };
             }

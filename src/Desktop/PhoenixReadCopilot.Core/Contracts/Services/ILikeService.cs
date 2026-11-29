@@ -4,7 +4,7 @@ using PhoenixReadCopilot.Core.Enums;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 点赞服务契约，支持短剧分集、独立短视频/合集子视频及图文帖子的在线与本地同步点赞.
+/// 点赞服务契约，支持短剧分集、视频合集、独立短视频、图文帖子、小说、漫画、有声听书的在线/本地点赞管理.
 /// </summary>
 public interface ILikeService
 {
@@ -19,7 +19,7 @@ public interface ILikeService
     bool IsLiked(string dramaId, string videoId);
 
     /// <summary>
-    /// 同步检查指定内容是否已点赞（短视频或图文帖子）.
+    /// 同步检查指定内容是否已点赞.
     /// </summary>
     bool IsLiked(string id, LikeType type);
 
@@ -58,19 +58,20 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 设置指定内容类型的点赞状态（支持短视频与图文帖子）.
+    /// 设置指定内容类型的点赞状态（短视频与图文走在线接口；其余类型暂存本地并预留在线接口）.
     /// </summary>
     Task<PhoenixOperationResult> SetLikeAsync(
         string id,
         bool active,
         LikeType type,
+        object? metadata = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 同步服务端返回的已点赞状态到本地内存缓存（如详情接口返回的 IsLiked）.
+    /// 同步服务端返回的已点赞状态到本地缓存.
     /// </summary>
-    void SyncLikedState(string id, LikeType type, bool isLiked);
+    void SyncLikedState(string id, LikeType type, bool isLiked, object? metadata = null);
 
     /// <summary>
     /// 获取当前用户已点赞的短剧列表（支持分页）.
@@ -80,6 +81,15 @@ public interface ILikeService
         int offset = 0,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// 获取指定类型的本地已点赞列表（在线接口仅短剧已开放，其余类型预留）.
+    /// </summary>
+    Task<IReadOnlyList<T>> GetLikedItemsAsync<T>(
+        LikeType type,
+        CancellationToken cancellationToken = default
+    )
+        where T : class;
 
     /// <summary>
     /// 刷新点赞缓存.

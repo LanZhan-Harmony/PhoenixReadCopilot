@@ -11,18 +11,21 @@
         <Button Command="{x:Bind OpenCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
-            <Grid>
+
+            <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="70"/>
                 </Grid.RowDefinitions>
 
+                <!--  海报封面容器  -->
                 <components:CoverImage x:Name="CoverImage"
                                        Grid.Row="0"
                                        Margin="6"
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
 
+                <!--  信息与元数据  -->
                 <Grid Grid.Row="1"
                       Padding="10,0,10,8"
                       RowSpacing="6">
@@ -30,27 +33,43 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+
+                    <!--  标题  -->
                     <TextBlock Grid.Row="0"
                                FontWeight="SemiBold"
                                MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"/>
-                    <Grid Grid.Row="1" ColumnSpacing="8">
+
+                    <!--  底部行：作者信息  -->
+                    <Grid Grid.Row="1" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0"
-                                   FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind AuthorName}"
-                                   TextTrimming="CharacterEllipsis"/>
+
+                        <!--  作者  -->
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                            <PersonPicture Width="18"
+                                           Height="18"
+                                           DisplayName="{x:Bind AuthorName}"
+                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl)}"/>
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="11"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{x:Bind AuthorName}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <!--  点赞数  -->
                         <components:IconTextBlock Grid.Column="1"
-                                                  IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  Symbol="ThumbLike"
+                                                  IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                  Symbol="Heart"
                                                   Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
-                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"/>
                     </Grid>
                 </Grid>
             </Grid>

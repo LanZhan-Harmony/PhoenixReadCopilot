@@ -6,6 +6,7 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -411,7 +412,10 @@ internal sealed partial class RankPageViewModel(
         RankDramaItemViewModel? first = Videos.FirstOrDefault();
         if (first is not null)
         {
-            _navigationService.NavigateToOver(typeof(VideoPlayerPage), first);
+            _navigationService.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromDrama(first.Drama, first.InitialEpisodeId, first.InitialPositionMs)
+            );
         }
     }
 

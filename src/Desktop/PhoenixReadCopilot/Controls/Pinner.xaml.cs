@@ -37,23 +37,27 @@ internal sealed partial class Pinner : UserControl
             return;
         }
 
-        INavigationService navVM = _navigationService;
+        INavigationService navService = _navigationService;
         if (item.Type == PinType.User)
         {
             PhoenixReadCopilot.Core.Models.User.User user = new()
             {
                 Id = item.Id,
                 Name = item.Title,
-                Avatar = Uri.TryCreate(item.Cover, UriKind.Absolute, out Uri? coverUri)
+                Avatar = Uri.TryCreate(item.CoverUrl, UriKind.Absolute, out Uri? coverUri)
                     ? new UserAvatar { Uri = coverUri }
                     : null,
             };
-            navVM.NavigateToOver(typeof(UserSpacePage), user);
+            navService.NavigateToOver(typeof(UserSpacePage), user);
         }
         else if (item.Type == PinType.Drama)
         {
-            PlayableMedia playable = new(item.Id, item.Title, UriHelper.TryCreateAbsolute(item.Cover));
-            navVM.NavigateToOver(typeof(VideoPlayerPage), playable);
+            PlayableMedia playable = new(
+                item.Id,
+                item.Title,
+                UriHelper.TryCreateAbsolute(item.CoverUrl)
+            );
+            navService.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
 
         ItemsFlyout.Hide();

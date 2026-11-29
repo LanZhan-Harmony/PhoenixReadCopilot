@@ -5,7 +5,6 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Contracts.ViewModels;
-using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
@@ -151,9 +150,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public partial List<DramaCreditItemViewModel>? Credits { get; set; }
 
     [ObservableProperty]
-    public partial List<VideoLoopType> LoopTypes { get; set; } = [];
-
-    [ObservableProperty]
     public partial List<IPlayerSectionDetailViewModel>? Sections { get; set; }
 
     [ObservableProperty]
@@ -244,6 +240,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Player.SetEndAction(PlayerMediaEnded);
         Player.SetReloadAction(ReloadPart);
         Player.SetSpeedAction(PlayerSpeedChanged);
+        Player.SetLoopTypeAction(value => CurrentLoop = value);
         Player.SetPlayNextAction(() => _ = PlayNextVideoAsync());
         Player.SetPlayPreviousAction(() => _ = PlayPreviousVideoAsync());
 
@@ -263,7 +260,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             IsLiked =
                 _mediaType == MediaType.Drama
                     ? _likeService.IsLiked(_mediaId, _currentVideoId)
-                    : _likeService.IsLiked(_currentVideoId, LikeType.Video);
+                    : _likeService.IsLiked(_currentVideoId, LikeType.ShortVideo);
         });
     }
 
@@ -299,7 +296,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     /// <inheritdoc/>
     protected override double GetDefaultNavColumnWidth() => 360d;
 
-    public async Task InitializePageAsync(IPlayableMedia playable)
+    public async Task InitializePageAsync(PlayableMedia playable)
     {
         if (playable is null || string.IsNullOrWhiteSpace(playable.MediaId))
         {
@@ -467,7 +464,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         {
             hasPrelaunched = true;
             _currentVideoId = initialVideoId;
-            IsLiked = _likeService.IsLiked(initialVideoId, LikeType.Video);
+            IsLiked = _likeService.IsLiked(initialVideoId, LikeType.ShortVideo);
             Danmaku?.ResetShortVideoData(initialVideoId);
             _ = Danmaku?.LoadDanmakusAsync(0);
             _ = InitializeMediaByVideoIdAsync(albumId, initialVideoId, forceRefresh: false);
@@ -545,7 +542,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ShortVideo: _currentShortVideo
         );
 
-        IsLiked = _likeService.IsLiked(videoId, LikeType.Video);
+        IsLiked = _likeService.IsLiked(videoId, LikeType.ShortVideo);
         Danmaku?.ResetShortVideoData(videoId);
         _ = Danmaku?.LoadDanmakusAsync(_currentShortVideo?.DurationSeconds ?? 0);
         _comments.Initialize(
@@ -930,7 +927,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     partial void OnPlayerWidthChanged(double value) => CalcPlayerHeight();
 
-    partial void OnCurrentLoopChanged(VideoLoopType value) => InitializeNextVideo();
+    partial void OnCurrentLoopChanged(VideoLoopType value)
+    {
+        if (Player.LoopType != value)
+        {
+            Player.LoopType = value;
+        }
+
+        InitializeNextVideo();
+    }
 
     [RelayCommand]
     private async Task ToggleLikeAsync()
@@ -952,7 +957,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         state,
                         drama: _dramaDetails?.Drama
                     )
-                    : await _likeService.SetLikeAsync(targetVideoId, state, LikeType.Video);
+                    : await _likeService.SetLikeAsync(
+                        targetVideoId,
+                        state,
+                        LikeType.ShortVideo,
+                        _currentShortVideo
+                    );
 
             if (res.Succeeded)
             {
@@ -1329,7 +1339,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         else if (part.ShortVideo is ShortVideo sv)
         {
             _currentShortVideo = sv;
-            IsLiked = _likeService.IsLiked(part.VideoId, LikeType.Video) || sv.IsLiked;
+            IsLiked = _likeService.IsLiked(part.VideoId, LikeType.ShortVideo) || sv.IsLiked;
             ApplyShortVideoStats(sv);
             Danmaku?.ResetShortVideoData(part.VideoId);
             _comments.Initialize(
@@ -1479,7 +1489,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         });
     }
 
-    private void ApplyInitialPlayableData(IPlayableMedia playable)
+    private void ApplyInitialPlayableData(PlayableMedia playable)
     {
         if (playable.Drama is Drama drama)
         {
@@ -1592,10 +1602,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             SetAuthorInfo(author);
         }
 
-        Credits = video
-            .Credits?.Select(c => new DramaCreditItemViewModel(c, _notificationService))
-            .ToList()
-            ?? [];
+        // 合集和短视频不显示演职人员，仅展示作者栏
+        Credits = null;
         ApplyShortVideoStats(video);
         Player.Title = Title;
         CalcPlayerHeight();
@@ -1639,7 +1647,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (video.IsLiked)
         {
             IsLiked = true;
-            _likeService.SyncLikedState(video.VideoId, LikeType.Video, true);
+            _likeService.SyncLikedState(video.VideoId, LikeType.ShortVideo, true);
         }
     }
 
@@ -2166,13 +2174,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             loops.Add(VideoLoopType.List);
         }
 
-        if (!loops.Contains(CurrentLoop))
+        Player.AvailableLoopTypes = loops;
+        if (!loops.Contains(currentType))
         {
-            CurrentLoop = VideoLoopType.None;
+            currentType = VideoLoopType.None;
         }
 
-        LoopTypes = loops;
         CurrentLoop = VideoLoopType.None;
         CurrentLoop = currentType;
+        Player.LoopType = currentType;
     }
 }

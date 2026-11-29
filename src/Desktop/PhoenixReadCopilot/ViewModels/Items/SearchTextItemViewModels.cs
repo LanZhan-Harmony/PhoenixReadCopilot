@@ -17,6 +17,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
     public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
+    public string AuthorAvatarUrl => Data.Author.AvatarUrl;
     public long LikeCount => Data.LikeCount;
 
     [RelayCommand]
@@ -30,19 +31,43 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
 }
 
 /// <summary>
-/// 小说搜索与库条目卡片视图模型（仅展示，点击弹出不支持提示）.
+/// 书籍（小说与漫画）搜索结果卡片视图模型（仅展示，点击弹出不支持提示）.
 /// </summary>
-internal sealed partial class SearchNovelItemViewModel(Novel novel) : ViewModelBase
+internal sealed partial class SearchBookItemViewModel : ViewModelBase
 {
-    public Novel Data { get; } = novel;
-    public string Id => Data.Id;
-    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.ShortTitle;
-    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(novel.CoverUrl);
-    public string Author => Data.Author;
-    public string StatusText =>
-        !string.IsNullOrWhiteSpace(Data.StatusText)
-            ? Data.StatusText
-            : (Data.SerialCount > 0 ? $"{Data.SerialCount}章" : Resources.Novel);
+    public string Id { get; }
+    public bool IsComic { get; }
+    public string Title { get; }
+    public Uri? CoverUri { get; }
+    public string Author { get; }
+    public string BadgeText { get; }
+    public string StatusText { get; }
+
+    public SearchBookItemViewModel(Novel novel)
+    {
+        Id = novel.Id;
+        IsComic = false;
+        Title = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
+        CoverUri = UriHelper.TryCreateAbsolute(novel.CoverUrl);
+        Author = novel.Author;
+        BadgeText = Resources.Novel;
+        StatusText = !string.IsNullOrWhiteSpace(novel.StatusText)
+            ? novel.StatusText
+            : (novel.SerialCount > 0 ? $"{novel.SerialCount}章" : Resources.Novel);
+    }
+
+    public SearchBookItemViewModel(Comic comic)
+    {
+        Id = comic.Id;
+        IsComic = true;
+        Title = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
+        CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
+        Author = comic.Author;
+        BadgeText = "漫画";
+        StatusText = !string.IsNullOrWhiteSpace(comic.StatusText)
+            ? comic.StatusText
+            : (comic.SerialCount > 0 ? $"{comic.SerialCount}话" : "漫画");
+    }
 
     [RelayCommand]
     private void Open()
@@ -55,7 +80,7 @@ internal sealed partial class SearchNovelItemViewModel(Novel novel) : ViewModelB
 }
 
 /// <summary>
-/// 有声听书搜索与库条目卡片视图模型（仅展示，点击弹出不支持提示）.
+/// 有声听书搜索结果卡片视图模型（仅展示，点击弹出不支持提示）.
 /// </summary>
 internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) : ViewModelBase
 {

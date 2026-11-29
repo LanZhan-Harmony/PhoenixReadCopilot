@@ -9,7 +9,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 点赞服务实现，负责短剧分集、短视频及图文帖子点赞状态维护与本地/云端隔离存储.
+/// 点赞服务实现（短剧分集、短视频、图文支持在线同步；合集/小说/漫画/听书本地持久化并预留在线接口）.
 /// </summary>
 public sealed class LikeService : ILikeService
 {
@@ -27,8 +27,22 @@ public sealed class LikeService : ILikeService
         with(StringComparer.OrdinalIgnoreCase),
     ];
 
-    private readonly Dictionary<LikeType, HashSet<string>> _simpleLikedIds = [];
+    private readonly Dictionary<LikeType, object> _buckets = [];
     private string? _cachedUserKey;
+
+    private sealed class LikeBucket<T>(
+        Func<T, string> idSelector,
+        Func<string, T> stubFactory,
+        string fileName
+    )
+        where T : class
+    {
+        public Func<T, string> IdSelector { get; } = idSelector;
+        public Func<string, T> StubFactory { get; } = stubFactory;
+        public string FileName { get; } = fileName;
+        public List<T>? Items { get; set; }
+        public HashSet<string> Ids { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+    }
 
     /// <inheritdoc/>
     public event EventHandler? LikeChanged;
@@ -44,6 +58,37 @@ public sealed class LikeService : ILikeService
         _authService = authService;
         _logger = logger;
         _folderPath = pathService.LikeFolderPath;
+
+        _buckets[LikeType.VideoAlbum] = new LikeBucket<VideoAlbum>(
+            a => a.Id,
+            id => new VideoAlbum { Id = id },
+            "video_album.json"
+        );
+        _buckets[LikeType.ShortVideo] = new LikeBucket<ShortVideo>(
+            s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
+            id => new ShortVideo { Id = id, VideoId = id },
+            "short_video.json"
+        );
+        _buckets[LikeType.Post] = new LikeBucket<Post>(
+            p => p.Id,
+            id => new Post { Id = id },
+            "post.json"
+        );
+        _buckets[LikeType.Novel] = new LikeBucket<Novel>(
+            n => n.Id,
+            id => new Novel { Id = id },
+            "novel.json"
+        );
+        _buckets[LikeType.Comic] = new LikeBucket<Comic>(
+            c => c.Id,
+            id => new Comic { Id = id },
+            "comic.json"
+        );
+        _buckets[LikeType.Audiobook] = new LikeBucket<Audiobook>(
+            a => a.Id,
+            id => new Audiobook { Id = id },
+            "audiobook.json"
+        );
 
         EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
@@ -86,10 +131,7 @@ public sealed class LikeService : ILikeService
         _lock.Wait();
         try
         {
-            _dramaCache = null;
-            _likedVideoIdsByDrama.Clear();
-            _simpleLikedIds.Clear();
-            _cachedUserKey = null;
+            ResetAllCachesLocked();
         }
         finally
         {
@@ -99,12 +141,51 @@ public sealed class LikeService : ILikeService
         LikeChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    private void ResetAllCachesLocked()
+    {
+        _dramaCache = null;
+        _likedVideoIdsByDrama.Clear();
+
+        foreach (object bucketObj in _buckets.Values)
+        {
+            switch (bucketObj)
+            {
+                case LikeBucket<VideoAlbum> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+                case LikeBucket<ShortVideo> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+                case LikeBucket<Post> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+                case LikeBucket<Novel> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+                case LikeBucket<Comic> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+                case LikeBucket<Audiobook> b:
+                    b.Items = null;
+                    b.Ids.Clear();
+                    break;
+            }
+        }
+
+        _cachedUserKey = null;
+    }
+
     private string GetCurrentUserKey() =>
         _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
             ? _authService.CurrentUser.Id
             : "anonymous";
 
-    private string GetStorageFilePath(LikeType type)
+    private string GetStorageFilePath(string fileName)
     {
         string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
         if (!Directory.Exists(targetDir))
@@ -112,16 +193,11 @@ public sealed class LikeService : ILikeService
             Directory.CreateDirectory(targetDir);
         }
 
-        string fileName = type switch
-        {
-            LikeType.Drama => "drama.json",
-            LikeType.Video => "video.json",
-            LikeType.Post => "post.json",
-            LikeType.Novel => "novel.json",
-            _ => "drama.json",
-        };
         return Path.Combine(targetDir, fileName);
     }
+
+    private LikeBucket<T> GetBucket<T>(LikeType type)
+        where T : class => (LikeBucket<T>)_buckets[type];
 
     private async Task EnsureDramaLoadedLockedAsync()
     {
@@ -133,11 +209,11 @@ public sealed class LikeService : ILikeService
 
         if (_cachedUserKey != userKey)
         {
-            _simpleLikedIds.Clear();
+            ResetAllCachesLocked();
         }
 
         _likedVideoIdsByDrama.Clear();
-        string filePath = GetStorageFilePath(LikeType.Drama);
+        string filePath = GetStorageFilePath("drama.json");
         if (File.Exists(filePath))
         {
             try
@@ -170,59 +246,62 @@ public sealed class LikeService : ILikeService
         _cachedUserKey = userKey;
     }
 
-    private async Task<HashSet<string>> EnsureSimpleLoadedLockedAsync(
+    private async Task<LikeBucket<T>> EnsureBucketLoadedLockedAsync<T>(
         LikeType type,
         CancellationToken cancellationToken
     )
+        where T : class
     {
         string userKey = GetCurrentUserKey();
         if (_cachedUserKey != userKey)
         {
-            _dramaCache = null;
-            _likedVideoIdsByDrama.Clear();
-            _simpleLikedIds.Clear();
+            ResetAllCachesLocked();
             _cachedUserKey = userKey;
         }
 
-        if (_simpleLikedIds.TryGetValue(type, out HashSet<string>? existing))
+        LikeBucket<T> bucket = GetBucket<T>(type);
+        if (bucket.Items is not null)
         {
-            return existing;
+            return bucket;
         }
 
-        HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase)];
-        string filePath = GetStorageFilePath(type);
+        bucket.Ids.Clear();
+        string filePath = GetStorageFilePath(bucket.FileName);
         if (File.Exists(filePath))
         {
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                List<string>? items = JsonAotSerializer.Deserialize<List<string>>(json);
-                if (items is not null)
+                List<T>? items = JsonAotSerializer.Deserialize<List<T>>(json);
+                bucket.Items = items ?? [];
+                foreach (T item in bucket.Items)
                 {
-                    foreach (string id in items)
+                    string id = bucket.IdSelector(item);
+                    if (!string.IsNullOrWhiteSpace(id))
                     {
-                        if (!string.IsNullOrWhiteSpace(id))
-                        {
-                            set.Add(id);
-                        }
+                        bucket.Ids.Add(id);
                     }
                 }
             }
             catch (Exception ex)
             {
                 _logger.ZLogWarning(ex, $"加载点赞缓存失败: {filePath}");
+                bucket.Items = [];
             }
         }
+        else
+        {
+            bucket.Items = [];
+        }
 
-        _simpleLikedIds[type] = set;
-        return set;
+        return bucket;
     }
 
     private async Task SaveDramaCacheLockedAsync()
     {
         try
         {
-            string filePath = GetStorageFilePath(LikeType.Drama);
+            string filePath = GetStorageFilePath("drama.json");
             string json = JsonAotSerializer.Serialize(_dramaCache ?? []);
             await File.WriteAllTextAsync(filePath, json);
         }
@@ -232,21 +311,21 @@ public sealed class LikeService : ILikeService
         }
     }
 
-    private async Task SaveSimpleCacheLockedAsync(
-        LikeType type,
-        HashSet<string> set,
+    private async Task SaveBucketLockedAsync<T>(
+        LikeBucket<T> bucket,
         CancellationToken cancellationToken
     )
+        where T : class
     {
         try
         {
-            string filePath = GetStorageFilePath(type);
-            string json = JsonAotSerializer.Serialize<List<string>>([.. set]);
+            string filePath = GetStorageFilePath(bucket.FileName);
+            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
             await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"持久化点赞数据失败: {type}");
+            _logger.ZLogError(ex, $"持久化点赞数据失败: {bucket.FileName}");
         }
     }
 
@@ -264,7 +343,7 @@ public sealed class LikeService : ILikeService
                 && set.Contains(videoId);
         }
 
-        string filePath = GetStorageFilePath(LikeType.Drama);
+        string filePath = GetStorageFilePath("drama.json");
         if (!File.Exists(filePath))
         {
             return false;
@@ -309,28 +388,14 @@ public sealed class LikeService : ILikeService
             return false;
         }
 
-        if (_simpleLikedIds.TryGetValue(type, out HashSet<string>? cached))
-        {
-            return cached.Contains(id);
-        }
-
-        string filePath = GetStorageFilePath(type);
-        if (!File.Exists(filePath))
-        {
-            return false;
-        }
-
+        _lock.Wait();
         try
         {
-            string json = File.ReadAllText(filePath);
-            List<string>? items = JsonAotSerializer.Deserialize<List<string>>(json);
-            HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase), .. items ?? []];
-            _simpleLikedIds[type] = set;
-            return set.Contains(id);
+            return EnsureIdsByTypeLocked(type, CancellationToken.None).Contains(id);
         }
-        catch
+        finally
         {
-            return false;
+            _lock.Release();
         }
     }
 
@@ -374,14 +439,31 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            HashSet<string> set = await EnsureSimpleLoadedLockedAsync(type, cancellationToken);
-            return set.Contains(id);
+            return (await EnsureIdsByTypeLockedAsync(type, cancellationToken)).Contains(id);
         }
         finally
         {
             _lock.Release();
         }
     }
+
+    private HashSet<string> EnsureIdsByTypeLocked(LikeType type, CancellationToken ct) =>
+        EnsureIdsByTypeLockedAsync(type, ct).GetAwaiter().GetResult();
+
+    private async Task<HashSet<string>> EnsureIdsByTypeLockedAsync(
+        LikeType type,
+        CancellationToken ct
+    ) =>
+        type switch
+        {
+            LikeType.VideoAlbum => (await EnsureBucketLoadedLockedAsync<VideoAlbum>(type, ct)).Ids,
+            LikeType.ShortVideo => (await EnsureBucketLoadedLockedAsync<ShortVideo>(type, ct)).Ids,
+            LikeType.Post => (await EnsureBucketLoadedLockedAsync<Post>(type, ct)).Ids,
+            LikeType.Novel => (await EnsureBucketLoadedLockedAsync<Novel>(type, ct)).Ids,
+            LikeType.Comic => (await EnsureBucketLoadedLockedAsync<Comic>(type, ct)).Ids,
+            LikeType.Audiobook => (await EnsureBucketLoadedLockedAsync<Audiobook>(type, ct)).Ids,
+            _ => [],
+        };
 
     /// <inheritdoc/>
     public IReadOnlySet<string> GetLikedVideoIds(string dramaId)
@@ -523,6 +605,7 @@ public sealed class LikeService : ILikeService
         string id,
         bool active,
         LikeType type,
+        object? metadata = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -543,7 +626,7 @@ public sealed class LikeService : ILikeService
             {
                 PhoenixOperationResult apiResult = type switch
                 {
-                    LikeType.Video => await _apiClient.SetShortVideoLikeAsync(
+                    LikeType.ShortVideo => await _apiClient.SetShortVideoLikeAsync(
                         id,
                         active,
                         cancellationToken
@@ -553,6 +636,7 @@ public sealed class LikeService : ILikeService
                         active,
                         cancellationToken
                     ),
+                    // TODO: 待 PhoenixReadApi 开放 VideoAlbum、Novel、Comic、Audiobook 在线点赞接口后接入
                     _ => new PhoenixOperationResult { Succeeded = true },
                 };
 
@@ -574,17 +658,7 @@ public sealed class LikeService : ILikeService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            HashSet<string> set = await EnsureSimpleLoadedLockedAsync(type, cancellationToken);
-            if (active)
-            {
-                set.Add(id);
-            }
-            else
-            {
-                set.Remove(id);
-            }
-
-            await SaveSimpleCacheLockedAsync(type, set, cancellationToken);
+            await UpdateLocalBucketByTypeLockedAsync(type, id, active, metadata, cancellationToken);
         }
         finally
         {
@@ -600,7 +674,7 @@ public sealed class LikeService : ILikeService
     }
 
     /// <inheritdoc/>
-    public void SyncLikedState(string id, LikeType type, bool isLiked)
+    public void SyncLikedState(string id, LikeType type, bool isLiked, object? metadata = null)
     {
         if (string.IsNullOrWhiteSpace(id) || type == LikeType.Drama)
         {
@@ -610,18 +684,109 @@ public sealed class LikeService : ILikeService
         _lock.Wait();
         try
         {
-            HashSet<string> set = EnsureSimpleLoadedLockedAsync(type, CancellationToken.None)
+            UpdateLocalBucketByTypeLockedAsync(type, id, isLiked, metadata, CancellationToken.None)
                 .GetAwaiter()
                 .GetResult();
-            bool changed = isLiked ? set.Add(id) : set.Remove(id);
-            if (changed)
-            {
-                _ = SaveSimpleCacheLockedAsync(type, set, CancellationToken.None);
-            }
         }
         finally
         {
             _lock.Release();
+        }
+    }
+
+    private Task UpdateLocalBucketByTypeLockedAsync(
+        LikeType type,
+        string id,
+        bool active,
+        object? metadata,
+        CancellationToken ct
+    ) =>
+        type switch
+        {
+            LikeType.VideoAlbum => UpdateBucketCoreLockedAsync(
+                type,
+                id,
+                active,
+                metadata as VideoAlbum,
+                ct
+            ),
+            LikeType.ShortVideo => UpdateBucketCoreLockedAsync(
+                type,
+                id,
+                active,
+                metadata as ShortVideo,
+                ct
+            ),
+            LikeType.Post => UpdateBucketCoreLockedAsync(type, id, active, metadata as Post, ct),
+            LikeType.Novel => UpdateBucketCoreLockedAsync(type, id, active, metadata as Novel, ct),
+            LikeType.Comic => UpdateBucketCoreLockedAsync(type, id, active, metadata as Comic, ct),
+            LikeType.Audiobook => UpdateBucketCoreLockedAsync(
+                type,
+                id,
+                active,
+                metadata as Audiobook,
+                ct
+            ),
+            _ => Task.CompletedTask,
+        };
+
+    private async Task UpdateBucketCoreLockedAsync<T>(
+        LikeType type,
+        string id,
+        bool active,
+        T? itemToSave,
+        CancellationToken ct
+    )
+        where T : class
+    {
+        LikeBucket<T> bucket = await EnsureBucketLoadedLockedAsync<T>(type, ct);
+        List<T> items = bucket.Items!;
+        bool changed = false;
+
+        if (active)
+        {
+            if (bucket.Ids.Add(id))
+            {
+                changed = true;
+            }
+
+            T entity = itemToSave ?? bucket.StubFactory(id);
+            int idx = items.FindIndex(x =>
+                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
+            );
+            if (idx >= 0)
+            {
+                if (itemToSave is not null)
+                {
+                    items[idx] = entity;
+                    changed = true;
+                }
+            }
+            else
+            {
+                items.Insert(0, entity);
+                changed = true;
+            }
+        }
+        else
+        {
+            if (bucket.Ids.Remove(id))
+            {
+                changed = true;
+            }
+
+            int removed = items.RemoveAll(x =>
+                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
+            );
+            if (removed > 0)
+            {
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await SaveBucketLockedAsync(bucket, ct);
         }
     }
 
@@ -737,15 +902,32 @@ public sealed class LikeService : ILikeService
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyList<T>> GetLikedItemsAsync<T>(
+        LikeType type,
+        CancellationToken cancellationToken = default
+    )
+        where T : class
+    {
+        // TODO: 待 PhoenixReadApi 开放 VideoAlbum、ShortVideo、Post、Novel、Comic、Audiobook 在线点赞列表接口后接入
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            LikeBucket<T> bucket = await EnsureBucketLoadedLockedAsync<T>(type, cancellationToken);
+            return [.. (bucket.Items ?? [])];
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            _dramaCache = null;
-            _likedVideoIdsByDrama.Clear();
-            _simpleLikedIds.Clear();
-            _cachedUserKey = null;
+            ResetAllCachesLocked();
             await EnsureDramaLoadedLockedAsync();
         }
         finally

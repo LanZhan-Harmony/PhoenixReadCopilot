@@ -20,11 +20,15 @@ public sealed class HistoryService : IHistoryService
     private readonly Dictionary<HistoryContentType, object> _buckets = [];
     private string? _cachedUserKey;
 
-    private sealed class HistoryBucket<T>(Func<T, string> idSelector, string fileName)
-        where T : class
+    private sealed class HistoryBucket<T>(
+        Func<T, string> idSelector,
+        string fileName,
+        bool persistToDisk = true
+    )
     {
         public Func<T, string> IdSelector { get; } = idSelector;
         public string FileName { get; } = fileName;
+        public bool PersistToDisk { get; } = persistToDisk;
         public List<HistoryItem<T>>? Items { get; set; }
     }
 
@@ -53,7 +57,16 @@ public sealed class HistoryService : IHistoryService
             "short_video.json"
         );
         _buckets[HistoryContentType.Post] = new HistoryBucket<Post>(p => p.Id, "post.json");
-        _buckets[HistoryContentType.Novel] = new HistoryBucket<Novel>(n => n.Id, "novel.json");
+        _buckets[HistoryContentType.Novel] = new HistoryBucket<BookHistoryItem>(
+            b => b.Value switch
+            {
+                Novel n => n.Id,
+                Comic c => c.Id,
+                _ => string.Empty,
+            },
+            "book.json",
+            persistToDisk: false
+        );
         _buckets[HistoryContentType.Audiobook] = new HistoryBucket<Audiobook>(
             a => a.Id,
             "audiobook.json"
@@ -111,7 +124,7 @@ public sealed class HistoryService : IHistoryService
                 case HistoryBucket<Post> b:
                     b.Items = null;
                     break;
-                case HistoryBucket<Novel> b:
+                case HistoryBucket<BookHistoryItem> b:
                     b.Items = null;
                     break;
                 case HistoryBucket<Audiobook> b:
@@ -139,14 +152,13 @@ public sealed class HistoryService : IHistoryService
         return Path.Combine(targetDir, fileName);
     }
 
-    private HistoryBucket<T> GetBucket<T>(HistoryContentType type)
-        where T : class => (HistoryBucket<T>)_buckets[type];
+    private HistoryBucket<T> GetBucket<T>(HistoryContentType type) =>
+        (HistoryBucket<T>)_buckets[type];
 
     private async Task<HistoryBucket<T>> EnsureLoadedLockedAsync<T>(
         HistoryContentType type,
         CancellationToken cancellationToken
     )
-        where T : class
     {
         string userKey = GetCurrentUserKey();
         if (_cachedUserKey != userKey)
@@ -158,6 +170,12 @@ public sealed class HistoryService : IHistoryService
         HistoryBucket<T> bucket = GetBucket<T>(type);
         if (bucket.Items is not null)
         {
+            return bucket;
+        }
+
+        if (!bucket.PersistToDisk)
+        {
+            bucket.Items = [];
             return bucket;
         }
 
@@ -190,8 +208,12 @@ public sealed class HistoryService : IHistoryService
         HistoryBucket<T> bucket,
         CancellationToken cancellationToken
     )
-        where T : class
     {
+        if (!bucket.PersistToDisk)
+        {
+            return;
+        }
+
         try
         {
             string filePath = GetStorageFilePath(bucket.FileName);
@@ -257,7 +279,6 @@ public sealed class HistoryService : IHistoryService
         HistoryItem<T> item,
         CancellationToken cancellationToken
     )
-        where T : class
     {
         await _lock.WaitAsync(cancellationToken);
         try
@@ -435,7 +456,6 @@ public sealed class HistoryService : IHistoryService
         int offset,
         CancellationToken cancellationToken
     )
-        where T : class
     {
         int clampedCount = Math.Clamp(count, 1, 50);
         int normalizedOffset = Math.Max(0, offset);
@@ -563,7 +583,7 @@ public sealed class HistoryService : IHistoryService
         );
 
     /// <inheritdoc/>
-    public Task<HistoryPage<Novel>> GetNovelHistoryAsync(
+    public Task<HistoryPage<BookHistoryItem>> GetBookHistoryAsync(
         int count = 20,
         int offset = 0,
         CancellationToken cancellationToken = default
@@ -571,7 +591,7 @@ public sealed class HistoryService : IHistoryService
         GetHistoryCoreAsync(
             HistoryContentType.Novel,
             (off, cnt, ct) =>
-                _apiClient.GetNovelHistoryAsync(off, cnt, cancellationToken: ct),
+                _apiClient.GetBookHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
             cancellationToken
@@ -650,7 +670,7 @@ public sealed class HistoryService : IHistoryService
                     );
                     break;
                 case HistoryContentType.Novel:
-                    await RemoveLocalEntryLockedAsync<Novel>(
+                    await RemoveLocalEntryLockedAsync<BookHistoryItem>(
                         entry.ContentType,
                         entry.TargetId,
                         cancellationToken
@@ -678,7 +698,6 @@ public sealed class HistoryService : IHistoryService
         string targetId,
         CancellationToken cancellationToken
     )
-        where T : class
     {
         HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
         int removed = bucket.Items!.RemoveAll(x =>
@@ -727,11 +746,30 @@ public sealed class HistoryService : IHistoryService
                     );
                     break;
                 case HistoryContentType.Novel:
-                    remoteEntries = await ClearBucketLockedAsync<Novel>(
+                {
+                    HistoryBucket<BookHistoryItem> bucket = await EnsureLoadedLockedAsync<BookHistoryItem>(
                         contentType,
                         cancellationToken
                     );
+                    remoteEntries =
+                    [
+                        .. (bucket.Items ?? [])
+                            .Select(x => x.Target.Value switch
+                            {
+                                Novel n => HistoryDeleteEntry.FromNovel(n.Id),
+                                Comic c => HistoryDeleteEntry.FromNovel(c.Id),
+                                _ => null,
+                            })
+                            .OfType<HistoryDeleteEntry>(),
+                    ];
+                    bucket.Items = [];
+                    string filePath = GetStorageFilePath(bucket.FileName);
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                    }
                     break;
+                }
                 case HistoryContentType.Audiobook:
                     remoteEntries = await ClearBucketLockedAsync<Audiobook>(
                         contentType,
@@ -764,7 +802,6 @@ public sealed class HistoryService : IHistoryService
         HistoryContentType type,
         CancellationToken cancellationToken
     )
-        where T : class
     {
         HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
         List<HistoryDeleteEntry> entries = [.. (bucket.Items ?? []).Select(HistoryDeleteEntry.FromItem)];

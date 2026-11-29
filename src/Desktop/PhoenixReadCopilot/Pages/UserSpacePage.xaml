@@ -9,6 +9,7 @@
                          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                          xmlns:strings="using:PhoenixReadCopilot.Strings"
                          xmlns:user="using:PhoenixReadCopilot.Controls.User"
+                         NavigationCacheMode="Enabled"
                          mc:Ignorable="d">
 
     <Grid>

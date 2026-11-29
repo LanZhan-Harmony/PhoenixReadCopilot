@@ -158,7 +158,7 @@ public sealed class SearchService : ISearchService
     }
 
     /// <inheritdoc/>
-    public Task<SearchPage<Novel>> SearchNovelsAsync(
+    public Task<SearchPage<BookSearchItem>> SearchBooksAsync(
         string keyword,
         int offset = 0,
         int count = 20,
@@ -168,7 +168,7 @@ public sealed class SearchService : ISearchService
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        return _apiClient.SearchNovelsAsync(
+        return _apiClient.SearchBooksAsync(
             keyword,
             offset,
             count,

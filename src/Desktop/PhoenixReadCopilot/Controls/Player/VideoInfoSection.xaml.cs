@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.ViewModels.Components;
@@ -50,19 +49,6 @@ internal sealed partial class VideoInfoSection : UserControl
         if (sender is FrameworkElement { DataContext: string data })
         {
             _searchBoxViewModel.Search(data);
-        }
-    }
-
-    private void OnLoopSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (ViewModel is null || LoopComboBox.SelectedItem is not VideoLoopType loopType)
-        {
-            return;
-        }
-
-        if (ViewModel.CurrentLoop != loopType)
-        {
-            ViewModel.CurrentLoop = loopType;
         }
     }
 

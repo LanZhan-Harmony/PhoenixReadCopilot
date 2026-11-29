@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:PhoenixReadCopilot.Helpers.Animations">
+    <Style x:Key="DefaultThemeComboBoxItemStyle"
+           BasedOn="{StaticResource DefaultComboBoxItemStyle}"
+           TargetType="ComboBoxItem">
+        <Setter Property="anim:FluentAnimation.PointerDownScale" Value="0.95"/>
+        <Setter Property="anim:FluentAnimation.PointerOver" Value="ContentPresenter"/>
+        <Setter Property="anim:FluentAnimation.PointerOverAxis" Value="Horizontal"/>
+        <Setter Property="anim:FluentAnimation.PointerOverOffset" Value="3"/>
+        <Setter Property="anim:FluentAnimation.Pressed" Value="ContentPresenter"/>
+    </Style>
+</ResourceDictionary>

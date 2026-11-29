@@ -11,17 +11,32 @@ public enum ViewLaterType
     Drama = 0,
 
     /// <summary>
-    /// 单个视频.
+    /// 视频合集.
     /// </summary>
-    Video = 1,
+    VideoAlbum = 1,
 
     /// <summary>
-    /// 图文/动态.
+    /// 独立短视频.
     /// </summary>
-    Post = 2,
+    ShortVideo = 2,
 
     /// <summary>
-    /// 书籍/小说.
+    /// 图文帖子.
     /// </summary>
-    Novel = 3,
+    Post = 3,
+
+    /// <summary>
+    /// 小说.
+    /// </summary>
+    Novel = 4,
+
+    /// <summary>
+    /// 漫画.
+    /// </summary>
+    Comic = 5,
+
+    /// <summary>
+    /// 有声听书.
+    /// </summary>
+    Audiobook = 6,
 }

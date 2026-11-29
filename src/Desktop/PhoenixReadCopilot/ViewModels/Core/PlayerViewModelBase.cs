@@ -57,6 +57,7 @@ internal abstract partial class PlayerViewModelBase(
     protected Action<int, int>? _progressAction;
     protected Action<PlayerState>? _stateAction;
     protected Action<double>? _speedAction;
+    protected Action<VideoLoopType>? _loopTypeAction;
     protected Action? _endAction;
     protected Action? _reloadAction;
     protected Action? _playNextAction;
@@ -123,6 +124,15 @@ internal abstract partial class PlayerViewModelBase(
 
     [ObservableProperty]
     public partial bool IsDanmakuInputFocused { get; set; }
+
+    [ObservableProperty]
+    public partial VideoLoopType LoopType { get; set; } = VideoLoopType.None;
+
+    /// <summary>
+    /// 当前媒体支持的循环模式列表.
+    /// </summary>
+    public IReadOnlyList<VideoLoopType> AvailableLoopTypes { get; set; } =
+    [VideoLoopType.None, VideoLoopType.Single];
 
     /// <summary>
     /// 播放数据加载完成.
@@ -268,6 +278,35 @@ internal abstract partial class PlayerViewModelBase(
     /// 注入速度改变时的回调.
     /// </summary>
     public void SetSpeedAction(Action<double> action) => _speedAction = action;
+
+    /// <summary>
+    /// 注入循环模式改变时的回调.
+    /// </summary>
+    public void SetLoopTypeAction(Action<VideoLoopType> action) => _loopTypeAction = action;
+
+    partial void OnLoopTypeChanged(VideoLoopType value) => _loopTypeAction?.Invoke(value);
+
+    [RelayCommand]
+    private void CycleLoop()
+    {
+        IReadOnlyList<VideoLoopType> options = AvailableLoopTypes;
+        if (options.Count == 0)
+        {
+            return;
+        }
+
+        int currentIndex = -1;
+        for (int i = 0; i < options.Count; i++)
+        {
+            if (options[i] == LoopType)
+            {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        LoopType = options[(currentIndex + 1) % options.Count];
+    }
 
     /// <summary>
     /// 注入播放结束时的回调.

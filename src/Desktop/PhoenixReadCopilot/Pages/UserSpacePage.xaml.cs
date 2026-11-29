@@ -24,6 +24,12 @@ internal sealed partial class UserSpacePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (e.NavigationMode == NavigationMode.Back && !ViewModel.NeedsReloadForParameter(e.Parameter))
+        {
+            ViewModel.ResumeAfterBack();
+            return;
+        }
+
         _ = ViewModel.InitializeAsync(e.Parameter);
     }
 

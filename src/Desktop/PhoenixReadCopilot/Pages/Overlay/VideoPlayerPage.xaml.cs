@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadCopilot.Controls.Core;
 using PhoenixReadCopilot.Controls.Danmaku;
 using PhoenixReadCopilot.Controls.Player;
-using PhoenixReadCopilot.Core.Contracts.Media;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Pages.Overlay;
@@ -92,7 +92,7 @@ internal sealed partial class VideoPlayerPage : Page
             ViewModel.IsSeparatorWindowPlayer = true;
         }
 
-        if (e.Parameter is IPlayableMedia playable)
+        if (e.Parameter is PlayableMedia playable)
         {
             _ = ViewModel.InitializePageAsync(playable);
         }

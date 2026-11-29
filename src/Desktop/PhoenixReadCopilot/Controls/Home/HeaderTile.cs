@@ -33,14 +33,14 @@ internal partial class HeaderTile : Button
         new PropertyMetadata(null)
     );
 
-    public string ImageUrl
+    public string ImageUri
     {
-        get => (string)GetValue(ImageUrlProperty);
-        set => SetValue(ImageUrlProperty, value);
+        get => (string)GetValue(ImageUriProperty);
+        set => SetValue(ImageUriProperty, value);
     }
 
-    public static readonly DependencyProperty ImageUrlProperty = DependencyProperty.Register(
-        nameof(ImageUrl),
+    public static readonly DependencyProperty ImageUriProperty = DependencyProperty.Register(
+        nameof(ImageUri),
         typeof(string),
         typeof(HeaderTile),
         new PropertyMetadata(null, (d, _) => ((HeaderTile)d).OnImageUrlChanged())
@@ -241,7 +241,7 @@ internal partial class HeaderTile : Button
             return;
         }
 
-        if (Uri.TryCreate(ImageUrl, UriKind.Absolute, out Uri? uri))
+        if (Uri.TryCreate(ImageUri, UriKind.Absolute, out Uri? uri))
         {
             _image.Source = new BitmapImage(uri)
             {

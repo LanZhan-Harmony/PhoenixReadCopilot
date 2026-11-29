@@ -4,7 +4,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:ext="using:PhoenixReadCopilot.Extensions"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.User"
@@ -18,132 +17,182 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <local:UserDramaItemTemplate/>
-                <local:UserContentCardItemTemplate/>
+                <local:UserVideoAlbumItemTemplate/>
+                <local:UserShortVideoItemTemplate/>
+                <local:UserPostItemTemplate/>
+                <local:UserBookItemTemplate/>
+                <local:UserAudiobookItemTemplate/>
                 <local:UserReservationDramaItemTemplate/>
                 <local:CircleFeedItemTemplate/>
                 <local:UserReviewItemTemplate/>
                 <local:UserItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
 
-            <!--  0. 通用多类型内容卡片网格模板 (视频合集 / 短视频 / 图文 / 小说 / 听书)  -->
-            <DataTemplate x:Key="ContentCardSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="ContentCardsRepeater_ElementClearing"
-                                       ElementPrepared="VideoItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource UserContentCardItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.ContentCards, Mode=OneWay}"
-                                       Layout="{StaticResource VideoLayout}"/>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
-            </DataTemplate>
-
             <!--  1. 短剧网格模式模板  -->
             <DataTemplate x:Key="VideoSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="VideoItemsRepeater_ElementClearing"
-                                       ElementPrepared="VideoItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource UserDramaItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}"
-                                       Layout="{StaticResource VideoLayout}"/>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserDramaItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
             </DataTemplate>
 
-            <!--  2. 剧评列表模式模板  -->
+            <!--  2. 视频合集网格模板  -->
+            <DataTemplate x:Key="VideoAlbumSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserVideoAlbumItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.VideoAlbums, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
+            </DataTemplate>
+
+            <!--  3. 独立短视频网格模板  -->
+            <DataTemplate x:Key="ShortVideoSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserShortVideoItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.ShortVideos, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
+            </DataTemplate>
+
+            <!--  4. 图文帖子网格模板  -->
+            <DataTemplate x:Key="PostSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserPostItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Posts, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
+            </DataTemplate>
+
+            <!--  5. 书籍（小说/漫画）网格模板  -->
+            <DataTemplate x:Key="BookSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserBookItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Books, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
+            </DataTemplate>
+
+            <!--  6. 有声听书网格模板  -->
+            <DataTemplate x:Key="AudiobookSectionTemplate" x:DataType="items:IUserSpaceContentItem">
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserAudiobookItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Audiobooks, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
+            </DataTemplate>
+
+            <!--  7. 剧评列表模式模板  -->
             <DataTemplate x:Key="ReviewSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="ReviewItemsRepeater_ElementClearing"
-                                       ElementPrepared="ReviewItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource UserReviewItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.Reviews, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Spacing="10"/>
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="ReviewItemsRepeater_ElementClearing"
+                                   ItemTemplate="{StaticResource UserReviewItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Reviews, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="10"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </ScrollViewer>
             </DataTemplate>
 
-            <!--  3. 红果圈瀑布流/网格模式模板  -->
+            <!--  8. 红果圈动态网格模板  -->
             <DataTemplate x:Key="CircleSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="CircleItemsRepeater_ElementClearing"
-                                       ElementPrepared="CircleItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource CircleFeedItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.CircleFeeds, Mode=OneWay}"
-                                       Layout="{StaticResource VideoLayout}"/>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource CircleFeedItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.CircleFeeds, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
             </DataTemplate>
 
-            <!--  4. 关注/粉丝用户卡片模式模板  -->
+            <!--  9. 关注/粉丝用户卡片模板  -->
             <DataTemplate x:Key="RelationSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="RelationItemsRepeater_ElementClearing"
-                                       ElementPrepared="RelationItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource UserItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.Relations, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout ItemsStretch="Fill"
-                                                   MinColumnSpacing="4"
-                                                   MinItemHeight="84"
-                                                   MinItemWidth="220"
-                                                   MinRowSpacing="4"/>
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="RelationItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Relations, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Fill"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="84"
+                                               MinItemWidth="220"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </ScrollViewer>
             </DataTemplate>
 
-            <!--  5. 待播预约网格模式模板（模仿上新日历待播卡片风格，保留预约状态交互）  -->
+            <!--  10. 待播预约网格模板  -->
             <DataTemplate x:Key="ReservationSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <essential:RevealFocusPanel Loaded="OnRevealFocusPanelLoaded">
-                    <ScrollViewer Loaded="OnScrollViewerLoaded"
-                                  Style="{StaticResource PageScrollViewerStyle}"
-                                  Unloaded="OnScrollViewerUnloaded">
-                        <ItemsRepeater Margin="16,12"
-                                       ElementClearing="ReservationItemsRepeater_ElementClearing"
-                                       ElementPrepared="ReservationItemsRepeater_ElementPrepared"
-                                       ItemTemplate="{StaticResource UserReservationDramaItemTemplate}"
-                                       ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}"
-                                       Layout="{StaticResource VideoLayout}"/>
-                    </ScrollViewer>
-                </essential:RevealFocusPanel>
+                <ScrollViewer Loaded="OnScrollViewerLoaded"
+                              Style="{StaticResource PageScrollViewerStyle}"
+                              Unloaded="OnScrollViewerUnloaded">
+                    <ItemsRepeater Margin="16,12"
+                                   ElementClearing="ReservationItemsRepeater_ElementClearing"
+                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
+                                   ItemTemplate="{StaticResource UserReservationDramaItemTemplate}"
+                                   ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}"
+                                   Layout="{StaticResource VideoLayout}"/>
+                </ScrollViewer>
             </DataTemplate>
 
             <!--  数据模板选择器  -->
             <ext:UserSectionTemplateSelector x:Key="SectionSelector"
+                                             AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
+                                             BookTemplate="{StaticResource BookSectionTemplate}"
                                              CircleTemplate="{StaticResource CircleSectionTemplate}"
-                                             ContentCardTemplate="{StaticResource ContentCardSectionTemplate}"
                                              DramaTemplate="{StaticResource VideoSectionTemplate}"
+                                             PostTemplate="{StaticResource PostSectionTemplate}"
                                              RelationTemplate="{StaticResource RelationSectionTemplate}"
                                              ReservationTemplate="{StaticResource ReservationSectionTemplate}"
-                                             ReviewTemplate="{StaticResource ReviewSectionTemplate}"/>
+                                             ReviewTemplate="{StaticResource ReviewSectionTemplate}"
+                                             ShortVideoTemplate="{StaticResource ShortVideoSectionTemplate}"
+                                             VideoAlbumTemplate="{StaticResource VideoAlbumSectionTemplate}"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid>
-        <!--  主内容切换容器（纯 MVVM 绑定 CurrentContent，由 TemplateSelector 自动响应切换）  -->
         <ContentControl x:Name="MainContentControl"
                         HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Stretch"
@@ -151,12 +200,9 @@
                         ContentTemplateSelector="{StaticResource SectionSelector}"
                         Style="{StaticResource AppContentControlStyle}"/>
 
-        <!--  空状态占位 (仅当非加载中且真正无数据时呈现)  -->
         <components:EmptyHolder Description="{x:Bind ViewModel.EmptyDescription, Mode=OneWay}"
-                                Symbol="{x:Bind ViewModel.EmptySymbol, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.ShowEmptyHolder, Mode=OneWay}"/>
 
-        <!--  加载动画  -->
         <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>
 </UserControl>

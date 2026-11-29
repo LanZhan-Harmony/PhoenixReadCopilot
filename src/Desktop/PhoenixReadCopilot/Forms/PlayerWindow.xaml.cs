@@ -6,9 +6,9 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
-using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Pages.Overlay;
 using Windows.Graphics;
@@ -54,7 +54,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     /// <summary>
     /// 打开可播放媒体内容.
     /// </summary>
-    public void OpenPlayable(IPlayableMedia media)
+    public void OpenPlayable(PlayableMedia media)
     {
         Activate();
         MainFrame.Navigate(typeof(VideoPlayerPage), media);

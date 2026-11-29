@@ -1,3 +1,4 @@
+using FluentIcons.Common;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Strings;
 
@@ -13,5 +14,15 @@ internal static partial class Converter
         VideoLoopType.Single => Resources.SingleLoop,
         VideoLoopType.List => Resources.ListLoop,
         _ => Resources.NoLoop,
+    };
+
+    /// <summary>
+    /// 视频循环类型转换为对应图标.
+    /// </summary>
+    public static Symbol LoopTypeToSymbol(VideoLoopType loopType) => loopType switch
+    {
+        VideoLoopType.Single => Symbol.ArrowRepeat1,
+        VideoLoopType.List => Symbol.ArrowRepeatAll,
+        _ => Symbol.ArrowRepeatAllOff,
     };
 }

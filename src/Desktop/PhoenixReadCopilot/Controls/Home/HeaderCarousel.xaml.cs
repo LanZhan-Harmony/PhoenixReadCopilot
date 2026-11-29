@@ -116,7 +116,7 @@ internal sealed partial class HeaderCarousel : UserControl
     private void OnActualThemeChanged(FrameworkElement sender, object args)
     {
         if (
-            _selectedTile is { ImageUrl: { Length: > 0 } url }
+            _selectedTile is { ImageUri: { Length: > 0 } url }
             && _luminanceCache.TryGetValue(url, out bool isLight)
         )
         {
@@ -171,16 +171,14 @@ internal sealed partial class HeaderCarousel : UserControl
 
         foreach (DramaItemViewModel drama in ItemsSource.Take(MaxTileCount))
         {
-            string description = !string.IsNullOrWhiteSpace(drama.Drama.Description)
-                ? drama.Drama.Description
-                : (!string.IsNullOrWhiteSpace(drama.Subtitle) ? drama.Subtitle : drama.Category);
+            string? description = drama.Drama.Description;
 
             HeaderTile tile = new()
             {
                 Header = drama.Title,
                 Description = description,
-                ImageUrl = drama.CoverUri?.AbsoluteUri ?? string.Empty,
-                SampleID = drama.MediaId,
+                ImageUri = drama.CoverUri?.AbsoluteUri ?? string.Empty,
+                SampleID = drama.Drama.Id,
                 ViewModel = drama,
                 TabIndex = 1,
             };
@@ -399,9 +397,9 @@ internal sealed partial class HeaderCarousel : UserControl
 
         _selectedTile.IsSelected = true;
 
-        if (Uri.TryCreate(_selectedTile.ImageUrl, UriKind.Absolute, out Uri? imageUri))
+        if (Uri.TryCreate(_selectedTile.ImageUri, UriKind.Absolute, out Uri? imageUri))
         {
-            BackDropImage.ImageUrl = imageUri;
+            BackDropImage.ImageUri = imageUri;
         }
 
         _ = UpdateTitleForegroundAsync(_selectedTile);
@@ -414,7 +412,7 @@ internal sealed partial class HeaderCarousel : UserControl
             return;
         }
 
-        string url = tile.ImageUrl ?? string.Empty;
+        string url = tile.ImageUri ?? string.Empty;
         if (!string.IsNullOrEmpty(url) && _luminanceCache.TryGetValue(url, out bool cachedIsLight))
         {
             ApplyTitleForegroundBrush(ResolveContrastBrush(cachedIsLight));

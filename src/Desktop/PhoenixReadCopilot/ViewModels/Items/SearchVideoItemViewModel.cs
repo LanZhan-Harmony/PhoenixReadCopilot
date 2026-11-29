@@ -72,20 +72,17 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
 
         PlayableMedia playable =
             IsAlbum && Album is not null
-                ? new PlayableMedia(
-                    Album.Id,
-                    Album.Title,
-                    CoverUri,
-                    MediaType.VideoAlbum,
-                    VideoAlbum: Album
-                )
-                : new PlayableMedia(
-                    Id,
-                    Title,
-                    CoverUri,
-                    MediaType.Video,
-                    InitialEpisodeId: Id,
-                    ShortVideo: ShortVideo
+                ? PlayableMedia.FromVideoAlbum(Album)
+                : (
+                    ShortVideo is not null
+                        ? PlayableMedia.FromShortVideo(ShortVideo)
+                        : new PlayableMedia(
+                            Id,
+                            Title,
+                            CoverUri,
+                            MediaType.Video,
+                            InitialEpisodeId: Id
+                        )
                 );
 
         ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);

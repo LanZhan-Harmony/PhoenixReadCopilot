@@ -9,9 +9,9 @@ public sealed class PinItem
 {
     public PinItem() { }
 
-    public PinItem(string id, string title, string cover, PinType type)
+    public PinItem(string id, string title, string coverUrl, PinType type)
     {
-        Cover = cover;
+        CoverUrl = coverUrl;
         Title = title;
         Id = id;
         Type = type;
@@ -20,7 +20,7 @@ public sealed class PinItem
     /// <summary>
     /// 封面.
     /// </summary>
-    public string Cover { get; set; } = string.Empty;
+    public string CoverUrl { get; set; } = string.Empty;
 
     /// <summary>
     /// 标题.

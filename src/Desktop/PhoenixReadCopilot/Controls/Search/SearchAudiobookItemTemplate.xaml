@@ -11,12 +11,14 @@
         <Button Command="{x:Bind OpenCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
-            <Grid>
+
+            <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="70"/>
                 </Grid.RowDefinitions>
 
+                <!--  海报封面容器  -->
                 <components:CoverImage x:Name="CoverImage"
                                        Grid.Row="0"
                                        Margin="6"
@@ -35,7 +37,9 @@
                                MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               ToolTipService.ToolTip="{x:Bind Title}"/>
+
                     <Grid Grid.Row="1" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -45,7 +49,8 @@
                                    FontSize="12"
                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                    Text="{x:Bind Author}"
-                                   TextTrimming="CharacterEllipsis"/>
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind Author}"/>
                         <TextBlock Grid.Column="1"
                                    FontSize="12"
                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"

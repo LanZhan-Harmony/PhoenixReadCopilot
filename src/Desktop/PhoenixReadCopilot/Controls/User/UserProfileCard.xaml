@@ -124,7 +124,6 @@
                         Background="Transparent"
                         BorderThickness="0"
                         Command="{x:Bind ViewModel.OpenFollowsCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanOpenFollows, Mode=OneWay}"
                         ToolTipService.ToolTip="{x:Bind strings:Resources.MyFollow}">
                     <StackPanel HorizontalAlignment="Center" Spacing="2">
                         <TextBlock HorizontalAlignment="Center"
@@ -146,7 +145,6 @@
                         Background="Transparent"
                         BorderThickness="0"
                         Command="{x:Bind ViewModel.OpenFansCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanOpenFans, Mode=OneWay}"
                         ToolTipService.ToolTip="{x:Bind strings:Resources.MyFans}">
                     <StackPanel HorizontalAlignment="Center" Spacing="2">
                         <TextBlock HorizontalAlignment="Center"

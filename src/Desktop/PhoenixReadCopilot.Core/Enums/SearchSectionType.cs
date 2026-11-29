@@ -26,9 +26,9 @@ public enum SearchSectionType
     User = 3,
 
     /// <summary>
-    /// 小说.
+    /// 书籍（小说与漫画）.
     /// </summary>
-    Novel = 4,
+    Book = 4,
 
     /// <summary>
     /// 听书.

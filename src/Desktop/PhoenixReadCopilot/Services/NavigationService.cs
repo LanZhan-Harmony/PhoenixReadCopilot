@@ -3,8 +3,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadCopilot.Contracts.Services;
-using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages;
@@ -217,7 +217,7 @@ internal sealed class NavigationService : INavigationService
         {
             IsOverlayOpen = true;
             page.PrepareForReuse();
-            if (parameter is IPlayableMedia playable)
+            if (parameter is PlayableMedia playable)
             {
                 _ = page.ViewModel.InitializePageAsync(playable);
             }

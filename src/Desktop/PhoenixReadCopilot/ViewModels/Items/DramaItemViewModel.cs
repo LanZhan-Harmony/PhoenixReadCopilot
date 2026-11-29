@@ -3,14 +3,15 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Contracts.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
+using PhoenixReadCopilot.Strings;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -18,7 +19,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 短剧卡片项视图模型 (专用于推荐、榜单、筛选、搜索、相关推荐与追剧列表).
 /// </summary>
-internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
+internal partial class DramaItemViewModel : ViewModelBase
 {
     private static readonly ILogger<DramaItemViewModel> _logger = Ioc.Default.GetRequiredService<
         ILogger<DramaItemViewModel>
@@ -29,39 +30,37 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     /// </summary>
     public Drama Drama { get; }
 
-    #region IPlayableMedia 契约实现
-
-    /// <inheritdoc/>
-    public string MediaId => Drama.Id;
-
-    /// <inheritdoc/>
+    /// <summary>
+    /// 标题.
+    /// </summary>
     public string Title => Drama.Title;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// 封面地址.
+    /// </summary>
     public Uri? CoverUri { get; }
 
-    /// <inheritdoc/>
-    public MediaType Type => MediaType.Drama;
-
-    /// <inheritdoc/>
+    /// <summary>
+    /// 初始起播剧集 ID.
+    /// </summary>
     public string? InitialEpisodeId { get; init; }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// 初始起播进度（毫秒）.
+    /// </summary>
     public long? InitialPositionMs { get; init; }
 
-    #endregion
+    /// <summary>
+    /// 观看进度展示文本（仅历史记录等场景赋值）.
+    /// </summary>
+    public string? ProgressText { get; init; }
 
     #region 视图展示属性
 
     /// <summary>
-    /// 副标题 / 备注.
+    /// 标签.
     /// </summary>
-    public string Subtitle => Drama.Remark;
-
-    /// <summary>
-    /// 分类名称 (用于替代旧版歧义属性 Author).
-    /// </summary>
-    public string Category { get; }
+    public string? Tag => Drama.Category;
 
     /// <summary>
     /// 评分 (如 "9.5").
@@ -79,65 +78,25 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
     public int EpisodeCount => Drama.EpisodeCount;
 
     /// <summary>
-    /// 是否有集数或副标题.
+    /// 是否有集数.
     /// </summary>
-    public bool HasEpisodeCount => EpisodeCount > 0 || !string.IsNullOrWhiteSpace(Subtitle);
+    public bool HasEpisodeCount => EpisodeCount > 0;
 
     /// <summary>
     /// 集数格式化文本.
     /// </summary>
-    public string? EpisodeCountText => $"{EpisodeCount}集";
+    public string? EpisodeCountText => $"{EpisodeCount}{Resources.EpisodeCount(EpisodeCount)}";
 
     /// <summary>
-    /// 题材标签列表.
+    /// 播放量.
     /// </summary>
-    public IReadOnlyList<string> Tags => Drama.Tags ?? [];
+    public long? PlayCount { get; }
 
     /// <summary>
-    /// 优先展示的标签名.
+    /// 播放量文本.
     /// </summary>
-    public string? TagName => Tags.Count > 0 ? Tags[0] : Category;
-
-    /// <summary>
-    /// 热度.
-    /// </summary>
-    public string? Heat => Drama.Heat;
-
-    /// <summary>
-    /// 播放量原始文本.
-    /// </summary>
-    public string? Views => Drama.Views;
-
-    /// <summary>
-    /// 热度或播放量展示文本.
-    /// </summary>
-    public string? HeatOrPlayCountText
-    {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(Heat))
-            {
-                return Heat;
-            }
-
-            if (!string.IsNullOrWhiteSpace(Views))
-            {
-                return Views;
-            }
-
-            if (PlayCount is > 0)
-            {
-                return FormatHelper.FormatCount(Convert.ToInt64(PlayCount.Value));
-            }
-
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// 播放数值.
-    /// </summary>
-    public double? PlayCount { get; }
+    public string? PlayCountText =>
+        PlayCount.HasValue ? FormatHelper.FormatCount(Convert.ToInt64(PlayCount.Value)) : null;
 
     /// <summary>
     /// 卡片呈现样式.
@@ -170,11 +129,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
 
         CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
 
-        Category = !string.IsNullOrEmpty(drama.Category)
-            ? drama.Category
-            : (drama.Credits.FirstOrDefault()?.User?.Name ?? string.Empty);
-
-        if (double.TryParse(drama.Views, out double vc))
+        if (long.TryParse(drama.Views, out long vc))
         {
             PlayCount = vc;
         }
@@ -202,11 +157,17 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
             return;
         }
 
-        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), this);
+        ItemServices.Navigation.NavigateToOver(
+            typeof(VideoPlayerPage),
+            PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
+        );
     }
 
     [RelayCommand]
-    private void OpenInNewWindow() => new PlayerWindow().OpenPlayable(this);
+    private void OpenInNewWindow() =>
+        new PlayerWindow().OpenPlayable(
+            PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
+        );
 
     [RelayCommand]
     private async Task ToggleFavoriteAsync()
@@ -227,7 +188,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         if (string.IsNullOrEmpty(videoId))
         {
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.FavoriteFailed,
+                Resources.FavoriteFailed,
                 NotificationType.Warning
             );
             return;
@@ -242,14 +203,14 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         {
             IsFavorited = targetState;
             string msg = targetState
-                ? Strings.Resources.AddFavoriteSucceed
-                : Strings.Resources.CancelFavoriteSucceed;
+                ? Resources.AddFavoriteSucceed
+                : Resources.CancelFavoriteSucceed;
             ItemServices.Notification.ShowInAppNotification(msg, NotificationType.Success);
         }
         else
         {
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.FavoriteFailed,
+                Resources.FavoriteFailed,
                 NotificationType.Warning
             );
         }
@@ -262,7 +223,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         {
             await ItemServices.ViewLater.AddAsync(Drama);
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.AddViewLaterSucceed,
+                Resources.AddViewLaterSucceed,
                 NotificationType.Success
             );
         }
@@ -270,7 +231,7 @@ internal partial class DramaItemViewModel : ViewModelBase, IPlayableMedia
         {
             _logger.ZLogError(ex, $"添加稍后再看失败");
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.AddViewLaterFailed,
+                Resources.AddViewLaterFailed,
                 NotificationType.Error
             );
         }
