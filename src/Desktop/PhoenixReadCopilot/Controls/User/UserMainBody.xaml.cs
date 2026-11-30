@@ -52,11 +52,8 @@ internal sealed partial class UserMainBody : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ViewModel?.DataUpdated -= OnDataUpdated;
-        if (_activeScrollViewer is not null)
-        {
-            _activeScrollViewer.ViewChanged -= OnScrollViewerViewChanged;
-            _activeScrollViewer = null;
-        }
+        _activeScrollViewer?.ViewChanged -= OnScrollViewerViewChanged;
+        _activeScrollViewer = null;
     }
 
     private void OnViewModelChanged(
@@ -143,10 +140,7 @@ internal sealed partial class UserMainBody : UserControl
                 return;
             }
 
-            if (
-                _activeScrollViewer is { IsLoaded: true } sv
-                && sv.ScrollableHeight <= 240
-            )
+            if (_activeScrollViewer is { IsLoaded: true } sv && sv.ScrollableHeight <= 240)
             {
                 _ = ViewModel.LoadMoreAsync();
             }

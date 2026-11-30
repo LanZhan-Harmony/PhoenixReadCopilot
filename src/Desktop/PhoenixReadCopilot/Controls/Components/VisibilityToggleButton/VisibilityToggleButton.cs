@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using FluentSymbolIcon = FluentIcons.WinUI.SymbolIcon;
 using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -10,8 +11,19 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 可见性切换按钮.
 /// </summary>
-internal sealed partial class VisibilityToggleButton : UserControl
+[TemplatePart(Name = BackgroundGridPartName, Type = typeof(Grid))]
+[TemplatePart(Name = ButtonPartName, Type = typeof(Button))]
+[TemplatePart(Name = IconPartName, Type = typeof(FluentSymbolIcon))]
+internal sealed partial class VisibilityToggleButton : Control
 {
+    private const string BackgroundGridPartName = "PART_BackgroundGrid";
+    private const string ButtonPartName = "PART_Button";
+    private const string IconPartName = "PART_Icon";
+
+    private Grid? _backgroundGrid;
+    private Button? _btn;
+    private FluentSymbolIcon? _icon;
+
     /// <summary>
     /// 获取或设置方向.
     /// </summary>
@@ -21,17 +33,11 @@ internal sealed partial class VisibilityToggleButton : UserControl
         set => SetValue(DirectionProperty, value);
     }
 
-    /// <summary>
-    /// <see cref="Direction"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty DirectionProperty = DependencyProperty.Register(
         nameof(Direction),
         typeof(VisibilityToggleButtonDirection),
         typeof(VisibilityToggleButton),
-        new PropertyMetadata(
-            VisibilityToggleButtonDirection.LeftToRightVisible,
-            new PropertyChangedCallback(OnDirectionChanged)
-        )
+        new PropertyMetadata(VisibilityToggleButtonDirection.LeftToRightVisible, OnStateChanged)
     );
 
     /// <summary>
@@ -43,14 +49,11 @@ internal sealed partial class VisibilityToggleButton : UserControl
         set => SetValue(IsHideProperty, value);
     }
 
-    /// <summary>
-    /// <see cref="IsHide"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty IsHideProperty = DependencyProperty.Register(
         nameof(IsHide),
         typeof(bool),
         typeof(VisibilityToggleButton),
-        new PropertyMetadata(null, new PropertyChangedCallback(OnIsHideChanged))
+        new PropertyMetadata(false, OnStateChanged)
     );
 
     /// <summary>
@@ -62,26 +65,45 @@ internal sealed partial class VisibilityToggleButton : UserControl
         set => SetValue(AlwaysShowWhenCollapsedProperty, value);
     }
 
-    /// <summary>
-    /// <see cref="AlwaysShowWhenCollapsed"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty AlwaysShowWhenCollapsedProperty =
         DependencyProperty.Register(
             nameof(AlwaysShowWhenCollapsed),
             typeof(bool),
             typeof(VisibilityToggleButton),
-            new PropertyMetadata(null)
+            new PropertyMetadata(false)
         );
 
     /// <summary>
     /// 处于显示状态时的提示.
     /// </summary>
-    public string ShowTip { get; set; } = string.Empty;
+    public string ShowTip
+    {
+        get => (string)GetValue(ShowTipProperty);
+        set => SetValue(ShowTipProperty, value);
+    }
+
+    public static readonly DependencyProperty ShowTipProperty = DependencyProperty.Register(
+        nameof(ShowTip),
+        typeof(string),
+        typeof(VisibilityToggleButton),
+        new PropertyMetadata(string.Empty, OnStateChanged)
+    );
 
     /// <summary>
     /// 处于隐藏状态时的提示.
     /// </summary>
-    public string HideTip { get; set; } = string.Empty;
+    public string HideTip
+    {
+        get => (string)GetValue(HideTipProperty);
+        set => SetValue(HideTipProperty, value);
+    }
+
+    public static readonly DependencyProperty HideTipProperty = DependencyProperty.Register(
+        nameof(HideTip),
+        typeof(string),
+        typeof(VisibilityToggleButton),
+        new PropertyMetadata(string.Empty, OnStateChanged)
+    );
 
     /// <summary>
     /// 点击事件.
@@ -90,11 +112,20 @@ internal sealed partial class VisibilityToggleButton : UserControl
 
     public VisibilityToggleButton()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(VisibilityToggleButton);
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    protected override void OnApplyTemplate()
     {
+        base.OnApplyTemplate();
+        _btn?.Click -= OnBtnClick;
+
+        _backgroundGrid = GetTemplateChild(BackgroundGridPartName) as Grid;
+        _btn = GetTemplateChild(ButtonPartName) as Button;
+        _icon = GetTemplateChild(IconPartName) as FluentSymbolIcon;
+
+        _btn?.Click += OnBtnClick;
+
         CheckButtonStates();
     }
 
@@ -110,33 +141,32 @@ internal sealed partial class VisibilityToggleButton : UserControl
     /// <inheritdoc/>
     protected override void OnPointerCanceled(PointerRoutedEventArgs e) => HideButton();
 
-    private static void OnIsHideChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        VisibilityToggleButton? instance = d as VisibilityToggleButton;
-        instance?.CheckButtonStates();
-    }
-
-    private static void OnDirectionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        VisibilityToggleButton? instance = d as VisibilityToggleButton;
-        instance?.CheckButtonStates();
+        if (d is VisibilityToggleButton instance)
+        {
+            instance.CheckButtonStates();
+        }
     }
 
     private void CheckButtonStates()
     {
-        Icon.Symbol = IsHide
+        _icon?.Symbol = IsHide
             ? Direction == VisibilityToggleButtonDirection.LeftToRightVisible
                 ? Symbol.ChevronRight
                 : Symbol.ChevronLeft
             : Direction == VisibilityToggleButtonDirection.LeftToRightVisible
                 ? Symbol.ChevronLeft
                 : Symbol.ChevronRight;
-        string tip = IsHide ? HideTip : ShowTip;
-        ToolTipService.SetToolTip(Btn, tip);
-        AutomationProperties.SetName(Btn, tip);
 
-        FrameworkElement? container = VisualTreeHelper.GetParent(this) as FrameworkElement;
-        if (container is not null)
+        if (_btn is not null)
+        {
+            string tip = IsHide ? HideTip : ShowTip;
+            ToolTipService.SetToolTip(_btn, tip);
+            AutomationProperties.SetName(_btn, tip);
+        }
+
+        if (VisualTreeHelper.GetParent(this) is FrameworkElement container)
         {
             container.Margin = IsHide
                 ? Direction == VisibilityToggleButtonDirection.LeftToRightVisible
@@ -156,14 +186,14 @@ internal sealed partial class VisibilityToggleButton : UserControl
 
     private void ShowButton()
     {
-        Btn.Visibility = Visibility.Visible;
-        BackgroundGrid.Visibility = Visibility.Visible;
+        _btn?.Visibility = Visibility.Visible;
+        _backgroundGrid?.Visibility = Visibility.Visible;
     }
 
     private void HideButton()
     {
-        Btn.Visibility = Visibility.Collapsed;
-        BackgroundGrid.Visibility = Visibility.Collapsed;
+        _btn?.Visibility = Visibility.Collapsed;
+        _backgroundGrid?.Visibility = Visibility.Collapsed;
         if (AlwaysShowWhenCollapsed && IsHide && IsEnabled)
         {
             ShowButton();

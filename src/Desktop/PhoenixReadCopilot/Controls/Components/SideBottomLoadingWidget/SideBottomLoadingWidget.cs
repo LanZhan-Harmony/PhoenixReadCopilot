@@ -4,9 +4,9 @@ using Microsoft.UI.Xaml.Controls;
 namespace PhoenixReadCopilot.Controls.Components;
 
 /// <summary>
-/// 加载中控件.
+/// 侧边底部加载控件.
 /// </summary>
-internal sealed partial class LoadingWidget : UserControl
+internal sealed partial class SideBottomLoadingWidget : Control
 {
     /// <summary>
     /// 文本.
@@ -20,12 +20,12 @@ internal sealed partial class LoadingWidget : UserControl
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text),
         typeof(string),
-        typeof(LoadingWidget),
+        typeof(SideBottomLoadingWidget),
         new PropertyMetadata(null)
     );
 
-    public LoadingWidget()
+    public SideBottomLoadingWidget()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(SideBottomLoadingWidget);
     }
 }

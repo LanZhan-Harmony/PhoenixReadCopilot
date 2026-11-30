@@ -6,7 +6,6 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
-using PhoenixReadCopilot.Core.Models.User;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.ViewModels.Core;
@@ -44,8 +43,8 @@ internal sealed partial class Pinner : UserControl
             {
                 Id = item.Id,
                 Name = item.Title,
-                Avatar = Uri.TryCreate(item.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-                    ? new UserAvatar { Uri = coverUri }
+                AvatarUri = Uri.TryCreate(item.CoverUrl, UriKind.Absolute, out Uri? coverUri)
+                    ? coverUri
                     : null,
             };
             navService.NavigateToOver(typeof(UserSpacePage), user);

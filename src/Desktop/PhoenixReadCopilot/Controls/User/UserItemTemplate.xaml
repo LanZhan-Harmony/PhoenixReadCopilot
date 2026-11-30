@@ -4,6 +4,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:community="using:CommunityToolkit.WinUI.Controls"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+                    xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
@@ -22,13 +23,8 @@
                 <PersonPicture Grid.Column="0"
                                Width="48"
                                Height="48"
-                               DisplayName="{x:Bind Name}">
-                    <PersonPicture.ProfilePicture>
-                        <BitmapImage DecodePixelType="Logical"
-                                     DecodePixelWidth="48"
-                                     UriSource="{x:Bind Avatar}"/>
-                    </PersonPicture.ProfilePicture>
-                </PersonPicture>
+                               DisplayName="{x:Bind Name}"
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 48)}"/>
                 <TextBlock Grid.Column="1"
                            VerticalAlignment="Center"
                            FontWeight="Bold"

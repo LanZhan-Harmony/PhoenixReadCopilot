@@ -42,7 +42,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
             && Uri.TryCreate(credit.User.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
         )
         {
-            Avatar = avatarUri;
+            AvatarUri = avatarUri;
         }
 
         if (credit.Roles is { Count: > 0 })
@@ -66,7 +66,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
 
     public string Name { get; }
 
-    public Uri? Avatar { get; }
+    public Uri? AvatarUri { get; }
 
     public string RoleText { get; }
 

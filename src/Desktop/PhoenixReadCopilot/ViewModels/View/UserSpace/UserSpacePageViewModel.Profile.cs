@@ -135,9 +135,8 @@ internal sealed partial class UserSpacePageViewModel
         }
 
         return Sections.FirstOrDefault(s =>
-                s.Id.Equals(targetSection, StringComparison.OrdinalIgnoreCase)
-            )
-            ?? Sections.FirstOrDefault();
+            s.Id.Equals(targetSection, StringComparison.OrdinalIgnoreCase)
+        ) ?? Sections.FirstOrDefault();
     }
 
     private void ApplyProfile(UserProfile? profile, string fallbackName, string fallbackAvatar)
@@ -378,17 +377,18 @@ internal sealed partial class UserSpacePageViewModel
             );
             AddSevenTypeSubTabs(
                 viewLaterSection,
-                t => t switch
-                {
-                    ViewLaterType.Drama => Resources.Drama,
-                    ViewLaterType.VideoAlbum => Resources.VideoAlbum,
-                    ViewLaterType.ShortVideo => Resources.ShortVideo,
-                    ViewLaterType.Post => Resources.Post,
-                    ViewLaterType.Novel => Resources.Novel,
-                    ViewLaterType.Comic => "漫画",
-                    ViewLaterType.Audiobook => Resources.Audiobook,
-                    _ => Resources.Drama,
-                },
+                t =>
+                    t switch
+                    {
+                        ViewLaterType.Drama => Resources.Drama,
+                        ViewLaterType.VideoAlbum => Resources.VideoAlbum,
+                        ViewLaterType.ShortVideo => Resources.ShortVideo,
+                        ViewLaterType.Post => Resources.Post,
+                        ViewLaterType.Novel => Resources.Novel,
+                        ViewLaterType.Comic => "漫画",
+                        ViewLaterType.Audiobook => Resources.Audiobook,
+                        _ => Resources.Drama,
+                    },
                 ViewLaterType.Drama,
                 ViewLaterType.VideoAlbum,
                 ViewLaterType.ShortVideo,
@@ -441,17 +441,18 @@ internal sealed partial class UserSpacePageViewModel
             );
             AddSevenTypeSubTabs(
                 likesSection,
-                t => t switch
-                {
-                    LikeType.Drama => Resources.Drama,
-                    LikeType.VideoAlbum => Resources.VideoAlbum,
-                    LikeType.ShortVideo => Resources.ShortVideo,
-                    LikeType.Post => Resources.Post,
-                    LikeType.Novel => Resources.Novel,
-                    LikeType.Comic => "漫画",
-                    LikeType.Audiobook => Resources.Audiobook,
-                    _ => Resources.Drama,
-                },
+                t =>
+                    t switch
+                    {
+                        LikeType.Drama => Resources.Drama,
+                        LikeType.VideoAlbum => Resources.VideoAlbum,
+                        LikeType.ShortVideo => Resources.ShortVideo,
+                        LikeType.Post => Resources.Post,
+                        LikeType.Novel => Resources.Novel,
+                        LikeType.Comic => "漫画",
+                        LikeType.Audiobook => Resources.Audiobook,
+                        _ => Resources.Drama,
+                    },
                 LikeType.Drama,
                 LikeType.VideoAlbum,
                 LikeType.ShortVideo,
@@ -562,7 +563,11 @@ internal sealed partial class UserSpacePageViewModel
                             effectiveTotal
                         );
                         circleSection.SubTabs.Add(
-                            new UserSpaceSubTabItemViewModel("Post", Resources.Article, "CirclePost")
+                            new UserSpaceSubTabItemViewModel(
+                                "Post",
+                                Resources.Article,
+                                "CirclePost"
+                            )
                         );
                         circleSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
@@ -758,11 +763,7 @@ internal sealed partial class UserSpacePageViewModel
 
     private static UserCard CreateUserCard(UserProfile profile, string name, string avatarUrl)
     {
-        UserAvatar? avatar =
-            !string.IsNullOrEmpty(avatarUrl)
-            && Uri.TryCreate(avatarUrl, UriKind.Absolute, out Uri? uri)
-                ? new UserAvatar { Uri = uri }
-                : null;
+        Uri? avatar = Uri.TryCreate(avatarUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
 
         return new UserCard
         {
@@ -772,7 +773,7 @@ internal sealed partial class UserSpacePageViewModel
                 {
                     Id = profile.User.Id,
                     Name = name,
-                    Avatar = avatar,
+                    AvatarUri = avatar,
                 },
                 Introduce = profile.User.Introduction,
             },

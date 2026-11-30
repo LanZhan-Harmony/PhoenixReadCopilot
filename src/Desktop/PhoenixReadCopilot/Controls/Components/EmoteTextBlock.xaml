@@ -36,16 +36,21 @@
                        Visibility="Collapsed">
             <ItemsRepeater.ItemTemplate>
                 <DataTemplate x:DataType="appearance:AppImage">
-                    <Grid Width="120"
-                          Height="120"
-                          CornerRadius="{StaticResource ControlCornerRadius}">
+                    <Border Width="120"
+                            Height="120"
+                            CornerRadius="{StaticResource ControlCornerRadius}">
                         <Image HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch"
                                DataContext="{x:Bind}"
-                               Source="{x:Bind cvt:Converter.UriToBitmap(Uri)}"
                                Stretch="UniformToFill"
-                               Tapped="OnImageTapped"/>
-                    </Grid>
+                               Tapped="OnImageTapped">
+                            <Image.Source>
+                                <BitmapImage DecodePixelType="Logical"
+                                             DecodePixelWidth="120"
+                                             UriSource="{x:Bind Uri}"/>
+                            </Image.Source>
+                        </Image>
+                    </Border>
                 </DataTemplate>
             </ItemsRepeater.ItemTemplate>
             <ItemsRepeater.Layout>

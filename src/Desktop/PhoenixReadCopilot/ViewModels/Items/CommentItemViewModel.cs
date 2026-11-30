@@ -58,7 +58,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     /// <summary>
     /// 用户头像.
     /// </summary>
-    public Uri? Avatar { get; init; }
+    public Uri? AvatarUri { get; init; }
 
     /// <summary>
     /// 用户名.
@@ -123,7 +123,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         UserId = comment.Author?.Id ?? string.Empty;
 
         (RelativeTime, ActualTime) = FormatTimestamp(comment.CreatedAtUnixSeconds);
-        Avatar = TryCreateUri(comment.Author?.AvatarUrl);
+        AvatarUri = TryCreateUri(comment.Author?.AvatarUrl);
         Content = new EmoteText(comment.Text, BuildPictures(comment.Images));
     }
 
@@ -155,7 +155,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         UserId = reply.Author?.Id ?? string.Empty;
 
         (RelativeTime, ActualTime) = FormatTimestamp(reply.CreatedAtUnixSeconds);
-        Avatar = TryCreateUri(reply.Author?.AvatarUrl);
+        AvatarUri = TryCreateUri(reply.Author?.AvatarUrl);
         Content = new EmoteText(reply.Text, BuildPictures(reply.Images));
     }
 

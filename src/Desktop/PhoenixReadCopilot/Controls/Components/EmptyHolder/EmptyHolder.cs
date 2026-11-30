@@ -8,8 +8,16 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 占位符.
 /// </summary>
-internal sealed partial class EmptyHolder : UserControl
+[TemplatePart(Name = TitleTextBlockPartName, Type = typeof(TextBlock))]
+[TemplatePart(Name = ActionPresenterPartName, Type = typeof(ContentPresenter))]
+internal sealed partial class EmptyHolder : Control
 {
+    private const string TitleTextBlockPartName = "PART_TitleTextBlock";
+    private const string ActionPresenterPartName = "PART_ActionPresenter";
+
+    private TextBlock? _titleTextBlock;
+    private ContentPresenter? _actionPresenter;
+
     /// <summary>
     /// Title.
     /// </summary>
@@ -23,7 +31,7 @@ internal sealed partial class EmptyHolder : UserControl
         nameof(Title),
         typeof(string),
         typeof(EmptyHolder),
-        new PropertyMetadata(null)
+        new PropertyMetadata(null, OnTitleChanged)
     );
 
     /// <summary>
@@ -59,7 +67,7 @@ internal sealed partial class EmptyHolder : UserControl
     );
 
     /// <summary>
-    /// IconVariant
+    /// IconVariant.
     /// </summary>
     public IconVariant IconVariant
     {
@@ -87,11 +95,53 @@ internal sealed partial class EmptyHolder : UserControl
         nameof(ActionElement),
         typeof(object),
         typeof(EmptyHolder),
-        new PropertyMetadata(null)
+        new PropertyMetadata(null, OnActionElementChanged)
     );
 
     public EmptyHolder()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(EmptyHolder);
+    }
+
+    protected override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _titleTextBlock = GetTemplateChild(TitleTextBlockPartName) as TextBlock;
+        _actionPresenter = GetTemplateChild(ActionPresenterPartName) as ContentPresenter;
+        UpdateTitleVisibility();
+        UpdateActionVisibility();
+    }
+
+    private static void OnTitleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is EmptyHolder holder)
+        {
+            holder.UpdateTitleVisibility();
+        }
+    }
+
+    private static void OnActionElementChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is EmptyHolder holder)
+        {
+            holder.UpdateActionVisibility();
+        }
+    }
+
+    private void UpdateTitleVisibility()
+    {
+        _titleTextBlock?.Visibility = string.IsNullOrEmpty(Title)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+    }
+
+    private void UpdateActionVisibility()
+    {
+        _actionPresenter?.Visibility = ActionElement is null
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 }

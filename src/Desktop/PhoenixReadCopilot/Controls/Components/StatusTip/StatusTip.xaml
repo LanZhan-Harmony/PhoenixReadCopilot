@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ic="using:FluentIcons.WinUI"
+                    xmlns:local="using:PhoenixReadCopilot.Controls.Components">
+
+    <Style TargetType="local:StatusTip">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:StatusTip">
+                    <Grid Padding="{TemplateBinding Padding}"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          ColumnSpacing="8"
+                          CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Margin="0,4,0,0" VerticalAlignment="Center">
+                            <ic:SymbolIcon x:Name="PART_InformationIcon"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource InfoBarInformationalSeverityIconBackground}"
+                                           Symbol="Info"
+                                           Visibility="Collapsed"/>
+                            <ic:SymbolIcon x:Name="PART_WarningIcon"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource InfoBarWarningSeverityIconBackground}"
+                                           Symbol="Warning"
+                                           Visibility="Collapsed"/>
+                            <ic:SymbolIcon x:Name="PART_SuccessIcon"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource InfoBarSuccessSeverityIconBackground}"
+                                           Symbol="CheckmarkCircle"
+                                           Visibility="Collapsed"/>
+                            <ic:SymbolIcon x:Name="PART_ErrorIcon"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource InfoBarErrorSeverityIconBackground}"
+                                           Symbol="DismissCircle"
+                                           Visibility="Collapsed"/>
+                            <ProgressRing x:Name="PART_LoadingRing"
+                                          Width="12"
+                                          Height="12"
+                                          MinWidth="12"
+                                          MinHeight="12"
+                                          VerticalAlignment="Center"
+                                          IsActive="False"
+                                          Style="{StaticResource PageProgressRingStyle}"
+                                          Visibility="Collapsed"/>
+                        </Grid>
+                        <TextBlock Grid.Column="1"
+                                   MaxWidth="300"
+                                   Margin="0,2,0,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="13"
+                                   Text="{TemplateBinding Text}"
+                                   TextTrimming="CharacterEllipsis"
+                                   TextWrapping="Wrap"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

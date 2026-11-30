@@ -21,7 +21,7 @@
         <Setter Property="Margin" Value="0"/>
         <Setter Property="MinHeight" Value="{ThemeResource ListViewItemMinHeight}"/>
         <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}"/>
-        <Setter Property="Padding" Value="16,10,16,10"/>
+        <Setter Property="Padding" Value="0"/>
         <Setter Property="TabNavigation" Value="Local"/>
         <Setter Property="Template">
             <Setter.Value>

@@ -32,7 +32,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
     /// <summary>
     /// 演员头像 Uri.
     /// </summary>
-    public Uri? Avatar { get; }
+    public Uri? AvatarUri { get; }
 
     /// <summary>
     /// 人气热度文案 (如 "700万人气").
@@ -150,7 +150,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
             && Uri.TryCreate(data.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
         )
         {
-            Avatar = avatarUri;
+            AvatarUri = avatarUri;
         }
 
         Popularity = data.Popularity;
@@ -169,7 +169,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
     [RelayCommand]
     private void Pin()
     {
-        string coverUri = Avatar?.ToString() ?? string.Empty;
+        string coverUri = AvatarUri?.ToString() ?? string.Empty;
         PinItem pinItem = new(ActorId, Name, coverUri, PinType.User);
         ItemServices.Pinner.AddItem(pinItem);
     }

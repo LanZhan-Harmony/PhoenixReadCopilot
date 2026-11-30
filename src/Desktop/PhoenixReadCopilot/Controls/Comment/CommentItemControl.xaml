@@ -33,7 +33,7 @@
                     <PersonPicture Width="40"
                                    Height="40"
                                    DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Avatar), Mode=OneWay}"/>
+                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AvatarUri, 40), Mode=OneWay}"/>
                 </Grid>
             </Button>
             <Border x:Name="TopContainer"

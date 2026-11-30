@@ -6,6 +6,7 @@ using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
+using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Player;
 
@@ -57,6 +58,17 @@ internal sealed partial class VideoInfoSection : UserControl
         if (e.ClickedItem is DramaCreditItemViewModel vm)
         {
             vm.ShowUserSpace();
+        }
+    }
+
+    private void DramaCreditRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, ListViewRevealFocusPanel);
         }
     }
 }

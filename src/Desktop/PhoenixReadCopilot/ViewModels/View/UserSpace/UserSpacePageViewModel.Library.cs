@@ -23,7 +23,11 @@ internal sealed partial class UserSpacePageViewModel
         {
             case HistoryContentType.Drama:
             {
-                HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(30, _offset, ct);
+                HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(
+                    30,
+                    _offset,
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -34,8 +38,11 @@ internal sealed partial class UserSpacePageViewModel
                     Videos.Add(
                         new DramaItemViewModel(item.Target)
                         {
-                            InitialEpisodeId = string.IsNullOrEmpty(item.VideoId) ? null : item.VideoId,
-                            InitialPositionMs = item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
+                            InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                ? null
+                                : item.VideoId,
+                            InitialPositionMs =
+                                item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
                             ProgressText = HistoryProgressFormatter.Format(
                                 item.EpisodeNumber,
                                 item.Target.EpisodeCount,
@@ -265,7 +272,11 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.Post:
             {
-                PostFavoritePage page = await _favoriteService.GetPostFavoritesAsync(_offset, 30, ct);
+                PostFavoritePage page = await _favoriteService.GetPostFavoritesAsync(
+                    _offset,
+                    30,
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -298,8 +309,9 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.Audiobook:
             {
-                IReadOnlyList<Audiobook> items =
-                    await _favoriteService.GetAudiobookFavoritesAsync(ct);
+                IReadOnlyList<Audiobook> items = await _favoriteService.GetAudiobookFavoritesAsync(
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -322,9 +334,7 @@ internal sealed partial class UserSpacePageViewModel
         CancellationToken ct
     )
     {
-        ViewLaterType type = subTab?.Value is ViewLaterType vlType
-            ? vlType
-            : ViewLaterType.Drama;
+        ViewLaterType type = subTab?.Value is ViewLaterType vlType ? vlType : ViewLaterType.Drama;
 
         switch (type)
         {

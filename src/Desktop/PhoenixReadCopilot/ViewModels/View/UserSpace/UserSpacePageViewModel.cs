@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.User;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
@@ -265,8 +264,13 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         IsLoading = true;
         try
         {
-            (string targetUserId, string? targetSection, UserProfile? profile, string fallbackName, string fallbackAvatar) =
-                ParseNavigationParameter(parameter);
+            (
+                string targetUserId,
+                string? targetSection,
+                UserProfile? profile,
+                string fallbackName,
+                string fallbackAvatar
+            ) = ParseNavigationParameter(parameter);
 
             _userId = targetUserId;
 

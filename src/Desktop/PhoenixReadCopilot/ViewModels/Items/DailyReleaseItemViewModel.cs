@@ -19,8 +19,6 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// </summary>
 internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
 {
-    private readonly Action<DailyReleaseItemViewModel>? _removeAction;
-
     private static readonly ILogger<DailyReleaseItemViewModel> _logger =
         Ioc.Default.GetRequiredService<ILogger<DailyReleaseItemViewModel>>();
 
@@ -70,11 +68,6 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
             : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Strings.Resources.Upcoming);
 
     /// <summary>
-    /// 副标题 (上线说明与集数组合文案).
-    /// </summary>
-    public string Subtitle { get; }
-
-    /// <summary>
     /// 评分.
     /// </summary>
     public string? Score => Drama.Score;
@@ -83,62 +76,6 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
     /// 是否有评分.
     /// </summary>
     public bool HasScore => !string.IsNullOrWhiteSpace(Score) && Score != "0" && Score != "0.0";
-
-    /// <summary>
-    /// 总集数.
-    /// </summary>
-    public int EpisodeCount => Drama.EpisodeCount;
-
-    /// <summary>
-    /// 集数文本.
-    /// </summary>
-    public string? EpisodeCountText => $"{EpisodeCount}集";
-
-    /// <summary>
-    /// 是否有集数.
-    /// </summary>
-    public bool HasEpisodeCount => EpisodeCount > 0;
-
-    /// <summary>
-    /// 题材标签列表.
-    /// </summary>
-    public IReadOnlyList<string> Tags => Drama.Tags ?? [];
-
-    /// <summary>
-    /// 热度.
-    /// </summary>
-    public string? Heat => Drama.Heat;
-
-    /// <summary>
-    /// 播放量原始文本.
-    /// </summary>
-    public string? Views => Drama.Views;
-
-    /// <summary>
-    /// 热度或播放量展示文本.
-    /// </summary>
-    public string? HeatOrPlayCountText
-    {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(Heat))
-            {
-                return Heat;
-            }
-
-            if (!string.IsNullOrWhiteSpace(Views))
-            {
-                return Views;
-            }
-
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// 卡片呈现样式 (固定为日历样式).
-    /// </summary>
-    public VideoCardStyle Style => VideoCardStyle.Calendar;
 
     /// <summary>
     /// 是否已预约.
@@ -160,30 +97,14 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
 
     #endregion
 
-    public DailyReleaseItemViewModel(
-        DailyReleaseItem item,
-        Action<DailyReleaseItemViewModel>? removeAction = null
-    )
+    public DailyReleaseItemViewModel(DailyReleaseItem item)
     {
-        _removeAction = removeAction;
         DailyRelease = item;
 
         CoverUri = UriHelper.TryCreateAbsolute(item.Drama.CoverUrl);
-
         Category = item.Categories is { Count: > 0 }
             ? string.Join(" · ", item.Categories)
             : (!string.IsNullOrEmpty(item.Drama.Category) ? item.Drama.Category : string.Empty);
-
-        string statusText = item.IsOnline
-            ? Strings.Resources.Online
-            : (!string.IsNullOrWhiteSpace(item.Note) ? item.Note : Strings.Resources.Upcoming);
-        Subtitle = !string.IsNullOrWhiteSpace(item.Note)
-            ? statusText
-            : (
-                item.Drama.EpisodeCount > 0
-                    ? $"{statusText} · 全 {item.Drama.EpisodeCount} 集"
-                    : statusText
-            );
 
         if (!string.IsNullOrEmpty(item.Drama.Id))
         {
@@ -274,7 +195,8 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenInNewWindow() => new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(Drama));
+    private void OpenInNewWindow() =>
+        new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(Drama));
 
     [RelayCommand]
     private async Task AddToViewLaterAsync()

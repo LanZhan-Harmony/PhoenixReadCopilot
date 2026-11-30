@@ -16,9 +16,6 @@ internal sealed partial class TimelineItemViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsEmpty { get; set; }
 
-    [ObservableProperty]
-    public partial int Count { get; set; }
-
     /// <summary>
     /// 分页下一页偏移量.
     /// </summary>
@@ -86,14 +83,12 @@ internal sealed partial class TimelineItemViewModel : ViewModelBase
         if (items is not null)
         {
             Items = [.. items];
-            Count = Items.Count;
             IsLoaded = true;
             IsEmpty = Items.Count == 0;
         }
         else
         {
             Items = [];
-            Count = 0;
             IsLoaded = false;
             IsEmpty = false;
         }

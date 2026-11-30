@@ -1,5 +1,4 @@
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Models.User;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -48,9 +47,10 @@ internal sealed partial class UserSpacePageViewModel
                     CoverUrl = item.CoverUrl,
                 },
                 IsOnline = item.IsAvailable,
-                PublishTime = item.ReleaseAtUnixSeconds > 0
-                    ? DateTimeOffset.FromUnixTimeSeconds(item.ReleaseAtUnixSeconds)
-                    : null,
+                PublishTime =
+                    item.ReleaseAtUnixSeconds > 0
+                        ? DateTimeOffset.FromUnixTimeSeconds(item.ReleaseAtUnixSeconds)
+                        : null,
             };
             Reservations.Add(new DailyReleaseItemViewModel(releaseItem));
         }
@@ -65,9 +65,7 @@ internal sealed partial class UserSpacePageViewModel
         CancellationToken ct
     )
     {
-        UserWorkSubTab workSubTab = subTab?.Value is UserWorkSubTab st
-            ? st
-            : UserWorkSubTab.Drama;
+        UserWorkSubTab workSubTab = subTab?.Value is UserWorkSubTab st ? st : UserWorkSubTab.Drama;
         UserWorksQuery query = new()
         {
             SubTab = workSubTab,

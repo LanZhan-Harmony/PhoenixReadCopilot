@@ -111,7 +111,7 @@
                                             <PersonPicture Width="40"
                                                            Height="40"
                                                            DisplayName="{x:Bind UserName, Mode=OneWay}"
-                                                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(Avatar), Mode=OneWay}"/>
+                                                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40), Mode=OneWay}"/>
                                         </Button>
                                     </StackPanel>
 
@@ -205,9 +205,9 @@
 
         <!--  剧评二级回复面板（复用 CommentReplyPanel）  -->
         <local:CommentReplyPanel Grid.Row="1"
-                                  Grid.RowSpan="2"
-                                  ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
-                                  Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}"/>
+                                 Grid.RowSpan="2"
+                                 ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
+                                 Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}"/>
 
         <!--  底部发送剧评区域（带评分星级与统一的 CommentTextBox）  -->
         <Border Grid.Row="2"

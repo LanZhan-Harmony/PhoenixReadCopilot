@@ -268,7 +268,6 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
                 vm.HasMore = page.HasMore;
                 vm.SessionId = page.SessionId;
                 vm.IsLoaded = true;
-                vm.Count = vm.Items.Count;
                 vm.IsEmpty = vm.Items.Count == 0;
                 UpdateVisibilityStates();
                 TimelineItemsUpdated?.Invoke(this, EventArgs.Empty);
@@ -333,7 +332,6 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
                     added++;
                 }
 
-                current.Count = current.Items.Count;
                 current.IsEmpty = current.Items.Count == 0;
                 UpdateVisibilityStates();
 

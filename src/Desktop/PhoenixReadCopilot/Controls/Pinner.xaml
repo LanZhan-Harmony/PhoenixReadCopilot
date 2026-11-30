@@ -31,7 +31,7 @@
                     <PersonPicture Width="42"
                                    Height="42"
                                    VerticalAlignment="Center"
-                                   ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(CoverUrl)}"/>
+                                   ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(CoverUrl, 42)}"/>
                     <TextBlock x:Name="TitleBlock"
                                Grid.Column="1"
                                VerticalAlignment="Center"

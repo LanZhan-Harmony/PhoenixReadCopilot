@@ -6,8 +6,14 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 消息提醒.
 /// </summary>
-internal sealed partial class TipPopup : UserControl
+[TemplatePart(Name = PopupContainerPartName, Type = typeof(StatusTip))]
+internal sealed partial class TipPopup : Control
 {
+    private const string PopupContainerPartName = "PART_PopupContainer";
+
+    private StatusTip? _popupContainer;
+    private InfoType _pendingStatus = InfoType.Information;
+
     /// <summary>
     /// 显示文本.
     /// </summary>
@@ -26,7 +32,14 @@ internal sealed partial class TipPopup : UserControl
 
     public TipPopup()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(TipPopup);
+    }
+
+    protected override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _popupContainer = GetTemplateChild(PopupContainerPartName) as StatusTip;
+        _popupContainer?.Status = _pendingStatus;
     }
 
     /// <summary>
@@ -36,7 +49,8 @@ internal sealed partial class TipPopup : UserControl
     /// <returns><see cref="Task"/>.</returns>
     public async Task ShowAsync(InfoType type = InfoType.Information)
     {
-        PopupContainer.Status = type;
+        _pendingStatus = type;
+        _popupContainer?.Status = type;
         Visibility = Visibility.Visible;
         await Task.Delay(TimeSpan.FromSeconds(3.5));
         Visibility = Visibility.Collapsed;

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+                    xmlns:local="using:PhoenixReadCopilot.Controls.Components">
+
+    <Style TargetType="local:TipPopup">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:TipPopup">
+                    <local:StatusTip x:Name="PART_PopupContainer"
+                                     Padding="12,8,12,12"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Bottom"
+                                     Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+                                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                     BorderThickness="1"
+                                     CornerRadius="{StaticResource OverlayCornerRadius}"
+                                     Text="{TemplateBinding Text}">
+                        <animations:Implicit.ShowAnimations>
+                            <animations:TranslationAnimation From="0, -12, 0"
+                                                             To="0,-52,0"
+                                                             Duration="0:0:0.5"/>
+                            <animations:OpacityAnimation From="0"
+                                                         To="1.0"
+                                                         Duration="0:0:0.5"/>
+                        </animations:Implicit.ShowAnimations>
+                        <animations:Implicit.HideAnimations>
+                            <animations:TranslationAnimation From="0, -52, 0"
+                                                             To="0,-12,0"
+                                                             Duration="0:0:0.5"/>
+                            <animations:OpacityAnimation From="1"
+                                                         To="0"
+                                                         Duration="0:0:0.5"/>
+                        </animations:Implicit.HideAnimations>
+                    </local:StatusTip>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -190,7 +189,8 @@ internal sealed partial class ArticlePageViewModel(
         IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
         IsFavorited =
             post.IsCollected || _favoriteService.IsFavorited(post.Id, HistoryContentType.Post);
-        IsFollowed = !string.IsNullOrEmpty(post.Author.Id) && _followService.IsFollowing(post.Author.Id);
+        IsFollowed =
+            !string.IsNullOrEmpty(post.Author.Id) && _followService.IsFollowing(post.Author.Id);
 
         if (post.CreatedAtUnixSeconds > 0)
         {
@@ -231,7 +231,10 @@ internal sealed partial class ArticlePageViewModel(
 
         if (!_authService.IsAuthenticated)
         {
-            _notificationService.ShowInAppNotification("请先登录后再点赞", NotificationType.Warning);
+            _notificationService.ShowInAppNotification(
+                "请先登录后再点赞",
+                NotificationType.Warning
+            );
             return;
         }
 
@@ -273,7 +276,10 @@ internal sealed partial class ArticlePageViewModel(
 
         if (!_authService.IsAuthenticated)
         {
-            _notificationService.ShowInAppNotification("请先登录后再收藏", NotificationType.Warning);
+            _notificationService.ShowInAppNotification(
+                "请先登录后再收藏",
+                NotificationType.Warning
+            );
             return;
         }
 

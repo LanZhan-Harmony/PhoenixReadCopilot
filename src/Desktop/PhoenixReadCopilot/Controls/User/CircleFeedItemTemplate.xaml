@@ -59,7 +59,7 @@
                             <PersonPicture Width="18"
                                            Height="18"
                                            DisplayName="{x:Bind AuthorName}"
-                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl)}"/>
+                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl, 18)}"/>
                             <TextBlock VerticalAlignment="Center"
                                        FontSize="11"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"

@@ -125,9 +125,14 @@
                                                    Width="16"
                                                    Margin="0,0,12,0"
                                                    VerticalAlignment="Center"
-                                                   Source="{x:Bind cvt:Converter.UriToBitmap(Icon.Uri)}"
                                                    Stretch="Uniform"
-                                                   Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Icon)}"/>
+                                                   Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Icon)}">
+                                                <Image.Source>
+                                                    <BitmapImage DecodePixelType="Logical"
+                                                                 DecodePixelWidth="16"
+                                                                 UriSource="{x:Bind Icon.Uri}"/>
+                                                </Image.Source>
+                                            </Image>
                                             <TextBlock Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        MaxLines="1"

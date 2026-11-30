@@ -89,7 +89,7 @@
                 <PersonPicture Width="28"
                                Height="28"
                                DisplayName="{x:Bind ViewModel.MyProfile.User.Name, Mode=OneWay}"
-                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.MyProfile.User.Avatar.Uri), Mode=OneWay}"/>
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.MyProfile.User.AvatarUri, 28), Mode=OneWay}"/>
             </Grid>
         </Button>
     </Grid>

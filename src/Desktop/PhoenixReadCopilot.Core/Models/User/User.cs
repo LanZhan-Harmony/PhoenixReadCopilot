@@ -18,5 +18,5 @@ public sealed class User
     /// <summary>
     /// 用户头像.
     /// </summary>
-    public UserAvatar? Avatar { get; set; }
+    public Uri? AvatarUri { get; set; }
 }

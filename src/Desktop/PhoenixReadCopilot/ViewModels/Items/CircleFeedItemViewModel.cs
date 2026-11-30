@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -74,7 +73,10 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
 
         PublishTime =
             createdAt > 0
-                ? DateTimeOffset.FromUnixTimeSeconds(createdAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                ? DateTimeOffset
+                    .FromUnixTimeSeconds(createdAt)
+                    .ToLocalTime()
+                    .ToString("yyyy-MM-dd HH:mm")
                 : string.Empty;
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using FluentSymbolIcon = FluentIcons.WinUI.SymbolIcon;
 using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -7,8 +8,16 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 侧边分割按钮.
 /// </summary>
-internal sealed partial class SideSplitButton : UserControl
+[TemplatePart(Name = ButtonPartName, Type = typeof(Button))]
+[TemplatePart(Name = SymbolPartName, Type = typeof(FluentSymbolIcon))]
+internal sealed partial class SideSplitButton : Control
 {
+    private const string ButtonPartName = "PART_Button";
+    private const string SymbolPartName = "PART_Symbol";
+
+    private Button? _button;
+    private FluentSymbolIcon? _symbolControl;
+
     /// <summary>
     /// 是否进入隐藏状态.
     /// </summary>
@@ -18,14 +27,11 @@ internal sealed partial class SideSplitButton : UserControl
         set => SetValue(IsHideProperty, value);
     }
 
-    /// <summary>
-    /// <see cref="IsHide"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty IsHideProperty = DependencyProperty.Register(
         nameof(IsHide),
         typeof(bool),
         typeof(SideSplitButton),
-        new PropertyMetadata(null, new PropertyChangedCallback(OnIsHideChanged))
+        new PropertyMetadata(false, OnStateChanged)
     );
 
     /// <summary>
@@ -37,36 +43,43 @@ internal sealed partial class SideSplitButton : UserControl
         set => SetValue(IsInvertDirectionProperty, value);
     }
 
-    /// <summary>
-    /// <see cref="IsInvertDirection"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty IsInvertDirectionProperty =
         DependencyProperty.Register(
             nameof(IsInvertDirection),
             typeof(bool),
             typeof(SideSplitButton),
-            new PropertyMetadata(null)
+            new PropertyMetadata(false, OnStateChanged)
         );
 
     public SideSplitButton()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(SideSplitButton);
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    protected override void OnApplyTemplate()
     {
-        SymbolControl.Symbol = GetSymbol();
+        base.OnApplyTemplate();
+        _button?.Click -= OnBtnClick;
+
+        _button = GetTemplateChild(ButtonPartName) as Button;
+        _symbolControl = GetTemplateChild(SymbolPartName) as FluentSymbolIcon;
+
+        _button?.Click += OnBtnClick;
+
+        UpdateSymbol();
     }
 
-    private static void OnIsHideChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        SideSplitButton? instance = d as SideSplitButton;
-        instance?.SymbolControl.Symbol = instance.GetSymbol();
+        if (d is SideSplitButton instance)
+        {
+            instance.UpdateSymbol();
+        }
     }
 
-    private Symbol GetSymbol()
+    private void UpdateSymbol()
     {
-        return IsHide
+        _symbolControl?.Symbol = IsHide
             ? IsInvertDirection
                 ? Symbol.PanelRightExpand
                 : Symbol.PanelLeftExpand

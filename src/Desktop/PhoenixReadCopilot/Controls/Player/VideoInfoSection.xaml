@@ -10,7 +10,16 @@
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <local:DramaCreditItemTemplate/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <ScrollView Style="{StaticResource PageScrollViewStyle}">
         <StackPanel Margin="16,12" Spacing="12">
@@ -109,7 +118,7 @@
                     <PersonPicture Width="40"
                                    Height="40"
                                    DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar), Mode=OneWay}"/>
+                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar, 40), Mode=OneWay}"/>
                     <StackPanel Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Spacing="2">
@@ -119,7 +128,7 @@
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="作者"
+                                   Text="{x:Bind strings:Resources.Author}"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <Button Grid.Column="2"
@@ -135,45 +144,18 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Text="演职人员"
+                       Text="{x:Bind strings:Resources.DramaCredit}"
                        Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.Credits), Mode=OneWay}"/>
-            <ListView IsItemClickEnabled="True"
-                      ItemClick="OnCreditItemClick"
-                      ItemsSource="{x:Bind ViewModel.Credits, Mode=OneWay}"
-                      SelectionMode="None">
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="items:DramaCreditItemViewModel">
-                        <Grid Padding="0,6" ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <PersonPicture Width="40"
-                                           Height="40"
-                                           DisplayName="{x:Bind Name, Mode=OneWay}"
-                                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(Avatar), Mode=OneWay}"/>
-                            <StackPanel Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        Spacing="2">
-                                <TextBlock FontSize="14"
-                                           FontWeight="SemiBold"
-                                           Text="{x:Bind Name, Mode=OneWay}"
-                                           TextTrimming="CharacterEllipsis"/>
-                                <TextBlock FontSize="12"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="{x:Bind RoleText, Mode=OneWay}"
-                                           TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                            <Button Grid.Column="2"
-                                    Padding="16,4"
-                                    VerticalAlignment="Center"
-                                    Command="{x:Bind ToggleFollowCommand, Mode=OneWay}"
-                                    Content="{x:Bind FollowButtonText, Mode=OneWay}"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+            <essential:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
+                <ItemsRepeater x:Name="DramaCreditRepeater"
+                               ElementPrepared="DramaCreditRepeater_ElementPrepared"
+                               ItemTemplate="{StaticResource DramaCreditItemTemplate}"
+                               ItemsSource="{x:Bind ViewModel.Credits, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="2"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+            </essential:RevealFocusPanel>
         </StackPanel>
     </ScrollView>
 </UserControl>

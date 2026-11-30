@@ -1079,7 +1079,7 @@
   <data name="UnsupportedContentTip" xml:space="preserve">
     <value>暂不支持打开小说、漫画或听书内容</value>
   </data>
-  <data name="AuthorLabel" xml:space="preserve">
+  <data name="Author" xml:space="preserve">
     <value>作者</value>
   </data>
   <data name="NoFavorite" xml:space="preserve">
@@ -1090,5 +1090,8 @@
   </data>
   <data name="EpisodeCount_Other" xml:space="preserve">
     <value>集</value>
+  </data>
+  <data name="DramaCredit" xml:space="preserve">
+    <value>演职人员</value>
   </data>
 </root>

@@ -11,7 +11,8 @@
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="RankActorItemTemplate" x:DataType="items:ActorItemViewModel">
-        <Button Command="{x:Bind ShowUserSpaceCommand}"
+        <Button Padding="16,10"
+                Command="{x:Bind ShowUserSpaceCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource ListRepeaterItemStyle}">
             <Grid VerticalAlignment="Center" ColumnSpacing="16">
@@ -93,7 +94,7 @@
                                Height="58"
                                VerticalAlignment="Center"
                                DisplayName="{x:Bind Name}"
-                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(Avatar)}"/>
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 58)}"/>
 
                 <!--  2: 核心信息  -->
                 <StackPanel Grid.Column="2"

@@ -43,7 +43,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
     /// <summary>
     /// 用户头像.
     /// </summary>
-    public Uri? Avatar { get; init; }
+    public Uri? AvatarUri { get; init; }
 
     /// <summary>
     /// 用户 Id.
@@ -60,7 +60,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
         Data = data;
         Id = data.Profile.User.Id;
         Name = data.Profile.User.Name;
-        Avatar = data.Profile.User.Avatar?.Uri;
+        AvatarUri = data.Profile.User.AvatarUri;
         Description = string.IsNullOrEmpty(data.Profile.Introduce)
             ? Resources.NoSelfIntroduce
             : data.Profile.Introduce;
@@ -81,7 +81,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
             && Uri.TryCreate(user.AvatarUrl, UriKind.Absolute, out Uri? uri)
         )
         {
-            Avatar = uri;
+            AvatarUri = uri;
         }
         Description = string.IsNullOrEmpty(user.Introduction)
             ? Resources.NoSelfIntroduce
@@ -100,11 +100,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
 
     private static UserCard CreateUserCard(PhoenixReadApi.User user)
     {
-        UserAvatar? avatar =
-            !string.IsNullOrEmpty(user.AvatarUrl)
-            && Uri.TryCreate(user.AvatarUrl, UriKind.Absolute, out Uri? uri)
-                ? new UserAvatar { Uri = uri }
-                : null;
+        Uri? avatar = Uri.TryCreate(user.AvatarUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
 
         return new UserCard
         {
@@ -114,7 +110,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
                 {
                     Id = user.Id,
                     Name = user.Name,
-                    Avatar = avatar,
+                    AvatarUri = avatar,
                 },
                 Introduce = user.Introduction,
             },
@@ -129,7 +125,7 @@ internal sealed partial class UserItemViewModel : ViewModelBase
     [RelayCommand]
     private void Pin()
     {
-        string coverUri = Avatar?.ToString() ?? string.Empty;
+        string coverUri = AvatarUri?.ToString() ?? string.Empty;
         PinItem pinItem = new(Id, Name, coverUri, PinType.User);
         ItemServices.Pinner.AddItem(pinItem);
     }

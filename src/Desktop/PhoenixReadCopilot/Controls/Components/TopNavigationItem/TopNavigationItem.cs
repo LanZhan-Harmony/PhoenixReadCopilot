@@ -7,8 +7,13 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 顶部导航栏条目.
 /// </summary>
-internal sealed partial class TopNavigationItem : UserControl
+[TemplatePart(Name = ButtonPartName, Type = typeof(Button))]
+internal sealed partial class TopNavigationItem : Control
 {
+    private const string ButtonPartName = "PART_Button";
+
+    private Button? _button;
+
     /// <summary>
     /// 图标.
     /// </summary>
@@ -18,9 +23,6 @@ internal sealed partial class TopNavigationItem : UserControl
         set => SetValue(SymbolProperty, value);
     }
 
-    /// <summary>
-    /// 标识 <see cref="Symbol"/> 依赖属性.
-    /// </summary>
     public static readonly DependencyProperty SymbolProperty = DependencyProperty.Register(
         nameof(Symbol),
         typeof(Symbol),
@@ -35,7 +37,16 @@ internal sealed partial class TopNavigationItem : UserControl
 
     public TopNavigationItem()
     {
-        InitializeComponent();
+        DefaultStyleKey = typeof(TopNavigationItem);
+    }
+
+    protected override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _button?.Click -= OnItemClick;
+
+        _button = GetTemplateChild(ButtonPartName) as Button;
+        _button?.Click += OnItemClick;
     }
 
     private void OnItemClick(object sender, RoutedEventArgs e)

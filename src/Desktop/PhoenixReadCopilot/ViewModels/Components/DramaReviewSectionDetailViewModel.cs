@@ -86,7 +86,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             && Uri.TryCreate(comment.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
         )
         {
-            Avatar = avatarUri;
+            AvatarUri = avatarUri;
         }
 
         LikeCount = comment.LikeCount;
@@ -125,7 +125,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     public string Text { get; }
     public EmoteText Content { get; }
     public string UserName { get; }
-    public Uri? Avatar { get; }
+    public Uri? AvatarUri { get; }
     public string RelativeTime { get; }
     public string ActualTime { get; }
     public long ReplyCount { get; }

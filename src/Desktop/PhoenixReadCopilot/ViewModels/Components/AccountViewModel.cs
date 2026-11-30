@@ -87,11 +87,9 @@ internal sealed partial class AccountViewModel : ViewModelBase
             bool isValid = await _authService.InitializeAsync();
             if (isValid && _authService.CurrentUser is { } info)
             {
-                UserAvatar? avatar =
-                    !string.IsNullOrEmpty(info.AvatarUrl)
-                    && Uri.TryCreate(info.AvatarUrl, UriKind.Absolute, out Uri? uri)
-                        ? new UserAvatar { Uri = uri }
-                        : null;
+                Uri? avatar = Uri.TryCreate(info.AvatarUrl, UriKind.Absolute, out Uri? uri)
+                    ? uri
+                    : null;
 
                 MyProfile = new UserDetailProfile
                 {
@@ -99,7 +97,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
                     {
                         Id = info.Id,
                         Name = string.IsNullOrEmpty(info.Name) ? "红果短剧用户" : info.Name,
-                        Avatar = avatar,
+                        AvatarUri = avatar,
                     },
                     Introduce = !string.IsNullOrEmpty(info.Description)
                         ? info.Description
