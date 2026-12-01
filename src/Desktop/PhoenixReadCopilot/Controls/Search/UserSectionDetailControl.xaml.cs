@@ -1,9 +1,9 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Components;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Search;
 
@@ -57,7 +57,7 @@ internal sealed partial class UserSectionDetailControl : UserControl
                 && UserScrollView.ExtentHeight
                     - UserScrollView.ViewportHeight
                     - UserScrollView.VerticalOffset
-                <= 240
+                    <= 240
             )
             {
                 _ = ViewModel.LoadItemsAsync();
@@ -92,7 +92,6 @@ internal sealed partial class UserSectionDetailControl : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
-
             CompositionFactory.DisableStandardReposition(element);
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
@@ -109,6 +108,7 @@ internal sealed partial class UserSectionDetailControl : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 }

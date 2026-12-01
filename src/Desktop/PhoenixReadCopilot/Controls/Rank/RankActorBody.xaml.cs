@@ -2,8 +2,8 @@ using System.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.ViewModels.View;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Rank;
 
@@ -132,6 +132,17 @@ internal sealed partial class RankActorBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, ListViewRevealFocusPanel);
+        }
+    }
+
+    private void ActorRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 }

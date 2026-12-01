@@ -4,7 +4,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              Loaded="OnLoaded"
@@ -12,20 +11,20 @@
              mc:Ignorable="d">
 
     <Grid>
-        <essential:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
             <ScrollViewer x:Name="ResultScrollView"
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
                           ViewChanged="OnViewChanged">
                 <ItemsRepeater x:Name="ResultRepeater"
                                Margin="16,12"
-                               ElementClearing="OnElementClearing"
-                               ElementPrepared="OnElementPrepared"
+                               ElementClearing="ResultRepeater_OnElementClearing"
+                               ElementPrepared="ResultRepeater_OnElementPrepared"
                                ItemTemplate="{x:Bind ItemTemplate, Mode=OneWay}"
                                ItemsSource="{x:Bind ViewModel.ItemsSource, Mode=OneWay}"
                                Layout="{StaticResource VideoLayout}"/>
             </ScrollViewer>
-        </essential:RevealFocusPanel>
+        </components:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.NoSpecificData}"
                                 Symbol="LineHorizontal4Search"

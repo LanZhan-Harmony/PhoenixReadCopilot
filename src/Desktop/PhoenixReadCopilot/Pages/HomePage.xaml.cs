@@ -8,7 +8,6 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Pages;
 
@@ -212,6 +211,7 @@ internal sealed partial class HomePage : Page
         {
             _pendingRepositionElements.Remove(element);
             CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
         }
     }

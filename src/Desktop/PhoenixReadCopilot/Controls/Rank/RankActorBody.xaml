@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <UserControl x:Class="PhoenixReadCopilot.Controls.Rank.RankActorBody"
-                           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                           xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                           xmlns:essential="using:WinUI3Package"
-                           xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-                           xmlns:local="using:PhoenixReadCopilot.Controls.Rank"
-                           xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                           Loaded="OnLoaded"
-                           Unloaded="OnUnloaded"
-                           mc:Ignorable="d">
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+             xmlns:local="using:PhoenixReadCopilot.Controls.Rank"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -19,13 +19,14 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <essential:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
+    <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
         <ScrollViewer x:Name="ActorScrollView"
                       SizeChanged="OnScrollViewSizeChanged"
                       Style="{StaticResource PageScrollViewerStyle}"
                       ViewChanged="OnViewChanged">
             <ItemsRepeater x:Name="ActorRepeater"
                            Margin="16,12"
+                           ElementClearing="ActorRepeater_ElementClearing"
                            ElementPrepared="ActorRepeater_ElementPrepared"
                            ItemTemplate="{StaticResource RankActorItemTemplate}"
                            ItemsSource="{x:Bind ViewModel.Actors, Mode=OneWay}">
@@ -34,5 +35,5 @@
                 </ItemsRepeater.Layout>
             </ItemsRepeater>
         </ScrollViewer>
-    </essential:RevealFocusPanel>
+    </components:RevealFocusPanel>
 </UserControl>

@@ -4,7 +4,6 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:components="using:PhoenixReadCopilot.Controls.Components"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:essential="using:WinUI3Package"
       xmlns:ext="using:PhoenixReadCopilot.Extensions"
       xmlns:home="using:PhoenixReadCopilot.Controls.Home"
       xmlns:ic="using:FluentIcons.WinUI"
@@ -76,12 +75,12 @@
                 </SelectorBar>
 
                 <!--  推荐 / 上新短剧流  -->
-                <essential:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+                <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
                     <ContentControl x:Name="MainContentControl"
                                     Content="{x:Bind ViewModel.SelectedSection, Mode=OneWay}"
                                     ContentTemplateSelector="{StaticResource HomeSectionSelector}"
                                     Style="{StaticResource AppContentControlStyle}"/>
-                </essential:RevealFocusPanel>
+                </components:RevealFocusPanel>
             </StackPanel>
         </ScrollViewer>
 

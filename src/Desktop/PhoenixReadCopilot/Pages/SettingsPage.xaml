@@ -47,7 +47,6 @@
                 <settings:LayoutSettingSection/>
                 <settings:NavigationSettingControl/>
                 <settings:SearchRecommendSettingSection/>
-                <settings:NotificationSettingControl/>
                 <settings:LoggerSettingControl/>
                 <TextBlock Margin="0,16,0,8"
                            HorizontalAlignment="Left"

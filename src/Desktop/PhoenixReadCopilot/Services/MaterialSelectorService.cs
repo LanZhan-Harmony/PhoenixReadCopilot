@@ -245,6 +245,17 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             root.ActualThemeChanged += OnWindowRootActualThemeChanged;
         }
 
+        // 窗口销毁前（Closing 阶段）提前释放背景控制器，此时窗口对象仍存活，
+        // 避免销毁后访问原生对象抛出不可捕获的 ExecutionEngineException；
+        // 若关闭被取消（如主窗口隐藏到后台）则保持会话。
+        window.AppWindow.Closing += (s, e) =>
+        {
+            if (!e.Cancel)
+            {
+                DetachWindow(window);
+            }
+        };
+
         ApplyMaterialToSession(session);
     }
 

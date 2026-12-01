@@ -1,12 +1,12 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Player;
 
@@ -69,6 +69,17 @@ internal sealed partial class VideoInfoSection : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, ListViewRevealFocusPanel);
+        }
+    }
+
+    private void DramaCreditRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 }

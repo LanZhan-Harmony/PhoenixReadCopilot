@@ -35,11 +35,11 @@
             <x:Double x:Key="WindowNarrowMinWidth">850</x:Double>
 
             <UniformGridLayout x:Key="VideoLayout"
-                               ItemsStretch="Fill"
+                               ItemsStretch="Uniform"
                                MinColumnSpacing="4"
-                               MinItemHeight="370"
-                               MinItemWidth="200"
-                               MinRowSpacing="10"/>
+                               MinItemHeight="320"
+                               MinItemWidth="180"
+                               MinRowSpacing="4"/>
 
             <Style BasedOn="{StaticResource DefaultThemeComboBoxItemStyle}" TargetType="ComboBoxItem"/>
             <Style BasedOn="{StaticResource DefaultThemeMenuFlyoutItemStyle}" TargetType="MenuFlyoutItem"/>

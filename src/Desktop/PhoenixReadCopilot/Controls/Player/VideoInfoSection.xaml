@@ -6,7 +6,6 @@
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -146,8 +145,9 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
                        Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.Credits), Mode=OneWay}"/>
-            <essential:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
+            <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
+                               ElementClearing="DramaCreditRepeater_ElementClearing"
                                ElementPrepared="DramaCreditRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource DramaCreditItemTemplate}"
                                ItemsSource="{x:Bind ViewModel.Credits, Mode=OneWay}">
@@ -155,7 +155,7 @@
                         <StackLayout Spacing="2"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
-            </essential:RevealFocusPanel>
+            </components:RevealFocusPanel>
         </StackPanel>
     </ScrollView>
 </UserControl>

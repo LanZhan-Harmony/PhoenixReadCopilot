@@ -10,7 +10,8 @@
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="UserReviewItemTemplate" x:DataType="items:UserReviewItemViewModel">
-        <Button Command="{x:Bind PlayDramaCommand}"
+        <Button Padding="10"
+                Command="{x:Bind PlayDramaCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource ListRepeaterItemStyle}">
             <Grid x:Name="TemplateContent" ColumnSpacing="16">

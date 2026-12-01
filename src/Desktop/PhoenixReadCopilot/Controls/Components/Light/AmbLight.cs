@@ -3,7 +3,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
-namespace PhoenixReadCopilot.Controls.Home;
+namespace PhoenixReadCopilot.Controls.Components;
 
 internal partial class AmbLight : XamlLight
 {

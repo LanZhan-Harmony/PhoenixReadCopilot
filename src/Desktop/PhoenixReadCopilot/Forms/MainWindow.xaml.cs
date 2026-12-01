@@ -47,6 +47,8 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         MinWidth = WindowMinWidth;
         MinHeight = WindowMinHeight;
+        // Closing 需先于各窗口服务的注销处理器订阅，以便“关闭时隐藏”取消关闭后服务跳过资源释放。
+        AppWindow.Closing += OnAppWindowClosing;
         _windowService.RegisterWindow(this);
         _inputActivationListener = InputActivationListener.GetForWindowId(AppWindow.Id);
         _inputActivationListener.InputActivationChanged += OnInputActivationChanged;
@@ -154,43 +156,49 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         _isFirstActivated = false;
     }
 
+    private async void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs e)
+    {
+        if (_shouldExit || !_settings.HideWhenCloseWindow)
+        {
+            return;
+        }
+
+        // 取消关闭，转为隐藏到后台。
+        e.Cancel = true;
+        this.Hide();
+        SaveCurrentWindowStats();
+        await _settingsService.FlushAsync();
+    }
+
     private async void OnClosed(object sender, WindowEventArgs e)
     {
-        if (!_shouldExit)
+        if (_shouldExit)
         {
-            bool hideWhenClose = _settings.HideWhenCloseWindow;
-            if (hideWhenClose)
-            {
-                e.Handled = true;
-                this.Hide();
-                SaveCurrentWindowStats();
-                await _settingsService.FlushAsync();
-                return;
-            }
-
-            _shouldExit = true;
-            this.Hide();
-
-            SaveCurrentWindowStats();
-            await _settingsService.FlushAsync();
-
-            _windowService.IsClosed = true;
-            RootLayout.ViewModel.Back();
-            foreach (Window? item in _windowService.Windows.ToList())
-            {
-                if (item is not MainWindow)
-                {
-                    item.Close();
-                }
-            }
-
-            Activated -= OnActivated;
-            Closed -= OnClosed;
-
-            _windowService.UnregisterWindow(this);
-            GlobalHook.Stop();
-            App.Current?.Exit();
+            return;
         }
+
+        _shouldExit = true;
+        this.Hide();
+
+        SaveCurrentWindowStats();
+        await _settingsService.FlushAsync();
+
+        _windowService.IsClosed = true;
+        RootLayout.ViewModel.Back();
+        foreach (Window? item in _windowService.Windows.ToList())
+        {
+            if (item is not MainWindow)
+            {
+                item.Close();
+            }
+        }
+
+        Activated -= OnActivated;
+        Closed -= OnClosed;
+
+        _windowService.UnregisterWindow(this);
+        GlobalHook.Stop();
+        App.Current?.Exit();
     }
 
     private void OnWindowKeyDown(object? sender, PlayerKeyboardEventArgs e)

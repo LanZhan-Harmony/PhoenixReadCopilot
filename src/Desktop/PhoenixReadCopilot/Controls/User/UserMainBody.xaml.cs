@@ -152,19 +152,15 @@ internal sealed partial class UserMainBody : UserControl
         ItemsRepeaterElementPreparedEventArgs args
     )
     {
-        if (!IsLoaded || args.Element is not FrameworkElement element)
+        if (args.Element is FrameworkElement element)
         {
-            return;
-        }
-
-        CompositionFactory.DisableStandardReposition(element);
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            if (IsLoaded && element.IsLoaded)
+            CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
                 CompositionFactory.SetStandardReposition(element);
-            }
-        });
+            });
+        }
     }
 
     private void GridItemsRepeater_ElementClearing(
@@ -174,11 +170,20 @@ internal sealed partial class UserMainBody : UserControl
     {
         if (args.Element is FrameworkElement element)
         {
-            if (IsLoaded && element.IsLoaded)
-            {
-                CompositionFactory.DisableStandardReposition(element);
-            }
+            CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
+        }
+    }
+
+    private void ReviewItemsRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
         }
     }
 
@@ -189,6 +194,7 @@ internal sealed partial class UserMainBody : UserControl
     {
         if (args.Element is FrameworkElement element)
         {
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
         }
     }
@@ -200,25 +206,8 @@ internal sealed partial class UserMainBody : UserControl
     {
         if (args.Element is FrameworkElement element)
         {
-            if (IsLoaded && element.IsLoaded)
-            {
-                CompositionFactory.DisableStandardReposition(element);
-            }
-        }
-    }
-
-    private void ReservationItemsRepeater_ElementClearing(
-        ItemsRepeater sender,
-        ItemsRepeaterElementClearingEventArgs args
-    )
-    {
-        if (args.Element is FrameworkElement element)
-        {
-            if (IsLoaded && element.IsLoaded)
-            {
-                CompositionFactory.DisableStandardReposition(element);
-            }
-            CoverImage.Clear(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
+            CompositionFactory.DisableStandardReposition(element);
         }
     }
 }

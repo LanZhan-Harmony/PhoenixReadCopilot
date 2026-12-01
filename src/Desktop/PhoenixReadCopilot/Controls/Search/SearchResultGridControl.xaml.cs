@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Search;
 
@@ -120,7 +119,10 @@ internal sealed partial class SearchResultGridControl : UserControl
         });
     }
 
-    private void OnElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
+    private void ResultRepeater_OnElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
     {
         if (args.Element is FrameworkElement element)
         {
@@ -133,11 +135,15 @@ internal sealed partial class SearchResultGridControl : UserControl
         }
     }
 
-    private void OnElementClearing(ItemsRepeater sender, ItemsRepeaterElementClearingEventArgs args)
+    private void ResultRepeater_OnElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
     {
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
         }
     }

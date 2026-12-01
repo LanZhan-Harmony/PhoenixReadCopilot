@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Components;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Player;
 
@@ -52,7 +51,6 @@ internal sealed partial class VideoRecommendSection : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
-
             CompositionFactory.DisableStandardReposition(element);
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
@@ -69,6 +67,7 @@ internal sealed partial class VideoRecommendSection : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
         }
     }

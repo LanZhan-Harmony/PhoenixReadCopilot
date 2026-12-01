@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
-using WinUI3Package;
 
 namespace PhoenixReadCopilot.Controls.Rank;
 
@@ -139,7 +138,6 @@ internal sealed partial class RankDramaBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
-
             CompositionFactory.DisableStandardReposition(element);
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
@@ -156,6 +154,7 @@ internal sealed partial class RankDramaBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             CompositionFactory.DisableStandardReposition(element);
+            RevealFocusPanel.SetAttachToPanel(element, null);
             CoverImage.Clear(element);
         }
     }

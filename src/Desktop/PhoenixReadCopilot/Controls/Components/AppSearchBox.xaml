@@ -101,7 +101,7 @@
                             <Setter Property="Padding" Value="0"/>
                         </Style>
                     </Flyout.FlyoutPresenterStyle>
-                    <Grid Width="300" MinHeight="150">
+                    <Grid>
                         <ItemsView x:Name="HotSearchView"
                                    Padding="4"
                                    IsItemInvokedEnabled="True"
@@ -110,8 +110,8 @@
                                    SelectionMode="None">
                             <ItemsView.ItemTemplate>
                                 <DataTemplate x:DataType="search:HotSearchItem">
-                                    <ItemContainer Height="44" AutomationProperties.Name="{x:Bind Text}">
-                                        <Grid Margin="12,0">
+                                    <ItemContainer AutomationProperties.Name="{x:Bind Text}">
+                                        <Grid Margin="12,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="28"/>
                                                 <ColumnDefinition Width="Auto"/>
@@ -121,18 +121,20 @@
                                                        FontSize="12"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                        Text="{x:Bind Index}"/>
-                                            <Image Grid.Column="1"
-                                                   Width="16"
-                                                   Margin="0,0,12,0"
-                                                   VerticalAlignment="Center"
-                                                   Stretch="Uniform"
-                                                   Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Icon)}">
-                                                <Image.Source>
-                                                    <BitmapImage DecodePixelType="Logical"
-                                                                 DecodePixelWidth="16"
-                                                                 UriSource="{x:Bind Icon.Uri}"/>
-                                                </Image.Source>
-                                            </Image>
+                                            <Border Grid.Column="1"
+                                                    Width="50"
+                                                    Margin="0,0,12,0"
+                                                    CornerRadius="4">
+                                                <Image VerticalAlignment="Center"
+                                                       Stretch="Uniform"
+                                                       Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Icon)}">
+                                                    <Image.Source>
+                                                        <BitmapImage DecodePixelType="Logical"
+                                                                     DecodePixelWidth="50"
+                                                                     UriSource="{x:Bind Icon.Uri}"/>
+                                                    </Image.Source>
+                                                </Image>
+                                            </Border>
                                             <TextBlock Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        MaxLines="1"

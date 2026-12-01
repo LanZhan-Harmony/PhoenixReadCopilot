@@ -11,11 +11,15 @@ namespace PhoenixReadCopilot.Services;
 /// <summary>
 /// 应用主题选择与多窗口同步服务实现.
 /// </summary>
-internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
+internal sealed class ThemeSelectorService(
+    ISettingsService settingsService,
+    IWindowService windowService,
+    ILogger<ThemeSelectorService> logger
+) : IThemeSelectorService, IDisposable
 {
-    private readonly ISettingsService _settingsService;
-    private readonly IWindowService _windowService;
-    private readonly ILogger<ThemeSelectorService> _logger;
+    private readonly ISettingsService _settingsService = settingsService;
+    private readonly IWindowService _windowService = windowService;
+    private readonly ILogger<ThemeSelectorService> _logger = logger;
     private readonly HashSet<Window> _subscribedWindows = [];
     private bool _isInitialized;
     private bool _lastIsDarkTheme;
@@ -29,8 +33,8 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
         get
         {
             if (
-                _windowService.Windows.FirstOrDefault(w => w.Content is FrameworkElement)
-                is { Content: FrameworkElement root }
+                _windowService.Windows.FirstOrDefault(w => w.Content is FrameworkElement) is
+                { Content: FrameworkElement root }
             )
             {
                 return root.ActualTheme == ElementTheme.Dark;
@@ -46,17 +50,6 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
     }
 
     public event EventHandler<bool>? ThemeChanged;
-
-    public ThemeSelectorService(
-        ISettingsService settingsService,
-        IWindowService windowService,
-        ILogger<ThemeSelectorService> logger
-    )
-    {
-        _settingsService = settingsService;
-        _windowService = windowService;
-        _logger = logger;
-    }
 
     public void Initialize()
     {
@@ -98,6 +91,15 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
         if (_subscribedWindows.Add(window))
         {
             root.ActualThemeChanged += OnWindowActualThemeChanged;
+            // 窗口销毁前（Closing 阶段）提前取消订阅，此时窗口对象仍存活；
+            // 若关闭被取消（如主窗口隐藏到后台）则保持订阅。
+            window.AppWindow.Closing += (s, e) =>
+            {
+                if (!e.Cancel)
+                {
+                    DetachWindow(window);
+                }
+            };
         }
 
         ElementTheme targetTheme = RequestedElementTheme;
@@ -113,6 +115,11 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
     }
 
     private void OnWindowUnregistered(object? sender, Window window)
+    {
+        DetachWindow(window);
+    }
+
+    private void DetachWindow(Window window)
     {
         if (_subscribedWindows.Remove(window) && window.Content is FrameworkElement root)
         {
@@ -131,7 +138,9 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
         if (currentIsDark != _lastIsDarkTheme)
         {
             _lastIsDarkTheme = currentIsDark;
-            _logger.ZLogInformation($"[ThemeSelectorService] Effective theme changed: IsDark={currentIsDark}");
+            _logger.ZLogInformation(
+                $"[ThemeSelectorService] Effective theme changed: IsDark={currentIsDark}"
+            );
             ThemeChanged?.Invoke(this, currentIsDark);
         }
     }
@@ -141,12 +150,9 @@ internal sealed class ThemeSelectorService : IThemeSelectorService, IDisposable
         _windowService.WindowRegistered -= OnWindowRegistered;
         _windowService.WindowUnregistered -= OnWindowUnregistered;
 
-        foreach (Window window in _subscribedWindows)
+        foreach (Window window in _subscribedWindows.ToList())
         {
-            if (window.Content is FrameworkElement root)
-            {
-                root.ActualThemeChanged -= OnWindowActualThemeChanged;
-            }
+            DetachWindow(window);
         }
 
         _subscribedWindows.Clear();

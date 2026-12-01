@@ -4,7 +4,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -20,7 +19,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <essential:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
             <ScrollView x:Name="VideoScrollView"
                         Style="{StaticResource PageScrollViewStyle}"
                         ViewChanged="VideoScrollView_ViewChanged">
@@ -31,15 +30,15 @@
                                ItemTemplate="{StaticResource PlayerRecommendedDramaItemTemplate}"
                                ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                        <UniformGridLayout ItemsStretch="Fill"
+                        <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
-                                           MinItemHeight="260"
+                                           MinItemHeight="235"
                                            MinItemWidth="130"
                                            MinRowSpacing="4"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
             </ScrollView>
-        </essential:RevealFocusPanel>
+        </components:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.NoSpecificData}"
                                 Symbol="LineHorizontal4Search"

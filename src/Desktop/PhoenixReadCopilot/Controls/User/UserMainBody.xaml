@@ -119,6 +119,7 @@
                               Unloaded="OnScrollViewerUnloaded">
                     <ItemsRepeater Margin="16,12"
                                    ElementClearing="ReviewItemsRepeater_ElementClearing"
+                                   ElementPrepared="ReviewItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserReviewItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Reviews, Mode=OneWay}">
                         <ItemsRepeater.Layout>
@@ -169,7 +170,7 @@
                               Style="{StaticResource PageScrollViewerStyle}"
                               Unloaded="OnScrollViewerUnloaded">
                     <ItemsRepeater Margin="16,12"
-                                   ElementClearing="ReservationItemsRepeater_ElementClearing"
+                                   ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserReservationDramaItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}"
@@ -193,15 +194,16 @@
     </UserControl.Resources>
 
     <Grid>
-        <ContentControl x:Name="MainContentControl"
-                        HorizontalContentAlignment="Stretch"
-                        VerticalContentAlignment="Stretch"
-                        Content="{x:Bind ViewModel.CurrentContent, Mode=OneWay}"
-                        ContentTemplateSelector="{StaticResource SectionSelector}"
-                        Style="{StaticResource AppContentControlStyle}"/>
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+            <ContentControl x:Name="MainContentControl"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"
+                            Content="{x:Bind ViewModel.CurrentContent, Mode=OneWay}"
+                            ContentTemplateSelector="{StaticResource SectionSelector}"
+                            Style="{StaticResource AppContentControlStyle}"/>
+        </components:RevealFocusPanel>
 
-        <components:EmptyHolder Description="{x:Bind ViewModel.EmptyDescription, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.ShowEmptyHolder, Mode=OneWay}"/>
+        <components:EmptyHolder Description="{x:Bind ViewModel.EmptyDescription, Mode=OneWay}" Visibility="{x:Bind ViewModel.ShowEmptyHolder, Mode=OneWay}"/>
 
         <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>

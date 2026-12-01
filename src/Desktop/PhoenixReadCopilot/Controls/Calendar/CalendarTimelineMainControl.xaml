@@ -22,7 +22,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <essential:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
             <ScrollViewer x:Name="TimelineScrollView"
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
@@ -34,15 +34,15 @@
                                ItemTemplate="{StaticResource CalendarDramaItemTemplate}"
                                ItemsSource="{x:Bind ViewModel.SelectedTimeline.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                        <UniformGridLayout ItemsStretch="Fill"
+                        <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
-                                           MinItemHeight="375"
-                                           MinItemWidth="200"
-                                           MinRowSpacing="10"/>
+                                           MinItemHeight="340"
+                                           MinItemWidth="180"
+                                           MinRowSpacing="4"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
             </ScrollViewer>
-        </essential:RevealFocusPanel>
+        </components:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.TimelineHasNoVideo}"
                                 Symbol="Calendar"

@@ -8,32 +8,6 @@ namespace PhoenixReadCopilot.Core.Models.Settings;
 /// </summary>
 public sealed partial class AppSettings : ObservableObject
 {
-    // ================= 主题与外观 =================
-    [ObservableProperty]
-    public partial AppTheme AppTheme { get; set; } = AppTheme.Default;
-
-    [ObservableProperty]
-    public partial BackdropMaterialType BackdropMaterial { get; set; } =
-        BackdropMaterialType.DesktopAcrylic;
-
-    [ObservableProperty]
-    public partial bool IsBackdropFallbackEnabled { get; set; } = true;
-
-    [ObservableProperty]
-    public partial byte BackdropLuminosityOpacity { get; set; } = 85;
-
-    /// <summary>
-    /// 窗口背景着色颜色 ARGB 值 (0xAARRGGBB).
-    /// </summary>
-    [ObservableProperty]
-    public partial uint BackdropTintColor { get; set; } = 0xFF2C2C2C;
-
-    [ObservableProperty]
-    public partial bool UseCustomBackdropAppearance { get; set; } = false;
-
-    [ObservableProperty]
-    public partial bool IsTopNavBarShown { get; set; } = true;
-
     // ================= 播放与行为 =================
     [ObservableProperty]
     public partial bool ShouldAutoPlay { get; set; } = false;
@@ -90,6 +64,32 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool OpenAfterScreenshot { get; set; } = true;
 
+    // ================= 主题与外观 =================
+    [ObservableProperty]
+    public partial AppTheme AppTheme { get; set; } = AppTheme.Default;
+
+    [ObservableProperty]
+    public partial BackdropMaterialType BackdropMaterial { get; set; } =
+        BackdropMaterialType.DesktopAcrylic;
+
+    [ObservableProperty]
+    public partial bool IsBackdropFallbackEnabled { get; set; } = true;
+
+    [ObservableProperty]
+    public partial byte BackdropLuminosityOpacity { get; set; } = 85;
+
+    /// <summary>
+    /// 窗口背景着色颜色 ARGB 值 (0xAARRGGBB).
+    /// </summary>
+    [ObservableProperty]
+    public partial uint BackdropTintColor { get; set; } = 0xFF2C2C2C;
+
+    [ObservableProperty]
+    public partial bool UseCustomBackdropAppearance { get; set; } = false;
+
+    [ObservableProperty]
+    public partial bool IsTopNavBarShown { get; set; } = true;
+
     // ================= 弹幕与字幕 =================
     [ObservableProperty]
     public partial bool IsShowDanmaku { get; set; } = true;
@@ -143,16 +143,10 @@ public sealed partial class AppSettings : ObservableObject
 
     // ================= 通知与交互 =================
     [ObservableProperty]
-    public partial bool IsNotificationEnabled { get; set; } = true;
-
-    [ObservableProperty]
     public partial bool ShowSearchRecommend { get; set; } = false;
 
     [ObservableProperty]
     public partial bool HideWhenCloseWindow { get; set; } = false;
-
-    [ObservableProperty]
-    public partial bool ShouldAskBeforeWindowClosed { get; set; } = true;
 
     [ObservableProperty]
     public partial string LastSelectedFeaturePage { get; set; } = string.Empty;

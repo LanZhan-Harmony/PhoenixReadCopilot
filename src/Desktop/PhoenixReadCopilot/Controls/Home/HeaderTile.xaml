@@ -2,6 +2,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+                    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:local="using:PhoenixReadCopilot.Controls.Home"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -18,8 +19,8 @@
                           AutomationProperties.Name="{TemplateBinding Header}"
                           CornerRadius="{TemplateBinding CornerRadius}">
                         <Grid.Lights>
-                            <local:HoverLight/>
-                            <local:AmbLight/>
+                            <components:HoverLight/>
+                            <components:AmbLight/>
                         </Grid.Lights>
 
                         <VisualStateManager.VisualStateGroups>
