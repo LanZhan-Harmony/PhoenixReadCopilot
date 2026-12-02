@@ -1,6 +1,6 @@
 using PhoenixReadCopilot.Controls.Components;
 
-namespace PhoenixReadCopilot.Forms;
+namespace PhoenixReadCopilot.Windows;
 
 /// <summary>
 /// 提示窗口.

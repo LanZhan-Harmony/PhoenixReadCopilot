@@ -47,10 +47,7 @@ public sealed class SearchService : ISearchService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -81,10 +78,7 @@ public sealed class SearchService : ISearchService
                 ? _authService.CurrentUser.Id
                 : "anonymous";
         string targetDir = Path.Combine(_folderPath, userFolder);
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, "history.json");
     }
@@ -460,10 +454,7 @@ public sealed class SearchService : ISearchService
     )
     {
         string dir = Path.GetDirectoryName(filePath)!;
-        if (!Directory.Exists(dir))
-        {
-            Directory.CreateDirectory(dir);
-        }
+        Directory.CreateDirectory(dir);
 
         string json = JsonAotSerializer.Serialize(items);
         string tempPath = filePath + ".tmp";

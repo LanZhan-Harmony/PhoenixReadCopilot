@@ -476,8 +476,7 @@ internal sealed partial class DanmakuViewModel(
 
     partial void OnLocationChanged(DanmakuLocation value) => _settings.DanmakuLocation = value;
 
-    partial void OnColorChanged(Windows.UI.Color value) =>
-        _settings.DanmakuColor = value.ToString();
+    partial void OnColorChanged(Color value) => _settings.DanmakuColor = value.ToString();
 
     partial void OnExtraSpeedChanged(double value) =>
         ExtraSpeedChanged?.Invoke(this, EventArgs.Empty);

@@ -76,8 +76,6 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                     LikeType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
                     LikeType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
                     LikeType.Post => PostTemplate ?? DramaTemplate,
-                    LikeType.Novel or LikeType.Comic => BookTemplate ?? DramaTemplate,
-                    LikeType.Audiobook => AudiobookTemplate ?? DramaTemplate,
                     _ => DramaTemplate,
                 };
             }

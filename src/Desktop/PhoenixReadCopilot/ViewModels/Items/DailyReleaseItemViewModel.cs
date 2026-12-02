@@ -8,8 +8,8 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages.Overlay;
+using PhoenixReadCopilot.Windows;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Items;

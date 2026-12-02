@@ -3,7 +3,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using PhoenixReadCopilot.Core.Models.Search;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 
@@ -34,27 +33,8 @@ internal sealed partial class AppSearchBox : UserControl
     {
         if (!Box.IsSuggestionListOpen)
         {
-            ViewModel.Keyword = " ";
-            ViewModel.Keyword = string.Empty;
+            _ = ViewModel.ReloadSuggestionsAsync();
         }
-    }
-
-    private void OnHotSearchFlyoutOpened(object sender, object e) =>
-        _ = ViewModel.LoadHotSearchAsync();
-
-    private void OnHotSearchItemInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs args)
-    {
-        HotSearchItem? context = args.InvokedItem as HotSearchItem;
-        if (context is not null)
-        {
-            ViewModel.Keyword = context.Keyword;
-            SearchSuggestItemViewModel vm = new(
-                new SearchSuggestItem(context.Keyword, context.Keyword)
-            );
-            ViewModel.Search(vm);
-        }
-
-        HotSearchFlyout.Hide();
     }
 
     private void OnQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
@@ -65,10 +45,7 @@ internal sealed partial class AppSearchBox : UserControl
         }
         else if (!string.IsNullOrEmpty(args.QueryText))
         {
-            SearchSuggestItemViewModel vm = new(
-                new SearchSuggestItem(args.QueryText, args.QueryText)
-            );
-            ViewModel.Search(vm);
+            ViewModel.Search(args.QueryText);
         }
 
         ViewModel.TryCancelSuggest();

@@ -64,8 +64,10 @@
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind Title}"/>
 
-                    <!--  底部行：题材分类 / 播放量  -->
-                    <Grid Grid.Row="1" ColumnSpacing="10">
+                    <!--  底部行：题材分类 / 播放量（已上线）  -->
+                    <Grid Grid.Row="1"
+                          ColumnSpacing="10"
+                          Visibility="{x:Bind CanPlay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -88,6 +90,27 @@
                                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.PlayCount}"
                                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(PlayCountText)}"/>
+                    </Grid>
+
+                    <!--  未上线剧集：立即预约按钮  -->
+                    <Grid Grid.Row="1" Visibility="{x:Bind IsUpcoming}">
+                        <Button Padding="0,3"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ToggleReservationCommand}"
+                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved), Mode=OneWay}">
+                            <components:IconTextBlock Symbol="CalendarClock" Text="{x:Bind strings:Resources.Reserve}"/>
+                        </Button>
+                        <Button Padding="0,3"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ToggleReservationCommand}"
+                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                                Visibility="{x:Bind IsReserved, Mode=OneWay}">
+                            <components:IconTextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                      Symbol="CheckmarkCircle"
+                                                      Text="{x:Bind strings:Resources.Reserved}"/>
+                        </Button>
                     </Grid>
                 </Grid>
             </Grid>

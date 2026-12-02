@@ -36,17 +36,12 @@ public sealed class DownloadService(
         get
         {
             string folder = _settingsService.Settings.DownloadFolder;
-            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            if (string.IsNullOrWhiteSpace(folder))
             {
                 folder = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
                     "PhoenixRead Downloads"
                 );
-            }
-
-            if (!Directory.Exists(folder))
-            {
-                Directory.CreateDirectory(folder);
             }
 
             return folder;
@@ -58,10 +53,8 @@ public sealed class DownloadService(
     {
         string sanitized = SanitizeFileName(dramaTitle);
         string dramaDir = Path.Combine(DownloadFolderPath, sanitized);
-        if (!Directory.Exists(dramaDir))
-        {
-            Directory.CreateDirectory(dramaDir);
-        }
+        Directory.CreateDirectory(dramaDir);
+
         return dramaDir;
     }
 

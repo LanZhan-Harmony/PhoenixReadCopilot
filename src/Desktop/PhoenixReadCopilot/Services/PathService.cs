@@ -72,6 +72,20 @@ internal class PathService : IPathService
         EnsureDirectoryExists();
     }
 
+    /// <inheritdoc/>
+    public async Task ClearAllData()
+    {
+        try
+        {
+            if (RuntimeHelper.IsMSIX)
+            {
+                await ApplicationData.GetDefault().ClearAsync(ApplicationDataLocality.Local);
+            }
+            Directory.Delete(RootFolderPath, true);
+        }
+        catch { }
+    }
+
     private void EnsureDirectoryExists()
     {
         Directory.CreateDirectory(RootFolderPath);

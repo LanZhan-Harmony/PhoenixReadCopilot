@@ -364,17 +364,14 @@
                                             <NavigationViewItemSeparator Grid.Row="2"
                                                                          HorizontalAlignment="Stretch"
                                                                          VerticalAlignment="Top"/>
-                                            <ItemsRepeaterScrollHost Grid.Row="2" Margin="0,8,0,0">
-                                                <ScrollViewer x:Name="FooterItemsScrollViewer"
-                                                              VerticalAnchorRatio="1"
-                                                              VerticalScrollBarVisibility="Auto">
-                                                    <ItemsRepeater x:Name="FooterMenuItemsHost" AutomationProperties.AccessibilityView="Content">
-                                                        <ItemsRepeater.Layout>
-                                                            <StackLayout/>
-                                                        </ItemsRepeater.Layout>
-                                                    </ItemsRepeater>
-                                                </ScrollViewer>
-                                            </ItemsRepeaterScrollHost>
+                                            <ItemsRepeater x:Name="FooterMenuItemsHost"
+                                                           Grid.Row="2"
+                                                           Margin="0,8,0,0"
+                                                           AutomationProperties.AccessibilityView="Content">
+                                                <ItemsRepeater.Layout>
+                                                    <StackLayout/>
+                                                </ItemsRepeater.Layout>
+                                            </ItemsRepeater>
                                             <!--  PaneFooter  -->
                                             <ContentControl x:Name="FooterContentBorder"
                                                             Grid.Row="3"

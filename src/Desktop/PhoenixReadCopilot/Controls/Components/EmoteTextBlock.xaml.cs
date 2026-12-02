@@ -5,8 +5,8 @@ using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Core.Models.Appearance;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Components;
 

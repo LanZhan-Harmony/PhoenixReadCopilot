@@ -2,8 +2,8 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.Services;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.ViewModels.Components;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Components;
 

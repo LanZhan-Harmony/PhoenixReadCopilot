@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
@@ -209,6 +210,9 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial string DramaScore { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string ScoreCountText { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial double Rating { get; set; } = 5.0;
 
     [ObservableProperty]
@@ -261,10 +265,9 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     /// <summary>
     /// 初始化剧评组件.
     /// </summary>
-    public void Initialize(string dramaId, string score)
+    public void Initialize(string dramaId)
     {
         DramaId = dramaId;
-        DramaScore = score;
         UpdateLoginState();
         Clear();
         Initialized?.Invoke(this, EventArgs.Empty);
@@ -398,6 +401,13 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
             _cursor = page.Cursor;
             _hasMore = page.HasMore;
             TotalCount = page.Total;
+            DramaScore = page.DramaScore is > 0
+                ? page.DramaScore.Value.ToString("0.0", CultureInfo.InvariantCulture)
+                : string.Empty;
+            ScoreCountText =
+                page.ScoreCount > 0
+                    ? $"{FormatHelper.FormatCount(page.ScoreCount)}人评分"
+                    : string.Empty;
 
             foreach (DramaReview item in page.Items)
             {
@@ -434,6 +444,8 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     {
         _cursor = string.Empty;
         _hasMore = true;
+        DramaScore = string.Empty;
+        ScoreCountText = string.Empty;
         Reviews.Clear();
         IsEmpty = false;
         SelectedItem = null;

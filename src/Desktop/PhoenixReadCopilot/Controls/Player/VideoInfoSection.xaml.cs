@@ -3,10 +3,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Models.Appearance;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Player;
 

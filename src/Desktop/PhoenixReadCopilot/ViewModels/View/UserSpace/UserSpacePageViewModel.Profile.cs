@@ -6,9 +6,9 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.User;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -448,18 +448,12 @@ internal sealed partial class UserSpacePageViewModel
                         LikeType.VideoAlbum => Resources.VideoAlbum,
                         LikeType.ShortVideo => Resources.ShortVideo,
                         LikeType.Post => Resources.Post,
-                        LikeType.Novel => Resources.Novel,
-                        LikeType.Comic => "漫画",
-                        LikeType.Audiobook => Resources.Audiobook,
                         _ => Resources.Drama,
                     },
                 LikeType.Drama,
                 LikeType.VideoAlbum,
                 LikeType.ShortVideo,
-                LikeType.Post,
-                LikeType.Novel,
-                LikeType.Comic,
-                LikeType.Audiobook
+                LikeType.Post
             );
             Sections.Add(likesSection);
 
@@ -592,14 +586,29 @@ internal sealed partial class UserSpacePageViewModel
                     }
                     else if (isLikes)
                     {
-                        Sections.Add(
-                            new UserSpaceSectionItemViewModel(
-                                "Likes",
-                                Resources.UserLikes,
-                                Symbol.Heart,
-                                effectiveTotal
-                            )
+                        UserSpaceSectionItemViewModel likesSection = new(
+                            "Likes",
+                            Resources.UserLikes,
+                            Symbol.Heart,
+                            effectiveTotal
                         );
+                        AddSevenTypeSubTabs(
+                            likesSection,
+                            t =>
+                                t switch
+                                {
+                                    LikeType.Drama => Resources.Drama,
+                                    LikeType.VideoAlbum => Resources.VideoAlbum,
+                                    LikeType.ShortVideo => Resources.ShortVideo,
+                                    LikeType.Post => Resources.Post,
+                                    _ => Resources.Drama,
+                                },
+                            LikeType.Drama,
+                            LikeType.VideoAlbum,
+                            LikeType.ShortVideo,
+                            LikeType.Post
+                        );
+                        Sections.Add(likesSection);
                     }
                 }
             }

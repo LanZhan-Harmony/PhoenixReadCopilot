@@ -5,6 +5,7 @@
                            xmlns:animations="using:CommunityToolkit.WinUI.Animations"
                            xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                           xmlns:ic="using:FluentIcons.WinUI"
                            xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                            xmlns:local="using:PhoenixReadCopilot.Controls.Rank"
                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -27,9 +28,21 @@
                                    Margin="8,0"
                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                    Style="{StaticResource AppItemContainerStyle}">
-                        <local:RankSectionItemControl Margin="12,0"
-                                                      VerticalAlignment="Center"
-                                                      ViewModel="{x:Bind}"/>
+                        <Grid Margin="12,0"
+                              VerticalAlignment="Center"
+                              ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ic:SymbolIcon VerticalAlignment="Center"
+                                           FontSize="14"
+                                           Symbol="{x:Bind Icon}"/>
+                            <TextBlock Grid.Column="1"
+                                       VerticalAlignment="Center"
+                                       Text="{x:Bind Title}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Grid>
                     </ItemContainer>
                 </DataTemplate>
             </ItemsView.ItemTemplate>

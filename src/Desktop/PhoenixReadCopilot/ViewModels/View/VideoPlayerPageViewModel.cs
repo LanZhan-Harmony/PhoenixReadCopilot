@@ -10,13 +10,13 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
+using PhoenixReadCopilot.Windows;
 using Windows.ApplicationModel.DataTransfer;
 using ZLogger;
 
@@ -430,7 +430,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
         _currentPart = initialPart;
 
-        _dramaReviews.Initialize(dramaId, details.Drama.Score);
+        _dramaReviews.Initialize(dramaId);
         InsertPartSectionIfNeeded();
         InitializeLoops();
 
@@ -1703,7 +1703,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         if (_mediaType == MediaType.Drama)
         {
-            _dramaReviews.Initialize(_mediaId, string.Empty);
+            _dramaReviews.Initialize(_mediaId);
             if (!string.IsNullOrEmpty(initialEpisodeId))
             {
                 _comments.Initialize(

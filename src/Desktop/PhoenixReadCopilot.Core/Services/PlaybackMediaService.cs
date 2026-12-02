@@ -21,8 +21,10 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
     private readonly string _shortVideoFolderPath;
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
-    private readonly ConcurrentDictionary<string, DramaPlaybackMediaCache> _dramaMemoryCache = new();
-    private readonly ConcurrentDictionary<string, List<PlaybackMedia>> _shortVideoMemoryCache = new();
+    private readonly ConcurrentDictionary<string, DramaPlaybackMediaCache> _dramaMemoryCache =
+        new();
+    private readonly ConcurrentDictionary<string, List<PlaybackMedia>> _shortVideoMemoryCache =
+        new();
 
     public PlaybackMediaService(
         PhoenixReadApiClient apiClient,
@@ -49,10 +51,7 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
     {
         try
         {
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
+            Directory.CreateDirectory(path);
         }
         catch (Exception ex)
         {
@@ -97,8 +96,7 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
         }
     }
 
-    private SemaphoreSlim GetLock(string key) =>
-        _locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+    private SemaphoreSlim GetLock(string key) => _locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
 
     private string GetDramaFilePath(string dramaId) =>
         Path.Combine(_dramaFolderPath, $"{dramaId}.json");
@@ -372,8 +370,9 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath);
-                List<PlaybackMedia>? deserialized =
-                    JsonAotSerializer.Deserialize<List<PlaybackMedia>>(json);
+                List<PlaybackMedia>? deserialized = JsonAotSerializer.Deserialize<
+                    List<PlaybackMedia>
+                >(json);
                 if (deserialized is not null)
                 {
                     _shortVideoMemoryCache[videoId] = deserialized;
@@ -394,7 +393,7 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
         try
         {
             string? dir = Path.GetDirectoryName(filePath);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            if (!string.IsNullOrEmpty(dir))
             {
                 Directory.CreateDirectory(dir);
             }

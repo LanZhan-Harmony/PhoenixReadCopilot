@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Updater;
+using Windows.System;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Services;
@@ -14,11 +14,11 @@ namespace PhoenixReadCopilot.Services;
 /// </summary>
 internal sealed class AppUpdateService(
     ILogger<AppUpdateService> logger,
-    DispatcherQueue dispatcherQueue
+    Microsoft.UI.Dispatching.DispatcherQueue dispatcherQueue
 )
 {
     private readonly ILogger<AppUpdateService> _logger = logger;
-    private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcherQueue = dispatcherQueue;
     private readonly GitHubUpdater _updater = new();
     private AppRelease? _pendingRelease;
 
@@ -96,7 +96,7 @@ internal sealed class AppUpdateService(
                 // 打开 GitHub Release 页面
                 string url =
                     $"https://github.com/LanZhan-Harmony/PhoenixReadCopilot/releases/tag/{release.Asset.TagName}";
-                await Windows.System.Launcher.LaunchUriAsync(new Uri(url));
+                await Launcher.LaunchUriAsync(new Uri(url));
             }
         }
         catch (Exception ex)

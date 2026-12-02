@@ -1,6 +1,6 @@
 using PhoenixReadCopilot.Core.Enums;
 
-namespace PhoenixReadCopilot.Forms;
+namespace PhoenixReadCopilot.Windows;
 
 /// <summary>
 /// 支持全屏切换的窗口.

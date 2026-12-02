@@ -456,22 +456,57 @@ internal sealed partial class UserSpacePageViewModel
         CancellationToken ct
     )
     {
-        if (!IsMe)
+        LikeType type = subTab?.Value is LikeType lt ? lt : LikeType.Drama;
+
+        if (!IsMe || _authService.IsAuthenticated)
         {
-            UserDramaPage page = await _userService.GetUserLikesAsync(
-                _userId,
-                count: 30,
-                offset: _offset,
-                cancellationToken: ct
-            );
+            LikePage page = IsMe
+                ? await _likeService.GetLikesAsync(
+                    count: 30,
+                    offset: _offset,
+                    cancellationToken: ct
+                )
+                : await _userService.GetUserLikesAsync(
+                    _userId,
+                    count: 30,
+                    offset: _offset,
+                    cancellationToken: ct
+                );
             if (requestId != _currentRequestId || ct.IsCancellationRequested)
             {
                 return;
             }
 
-            foreach (Drama item in page.Items ?? [])
+            foreach (LikeItem item in page.Items ?? [])
             {
-                Videos.Add(new DramaItemViewModel(item));
+                switch (type)
+                {
+                    case LikeType.Drama when item.Target.Value is Drama drama:
+                        Videos.Add(
+                            new DramaItemViewModel(drama)
+                            {
+                                InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                    ? null
+                                    : item.VideoId,
+                            }
+                        );
+                        break;
+                    case LikeType.VideoAlbum when item.Target.Value is VideoAlbum album:
+                        VideoAlbums.Add(
+                            new UserVideoAlbumItemViewModel(
+                                album,
+                                string.IsNullOrEmpty(item.VideoId) ? null : item.VideoId,
+                                episodeNumber: item.Episode > 0 ? item.Episode : null
+                            )
+                        );
+                        break;
+                    case LikeType.ShortVideo when item.Target.Value is ShortVideo sv:
+                        ShortVideos.Add(new UserShortVideoItemViewModel(sv));
+                        break;
+                    case LikeType.Post when item.Target.Value is Post post:
+                        Posts.Add(new UserPostItemViewModel(post));
+                        break;
+                }
             }
 
             _offset = page.NextOffset;
@@ -479,12 +514,11 @@ internal sealed partial class UserSpacePageViewModel
             return;
         }
 
-        LikeType type = subTab?.Value is LikeType lt ? lt : LikeType.Drama;
         switch (type)
         {
             case LikeType.Drama:
             {
-                DramaPage page = await _likeService.GetLikesAsync(
+                LikePage page = await _likeService.GetLikesAsync(
                     count: 30,
                     offset: _offset,
                     cancellationToken: ct
@@ -494,9 +528,19 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                foreach (Drama item in page.Items ?? [])
+                foreach (LikeItem item in page.Items ?? [])
                 {
-                    Videos.Add(new DramaItemViewModel(item));
+                    if (item.Target.Value is Drama drama)
+                    {
+                        Videos.Add(
+                            new DramaItemViewModel(drama)
+                            {
+                                InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                    ? null
+                                    : item.VideoId,
+                            }
+                        );
+                    }
                 }
 
                 _offset = page.NextOffset;
@@ -550,54 +594,6 @@ internal sealed partial class UserSpacePageViewModel
                 foreach (Post item in items)
                 {
                     Posts.Add(new UserPostItemViewModel(item));
-                }
-                HasMore = false;
-                break;
-            }
-            case LikeType.Novel:
-            {
-                IReadOnlyList<Novel> items = await _likeService.GetLikedItemsAsync<Novel>(type, ct);
-                if (requestId != _currentRequestId || ct.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                foreach (Novel item in items)
-                {
-                    Books.Add(new UserBookItemViewModel(item));
-                }
-                HasMore = false;
-                break;
-            }
-            case LikeType.Comic:
-            {
-                IReadOnlyList<Comic> items = await _likeService.GetLikedItemsAsync<Comic>(type, ct);
-                if (requestId != _currentRequestId || ct.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                foreach (Comic item in items)
-                {
-                    Books.Add(new UserBookItemViewModel(item));
-                }
-                HasMore = false;
-                break;
-            }
-            case LikeType.Audiobook:
-            {
-                IReadOnlyList<Audiobook> items = await _likeService.GetLikedItemsAsync<Audiobook>(
-                    type,
-                    ct
-                );
-                if (requestId != _currentRequestId || ct.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                foreach (Audiobook item in items)
-                {
-                    Audiobooks.Add(new UserAudiobookItemViewModel(item));
                 }
                 HasMore = false;
                 break;

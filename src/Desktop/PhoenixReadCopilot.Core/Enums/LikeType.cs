@@ -24,19 +24,4 @@ public enum LikeType
     /// 图文/动态.
     /// </summary>
     Post = 3,
-
-    /// <summary>
-    /// 小说.
-    /// </summary>
-    Novel = 4,
-
-    /// <summary>
-    /// 漫画.
-    /// </summary>
-    Comic = 5,
-
-    /// <summary>
-    /// 有声听书.
-    /// </summary>
-    Audiobook = 6,
 }

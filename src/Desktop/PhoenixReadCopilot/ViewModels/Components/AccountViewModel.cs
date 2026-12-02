@@ -76,11 +76,6 @@ internal sealed partial class AccountViewModel : ViewModelBase
 
     public async Task InitializeAsync()
     {
-        if (MyProfile is not null)
-        {
-            return;
-        }
-
         IsInitializing = true;
         try
         {
@@ -125,11 +120,6 @@ internal sealed partial class AccountViewModel : ViewModelBase
 
     public async Task UpdateCommunityInformationAsync()
     {
-        if (MyProfile is null)
-        {
-            return;
-        }
-
         try
         {
             IReadOnlyList<Drama> favs = await _favoriteService.GetDramaFavoritesAsync();

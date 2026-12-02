@@ -1,6 +1,6 @@
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
-using PhoenixReadCopilot.Forms;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Contracts.Services;
 

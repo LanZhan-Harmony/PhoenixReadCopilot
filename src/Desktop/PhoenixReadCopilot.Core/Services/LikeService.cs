@@ -9,7 +9,7 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 点赞服务实现（短剧分集、短视频、图文支持在线同步；合集/小说/漫画/听书本地持久化并预留在线接口）.
+/// 点赞服务实现（支持短剧分集、视频合集、独立短视频与图文帖子）.
 /// </summary>
 public sealed class LikeService : ILikeService
 {
@@ -74,21 +74,6 @@ public sealed class LikeService : ILikeService
             id => new Post { Id = id },
             "post.json"
         );
-        _buckets[LikeType.Novel] = new LikeBucket<Novel>(
-            n => n.Id,
-            id => new Novel { Id = id },
-            "novel.json"
-        );
-        _buckets[LikeType.Comic] = new LikeBucket<Comic>(
-            c => c.Id,
-            id => new Comic { Id = id },
-            "comic.json"
-        );
-        _buckets[LikeType.Audiobook] = new LikeBucket<Audiobook>(
-            a => a.Id,
-            id => new Audiobook { Id = id },
-            "audiobook.json"
-        );
 
         EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
@@ -115,10 +100,7 @@ public sealed class LikeService : ILikeService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -188,10 +170,7 @@ public sealed class LikeService : ILikeService
     private string GetStorageFilePath(string fileName)
     {
         string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, fileName);
     }
@@ -219,7 +198,9 @@ public sealed class LikeService : ILikeService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath);
-                List<DramaLikeItem>? items = JsonAotSerializer.Deserialize<List<DramaLikeItem>>(json);
+                List<DramaLikeItem>? items = JsonAotSerializer.Deserialize<List<DramaLikeItem>>(
+                    json
+                );
                 _dramaCache = items ?? [];
                 foreach (DramaLikeItem item in _dramaCache)
                 {
@@ -459,9 +440,6 @@ public sealed class LikeService : ILikeService
             LikeType.VideoAlbum => (await EnsureBucketLoadedLockedAsync<VideoAlbum>(type, ct)).Ids,
             LikeType.ShortVideo => (await EnsureBucketLoadedLockedAsync<ShortVideo>(type, ct)).Ids,
             LikeType.Post => (await EnsureBucketLoadedLockedAsync<Post>(type, ct)).Ids,
-            LikeType.Novel => (await EnsureBucketLoadedLockedAsync<Novel>(type, ct)).Ids,
-            LikeType.Comic => (await EnsureBucketLoadedLockedAsync<Comic>(type, ct)).Ids,
-            LikeType.Audiobook => (await EnsureBucketLoadedLockedAsync<Audiobook>(type, ct)).Ids,
             _ => [],
         };
 
@@ -718,15 +696,6 @@ public sealed class LikeService : ILikeService
                 ct
             ),
             LikeType.Post => UpdateBucketCoreLockedAsync(type, id, active, metadata as Post, ct),
-            LikeType.Novel => UpdateBucketCoreLockedAsync(type, id, active, metadata as Novel, ct),
-            LikeType.Comic => UpdateBucketCoreLockedAsync(type, id, active, metadata as Comic, ct),
-            LikeType.Audiobook => UpdateBucketCoreLockedAsync(
-                type,
-                id,
-                active,
-                metadata as Audiobook,
-                ct
-            ),
             _ => Task.CompletedTask,
         };
 
@@ -791,7 +760,7 @@ public sealed class LikeService : ILikeService
     }
 
     /// <inheritdoc/>
-    public async Task<DramaPage> GetLikesAsync(
+    public async Task<LikePage> GetLikesAsync(
         int count = 20,
         int offset = 0,
         CancellationToken cancellationToken = default
@@ -801,7 +770,7 @@ public sealed class LikeService : ILikeService
         {
             try
             {
-                DramaPage onlinePage = await _apiClient.GetDramaLikesAsync(
+                LikePage onlinePage = await _apiClient.GetLikesAsync(
                     offset,
                     count,
                     cancellationToken
@@ -814,9 +783,12 @@ public sealed class LikeService : ILikeService
                     {
                         await EnsureDramaLoadedLockedAsync();
                         List<DramaLikeItem> cache = _dramaCache ??= [];
-                        foreach (Drama onlineDrama in onlinePage.Items)
+                        foreach (LikeItem likeItem in onlinePage.Items)
                         {
-                            if (string.IsNullOrEmpty(onlineDrama.Id))
+                            if (
+                                likeItem.Target.Value is not Drama onlineDrama
+                                || string.IsNullOrEmpty(onlineDrama.Id)
+                            )
                             {
                                 continue;
                             }
@@ -831,12 +803,15 @@ public sealed class LikeService : ILikeService
 
                             if (local is null)
                             {
+                                List<string> videoIds = string.IsNullOrEmpty(likeItem.VideoId)
+                                    ? []
+                                    : [likeItem.VideoId];
                                 cache.Add(
                                     new DramaLikeItem
                                     {
                                         DramaId = onlineDrama.Id,
                                         Drama = onlineDrama,
-                                        LikedVideoIds = [],
+                                        LikedVideoIds = videoIds,
                                         UpdatedAtUnixSeconds =
                                             DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                                     }
@@ -845,6 +820,16 @@ public sealed class LikeService : ILikeService
                             else
                             {
                                 local.Drama = onlineDrama;
+                                if (
+                                    !string.IsNullOrEmpty(likeItem.VideoId)
+                                    && !local.LikedVideoIds.Contains(
+                                        likeItem.VideoId,
+                                        StringComparer.OrdinalIgnoreCase
+                                    )
+                                )
+                                {
+                                    local.LikedVideoIds.Add(likeItem.VideoId);
+                                }
                             }
                         }
 
@@ -856,7 +841,7 @@ public sealed class LikeService : ILikeService
                     }
                 }
 
-                return onlinePage ?? new DramaPage();
+                return onlinePage ?? new LikePage();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -872,7 +857,7 @@ public sealed class LikeService : ILikeService
             int safeOffset = Math.Max(0, offset);
 
             List<DramaLikeItem> cache = _dramaCache ??= [];
-            List<Drama> slice =
+            List<LikeItem> slice =
             [
                 .. cache
                     .Where(d =>
@@ -882,12 +867,17 @@ public sealed class LikeService : ILikeService
                             || (_authService.IsAuthenticated && !string.IsNullOrEmpty(d.DramaId))
                         )
                     )
-                    .Select(d => d.Drama!)
+                    .Select(d => new LikeItem
+                    {
+                        Target = d.Drama!,
+                        VideoId = d.LikedVideoIds.FirstOrDefault() ?? string.Empty,
+                        LikedAtUnixMilliseconds = d.UpdatedAtUnixSeconds * 1000,
+                    })
                     .Skip(safeOffset)
                     .Take(safeCount),
             ];
 
-            return new DramaPage
+            return new LikePage
             {
                 Items = slice,
                 Total = cache.Count,
@@ -908,7 +898,6 @@ public sealed class LikeService : ILikeService
     )
         where T : class
     {
-        // TODO: 待 PhoenixReadApi 开放 VideoAlbum、ShortVideo、Post、Novel、Comic、Audiobook 在线点赞列表接口后接入
         await _lock.WaitAsync(cancellationToken);
         try
         {

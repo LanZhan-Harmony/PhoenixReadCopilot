@@ -48,7 +48,8 @@
             <!--  我的粉丝：仅在已登录时显示  -->
             <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFansCommand}"
                             KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FansCount), Mode=OneWay}"
-                            Text="{x:Bind strings:Resources.MyFans}">
+                            Text="{x:Bind strings:Resources.MyFans}"
+                            Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}">
                 <MenuFlyoutItem.Icon>
                     <ic:SymbolIcon Symbol="People"/>
                 </MenuFlyoutItem.Icon>

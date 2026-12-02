@@ -76,4 +76,9 @@ public interface IPathService
     /// 稍后再看文件夹路径.
     /// </summary>
     string ViewLaterFolderPath { get; }
+
+    /// <summary>
+    /// 清除所有数据.
+    /// </summary>
+    Task ClearAllData();
 }

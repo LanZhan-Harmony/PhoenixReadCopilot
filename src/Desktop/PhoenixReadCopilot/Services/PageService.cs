@@ -22,7 +22,6 @@ internal sealed class PageService : IPageService
         Configure<FilterPageViewModel, FilterPage>();
         Configure<SettingsPageViewModel, SettingsPage>();
         Configure<GalleryPageViewModel, GalleryPage>();
-        Configure<LoginPageViewModel, LoginPage>();
         Configure<UserSpacePageViewModel, UserSpacePage>();
 
         // 浮层/详情页面配置

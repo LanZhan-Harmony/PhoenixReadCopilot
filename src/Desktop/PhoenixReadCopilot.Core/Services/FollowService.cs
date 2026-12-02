@@ -64,10 +64,7 @@ public sealed class FollowService : IFollowService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -101,10 +98,7 @@ public sealed class FollowService : IFollowService
     {
         string userFolder = GetCurrentUserKey();
         string targetDir = Path.Combine(_folderPath, userFolder);
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, fileName);
     }
@@ -527,10 +521,7 @@ public sealed class FollowService : IFollowService
     )
     {
         string dir = Path.GetDirectoryName(filePath)!;
-        if (!Directory.Exists(dir))
-        {
-            Directory.CreateDirectory(dir);
-        }
+        Directory.CreateDirectory(dir);
 
         string json = JsonAotSerializer.Serialize(items);
         string tempPath = filePath + ".tmp";

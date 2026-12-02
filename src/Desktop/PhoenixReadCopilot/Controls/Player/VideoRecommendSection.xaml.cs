@@ -30,17 +30,26 @@ internal sealed partial class VideoRecommendSection : UserControl
         InitializeComponent();
     }
 
-    private void VideoScrollView_ViewChanged(ScrollView sender, object args)
+    private void VideoScrollView_ViewChanged(
+        object? sender,
+        ScrollViewerViewChangedEventArgs args
+    )
     {
-        if (ViewModel is null || !ViewModel.HasMore || ViewModel.IsLoading)
+        if (ViewModel is null || !ViewModel.HasMore || ViewModel.IsLoading || sender is not ScrollViewer sv)
         {
             return;
         }
 
-        if (sender.ScrollableHeight - sender.VerticalOffset <= 240)
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            _ = ViewModel.LoadMoreAsync();
-        }
+            if (
+                ViewModel is { HasMore: true, IsLoading: false }
+                && sv.ExtentHeight - sv.ViewportHeight - sv.VerticalOffset <= 240
+            )
+            {
+                _ = ViewModel.LoadMoreAsync();
+            }
+        });
     }
 
     private void VideoRepeater_ElementPrepared(

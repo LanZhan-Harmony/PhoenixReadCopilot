@@ -2,11 +2,14 @@
 <Page x:Class="PhoenixReadCopilot.Pages.SettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:community="using:CommunityToolkit.WinUI.Controls"
+      xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
+      xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:essential="using:WinUI3Package"
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:local="using:PhoenixReadCopilot.Pages"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-      xmlns:settings="using:PhoenixReadCopilot.Controls.Settings"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       mc:Ignorable="d">
     <Grid>
@@ -29,29 +32,300 @@
                       Grid.Row="2"
                       Padding="16,0"
                       Style="{StaticResource PageScrollViewerStyle}">
-            <StackPanel Margin="0,12" Spacing="4">
-                <StackPanel.ChildrenTransitions>
-                    <RepositionThemeTransition IsStaggeringEnabled="False"/>
-                </StackPanel.ChildrenTransitions>
-                <TextBlock Margin="0,8,0,4"
-                           HorizontalAlignment="Left"
-                           Text="{x:Bind strings:Resources.Player}"/>
-                <settings:PlayerControlSettingControl/>
-                <settings:PlayerBehaviorSettingControl/>
-                <settings:DownloadSettingControl/>
-                <TextBlock Margin="0,8,0,4"
-                           HorizontalAlignment="Left"
-                           Text="{x:Bind strings:Resources.Generic}"/>
-                <settings:ThemeSettingControl/>
-                <settings:MaterialSettingControl/>
-                <settings:LayoutSettingSection/>
-                <settings:NavigationSettingControl/>
-                <settings:SearchRecommendSettingSection/>
-                <settings:LoggerSettingControl/>
-                <TextBlock Margin="0,16,0,8"
-                           HorizontalAlignment="Left"
-                           Text="{x:Bind strings:Resources.AboutThisApp}"/>
-                <settings:AboutSettingControl/>
+            <StackPanel Margin="0,12" Spacing="2">
+                <!--  播放  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Playback}"/>
+
+                <community:SettingsExpander Description="{x:Bind strings:Resources.PlayerControlDescription}" Header="{x:Bind strings:Resources.PlayerControl}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="VideoPlayPause"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.MTCBehaviorDescription}" Header="{x:Bind strings:Resources.MTCBehavior}">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.MTCBehaviorCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MTCBehavior, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MTCBehavior">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MTCBehaviorToText((constants:MTCBehavior))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.PreferCodecDescription}" Header="{x:Bind strings:Resources.PreferCodec}">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.PreferCodecCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.PreferCodec, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:PreferCodecType">
+                                        <TextBlock Text="{x:Bind cvt:Converter.PreferCodecToText((constants:PreferCodecType))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.SingleFastForwardAndRewindSpanDescription}" Header="{x:Bind strings:Resources.SingleFastForwardAndRewindSpan}">
+                            <NumberBox MinWidth="120"
+                                       essential:NumberBoxHelper.AcrylicWorkaround="True"
+                                       LargeChange="50"
+                                       Maximum="300"
+                                       Minimum="3"
+                                       SmallChange="10"
+                                       SpinButtonPlacementMode="Compact"
+                                       Value="{x:Bind ViewModel.Settings.SingleFastForwardAndRewindSpan, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.GlobalPlaybackRateDescription}" Header="{x:Bind strings:Resources.GlobalPlaybackRate}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsPlayerSpeedShare, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.PlaybackRateEnhancementDescription}" Header="{x:Bind strings:Resources.PlaybackRateEnhancement}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsPlayerSpeedEnhancement, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.BottomProgressVisibleDescription}" Header="{x:Bind strings:Resources.BottomProgressVisible}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsBottomProgressVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <community:SettingsExpander Description="{x:Bind strings:Resources.PlayerBehaviorDescription}" Header="{x:Bind strings:Resources.PlayerBehavior}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Replay"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.PlayerTypeDescription}" Header="{x:Bind strings:Resources.PlayerType}">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.PlayerTypeCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.PlayerType, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:PlayerType">
+                                        <TextBlock Text="{x:Bind cvt:Converter.PlayerTypeToText((constants:PlayerType))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.PreferQuality}">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.PreferQuality, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:PreferQualityType">
+                                        <TextBlock Text="{x:Bind cvt:Converter.PreferQualityToText((constants:PreferQualityType))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.DefaultPlayerDisplayMode}">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.PlayerDisplayModeCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.DefaultPlayerDisplayMode, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:PlayerDisplayMode">
+                                        <TextBlock Text="{x:Bind cvt:Converter.DisplayModeToText((constants:PlayerDisplayMode))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.AutoPlayWhenLoaded}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.ShouldAutoPlay, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.AutoLoadHistoryWhenLoaded}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoLoadHistory, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.AutoNextRelatedVideoDescription}" Header="{x:Bind strings:Resources.AutoNextRelatedVideo}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextRecommendDrama, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.ContinuousPlayDescription}" Header="{x:Bind strings:Resources.ContinuousPlay}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextEpisode, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <!--  库  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Library}"/>
+
+                <community:SettingsExpander Description="{x:Bind strings:Resources.DownloadSettingDescription}" Header="{x:Bind strings:Resources.DownloadSetting}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="ArrowDownload"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Description="{x:Bind ViewModel.Settings.DownloadFolder, Mode=OneWay}" Header="{x:Bind strings:Resources.DefaultDownloadFolder}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button MinWidth="120"
+                                        VerticalAlignment="Center"
+                                        Command="{x:Bind ViewModel.ChooseDownloadFolderCommand, Mode=OneWay}"
+                                        Content="{x:Bind strings:Resources.ChooseDownloadFolder}"/>
+                                <Button VerticalAlignment="Center"
+                                        Command="{x:Bind ViewModel.OpenDownloadFolderCommand}"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind strings:Resources.OpenFolder}">
+                                    <ic:SymbolIcon FontSize="14" Symbol="FolderOpen"/>
+                                </Button>
+                            </StackPanel>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.DownloadWithDanmaku}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.DownloadWithDanmaku, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.SkipAISubtitle}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.FilterAISubtitle, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.OpenFolderWhenDownloaded}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.OpenFolderAfterDownload, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <!--  个性化  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Personalization}"/>
+
+                <community:SettingsCard Header="{x:Bind strings:Resources.AppTheme}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Color"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="ThemePicker"
+                              essential:ComboBoxHelper.AcrylicWorkaround="True"
+                              ItemsSource="{x:Bind ViewModel.AppThemeCollection, Mode=OneWay}"
+                              SelectedItem="{x:Bind ViewModel.Settings.AppTheme, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="constants:AppTheme">
+                                <TextBlock Text="{x:Bind cvt:Converter.AppThemeToText((constants:AppTheme))}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </community:SettingsCard>
+
+                <community:SettingsExpander Header="{x:Bind strings:Resources.WindowMaterial}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="PaintBrush"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Command="{x:Bind ViewModel.ResetMaterialCommand}" Content="{x:Bind strings:Resources.Reset}"/>
+                        <ComboBox essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                  ItemsSource="{x:Bind ViewModel.BackdropMaterialCollection, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedBackdropMaterial, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="constants:BackdropMaterialType">
+                                    <TextBlock Text="{x:Bind cvt:Converter.BackdropMaterialToText((constants:BackdropMaterialType))}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.BackdropFallbackDescription}"
+                                                Header="{x:Bind strings:Resources.BackdropFallback}"
+                                                IsEnabled="{x:Bind ViewModel.SupportsBackdropFallback, Mode=OneWay}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.IsBackdropFallbackEnabled, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.BackdropLuminosityOpacity}" IsEnabled="{x:Bind ViewModel.SupportsBackdropLuminosityOpacity, Mode=OneWay}">
+                            <Slider Width="280"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    SnapsTo="StepValues"
+                                    StepFrequency="1"
+                                    Value="{x:Bind ViewModel.BackdropLuminosityOpacity, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.BackdropTintColor}" IsEnabled="{x:Bind ViewModel.SupportsBackdropTintColor, Mode=OneWay}">
+                            <ColorPicker ColorSpectrumShape="Ring"
+                                         IsAlphaEnabled="True"
+                                         IsAlphaSliderVisible="True"
+                                         IsAlphaTextInputVisible="True"
+                                         IsColorChannelTextInputVisible="True"
+                                         IsColorSliderVisible="True"
+                                         IsHexInputVisible="True"
+                                         IsMoreButtonVisible="True"
+                                         Color="{x:Bind ViewModel.BackdropTintColor, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <community:SettingsCard Description="{x:Bind strings:Resources.TopNavVisibilityDescription}" Header="{x:Bind strings:Resources.TopNavVisibility}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="LayoutColumnTwo"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsTopNavBarShown, Mode=TwoWay}"/>
+                </community:SettingsCard>
+
+                <community:SettingsExpander Header="{x:Bind strings:Resources.SideNavigationSetting}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Navigation"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Home}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Home"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsHomePageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Rank}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Rocket"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsRankPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Calendar}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Dust"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsCalendarPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Filter}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="FilmstripPlay"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsFilterPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <community:SettingsCard Description="{x:Bind strings:Resources.ShowSearchRecommendDescription}" Header="{x:Bind strings:Resources.ShowSearchRecommend}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Search"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.ShowSearchRecommend, Mode=TwoWay}"/>
+                </community:SettingsCard>
+
+                <!--  开发者选项  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.DeveloperSetting}"/>
+                <community:SettingsExpander Header="{x:Bind strings:Resources.LoggerModule}">
+                    <Button x:Name="OpenLoggerFolderButton"
+                            MinWidth="120"
+                            Command="{x:Bind ViewModel.OpenLoggerFolderCommand}"
+                            Content="{x:Bind strings:Resources.OpenFolder}"/>
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Channel"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.CleanLogger}">
+                            <Button x:Name="CleanLoggerButton"
+                                    MinWidth="120"
+                                    Command="{x:Bind ViewModel.CleanLoggerCommand}"
+                                    Content="{x:Bind strings:Resources.Clean}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
+                <!--  关于  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.About}"/>
+
+                <community:SettingsExpander x:Name="AboutCard"
+                                            Description="{x:Bind strings:Resources.Copyright}"
+                                            Header="{x:Bind strings:Resources.AppName}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ImageIcon Source="ms-appx:///Assets/Logo/Icon.ico"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind ViewModel.PackageVersion}"/>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Left">
+                            <StackPanel x:Name="LinkContainer" Margin="-12,0,0,0">
+                                <HyperlinkButton Content="{x:Bind strings:Resources.ProjectHomePage}" NavigateUri="https://github.com/LanZhan-Harmony/PhoenixReadCopilot"/>
+                                <HyperlinkButton Content="{x:Bind strings:Resources.SendFeedback}" NavigateUri="https://github.com/LanZhan-Harmony/PhoenixReadCopilot/issues/new/choose"/>
+                            </StackPanel>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
             </StackPanel>
         </ScrollViewer>
     </Grid>

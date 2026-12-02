@@ -45,10 +45,7 @@ public sealed class ReservationService : IReservationService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -80,10 +77,7 @@ public sealed class ReservationService : IReservationService
                 ? _authService.CurrentUser.Id
                 : "anonymous";
         string targetDir = Path.Combine(_folderPath, userFolder);
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, "drama.json");
     }

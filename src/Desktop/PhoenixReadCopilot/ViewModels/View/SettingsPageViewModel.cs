@@ -7,6 +7,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
+using Windows.Storage;
 using Windows.System;
 using Windows.UI;
 
@@ -19,25 +20,16 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
 {
     private readonly IWindowService _windowService;
     private readonly INavigationService _navigationService;
+    private readonly IPathService _pathService;
+    private readonly INotificationService _notificationService;
     private readonly IThemeSelectorService _themeSelectorService;
     private readonly IMaterialSelectorService _materialSelectorService;
     public AppSettings Settings;
 
     /// <summary>
-    /// 当前应用主题.
+    /// 可选应用主题列表.
     /// </summary>
-    public AppTheme AppTheme => Settings.AppTheme;
-
-    /// <summary>
-    /// 主题显示文本.
-    /// </summary>
-    public string AppThemeText =>
-        AppTheme switch
-        {
-            AppTheme.Light => Resources.LightTheme,
-            AppTheme.Dark => Resources.DarkTheme,
-            _ => Resources.SystemDefault,
-        };
+    public List<AppTheme> AppThemeCollection { get; } = [.. Enum.GetValues<AppTheme>()];
 
     /// <summary>
     /// 是否显示顶部导航栏.
@@ -148,6 +140,8 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         ISettingsService settingsService,
         IWindowService windowService,
         INavigationService navigationService,
+        IPathService pathService,
+        INotificationService notificationService,
         IThemeSelectorService themeSelectorService,
         IMaterialSelectorService materialSelectorService
     )
@@ -161,6 +155,8 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
 
         _windowService = windowService;
         _navigationService = navigationService;
+        _pathService = pathService;
+        _notificationService = notificationService;
         _themeSelectorService = themeSelectorService;
         _materialSelectorService = materialSelectorService;
         _materialSelectorService.AppearanceChanged += OnMaterialAppearanceChanged;
@@ -175,7 +171,6 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
             switch (e.PropertyName)
             {
                 case nameof(AppSettings.AppTheme):
-                    OnPropertyChanged(nameof(AppThemeText));
                     _themeSelectorService.SetTheme(Settings.AppTheme);
                     break;
                 case nameof(AppSettings.IsTopNavBarShown):
@@ -226,11 +221,34 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenDownloadFolderAsync()
     {
-        if (!Directory.Exists(Settings.DownloadFolder))
+        Directory.CreateDirectory(Settings.DownloadFolder);
+        await Launcher.LaunchFolderPathAsync(Settings.DownloadFolder);
+    }
+
+    [RelayCommand]
+    private async Task OpenLoggerFolderAsync()
+    {
+        StorageFolder folder = await StorageFolder
+            .GetFolderFromPathAsync(_pathService.LogFolderPath)
+            .AsTask();
+        _ = await Launcher.LaunchFolderAsync(folder).AsTask();
+    }
+
+    [RelayCommand]
+    private void CleanLogger()
+    {
+        if (Directory.Exists(_pathService.LogFolderPath))
         {
-            Directory.CreateDirectory(Settings.DownloadFolder);
+            foreach (string file in Directory.GetFiles(_pathService.LogFolderPath))
+            {
+                try
+                {
+                    File.Delete(file);
+                }
+                catch { }
+            }
         }
 
-        await Launcher.LaunchFolderPathAsync(Settings.DownloadFolder);
+        _notificationService.ShowInAppNotification(Resources.LogEmptied, NotificationType.Success);
     }
 }

@@ -88,10 +88,7 @@ public sealed class FavoriteService : IFavoriteService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -158,11 +155,7 @@ public sealed class FavoriteService : IFavoriteService
     private string GetStorageFilePath(string fileName)
     {
         string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
-
+        Directory.CreateDirectory(targetDir);
         return Path.Combine(targetDir, fileName);
     }
 
@@ -789,10 +782,7 @@ public sealed class FavoriteService : IFavoriteService
             try
             {
                 ResetCachesLocked();
-                await EnsureLoadedLockedAsync<Drama>(
-                    HistoryContentType.Drama,
-                    cancellationToken
-                );
+                await EnsureLoadedLockedAsync<Drama>(HistoryContentType.Drama, cancellationToken);
             }
             finally
             {

@@ -3,7 +3,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Forms;
+using PhoenixReadCopilot.Windows;
 using WinUIEx;
 
 namespace PhoenixReadCopilot.Services;

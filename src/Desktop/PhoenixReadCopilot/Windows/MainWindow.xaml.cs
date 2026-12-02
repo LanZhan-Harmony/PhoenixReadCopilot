@@ -18,7 +18,7 @@ using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
 using WinUIEx;
 
-namespace PhoenixReadCopilot.Forms;
+namespace PhoenixReadCopilot.Windows;
 
 /// <summary>
 /// 主窗口.

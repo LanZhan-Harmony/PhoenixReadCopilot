@@ -60,6 +60,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     [NotifyPropertyChangedFor(nameof(ShowEmptyHolder))]
     public partial bool IsEmpty { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsSearchActive { get; set; }
+
     public bool ShowEmptyHolder => !IsLoading && IsEmpty;
 
     [ObservableProperty]
@@ -447,7 +450,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     [RelayCommand]
     public async Task LoadMoreAsync()
     {
-        if (IsLoading || !HasMore || SelectedSection is null || _isUninitializing)
+        if (IsLoading || !HasMore || IsSearchActive || SelectedSection is null || _isUninitializing)
         {
             return;
         }
@@ -476,6 +479,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             _loadingCts = new CancellationTokenSource();
             ct = _loadingCts.Token;
 
+            ResetSearchSnapshot();
             ClearAllItemCollections();
             _worksCursor = string.Empty;
             _circleCursor = string.Empty;
@@ -644,5 +648,287 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         }
     }
 
-    public void Search(string keyword) { }
+    private readonly List<DramaItemViewModel> _snapshotVideos = [];
+    private readonly List<UserVideoAlbumItemViewModel> _snapshotVideoAlbums = [];
+    private readonly List<UserShortVideoItemViewModel> _snapshotShortVideos = [];
+    private readonly List<UserPostItemViewModel> _snapshotPosts = [];
+    private readonly List<UserBookItemViewModel> _snapshotBooks = [];
+    private readonly List<UserAudiobookItemViewModel> _snapshotAudiobooks = [];
+    private readonly List<DailyReleaseItemViewModel> _snapshotReservations = [];
+    private readonly List<UserReviewItemViewModel> _snapshotReviews = [];
+    private readonly List<CircleFeedItemViewModel> _snapshotCircleFeeds = [];
+    private readonly List<UserItemViewModel> _snapshotRelations = [];
+
+    /// <summary>
+    /// 从当前已加载的内存集合中提取本地搜索建议.
+    /// </summary>
+    public IReadOnlyList<string> GetSearchSuggestions(string keyword, int maxResults = 8)
+    {
+        if (maxResults <= 0)
+        {
+            return [];
+        }
+
+        string trimmed = keyword?.Trim() ?? string.Empty;
+        IEnumerable<string?> candidates = GetActiveCandidateTitles();
+        List<string> results = [];
+        HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
+
+        foreach (string? candidate in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(candidate))
+            {
+                continue;
+            }
+
+            if (
+                !string.IsNullOrEmpty(trimmed)
+                && !candidate.Contains(trimmed, StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                continue;
+            }
+
+            if (seen.Add(candidate))
+            {
+                results.Add(candidate);
+                if (results.Count >= maxResults)
+                {
+                    break;
+                }
+            }
+        }
+
+        return results;
+    }
+
+    private IEnumerable<string?> GetActiveCandidateTitles()
+    {
+        IEnumerable<DramaItemViewModel> videos = IsSearchActive ? _snapshotVideos : Videos;
+        IEnumerable<UserVideoAlbumItemViewModel> albums = IsSearchActive
+            ? _snapshotVideoAlbums
+            : VideoAlbums;
+        IEnumerable<UserShortVideoItemViewModel> shortVideos = IsSearchActive
+            ? _snapshotShortVideos
+            : ShortVideos;
+        IEnumerable<UserPostItemViewModel> posts = IsSearchActive ? _snapshotPosts : Posts;
+        IEnumerable<UserBookItemViewModel> books = IsSearchActive ? _snapshotBooks : Books;
+        IEnumerable<UserAudiobookItemViewModel> audiobooks = IsSearchActive
+            ? _snapshotAudiobooks
+            : Audiobooks;
+        IEnumerable<DailyReleaseItemViewModel> reservations = IsSearchActive
+            ? _snapshotReservations
+            : Reservations;
+        IEnumerable<UserReviewItemViewModel> reviews = IsSearchActive ? _snapshotReviews : Reviews;
+        IEnumerable<CircleFeedItemViewModel> circleFeeds = IsSearchActive
+            ? _snapshotCircleFeeds
+            : CircleFeeds;
+        IEnumerable<UserItemViewModel> relations = IsSearchActive ? _snapshotRelations : Relations;
+
+        return SelectedSection?.Id switch
+        {
+            "History" or "Favorite" or "ViewLater" or "Likes" => videos
+                .Select(v => (string?)v.Title)
+                .Concat(albums.Select(a => (string?)a.Title))
+                .Concat(shortVideos.Select(s => (string?)s.Title))
+                .Concat(posts.Select(p => (string?)p.Title))
+                .Concat(books.Select(b => (string?)b.Title))
+                .Concat(audiobooks.Select(a => (string?)a.Title)),
+            "Works" => videos
+                .Select(v => (string?)v.Title)
+                .Concat(albums.Select(a => (string?)a.Title))
+                .Concat(reservations.Select(r => (string?)r.Title))
+                .Concat(reviews.Select(r => (string?)r.DramaTitle)),
+            "Reservation" or "Reservations" => reservations.Select(r => (string?)r.Title),
+            "Circle" => circleFeeds.Select(c => (string?)c.Title),
+            "Reviews" => reviews.Select(r => (string?)r.DramaTitle),
+            "Follows" or "Fans" => relations.Select(r => (string?)r.Name),
+            _ => videos.Select(v => (string?)v.Title),
+        };
+    }
+
+    /// <summary>
+    /// 在当前已加载的内存集合中按关键字筛选内容.
+    /// </summary>
+    public void Search(string keyword)
+    {
+        string trimmed = keyword?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            ClearSearch();
+            return;
+        }
+
+        CaptureSearchSnapshotIfNeeded();
+        IsSearchActive = true;
+
+        ApplyFilter(
+            Videos,
+            _snapshotVideos,
+            item => Matches(trimmed, item.Title, item.Tag, item.Drama.Remark)
+        );
+        ApplyFilter(
+            VideoAlbums,
+            _snapshotVideoAlbums,
+            item => Matches(trimmed, item.Title, item.SecondaryText)
+        );
+        ApplyFilter(
+            ShortVideos,
+            _snapshotShortVideos,
+            item => Matches(trimmed, item.Title, item.AuthorName)
+        );
+        ApplyFilter(
+            Posts,
+            _snapshotPosts,
+            item => Matches(trimmed, item.Title, item.AuthorName)
+        );
+        ApplyFilter(
+            Books,
+            _snapshotBooks,
+            item => Matches(trimmed, item.Title, item.Author)
+        );
+        ApplyFilter(
+            Audiobooks,
+            _snapshotAudiobooks,
+            item => Matches(trimmed, item.Title, item.Author)
+        );
+        ApplyFilter(
+            Reservations,
+            _snapshotReservations,
+            item => Matches(trimmed, item.Title, item.Category)
+        );
+        ApplyFilter(
+            Reviews,
+            _snapshotReviews,
+            item => Matches(trimmed, item.DramaTitle, item.Content)
+        );
+        ApplyFilter(
+            CircleFeeds,
+            _snapshotCircleFeeds,
+            item => Matches(trimmed, item.Title, item.Text, item.AuthorName)
+        );
+        ApplyFilter(
+            Relations,
+            _snapshotRelations,
+            item => Matches(trimmed, item.Name, item.Description)
+        );
+
+        if (SelectedSection is not null)
+        {
+            CheckEmptyState(SelectedSection);
+        }
+    }
+
+    /// <summary>
+    /// 清除搜索筛选并恢复完整列表.
+    /// </summary>
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        if (!IsSearchActive)
+        {
+            return;
+        }
+
+        RestoreCollection(Videos, _snapshotVideos);
+        RestoreCollection(VideoAlbums, _snapshotVideoAlbums);
+        RestoreCollection(ShortVideos, _snapshotShortVideos);
+        RestoreCollection(Posts, _snapshotPosts);
+        RestoreCollection(Books, _snapshotBooks);
+        RestoreCollection(Audiobooks, _snapshotAudiobooks);
+        RestoreCollection(Reservations, _snapshotReservations);
+        RestoreCollection(Reviews, _snapshotReviews);
+        RestoreCollection(CircleFeeds, _snapshotCircleFeeds);
+        RestoreCollection(Relations, _snapshotRelations);
+
+        ResetSearchSnapshot();
+        if (SelectedSection is not null)
+        {
+            CheckEmptyState(SelectedSection);
+        }
+    }
+
+    private void CaptureSearchSnapshotIfNeeded()
+    {
+        if (IsSearchActive)
+        {
+            return;
+        }
+
+        SnapshotCollection(Videos, _snapshotVideos);
+        SnapshotCollection(VideoAlbums, _snapshotVideoAlbums);
+        SnapshotCollection(ShortVideos, _snapshotShortVideos);
+        SnapshotCollection(Posts, _snapshotPosts);
+        SnapshotCollection(Books, _snapshotBooks);
+        SnapshotCollection(Audiobooks, _snapshotAudiobooks);
+        SnapshotCollection(Reservations, _snapshotReservations);
+        SnapshotCollection(Reviews, _snapshotReviews);
+        SnapshotCollection(CircleFeeds, _snapshotCircleFeeds);
+        SnapshotCollection(Relations, _snapshotRelations);
+    }
+
+    private void ResetSearchSnapshot()
+    {
+        IsSearchActive = false;
+        _snapshotVideos.Clear();
+        _snapshotVideoAlbums.Clear();
+        _snapshotShortVideos.Clear();
+        _snapshotPosts.Clear();
+        _snapshotBooks.Clear();
+        _snapshotAudiobooks.Clear();
+        _snapshotReservations.Clear();
+        _snapshotReviews.Clear();
+        _snapshotCircleFeeds.Clear();
+        _snapshotRelations.Clear();
+    }
+
+    private static void SnapshotCollection<T>(
+        ObservableCollection<T> source,
+        List<T> snapshot
+    )
+    {
+        snapshot.Clear();
+        snapshot.AddRange(source);
+    }
+
+    private static void ApplyFilter<T>(
+        ObservableCollection<T> target,
+        List<T> snapshot,
+        Func<T, bool> predicate
+    )
+    {
+        target.Clear();
+        foreach (T item in snapshot)
+        {
+            if (predicate(item))
+            {
+                target.Add(item);
+            }
+        }
+    }
+
+    private static void RestoreCollection<T>(
+        ObservableCollection<T> target,
+        List<T> snapshot
+    )
+    {
+        target.Clear();
+        foreach (T item in snapshot)
+        {
+            target.Add(item);
+        }
+    }
+
+    private static bool Matches(string keyword, params string?[] fields)
+    {
+        foreach (string? field in fields)
+        {
+            if (!string.IsNullOrEmpty(field) && field.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

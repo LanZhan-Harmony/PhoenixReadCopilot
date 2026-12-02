@@ -55,6 +55,11 @@
                                        Symbol="Star"/>
                     </StackPanel>
                 </Border>
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{x:Bind ViewModel.ScoreCountText, Mode=OneWay}"
+                           Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.ScoreCountText), Mode=OneWay}"/>
             </StackPanel>
             <ComboBox x:Name="SortTypeComboBox"
                       Grid.Column="1"

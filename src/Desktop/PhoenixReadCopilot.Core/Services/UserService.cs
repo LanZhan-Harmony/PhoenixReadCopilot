@@ -95,7 +95,7 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     }
 
     /// <inheritdoc/>
-    public async Task<UserDramaPage> GetUserLikesAsync(
+    public async Task<LikePage> GetUserLikesAsync(
         string userId,
         int count = 18,
         int offset = 0,

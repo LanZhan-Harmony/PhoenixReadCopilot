@@ -56,6 +56,11 @@ public interface INavigationService
     bool IsViewLaterPage { get; }
 
     /// <summary>
+    /// 当前活跃页面是否为用户空间页（个人主页或他人主页）.
+    /// </summary>
+    bool IsUserSpacePage { get; }
+
+    /// <summary>
     /// 导航到指定页面（通过页面键名或 ViewModel 键名）.
     /// </summary>
     bool NavigateTo(string pageKey, object? parameter = null, bool clearNavigation = false);
@@ -89,4 +94,9 @@ public interface INavigationService
     /// 在当前区域内搜索.
     /// </summary>
     void SearchInRegion(string keyword);
+
+    /// <summary>
+    /// 获取当前区域内的本地搜索建议.
+    /// </summary>
+    IReadOnlyList<string> GetRegionSearchSuggestions(string keyword, int maxResults = 8);
 }

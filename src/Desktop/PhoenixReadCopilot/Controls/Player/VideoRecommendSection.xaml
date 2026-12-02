@@ -20,9 +20,9 @@
 
     <Grid>
         <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
-            <ScrollView x:Name="VideoScrollView"
-                        Style="{StaticResource PageScrollViewStyle}"
-                        ViewChanged="VideoScrollView_ViewChanged">
+            <ScrollViewer x:Name="VideoScrollView"
+                          Style="{StaticResource PageScrollViewerStyle}"
+                          ViewChanged="VideoScrollView_ViewChanged">
                 <ItemsRepeater x:Name="VideoRepeater"
                                Margin="12"
                                ElementClearing="VideoRepeater_ElementClearing"
@@ -37,7 +37,7 @@
                                            MinRowSpacing="4"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
-            </ScrollView>
+            </ScrollViewer>
         </components:RevealFocusPanel>
 
         <components:EmptyHolder Description="{x:Bind strings:Resources.NoSpecificData}"

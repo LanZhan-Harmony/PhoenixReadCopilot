@@ -17,16 +17,16 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// <summary>
 /// 启动页视图模型.
 /// </summary>
-internal sealed partial class LoginPageViewModel(
+internal sealed partial class LoginWindowViewModel(
     IAuthenticationService authService,
     IAppLifecycleService lifecycleService,
-    ILogger<LoginPageViewModel> logger,
+    ILogger<LoginWindowViewModel> logger,
     DispatcherQueue dispatcherQueue
 ) : ViewModelBase
 {
     private DispatcherTimer? _countdownTimer;
     private readonly IAuthenticationService _authService = authService;
-    private readonly ILogger<LoginPageViewModel> _logger = logger;
+    private readonly ILogger<LoginWindowViewModel> _logger = logger;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
     private readonly IAppLifecycleService _lifecycleService = lifecycleService;
 

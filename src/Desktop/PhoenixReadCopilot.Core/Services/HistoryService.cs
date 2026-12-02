@@ -81,10 +81,7 @@ public sealed class HistoryService : IHistoryService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -145,10 +142,7 @@ public sealed class HistoryService : IHistoryService
     private string GetStorageFilePath(string fileName)
     {
         string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, fileName);
     }

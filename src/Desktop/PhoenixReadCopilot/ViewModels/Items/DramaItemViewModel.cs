@@ -8,10 +8,10 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.Windows;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -120,6 +120,28 @@ internal partial class DramaItemViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsFavorited { get; set; }
 
+    /// <summary>
+    /// 是否为未上线剧集.
+    /// </summary>
+    public bool IsUpcoming => Drama.ReleaseStatus == DramaReleaseStatus.Upcoming;
+
+    /// <summary>
+    /// 是否允许点击跳转播放.
+    /// </summary>
+    public bool CanPlay => !IsUpcoming;
+
+    /// <summary>
+    /// 是否已预约（未上线剧集使用）.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsReserved { get; set; }
+
+    /// <summary>
+    /// 是否正在提交预约请求.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsReserving { get; set; }
+
     #endregion
 
     public DramaItemViewModel(Drama drama, VideoCardStyle style = VideoCardStyle.Recommend)
@@ -137,6 +159,10 @@ internal partial class DramaItemViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(drama.Id))
         {
             IsFavorited = ItemServices.Favorite.IsFavorited(drama.Id);
+            if (IsUpcoming)
+            {
+                IsReserved = ItemServices.Reservation.IsReserved(drama.Id);
+            }
         }
     }
 
@@ -145,6 +171,11 @@ internal partial class DramaItemViewModel : ViewModelBase
     [RelayCommand]
     public void Play()
     {
+        if (IsUpcoming)
+        {
+            return;
+        }
+
         if (!string.IsNullOrEmpty(Drama.Id))
         {
             _ = ItemServices.Drama.GetDramaDetailsAsync(Drama.Id);
@@ -164,10 +195,66 @@ internal partial class DramaItemViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenInNewWindow() =>
+    private void OpenInNewWindow()
+    {
+        if (IsUpcoming)
+        {
+            return;
+        }
+
         new PlayerWindow().OpenPlayable(
             PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
         );
+    }
+
+    [RelayCommand]
+    private async Task ToggleReservationAsync()
+    {
+        if (IsReserving || string.IsNullOrEmpty(Drama.Id))
+        {
+            return;
+        }
+
+        IsReserving = true;
+        try
+        {
+            bool targetActive = !IsReserved;
+            bool success = await ItemServices.Reservation.SetReservationAsync(
+                Drama.Id,
+                targetActive,
+                title: Drama.Title,
+                coverUri: CoverUri
+            );
+
+            if (success)
+            {
+                IsReserved = targetActive;
+                string msg = targetActive
+                    ? Resources.ReserveSucceed
+                    : Resources.CancelReserveSucceed;
+                ItemServices.Notification.ShowInAppNotification(msg, NotificationType.Success);
+            }
+            else
+            {
+                ItemServices.Notification.ShowInAppNotification(
+                    Resources.ReserveFailed,
+                    NotificationType.Warning
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"操作短剧预约失败: {Drama.Id}");
+            ItemServices.Notification.ShowInAppNotification(
+                Resources.ReserveFailed,
+                NotificationType.Error
+            );
+        }
+        finally
+        {
+            IsReserving = false;
+        }
+    }
 
     [RelayCommand]
     private async Task ToggleFavoriteAsync()

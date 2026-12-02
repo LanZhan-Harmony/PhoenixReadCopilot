@@ -120,8 +120,8 @@
   <data name="Aborted" xml:space="preserve">
     <value>操作中止</value>
   </data>
-  <data name="AboutThisApp" xml:space="preserve">
-    <value>关于此应用</value>
+  <data name="About" xml:space="preserve">
+    <value>关于</value>
   </data>
   <data name="Add" xml:space="preserve">
     <value>添加</value>
@@ -621,8 +621,11 @@
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
   </data>
-  <data name="SearchTip" xml:space="preserve">
-    <value>搜索短剧或用户</value>
+  <data name="OnlineSearchTip" xml:space="preserve">
+    <value>搜索短剧、视频或用户</value>
+  </data>
+  <data name="SpaceSearchTip" xml:space="preserve">
+    <value>搜索当前用户空间内容</value>
   </data>
   <data name="SendFeedback" xml:space="preserve">
     <value>发送反馈</value>
@@ -1093,5 +1096,29 @@
   </data>
   <data name="DramaCredit" xml:space="preserve">
     <value>演职人员</value>
+  </data>
+  <data name="DeveloperSetting" xml:space="preserve">
+    <value>开发者选项</value>
+  </data>
+  <data name="Personalization" xml:space="preserve">
+    <value>个性化</value>
+  </data>
+  <data name="Playback" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="Library" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="ResetApplicationTitle" xml:space="preserve">
+    <value>确定要重置此软件吗？</value>
+  </data>
+  <data name="ResetApplicationContent" xml:space="preserve">
+    <value>将清空此软件的所有数据，包括设置、本地历史等，请谨慎操作。</value>
+  </data>
+  <data name="ResetAndRestart" xml:space="preserve">
+    <value>重置并重启</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
   </data>
 </root>

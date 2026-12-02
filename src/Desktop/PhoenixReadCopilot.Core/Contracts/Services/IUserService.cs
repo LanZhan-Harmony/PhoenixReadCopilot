@@ -45,7 +45,7 @@ public interface IUserService
     /// <param name="count">数量.</param>
     /// <param name="offset">偏移量.</param>
     /// <param name="cancellationToken">取消令牌.</param>
-    Task<UserDramaPage> GetUserLikesAsync(string userId, int count = 18, int offset = 0, CancellationToken cancellationToken = default);
+    Task<LikePage> GetUserLikesAsync(string userId, int count = 18, int offset = 0, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 获取用户红果圈动态列表（图文与视频）.

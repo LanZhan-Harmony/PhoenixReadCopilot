@@ -5,7 +5,6 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Search;
 using PhoenixReadCopilot.Core.Models.Settings;
-using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
@@ -30,7 +29,7 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
     public partial string Keyword { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsHotSearchLoading { get; set; }
+    public partial string PlaceholderText { get; set; } = Resources.OnlineSearchTip;
 
     /// <summary>
     /// 搜索建议.
@@ -53,16 +52,20 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
         _navigationService = navigationService;
         _settings = settingsService.Settings;
         _logger = logger;
-        _navigationService.OverlayNavigated += OnOverlayNavigated;
+        _navigationService.SubPageStatusChanged += OnSubPageStatusChanged;
+        UpdateExtraRegionFromNavigation();
     }
 
-    private void OnOverlayNavigated(object? sender, Type sourcePageType)
+    private void OnSubPageStatusChanged(object? sender, EventArgs e) =>
+        UpdateExtraRegionFromNavigation();
+
+    private void UpdateExtraRegionFromNavigation()
     {
-        if (sourcePageType == typeof(UserSpacePage))
+        if (_navigationService.IsUserSpacePage)
         {
             SetExtraRegion("space", Resources.UserSpace);
         }
-        else
+        else if (!string.IsNullOrEmpty(_extraRegionId))
         {
             SetExtraRegion(string.Empty, string.Empty);
             Keyword = string.Empty;
@@ -76,105 +79,97 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
     {
         _extraRegionId = regionId;
         _extraRegionName = regionName;
+        PlaceholderText = string.IsNullOrEmpty(regionId)
+            ? Resources.OnlineSearchTip
+            : Resources.SpaceSearchTip;
     }
 
     public async Task ReloadSuggestionsAsync()
     {
         TryCancelSuggest();
 
-        if (string.IsNullOrEmpty(Keyword.Trim()))
+        string trimmed = Keyword.Trim();
+        if (!string.IsNullOrEmpty(_extraRegionId))
         {
             Suggestion.Clear();
-            if (string.IsNullOrEmpty(_extraRegionId))
+            if (!string.IsNullOrEmpty(trimmed))
             {
-                if (_settings.ShowSearchRecommend)
+                Suggestion.Add(
+                    new SearchSuggestItemViewModel(_extraRegionId, _extraRegionName)
+                    {
+                        SearchContent = trimmed,
+                        Keyword = trimmed,
+                    }
+                );
+            }
+
+            IReadOnlyList<string> localMatches = _navigationService.GetRegionSearchSuggestions(
+                trimmed,
+                maxResults: 8
+            );
+            foreach (string match in localMatches)
+            {
+                if (!string.Equals(match, trimmed, StringComparison.OrdinalIgnoreCase))
                 {
-                    try
-                    {
-                        IReadOnlyList<string> history =
-                            await _searchService.GetSearchHistoryAsync();
-                        foreach (string item in history.Take(8))
-                        {
-                            Suggestion.Add(new(item));
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.ZLogWarning(ex, $"尝试获取搜索历史时失败.");
-                    }
+                    Suggestion.Add(new(match));
                 }
             }
-            else
+
+            if (Suggestion.Count == 0)
             {
                 Suggestion.Add(new(_extraRegionId, _extraRegionName));
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            Suggestion.Clear();
+            if (_settings.ShowSearchRecommend)
+            {
+                try
+                {
+                    IReadOnlyList<string> history = await _searchService.GetSearchHistoryAsync();
+                    foreach (string item in history.Take(8))
+                    {
+                        Suggestion.Add(new(item));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"尝试获取搜索历史时失败.");
+                }
             }
         }
         else
         {
-            if (string.IsNullOrEmpty(_extraRegionId))
+            try
             {
-                try
-                {
-                    Suggestion.Clear();
-                    _cancellationTokenSource = new CancellationTokenSource();
-                    IReadOnlyList<SearchSuggestion> suggests =
-                        await _searchService.GetSuggestionsAsync(
-                            Keyword.Trim(),
-                            maxResults: 8,
-                            _cancellationTokenSource.Token
-                        );
+                Suggestion.Clear();
+                _cancellationTokenSource = new CancellationTokenSource();
+                IReadOnlyList<SearchSuggestion> suggests = await _searchService.GetSuggestionsAsync(
+                    trimmed,
+                    maxResults: 8,
+                    _cancellationTokenSource.Token
+                );
 
-                    if (suggests is not null)
+                if (suggests is not null)
+                {
+                    foreach (SearchSuggestion item in suggests)
                     {
-                        foreach (SearchSuggestion item in suggests)
-                        {
-                            Suggestion.Add(new(item.Name));
-                        }
+                        Suggestion.Add(new(item.Name));
                     }
                 }
-                catch (TaskCanceledException)
-                {
-                    // Ignore cancellation
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogError(ex, $"尝试加载搜索建议时出错.");
-                }
             }
-            else
+            catch (TaskCanceledException)
             {
-                foreach (SearchSuggestItemViewModel item in Suggestion)
-                {
-                    item.SearchContent = Keyword;
-                    item.Keyword = Keyword;
-                }
+                // Ignore cancellation
             }
-        }
-    }
-
-    public async Task LoadHotSearchAsync()
-    {
-        if (HotSearchItems.Count > 0)
-        {
-            return;
-        }
-
-        IsHotSearchLoading = true;
-        try
-        {
-            IReadOnlyList<HotSearchItem> items = await _searchService.GetHotSearchesAsync();
-            foreach (HotSearchItem item in items)
+            catch (Exception ex)
             {
-                HotSearchItems.Add(item);
+                _logger.ZLogError(ex, $"尝试加载搜索建议时出错.");
             }
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"尝试加载热搜榜单时出错.");
-        }
-        finally
-        {
-            IsHotSearchLoading = false;
         }
     }
 
@@ -198,7 +193,14 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
             return;
         }
 
-        Search(new SearchSuggestItemViewModel(new SearchSuggestItem(keyword, keyword)));
+        SearchSuggestItemViewModel vm = !string.IsNullOrEmpty(_extraRegionId)
+            ? new SearchSuggestItemViewModel(_extraRegionId, _extraRegionName)
+            {
+                SearchContent = keyword,
+                Keyword = keyword,
+            }
+            : new SearchSuggestItemViewModel(new SearchSuggestItem(keyword, keyword));
+        Search(vm);
     }
 
     public void Search(SearchSuggestItemViewModel vm)
@@ -209,15 +211,18 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
             return;
         }
 
-        _ = _searchService.AddSearchHistoryAsync(keyword);
+        bool useRegion =
+            (!string.IsNullOrEmpty(vm.RegionId) && vm.RegionId != "global")
+            || (!string.IsNullOrEmpty(_extraRegionId) && vm.RegionId != "global");
 
-        if (string.IsNullOrEmpty(vm.RegionId) || vm.RegionId == "global")
+        if (useRegion)
         {
-            _navigationService.Search(keyword);
+            _navigationService.SearchInRegion(keyword);
         }
         else
         {
-            _navigationService.SearchInRegion(keyword);
+            _ = _searchService.AddSearchHistoryAsync(keyword);
+            _navigationService.Search(keyword);
         }
     }
 }

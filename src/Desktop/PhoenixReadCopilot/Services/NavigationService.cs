@@ -6,9 +6,9 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Settings;
-using PhoenixReadCopilot.Forms;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Services;
 
@@ -315,11 +315,18 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public void SearchInRegion(string keyword)
     {
-        if ((_overFrame?.Content as UserSpacePage ?? _frame?.Content as UserSpacePage) is { } usp)
-        {
-            usp.ViewModel.Search(keyword);
-        }
+        ActiveUserSpacePage?.ViewModel.Search(keyword);
     }
+
+    /// <inheritdoc/>
+    public bool IsUserSpacePage => ActiveUserSpacePage is not null;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> GetRegionSearchSuggestions(string keyword, int maxResults = 8) =>
+        ActiveUserSpacePage?.ViewModel.GetSearchSuggestions(keyword, maxResults) ?? [];
+
+    private UserSpacePage? ActiveUserSpacePage =>
+        IsOverlayOpen ? _overFrame?.Content as UserSpacePage : _frame?.Content as UserSpacePage;
 
     private void RegisterFrameEvents()
     {

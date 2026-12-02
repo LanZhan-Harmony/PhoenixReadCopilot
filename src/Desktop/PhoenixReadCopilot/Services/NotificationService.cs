@@ -7,7 +7,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Forms;
+using PhoenixReadCopilot.Windows;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Services;

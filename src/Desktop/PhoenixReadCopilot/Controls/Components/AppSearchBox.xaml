@@ -56,100 +56,17 @@
                                            RegionTemplate="{StaticResource RegionSearchItemTemplate}"/>
     </UserControl.Resources>
 
-    <Grid>
-        <AutoSuggestBox x:Name="Box"
-                        HorizontalAlignment="Stretch"
-                        essential:AutoSuggestBoxHelper.AcrylicWorkaround="True"
-                        GettingFocus="OnBoxGettingFocus"
-                        IsTabStop="True"
-                        ItemTemplateSelector="{StaticResource SuggestSelector}"
-                        ItemsSource="{x:Bind ViewModel.Suggestion}"
-                        PlaceholderText="{x:Bind strings:Resources.SearchTip}"
-                        QueryIcon="Find"
-                        QuerySubmitted="OnQuerySubmitted"
-                        Text="{x:Bind ViewModel.Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        TextChanged="OnKeywordChanged"
-                        UpdateTextOnSelect="False">
-            <AutoSuggestBox.TextBoxStyle>
-                <Style BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}" TargetType="TextBox">
-                    <Setter Property="Padding" Value="36,6,8,6"/>
-                </Style>
-            </AutoSuggestBox.TextBoxStyle>
-        </AutoSuggestBox>
-        <Button x:Name="HotSearchButton"
-                Width="32"
-                Height="32"
-                Margin="2,0,0,0"
-                VerticalAlignment="Center"
-                Style="{StaticResource SmallIconButtonStyle}"
-                ToolTipService.ToolTip="{x:Bind strings:Resources.HotSearch}">
-            <Button.KeyboardAccelerators>
-                <KeyboardAccelerator Key="H"
-                                     IsEnabled="True"
-                                     Modifiers="Control"/>
-            </Button.KeyboardAccelerators>
-            <ic:SymbolIcon FontSize="12" Symbol="Reward"/>
-            <Button.Flyout>
-                <Flyout x:Name="HotSearchFlyout"
-                        essential:FlyoutHelper.AcrylicWorkaround="True"
-                        Opened="OnHotSearchFlyoutOpened"
-                        Placement="BottomEdgeAlignedLeft"
-                        ShouldConstrainToRootBounds="False">
-                    <Flyout.FlyoutPresenterStyle>
-                        <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
-                            <Setter Property="MaxHeight" Value="480"/>
-                            <Setter Property="Padding" Value="0"/>
-                        </Style>
-                    </Flyout.FlyoutPresenterStyle>
-                    <Grid>
-                        <ItemsView x:Name="HotSearchView"
-                                   Padding="4"
-                                   IsItemInvokedEnabled="True"
-                                   ItemInvoked="OnHotSearchItemInvoked"
-                                   ItemsSource="{x:Bind ViewModel.HotSearchItems}"
-                                   SelectionMode="None">
-                            <ItemsView.ItemTemplate>
-                                <DataTemplate x:DataType="search:HotSearchItem">
-                                    <ItemContainer AutomationProperties.Name="{x:Bind Text}">
-                                        <Grid Margin="12,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock VerticalAlignment="Center"
-                                                       FontSize="12"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                       Text="{x:Bind Index}"/>
-                                            <Border Grid.Column="1"
-                                                    Width="50"
-                                                    Margin="0,0,12,0"
-                                                    CornerRadius="4">
-                                                <Image VerticalAlignment="Center"
-                                                       Stretch="Uniform"
-                                                       Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Icon)}">
-                                                    <Image.Source>
-                                                        <BitmapImage DecodePixelType="Logical"
-                                                                     DecodePixelWidth="50"
-                                                                     UriSource="{x:Bind Icon.Uri}"/>
-                                                    </Image.Source>
-                                                </Image>
-                                            </Border>
-                                            <TextBlock Grid.Column="2"
-                                                       VerticalAlignment="Center"
-                                                       MaxLines="1"
-                                                       Style="{StaticResource BodyTextBlockStyle}"
-                                                       Text="{x:Bind Text}"
-                                                       TextTrimming="CharacterEllipsis"/>
-                                        </Grid>
-                                    </ItemContainer>
-                                </DataTemplate>
-                            </ItemsView.ItemTemplate>
-                        </ItemsView>
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsHotSearchLoading, Mode=OneWay}" Style="{StaticResource PageProgressRingStyle}"/>
-                    </Grid>
-                </Flyout>
-            </Button.Flyout>
-        </Button>
-    </Grid>
+    <AutoSuggestBox x:Name="Box"
+                    HorizontalAlignment="Stretch"
+                    essential:AutoSuggestBoxHelper.AcrylicWorkaround="True"
+                    GettingFocus="OnBoxGettingFocus"
+                    IsTabStop="True"
+                    ItemTemplateSelector="{StaticResource SuggestSelector}"
+                    ItemsSource="{x:Bind ViewModel.Suggestion}"
+                    PlaceholderText="{x:Bind ViewModel.PlaceholderText, Mode=OneWay}"
+                    QueryIcon="Find"
+                    QuerySubmitted="OnQuerySubmitted"
+                    Text="{x:Bind ViewModel.Keyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    TextChanged="OnKeywordChanged"
+                    UpdateTextOnSelect="False"/>
 </UserControl>

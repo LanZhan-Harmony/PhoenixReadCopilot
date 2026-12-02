@@ -17,7 +17,7 @@ using Windows.Win32;
 using Windows.Win32.Foundation;
 using WinUIEx;
 
-namespace PhoenixReadCopilot.Forms;
+namespace PhoenixReadCopilot.Windows;
 
 /// <summary>
 /// 播放器窗口.

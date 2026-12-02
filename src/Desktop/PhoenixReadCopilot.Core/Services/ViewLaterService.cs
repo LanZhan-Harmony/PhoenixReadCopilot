@@ -67,10 +67,7 @@ public sealed class ViewLaterService : IViewLaterService
     {
         try
         {
-            if (!Directory.Exists(_folderPath))
-            {
-                Directory.CreateDirectory(_folderPath);
-            }
+            Directory.CreateDirectory(_folderPath);
         }
         catch (Exception ex)
         {
@@ -141,10 +138,7 @@ public sealed class ViewLaterService : IViewLaterService
     private string GetStorageFilePath(string fileName)
     {
         string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        if (!Directory.Exists(targetDir))
-        {
-            Directory.CreateDirectory(targetDir);
-        }
+        Directory.CreateDirectory(targetDir);
 
         return Path.Combine(targetDir, fileName);
     }
@@ -274,16 +268,24 @@ public sealed class ViewLaterService : IViewLaterService
     ) =>
         type switch
         {
-            ViewLaterType.Drama => (await EnsureLoadedLockedAsync<Drama>(type, cancellationToken)).Ids,
+            ViewLaterType.Drama => (
+                await EnsureLoadedLockedAsync<Drama>(type, cancellationToken)
+            ).Ids,
             ViewLaterType.VideoAlbum => (
                 await EnsureLoadedLockedAsync<VideoAlbum>(type, cancellationToken)
             ).Ids,
             ViewLaterType.ShortVideo => (
                 await EnsureLoadedLockedAsync<ShortVideo>(type, cancellationToken)
             ).Ids,
-            ViewLaterType.Post => (await EnsureLoadedLockedAsync<Post>(type, cancellationToken)).Ids,
-            ViewLaterType.Novel => (await EnsureLoadedLockedAsync<Novel>(type, cancellationToken)).Ids,
-            ViewLaterType.Comic => (await EnsureLoadedLockedAsync<Comic>(type, cancellationToken)).Ids,
+            ViewLaterType.Post => (
+                await EnsureLoadedLockedAsync<Post>(type, cancellationToken)
+            ).Ids,
+            ViewLaterType.Novel => (
+                await EnsureLoadedLockedAsync<Novel>(type, cancellationToken)
+            ).Ids,
+            ViewLaterType.Comic => (
+                await EnsureLoadedLockedAsync<Comic>(type, cancellationToken)
+            ).Ids,
             ViewLaterType.Audiobook => (
                 await EnsureLoadedLockedAsync<Audiobook>(type, cancellationToken)
             ).Ids,

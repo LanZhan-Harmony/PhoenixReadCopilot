@@ -1,25 +1,25 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media.Animation;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.ViewModels.View;
 using WinUIEx;
 
-namespace PhoenixReadCopilot.Forms;
+namespace PhoenixReadCopilot.Windows;
 
 /// <summary>
 /// 初始窗口.
 /// </summary>
 internal sealed partial class LoginWindow : WindowEx
 {
-    private readonly IWindowService _windowService = Ioc.Default.GetRequiredService<IWindowService>();
-    private readonly LoginPageViewModel _loginViewModel =
-        Ioc.Default.GetRequiredService<LoginPageViewModel>();
+    private readonly IWindowService _windowService =
+        Ioc.Default.GetRequiredService<IWindowService>();
     private readonly IAuthenticationService _authService =
         Ioc.Default.GetRequiredService<IAuthenticationService>();
+
+    public LoginWindowViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<LoginWindowViewModel>();
 
     public LoginWindow()
     {
@@ -40,10 +40,14 @@ internal sealed partial class LoginWindow : WindowEx
         SetTitleBar(TitleBar);
         _windowService.RegisterWindow(this);
 
-        RootFrame.Navigate(typeof(LoginPage), null, new SuppressNavigationTransitionInfo());
-
+        _ = ViewModel.InitializeAsync(QRCodeImage);
         Closed += OnClosed;
-        _loginViewModel.RequestClose += OnRequestClose;
+        ViewModel.RequestClose += OnRequestClose;
+    }
+
+    private async void OnRefreshQRButtonClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.ReloadQRCodeAsync();
     }
 
     private void OnRequestClose(object? sender, EventArgs e)
@@ -53,7 +57,7 @@ internal sealed partial class LoginWindow : WindowEx
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
-        _loginViewModel.RequestClose -= OnRequestClose;
+        ViewModel.RequestClose -= OnRequestClose;
         _windowService.UnregisterWindow(this);
         Closed -= OnClosed;
 
@@ -69,7 +73,7 @@ internal sealed partial class LoginWindow : WindowEx
 
         if (!isAuthenticated)
         {
-            _loginViewModel.Exit(false);
+            ViewModel.Exit(false);
         }
     }
 }
