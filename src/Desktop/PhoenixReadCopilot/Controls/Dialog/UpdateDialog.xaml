@@ -5,9 +5,23 @@
                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                xmlns:local="using:PhoenixReadCopilot.Controls.Dialog"
                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:strings="using:PhoenixReadCopilot.Strings"
+               CloseButtonText="{x:Bind strings:Resources.Cancel}"
                DefaultButton="Primary"
+               PrimaryButtonText="{x:Bind strings:Resources.UpdateNow}"
+               SecondaryButtonText="{x:Bind strings:Resources.IgnoreThisVersion}"
                Style="{StaticResource DefaultContentDialogStyle}"
                mc:Ignorable="d">
 
-    <Grid/>
+    <StackPanel MinWidth="360" Spacing="8">
+        <TextBlock FontSize="16"
+                   FontWeight="SemiBold"
+                   Text="{x:Bind strings:Resources.UpdateContentHeader}"/>
+        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="ReleaseNotesTextBlock"
+                       IsTextSelectionEnabled="True"
+                       LineHeight="22"
+                       TextWrapping="Wrap"/>
+        </ScrollViewer>
+    </StackPanel>
 </ContentDialog>

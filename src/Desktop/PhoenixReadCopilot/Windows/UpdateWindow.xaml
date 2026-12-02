@@ -6,13 +6,64 @@
                   xmlns:essential="using:WinUI3Package"
                   xmlns:local="using:PhoenixReadCopilot.Windows"
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:strings="using:PhoenixReadCopilot.Strings"
                   xmlns:winuiex="using:WinUIEx"
                   mc:Ignorable="d">
 
-    <Grid>
+    <Grid x:Name="RootGrid" Background="{ThemeResource LayerFillColorDefaultBrush}">
         <Grid.Resources>
             <essential:ModernStandardWindowContextMenu x:Name="Menu" Window="{x:Bind}"/>
         </Grid.Resources>
         <TitleBar x:Name="TitleBar" VerticalAlignment="Top"/>
+
+        <Grid Padding="48,40,48,32">
+            <StackPanel Width="460"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="16">
+                <Image Width="72"
+                       Height="72"
+                       HorizontalAlignment="Center"
+                       Source="ms-appx:///Assets/Logo/Icon.png"/>
+
+                <TextBlock x:Name="StatusTextBlock"
+                           HorizontalAlignment="Center"
+                           Style="{StaticResource SubtitleTextBlockStyle}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"/>
+
+                <StackPanel x:Name="ProgressPanel" Spacing="8">
+                    <ProgressBar x:Name="DownloadProgressBar"
+                                 IsIndeterminate="True"
+                                 Maximum="100"
+                                 Minimum="0"
+                                 Value="0"/>
+                    <Grid>
+                        <TextBlock x:Name="PercentTextBlock"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="0%"/>
+                        <TextBlock x:Name="SpeedTextBlock"
+                                   HorizontalAlignment="Right"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="12">
+                    <Button x:Name="PrimaryActionButton"
+                            MinWidth="120"
+                            Click="OnPrimaryActionClick"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Visibility="Collapsed"/>
+                    <Button x:Name="CancelButton"
+                            MinWidth="120"
+                            Click="OnCancelClick"
+                            Content="{x:Bind strings:Resources.Cancel}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
     </Grid>
 </winuiex:WindowEx>

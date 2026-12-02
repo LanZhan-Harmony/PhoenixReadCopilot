@@ -5,9 +5,8 @@
                     xmlns:local="using:PhoenixReadCopilot.Controls.Components">
 
     <Style TargetType="local:SideBottomLoadingWidget">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="VerticalAlignment" Value="Bottom"/>
         <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -37,5 +36,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
 </ResourceDictionary>

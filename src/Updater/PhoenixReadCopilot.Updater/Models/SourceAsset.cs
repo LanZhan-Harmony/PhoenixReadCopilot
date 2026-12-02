@@ -1,4 +1,4 @@
-namespace PhoenixReadCopilot.Updater;
+namespace PhoenixReadCopilot.Updater.Models;
 
 /// <summary>
 /// 表示一个可下载的发行版资源.
@@ -8,7 +8,7 @@ namespace PhoenixReadCopilot.Updater;
 /// <param name="TagName">所属 Release 的 tag 名称 (如 Pre-Release-0.1.0.0).</param>
 /// <param name="Size">资源文件大小 (字节).</param>
 /// <param name="IsPrerelease">是否为预发布版本.</param>
-public sealed record SourceAsset(
+internal sealed record SourceAsset(
     string Name,
     string DownloadUrl,
     string TagName,

@@ -33,7 +33,6 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(AppTheme))]
 [JsonSerializable(typeof(BackdropMaterialType))]
 [JsonSerializable(typeof(PlayerDisplayMode))]
-[JsonSerializable(typeof(PreferCodecType))]
 [JsonSerializable(typeof(PreferQualityType))]
 [JsonSerializable(typeof(PlayerType))]
 [JsonSerializable(typeof(MTCBehavior))]

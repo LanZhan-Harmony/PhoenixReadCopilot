@@ -650,7 +650,7 @@ public sealed class FavoriteService : IFavoriteService
                         cancellationToken
                     );
 
-                    Dictionary<string, T> existingMap = new(StringComparer.OrdinalIgnoreCase);
+                    Dictionary<string, T> existingMap = [with(StringComparer.OrdinalIgnoreCase)];
                     foreach (T local in bucket.Items!)
                     {
                         string localId = bucket.IdSelector(local);

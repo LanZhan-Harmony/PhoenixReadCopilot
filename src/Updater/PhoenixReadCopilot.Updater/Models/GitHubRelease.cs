@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace PhoenixReadCopilot.Updater;
+namespace PhoenixReadCopilot.Updater.Models;
 
 /// <summary>
 /// GitHub Release API 返回的发行版信息.
@@ -16,21 +16,9 @@ internal sealed class GitHubRelease
     [JsonPropertyName("prerelease")]
     public bool Prerelease { get; set; }
 
+    [JsonPropertyName("body")]
+    public string? Body { get; set; }
+
     [JsonPropertyName("assets")]
     public List<GitHubAsset> Assets { get; set; } = [];
-}
-
-/// <summary>
-/// GitHub Release API 返回的资源文件信息.
-/// </summary>
-internal sealed class GitHubAsset
-{
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
-
-    [JsonPropertyName("browser_download_url")]
-    public string BrowserDownloadUrl { get; set; } = string.Empty;
-
-    [JsonPropertyName("size")]
-    public long Size { get; set; }
 }

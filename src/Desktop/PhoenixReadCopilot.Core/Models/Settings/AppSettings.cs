@@ -44,9 +44,6 @@ public sealed partial class AppSettings : ObservableObject
         PlayerDisplayMode.Default;
 
     [ObservableProperty]
-    public partial PreferCodecType PreferCodec { get; set; } = PreferCodecType.H264;
-
-    [ObservableProperty]
     public partial PreferQualityType PreferQuality { get; set; } = PreferQualityType.Auto;
 
     [ObservableProperty]
@@ -63,6 +60,9 @@ public sealed partial class AppSettings : ObservableObject
 
     [ObservableProperty]
     public partial bool OpenAfterScreenshot { get; set; } = true;
+
+    [ObservableProperty]
+    public partial int LastSelectedVideoQuality { get; set; } = 0;
 
     // ================= 主题与外观 =================
     [ObservableProperty]
@@ -124,10 +124,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsSubtitleEnabled { get; set; } = false;
 
-    [ObservableProperty]
-    public partial bool FilterAISubtitle { get; set; } = true;
-
-    // ================= 下载设置 =================
+    // ================= 库设置 =================
     [ObservableProperty]
     public partial string DownloadFolder { get; set; } =
         Path.Combine(
@@ -141,7 +138,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool DownloadWithDanmaku { get; set; } = false;
 
-    // ================= 通知与交互 =================
+    // ================= 交互 =================
     [ObservableProperty]
     public partial bool ShowSearchRecommend { get; set; } = false;
 
@@ -150,15 +147,6 @@ public sealed partial class AppSettings : ObservableObject
 
     [ObservableProperty]
     public partial string LastSelectedFeaturePage { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial int LastSelectedVideoQuality { get; set; } = 0;
-
-    [ObservableProperty]
-    public partial bool IsVideoPlayerPartsOnlyIndex { get; set; } = false;
-
-    [ObservableProperty]
-    public partial string AppVersion { get; set; } = string.Empty;
 
     // ================= 窗口位置与尺寸 =================
     [ObservableProperty]
@@ -228,15 +216,6 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsFilterPageNavColumnManualHide { get; set; } = false;
 
-    [ObservableProperty]
-    public partial string FollowsPageLastSelectedGroupId { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string LastSelectedFavoriteSection { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool LastUserSpaceSectionIsVideo { get; set; } = true;
-
     // ================= 导航项可见性 =================
     [ObservableProperty]
     public partial bool IsHomePageVisible { get; set; } = true;
@@ -250,9 +229,12 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsFilterPageVisible { get; set; } = true;
 
-    // ================= 动态扩展配置项 =================
+    /// ================= 版本信息 =================
     [ObservableProperty]
-    public partial Dictionary<string, string> CustomSettings { get; set; } = new();
+    public partial string AppVersion { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string IgnoredUpdateVersion { get; set; } = string.Empty;
 
     /// <summary>
     /// 获取导航栏宽度.
@@ -332,28 +314,5 @@ public sealed partial class AppSettings : ObservableObject
             "FilterPage" => IsFilterPageVisible,
             _ => true,
         };
-    }
-
-    /// <summary>
-    /// 设置页面是否可见.
-    /// </summary>
-    public void SetPageVisible(Type pageType, bool isVisible)
-    {
-        string name = pageType.Name;
-        switch (name)
-        {
-            case "HomePage":
-                IsHomePageVisible = isVisible;
-                break;
-            case "RankPage":
-                IsRankPageVisible = isVisible;
-                break;
-            case "CalendarPage":
-                IsCalendarPageVisible = isVisible;
-                break;
-            case "FilterPage":
-                IsFilterPageVisible = isVisible;
-                break;
-        }
     }
 }

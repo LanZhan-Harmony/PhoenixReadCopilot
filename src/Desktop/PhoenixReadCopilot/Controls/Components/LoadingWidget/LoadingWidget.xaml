@@ -6,9 +6,8 @@
 
     <Style TargetType="local:LoadingWidget">
         <Setter Property="HorizontalAlignment" Value="Left"/>
-        <Setter Property="VerticalAlignment" Value="Bottom"/>
-        <Setter Property="Margin" Value="20"/>
         <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Margin" Value="20"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:LoadingWidget">
@@ -43,5 +42,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
 </ResourceDictionary>

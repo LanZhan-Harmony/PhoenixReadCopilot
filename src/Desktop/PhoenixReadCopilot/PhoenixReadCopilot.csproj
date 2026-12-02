@@ -105,6 +105,9 @@
     <ProjectReference Include="..\PhoenixReadCopilot.Core\PhoenixReadCopilot.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Controls\Dialog\ClearAuthendicationCredentialDialog.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Windows\UpdateWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

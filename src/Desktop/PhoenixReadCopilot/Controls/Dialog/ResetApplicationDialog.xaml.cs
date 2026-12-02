@@ -21,12 +21,12 @@ internal sealed partial class ResetApplicationDialog : ContentDialog
         InitializeComponent();
     }
 
-    private void OnClearDataButtonClick(
+    private async void OnClearDataButtonClick(
         ContentDialog sender,
         ContentDialogButtonClickEventArgs args
     )
     {
-        _pathService.ClearAllData();
+        await _pathService.ClearAllData();
         AppInstance.Restart("--reset-completed");
     }
 }

@@ -1,4 +1,4 @@
-namespace PhoenixReadCopilot.Updater;
+namespace PhoenixReadCopilot.Updater.Enums;
 
 /// <summary>
 /// 更新操作的结果状态.

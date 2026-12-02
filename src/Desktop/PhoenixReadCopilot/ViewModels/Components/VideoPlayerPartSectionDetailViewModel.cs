@@ -23,9 +23,6 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
     [ObservableProperty]
     public partial PlayerPartItem? SelectedPart { get; set; }
 
-    [ObservableProperty]
-    public partial bool OnlyIndex { get; set; }
-
     public VideoPlayerPartSectionDetailViewModel(
         IReadOnlyList<PlayerPartItem> parts,
         string currentVideoId,
@@ -37,7 +34,6 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
         _partSelectedAction = action;
         Parts = [.. parts];
         SelectedPart = parts.FirstOrDefault(p => p.VideoId == currentVideoId);
-        OnlyIndex = _settings.IsVideoPlayerPartsOnlyIndex;
     }
 
     /// <summary>
@@ -70,6 +66,4 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel
     }
 
     private void RaisePartChanged() => PartChanged?.Invoke(this, EventArgs.Empty);
-
-    partial void OnOnlyIndexChanged(bool value) => _settings.IsVideoPlayerPartsOnlyIndex = value;
 }

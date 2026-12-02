@@ -73,13 +73,6 @@ internal sealed partial class FilterPageViewModel(
         return Task.CompletedTask;
     }
 
-    [RelayCommand]
-    private void ShowMyFavoriteFilter()
-    {
-        _settings.LastSelectedFavoriteSection = "drama";
-        _navigationService.NavigateTo(typeof(UserSpacePage), "Favorite");
-    }
-
     private async Task RequestFilterPanelAsync()
     {
         if (IsFilterLoading || Filters?.Count > 0)

@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using PhoenixReadCopilot.Updater.Enums;
+using PhoenixReadCopilot.Updater.Models;
 
 namespace PhoenixReadCopilot.Updater;
 
@@ -9,7 +11,7 @@ namespace PhoenixReadCopilot.Updater;
 /// 更新流程:
 /// 1. 下载 zip 到临时目录
 /// 2. 解压 zip 到临时目录
-/// 3. 启动新版本的 exe 执行替换操作 (handoff)
+/// 3. 用户点击“重启并更新”后启动新版本的 exe 执行替换操作 (handoff)
 /// 4. 旧进程退出后，新进程将临时目录的文件复制到目标目录，同时保留 AppData 文件夹
 /// 5. 重新启动应用
 /// </para>
@@ -26,6 +28,8 @@ public static class UpdateApplier
         "AppData",
     ];
 
+    private const string TempStagingPrefix = "PhoenixReadCopilot-update-";
+
     // 命令行参数常量
     public const string HandoffVerb = "apply-update";
     public const string DestOption = "--dest";
@@ -34,16 +38,9 @@ public static class UpdateApplier
     public const string RelaunchOption = "--relaunch";
 
     /// <summary>
-    /// 下载并准备更新，然后启动新版本 exe 执行替换.
+    /// 下载并解压更新包，验证可执行文件存在后返回就绪状态（不立即启动替换进程）.
     /// </summary>
-    /// <param name="updater">GitHub 更新器实例.</param>
-    /// <param name="release">要更新到的版本.</param>
-    /// <param name="targetDirectory">当前应用程序目录 (exe 所在目录).</param>
-    /// <param name="progress">下载进度回调.</param>
-    /// <param name="log">日志输出.</param>
-    /// <param name="ct">取消令牌.</param>
-    /// <returns>更新结果.</returns>
-    public static async Task<UpdateResult> DownloadAndStageAsync(
+    public static async Task<PrepareUpdateResult> DownloadAndPrepareAsync(
         GitHubUpdater updater,
         AppRelease release,
         string targetDirectory,
@@ -59,10 +56,9 @@ public static class UpdateApplier
         if (string.IsNullOrEmpty(exePath))
         {
             log.WriteLine("无法确定当前可执行文件路径.");
-            return new UpdateResult(
+            return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
-                release.Version,
-                "无法确定当前可执行文件路径."
+                ErrorMessage: "无法确定当前可执行文件路径。"
             );
         }
 
@@ -71,30 +67,42 @@ public static class UpdateApplier
         if (relExe.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relExe))
         {
             log.WriteLine("当前可执行文件不在目标目录内.");
-            return new UpdateResult(
+            return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
-                release.Version,
-                "当前可执行文件不在目标目录内."
+                ErrorMessage: "当前可执行文件不在目标目录内。"
             );
         }
 
         // 1. 下载 zip 到临时目录
         string stagingDir = Path.Combine(
             Path.GetTempPath(),
-            $"PhoenixReadCopilot-update-{Path.GetRandomFileName()}"
+            $"{TempStagingPrefix}{Path.GetRandomFileName()}"
         );
         Directory.CreateDirectory(stagingDir);
 
         string zipPath = Path.Combine(stagingDir, release.Asset.Name);
         log.WriteLine($"下载更新包到 {zipPath}...");
 
-        bool downloaded = await updater
-            .DownloadUpdateAsync(release, zipPath, progress, ct)
-            .ConfigureAwait(false);
+        bool downloaded;
+        try
+        {
+            downloaded = await updater
+                .DownloadUpdateAsync(release, zipPath, progress, ct)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            TryDeleteDirectory(stagingDir);
+            throw;
+        }
 
         if (!downloaded)
         {
-            return new UpdateResult(UpdateOutcome.Failed, release.Version, "下载更新包失败.");
+            TryDeleteDirectory(stagingDir);
+            return new PrepareUpdateResult(
+                UpdateOutcome.Failed,
+                ErrorMessage: "下载更新包失败，请检查网络连接后重试。"
+            );
         }
 
         // 2. 解压
@@ -107,11 +115,16 @@ public static class UpdateApplier
         catch (Exception ex)
         {
             log.WriteLine($"解压失败: {ex.Message}");
-            return new UpdateResult(
+            TryDeleteDirectory(stagingDir);
+            return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
-                release.Version,
-                $"解压失败: {ex.Message}"
+                ErrorMessage: $"解压失败: {ex.Message}"
             );
+        }
+        finally
+        {
+            // 解压完成后即可删除压缩包释放空间
+            TryDeleteFile(zipPath);
         }
 
         // 检查解压结果: 如果解压出的是单一目录，则使用该目录作为源
@@ -124,34 +137,83 @@ public static class UpdateApplier
         if (!File.Exists(stagedExe))
         {
             log.WriteLine($"新版本中未找到可执行文件: {relExe}");
-            return new UpdateResult(
+            TryDeleteDirectory(stagingDir);
+            return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
-                release.Version,
-                "新版本中未找到可执行文件."
+                ErrorMessage: "新版本更新包中未找到可执行文件。"
             );
         }
 
-        // 4. 启动新版本 exe 执行替换
-        log.WriteLine($"启动新版本进行替换...");
+        return new PrepareUpdateResult(
+            UpdateOutcome.Staged,
+            new StagedUpdateInfo(release.Version, stagedExe, targetDirectory, sourceDir)
+        );
+    }
+
+    /// <summary>
+    /// 启动已准备就绪的新版本可执行文件执行目录替换.
+    /// </summary>
+    public static bool LaunchHandoff(StagedUpdateInfo staged, TextWriter? log = null)
+    {
+        log ??= Console.Out;
+        log.WriteLine("启动新版本进行替换...");
         ProcessStartInfo psi = new()
         {
-            FileName = stagedExe,
+            FileName = staged.StagedExe,
             ArgumentList =
             {
                 HandoffVerb,
                 DestOption,
-                targetDirectory,
+                staged.TargetDirectory,
                 PidOption,
                 Environment.ProcessId.ToString(),
                 SourceDirOption,
-                sourceDir,
+                staged.SourceDir,
                 RelaunchOption,
             },
         };
 
-        if (Process.Start(psi) is null)
+        return Process.Start(psi) is not null;
+    }
+
+    /// <summary>
+    /// 下载并准备更新，然后立即启动新版本 exe 执行替换.
+    /// </summary>
+    internal static async Task<UpdateResult> DownloadAndStageAsync(
+        GitHubUpdater updater,
+        AppRelease release,
+        string targetDirectory,
+        IProgress<(long Downloaded, long Total)>? progress = null,
+        TextWriter? log = null,
+        CancellationToken ct = default
+    )
+    {
+        PrepareUpdateResult prepared = await DownloadAndPrepareAsync(
+                updater,
+                release,
+                targetDirectory,
+                progress,
+                log,
+                ct
+            )
+            .ConfigureAwait(false);
+
+        if (prepared.Outcome != UpdateOutcome.Staged || prepared.Staged is null)
         {
-            return new UpdateResult(UpdateOutcome.Failed, release.Version, "无法启动更新替换进程.");
+            return new UpdateResult(
+                UpdateOutcome.Failed,
+                release.Version,
+                prepared.ErrorMessage ?? "准备更新失败。"
+            );
+        }
+
+        if (!LaunchHandoff(prepared.Staged, log))
+        {
+            return new UpdateResult(
+                UpdateOutcome.Failed,
+                release.Version,
+                "无法启动更新替换进程。"
+            );
         }
 
         return new UpdateResult(UpdateOutcome.Staged, release.Version);
@@ -300,6 +362,61 @@ public static class UpdateApplier
 
             CopyDirectorySelective(dir, Path.Combine(destDir, dirName));
         }
+    }
+
+    /// <summary>
+    /// 清理 %TEMP% 目录下残留的更新暂存目录（如更新完成重启后遗留的旧暂存目录，或取消更新留下的目录）.
+    /// </summary>
+    public static void CleanupTempUpdateDirectories()
+    {
+        try
+        {
+            string tempRoot = Path.GetTempPath();
+            string? currentProcessPath = Environment.ProcessPath;
+
+            foreach (string dir in Directory.GetDirectories(tempRoot, $"{TempStagingPrefix}*"))
+            {
+                // 安全保护：绝不删除当前正在运行的进程所在目录
+                if (
+                    !string.IsNullOrEmpty(currentProcessPath)
+                    && Path.GetFullPath(currentProcessPath)
+                        .StartsWith(
+                            Path.GetFullPath(dir) + Path.DirectorySeparatorChar,
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                )
+                {
+                    continue;
+                }
+
+                TryDeleteDirectory(dir);
+            }
+        }
+        catch { }
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch { }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+        }
+        catch { }
     }
 
     private static void WaitForExit(int oldPid, TextWriter log)

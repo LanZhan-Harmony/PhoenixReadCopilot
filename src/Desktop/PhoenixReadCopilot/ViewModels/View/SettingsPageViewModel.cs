@@ -6,6 +6,7 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Services;
 using PhoenixReadCopilot.Strings;
 using Windows.Storage;
 using Windows.System;
@@ -24,6 +25,8 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     private readonly INotificationService _notificationService;
     private readonly IThemeSelectorService _themeSelectorService;
     private readonly IMaterialSelectorService _materialSelectorService;
+    private readonly IDialogService _dialogService;
+    private readonly AppUpdateService _appUpdateService;
     public AppSettings Settings;
 
     /// <summary>
@@ -121,11 +124,23 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
 
     public string PackageVersion { get; set; } = RuntimeHelper.AppVersion;
 
-    [ObservableProperty]
-    public partial List<PlayerDisplayMode> PlayerDisplayModeCollection { get; set; }
+    /// <summary>
+    /// 是否显示手动检查更新按钮 (仅在非 MSIX 环境下显示).
+    /// </summary>
+    public bool IsCheckUpdateVisible => !RuntimeHelper.IsMSIX;
 
     [ObservableProperty]
-    public partial List<PreferCodecType> PreferCodecCollection { get; set; }
+    [NotifyPropertyChangedFor(nameof(IsCheckUpdateEnabled))]
+    [NotifyPropertyChangedFor(nameof(CheckUpdateButtonText))]
+    public partial bool IsCheckingUpdate { get; set; }
+
+    public bool IsCheckUpdateEnabled => !IsCheckingUpdate;
+
+    public string CheckUpdateButtonText =>
+        IsCheckingUpdate ? Resources.CheckingUpdate : Resources.CheckUpdate;
+
+    [ObservableProperty]
+    public partial List<PlayerDisplayMode> PlayerDisplayModeCollection { get; set; }
 
     [ObservableProperty]
     public partial List<PreferQualityType> PreferQualityCollection { get; set; }
@@ -143,12 +158,13 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         IPathService pathService,
         INotificationService notificationService,
         IThemeSelectorService themeSelectorService,
-        IMaterialSelectorService materialSelectorService
+        IMaterialSelectorService materialSelectorService,
+        IDialogService dialogService,
+        AppUpdateService appUpdateService
     )
     {
         Settings = settingsService.Settings;
         PlayerDisplayModeCollection = [.. Enum.GetValues<PlayerDisplayMode>()];
-        PreferCodecCollection = [.. Enum.GetValues<PreferCodecType>()];
         PreferQualityCollection = [.. Enum.GetValues<PreferQualityType>()];
         PlayerTypeCollection = [.. Enum.GetValues<PlayerType>()];
         MTCBehaviorCollection = [.. Enum.GetValues<MTCBehavior>()];
@@ -159,6 +175,8 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         _notificationService = notificationService;
         _themeSelectorService = themeSelectorService;
         _materialSelectorService = materialSelectorService;
+        _dialogService = dialogService;
+        _appUpdateService = appUpdateService;
         _materialSelectorService.AppearanceChanged += OnMaterialAppearanceChanged;
         Settings.PropertyChanged += (s, e) =>
         {
@@ -250,5 +268,36 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         }
 
         _notificationService.ShowInAppNotification(Resources.LogEmptied, NotificationType.Success);
+    }
+
+    [RelayCommand]
+    private async Task ResetApplicationAsync()
+    {
+        await _dialogService.ShowResetApplicationDialog();
+    }
+
+    [RelayCommand]
+    private async Task ClearAuthendicationCredentialAsync()
+    {
+        await _dialogService.ShowClearAuthendicationCredentialDialog();
+    }
+
+    [RelayCommand]
+    private async Task CheckUpdateAsync()
+    {
+        if (IsCheckingUpdate || RuntimeHelper.IsMSIX)
+        {
+            return;
+        }
+
+        IsCheckingUpdate = true;
+        try
+        {
+            await _appUpdateService.CheckForUpdateManualAsync();
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+        }
     }
 }
