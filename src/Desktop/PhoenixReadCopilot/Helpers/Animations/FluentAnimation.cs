@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Core.Contracts.Services;
 
 namespace PhoenixReadCopilot.Helpers.Animations;
 
@@ -73,6 +75,11 @@ public sealed class FluentAnimationHelper
 
     private void OnStateChanging(object sender, VisualStateChangedEventArgs e)
     {
+        if (!FluentAnimation.IsAdvancedVisualEffectsEnabled())
+        {
+            return;
+        }
+
         // A hack to workaround an issue where StateChanging fires
         // twice on some buttons for (currently) unknown reasons
         if (e.NewState == _lastState)
@@ -289,6 +296,15 @@ public sealed class FluentAnimationHelper
 
 public sealed class FluentAnimation
 {
+    /// <summary>
+    /// 判断是否启用了高级视觉效果动画.
+    /// </summary>
+    internal static bool IsAdvancedVisualEffectsEnabled()
+    {
+        return Ioc.Default.GetService<ISettingsService>()?.Settings.EnableAdvancedVisualEffects
+            ?? true;
+    }
+
     #region Helper
 
     public static FluentAnimationHelper GetHelper(DependencyObject obj) =>

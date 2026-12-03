@@ -254,6 +254,13 @@
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
+                <community:SettingsCard Description="{x:Bind strings:Resources.AdvancedVisualEffectsDescription}" Header="{x:Bind strings:Resources.AdvancedVisualEffects}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Sparkle"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.EnableAdvancedVisualEffects, Mode=TwoWay}"/>
+                </community:SettingsCard>
+
                 <community:SettingsCard Description="{x:Bind strings:Resources.TopNavVisibilityDescription}" Header="{x:Bind strings:Resources.TopNavVisibility}">
                     <community:SettingsCard.HeaderIcon>
                         <ic:SymbolIcon Symbol="LayoutColumnTwo"/>

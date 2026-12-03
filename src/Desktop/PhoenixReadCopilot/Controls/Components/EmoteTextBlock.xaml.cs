@@ -207,17 +207,11 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private void UpdateExpandedState()
     {
-        if (RichBlock is not null)
-        {
-            RichBlock.MaxLines = _isExpanded ? 0 : MaxLines;
-        }
+        RichBlock?.MaxLines = _isExpanded ? 0 : MaxLines;
 
-        if (OverflowButton is not null)
-        {
-            OverflowButton.Content = _isExpanded
-                ? Strings.Resources.Collapse
-                : Strings.Resources.ExpandFullText;
-        }
+        OverflowButton?.Content = _isExpanded
+            ? Strings.Resources.Collapse
+            : Strings.Resources.ExpandFullText;
     }
 
     private void OnImageTapped(object sender, TappedRoutedEventArgs e)

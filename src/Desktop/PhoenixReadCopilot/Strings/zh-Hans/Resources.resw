@@ -866,6 +866,12 @@
   <data name="PlayerTypeDescription" xml:space="preserve">
     <value>如果其它类型闪退严重，请使用网页播放器</value>
   </data>
+  <data name="AdvancedVisualEffects" xml:space="preserve">
+    <value>高级视觉效果</value>
+  </data>
+  <data name="AdvancedVisualEffectsDescription" xml:space="preserve">
+    <value>高级动画和光影错层效果，如果设备性能较低请关闭</value>
+  </data>
   <data name="TopNavVisibility" xml:space="preserve">
     <value>顶部导航栏可见性</value>
   </data>

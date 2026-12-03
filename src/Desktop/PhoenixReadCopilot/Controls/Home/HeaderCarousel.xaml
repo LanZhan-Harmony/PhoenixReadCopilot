@@ -61,8 +61,13 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid x:Name="RootGrid" CornerRadius="8,0,0,0">
-        <ctrl:OpacityMaskView HorizontalAlignment="Stretch" VerticalAlignment="Top">
+    <Grid x:Name="RootGrid"
+          Height="470"
+          CornerRadius="8,0,0,0">
+        <ctrl:OpacityMaskView x:Name="BackdropMaskView"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Top"
+                              x:Load="{x:Bind IsAdvancedVisualEffectsEnabled, Mode=OneWay}">
             <ctrl:OpacityMaskView.OpacityMask>
                 <Rectangle Fill="{ThemeResource OverlayRadialGradient}"/>
             </ctrl:OpacityMaskView.OpacityMask>
@@ -90,7 +95,8 @@
                     HorizontalAlignment="Center"
                     Orientation="Vertical"
                     Spacing="12">
-            <TextBlock HorizontalAlignment="Center"
+            <TextBlock x:Name="TitleTextBlock"
+                       HorizontalAlignment="Center"
                        CharacterSpacing="48"
                        FontSize="40"
                        FontWeight="Bold"

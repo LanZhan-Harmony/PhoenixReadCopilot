@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
@@ -8,6 +10,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Models.Settings;
 using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -29,16 +33,12 @@ public sealed partial class RevealFocusPanel : Grid
 
     private static readonly ConditionalWeakTable<FrameworkElement, AttachedItem> AttachedItems = [];
 
-    private readonly Compositor _compositor;
-
-    // 底层画布（ZIndex = -1）：承载悬停背景高亮，自然被不透明封面图遮挡，仅透出在透明文字区
-    private readonly Canvas _backgroundCanvas = new();
-
-    // 顶层画布（ZIndex = 1）：承载 1px 邻近发光边框，完整包住封面图与文字区
-    private readonly Canvas _foregroundCanvas = new();
-
-    private readonly List<AttachedItem> _activeItems = [];
-
+    private ISettingsService? _settingsService;
+    private Compositor? _compositor;
+    private Canvas? _backgroundCanvas;
+    private Canvas? _foregroundCanvas;
+    private PointerEventHandler? _onUpdateMousePosition;
+    private PointerEventHandler? _onPanelPointerExited;
     private CompositionPropertySet? _globalPropertySet;
     private ScalarKeyFrameAnimation? _opacityForwardAnimation;
     private ScalarKeyFrameAnimation? _opacityBackwardAnimation;
@@ -51,6 +51,11 @@ public sealed partial class RevealFocusPanel : Grid
     private Vector2 _lastMousePosition = InitialMousePosition;
     private bool _isPointerInside;
     private bool _isBoundsRefreshScheduled;
+    private bool _isEffectsEnabled;
+    private bool _isResourceCreationScheduled;
+
+    private readonly List<AttachedItem> _activeItems = [];
+    private readonly List<WeakReference<FrameworkElement>> _attachedElements = [];
 
     public static DependencyProperty AttachToPanelProperty { get; } =
         DependencyProperty.RegisterAttached(
@@ -72,23 +77,143 @@ public sealed partial class RevealFocusPanel : Grid
 
     public RevealFocusPanel()
     {
-        _compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
-        Background = new SolidColorBrush(Colors.Transparent);
+        _isEffectsEnabled = ReadEffectsEnabled();
+        Loaded += OnPanelLoaded;
+        Unloaded += OnPanelUnloaded;
+    }
 
-        _backgroundCanvas.IsHitTestVisible = false;
-        Canvas.SetZIndex(_backgroundCanvas, -1);
-        Children.Add(_backgroundCanvas);
+    private bool ReadEffectsEnabled()
+    {
+        return (_settingsService ??= Ioc.Default.GetService<ISettingsService>())
+            ?.Settings
+            .EnableAdvancedVisualEffects
+            ?? true;
+    }
 
-        _foregroundCanvas.IsHitTestVisible = false;
-        Canvas.SetZIndex(_foregroundCanvas, 1);
-        Children.Add(_foregroundCanvas);
+    private void OnPanelLoaded(object sender, RoutedEventArgs e)
+    {
+        _settingsService ??= Ioc.Default.GetService<ISettingsService>();
+        if (_settingsService is not null)
+        {
+            _settingsService.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+            _settingsService.Settings.PropertyChanged += OnSettingsPropertyChanged;
+        }
+
+        UpdateEffectsEnabled();
+    }
+
+    private void OnPanelUnloaded(object sender, RoutedEventArgs e)
+    {
+        _settingsService?.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppSettings.EnableAdvancedVisualEffects))
+        {
+            DispatcherQueue?.TryEnqueue(UpdateEffectsEnabled);
+        }
+    }
+
+    private void UpdateEffectsEnabled()
+    {
+        bool enabled = ReadEffectsEnabled();
+        if (_isEffectsEnabled == enabled)
+        {
+            return;
+        }
+
+        _isEffectsEnabled = enabled;
+
+        if (!enabled)
+        {
+            _isPointerInside = false;
+            _lastMousePosition = InitialMousePosition;
+            _globalPropertySet?.InsertVector2("MousePosition", InitialMousePosition);
+
+            for (int i = _attachedElements.Count - 1; i >= 0; i--)
+            {
+                if (!_attachedElements[i].TryGetTarget(out FrameworkElement? child))
+                {
+                    _attachedElements.RemoveAt(i);
+                    continue;
+                }
+
+                if (AttachedItems.TryGetValue(child, out AttachedItem? item))
+                {
+                    item.Dispose();
+                    AttachedItems.Remove(child);
+                }
+            }
+
+            DestroyResources();
+        }
+        else if (_attachedElements.Count > 0)
+        {
+            AttachPendingElements();
+        }
+    }
+
+    private void ScheduleCreateResourcesAndAttach()
+    {
+        if (_isResourceCreationScheduled || !_isEffectsEnabled)
+        {
+            return;
+        }
+
+        DispatcherQueue? dispatcherQueue = DispatcherQueue;
+        if (dispatcherQueue is null)
+        {
+            return;
+        }
+
+        _isResourceCreationScheduled = true;
+        bool enqueued = dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+        {
+            _isResourceCreationScheduled = false;
+            if (!_isEffectsEnabled)
+            {
+                return;
+            }
+
+            AttachPendingElements();
+        });
+
+        if (!enqueued)
+        {
+            _isResourceCreationScheduled = false;
+        }
+    }
+
+    private void AttachPendingElements()
+    {
+        if (!_isEffectsEnabled || _attachedElements.Count == 0)
+        {
+            return;
+        }
+
+        CreateResourcesIfNeeded();
+        for (int i = _attachedElements.Count - 1; i >= 0; i--)
+        {
+            if (!_attachedElements[i].TryGetTarget(out FrameworkElement? child))
+            {
+                _attachedElements.RemoveAt(i);
+                continue;
+            }
+
+            if (!AttachedItems.TryGetValue(child, out _))
+            {
+                AttachedItem item = new(child, this);
+                AttachedItems.Add(child, item);
+            }
+        }
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
         Size arrangedSize = base.ArrangeOverride(finalSize);
 
-        if (_activeItems.Count > 0)
+        if (_isEffectsEnabled && _activeItems.Count > 0)
         {
             for (int i = 0; i < _activeItems.Count; i++)
             {
@@ -195,6 +320,11 @@ public sealed partial class RevealFocusPanel : Grid
             return;
         }
 
+        if (e.OldValue is RevealFocusPanel oldPanel)
+        {
+            oldPanel.RemoveAttachedElement(child);
+        }
+
         if (AttachedItems.TryGetValue(child, out AttachedItem? existingItem))
         {
             existingItem.Dispose();
@@ -206,9 +336,52 @@ public sealed partial class RevealFocusPanel : Grid
             return;
         }
 
-        revealFocusPanel.CreateResourcesIfNeeded();
+        revealFocusPanel.AddAttachedElement(child);
+
+        if (!revealFocusPanel._isEffectsEnabled)
+        {
+            return;
+        }
+
+        if (revealFocusPanel._globalPropertySet is null)
+        {
+            revealFocusPanel.ScheduleCreateResourcesAndAttach();
+            return;
+        }
+
         AttachedItem item = new(child, revealFocusPanel);
         AttachedItems.Add(child, item);
+    }
+
+    private void AddAttachedElement(FrameworkElement child)
+    {
+        for (int i = _attachedElements.Count - 1; i >= 0; i--)
+        {
+            if (!_attachedElements[i].TryGetTarget(out FrameworkElement? existing))
+            {
+                _attachedElements.RemoveAt(i);
+            }
+            else if (ReferenceEquals(existing, child))
+            {
+                return;
+            }
+        }
+
+        _attachedElements.Add(new WeakReference<FrameworkElement>(child));
+    }
+
+    private void RemoveAttachedElement(FrameworkElement child)
+    {
+        for (int i = _attachedElements.Count - 1; i >= 0; i--)
+        {
+            if (
+                !_attachedElements[i].TryGetTarget(out FrameworkElement? existing)
+                || ReferenceEquals(existing, child)
+            )
+            {
+                _attachedElements.RemoveAt(i);
+            }
+        }
     }
 
     private void CreateResourcesIfNeeded()
@@ -216,6 +389,25 @@ public sealed partial class RevealFocusPanel : Grid
         if (_globalPropertySet is not null)
         {
             return;
+        }
+
+        _compositor ??= ElementCompositionPreview.GetElementVisual(this).Compositor;
+        Background ??= new SolidColorBrush(Colors.Transparent);
+
+        if (_backgroundCanvas is null)
+        {
+            // 底层画布（ZIndex = -1）：承载悬停背景高亮，自然被不透明封面图遮挡，仅透出在透明文字区
+            _backgroundCanvas = new Canvas { IsHitTestVisible = false };
+            Canvas.SetZIndex(_backgroundCanvas, -1);
+            Children.Add(_backgroundCanvas);
+        }
+
+        if (_foregroundCanvas is null)
+        {
+            // 顶层画布（ZIndex = 1）：承载 1px 邻近发光边框，完整包住封面图与文字区
+            _foregroundCanvas = new Canvas { IsHitTestVisible = false };
+            Canvas.SetZIndex(_foregroundCanvas, 1);
+            Children.Add(_foregroundCanvas);
         }
 
         _globalPropertySet = _compositor.CreatePropertySet();
@@ -261,25 +453,73 @@ public sealed partial class RevealFocusPanel : Grid
         _foregroundContainer.Clip = _compositor.CreateInsetClip();
         ElementCompositionPreview.SetElementChildVisual(_foregroundCanvas, _foregroundContainer);
 
-        AddHandler(
-            PointerEnteredEvent,
-            new PointerEventHandler(OnUpdateMousePosition),
-            handledEventsToo: true
-        );
-        AddHandler(
-            PointerMovedEvent,
-            new PointerEventHandler(OnUpdateMousePosition),
-            handledEventsToo: true
-        );
-        AddHandler(
-            PointerExitedEvent,
-            new PointerEventHandler(OnPanelPointerExited),
-            handledEventsToo: true
-        );
+        _onUpdateMousePosition ??= OnUpdateMousePosition;
+        _onPanelPointerExited ??= OnPanelPointerExited;
+
+        AddHandler(PointerEnteredEvent, _onUpdateMousePosition, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, _onUpdateMousePosition, handledEventsToo: true);
+        AddHandler(PointerExitedEvent, _onPanelPointerExited, handledEventsToo: true);
+    }
+
+    private void DestroyResources()
+    {
+        if (_onUpdateMousePosition is not null)
+        {
+            RemoveHandler(PointerEnteredEvent, _onUpdateMousePosition);
+            RemoveHandler(PointerMovedEvent, _onUpdateMousePosition);
+        }
+
+        if (_onPanelPointerExited is not null)
+        {
+            RemoveHandler(PointerExitedEvent, _onPanelPointerExited);
+        }
+
+        if (_backgroundCanvas is not null)
+        {
+            ElementCompositionPreview.SetElementChildVisual(_backgroundCanvas, null);
+            Children.Remove(_backgroundCanvas);
+            _backgroundCanvas = null;
+        }
+
+        if (_foregroundCanvas is not null)
+        {
+            ElementCompositionPreview.SetElementChildVisual(_foregroundCanvas, null);
+            Children.Remove(_foregroundCanvas);
+            _foregroundCanvas = null;
+        }
+
+        _backgroundContainer?.Dispose();
+        _backgroundContainer = null;
+
+        _foregroundContainer?.Dispose();
+        _foregroundContainer = null;
+
+        _ellipseCenterExpressionAnimation?.Dispose();
+        _ellipseCenterExpressionAnimation = null;
+
+        _revealBrushRadiusForwardAnimation?.Dispose();
+        _revealBrushRadiusForwardAnimation = null;
+
+        _revealBrushRadiusBackwardAnimation?.Dispose();
+        _revealBrushRadiusBackwardAnimation = null;
+
+        _opacityForwardAnimation?.Dispose();
+        _opacityForwardAnimation = null;
+
+        _opacityBackwardAnimation?.Dispose();
+        _opacityBackwardAnimation = null;
+
+        _globalPropertySet?.Dispose();
+        _globalPropertySet = null;
     }
 
     private void OnUpdateMousePosition(object sender, PointerRoutedEventArgs args)
     {
+        if (!_isEffectsEnabled)
+        {
+            return;
+        }
+
         Point position = args.GetCurrentPoint(this).Position;
         Vector2 mousePosition = new((float)position.X, (float)position.Y);
 
@@ -292,6 +532,11 @@ public sealed partial class RevealFocusPanel : Grid
 
     private void OnPanelPointerExited(object sender, PointerRoutedEventArgs args)
     {
+        if (!_isEffectsEnabled)
+        {
+            return;
+        }
+
         _isPointerInside = false;
         _lastMousePosition = InitialMousePosition;
         _globalPropertySet!.InsertVector2("MousePosition", InitialMousePosition);
@@ -304,7 +549,12 @@ public sealed partial class RevealFocusPanel : Grid
 
     private void ScheduleBoundsRefresh()
     {
-        if (!_isPointerInside || _isBoundsRefreshScheduled || _activeItems.Count == 0)
+        if (
+            !_isEffectsEnabled
+            || !_isPointerInside
+            || _isBoundsRefreshScheduled
+            || _activeItems.Count == 0
+        )
         {
             return;
         }
@@ -389,7 +639,7 @@ public sealed partial class RevealFocusPanel : Grid
             _panel = panel;
             _isChildVisible = child.Visibility == Visibility.Visible;
 
-            Compositor compositor = panel._compositor;
+            Compositor compositor = panel._compositor!;
 
             _borderGeometry = compositor.CreateRoundedRectangleGeometry();
             _borderGeometry.Offset = new Vector2(HalfStroke, HalfStroke);
@@ -710,7 +960,7 @@ public sealed partial class RevealFocusPanel : Grid
             }
 
             int currentVersion = ++_fadeVersion;
-            CompositionScopedBatch batch = _panel._compositor.CreateScopedBatch(
+            CompositionScopedBatch batch = _panel._compositor!.CreateScopedBatch(
                 CompositionBatchTypes.Animation
             );
             _overlayVisual.StartAnimation("Opacity", _panel._opacityBackwardAnimation!);

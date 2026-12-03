@@ -22,6 +22,9 @@ internal sealed partial class RootLayoutViewModel : ViewModelBase
     public partial bool IsOverlayOpen { get; set; }
 
     [ObservableProperty]
+    public partial bool CanGoBack { get; set; }
+
+    [ObservableProperty]
     public partial bool IsTopNavBarShown { get; set; }
 
     [ObservableProperty]
@@ -59,6 +62,7 @@ internal sealed partial class RootLayoutViewModel : ViewModelBase
         _lifecycleService.InitialLoadingChanged += OnInitialLoadingChanged;
 
         IsOverlayOpen = _navigationService.IsOverlayOpen;
+        CanGoBack = _navigationService.CanGoBack;
         IsTopNavBarShown = _navigationService.IsTopNavBarShown;
         IsFavoritePage = _navigationService.IsFavoritePage;
         IsHistoryPage = _navigationService.IsHistoryPage;
@@ -71,6 +75,7 @@ internal sealed partial class RootLayoutViewModel : ViewModelBase
     private void OnOverlayStateChanged(object? sender, bool isOpen)
     {
         IsOverlayOpen = isOpen;
+        CanGoBack = _navigationService.CanGoBack;
     }
 
     private void OnInitialLoadingChanged(object? sender, bool isLoading)
@@ -81,6 +86,7 @@ internal sealed partial class RootLayoutViewModel : ViewModelBase
     private void OnSubPageStatusChanged(object? sender, EventArgs e)
     {
         IsOverlayOpen = _navigationService.IsOverlayOpen;
+        CanGoBack = _navigationService.CanGoBack;
         IsTopNavBarShown = _navigationService.IsTopNavBarShown;
         IsFavoritePage = _navigationService.IsFavoritePage;
         IsHistoryPage = _navigationService.IsHistoryPage;

@@ -65,7 +65,7 @@
                   Title="{x:Bind strings:Resources.AppName}"
                   BackRequested="OnBackRequested"
                   IsBackButtonEnabled="True"
-                  IsBackButtonVisible="{x:Bind ViewModel.IsOverlayOpen, Mode=OneWay}">
+                  IsBackButtonVisible="{x:Bind ViewModel.CanGoBack, Mode=OneWay}">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="/Assets/Logo/Icon.ico"/>
             </TitleBar.IconSource>

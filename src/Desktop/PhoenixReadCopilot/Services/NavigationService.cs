@@ -118,6 +118,7 @@ internal sealed class NavigationService : INavigationService
         _settings = settingsService.Settings;
         _windowService = windowService;
         _isTopNavBarShown = _settings.IsTopNavBarShown;
+        _settings.PropertyChanged += OnSettingsPropertyChanged;
     }
 
     /// <summary>
@@ -181,13 +182,17 @@ internal sealed class NavigationService : INavigationService
             return true;
         }
 
+        bool isFirstNavigation = _frame.Content is null;
         _settings.LastSelectedFeaturePage = pageType.FullName ?? string.Empty;
         bool navigated = _frame.Navigate(
             pageType,
             parameter,
             new EntranceNavigationTransitionInfo()
         );
-        _frame.BackStack.Clear();
+        if (clearNavigation || isFirstNavigation)
+        {
+            _frame.BackStack.Clear();
+        }
         return navigated;
     }
 
@@ -354,8 +359,84 @@ internal sealed class NavigationService : INavigationService
 
     private void OnFrameNavigated(object sender, NavigationEventArgs e)
     {
+        _settings.LastSelectedFeaturePage = e.SourcePageType.FullName ?? string.Empty;
         CheckSubPageStatus();
         Navigated?.Invoke(this, e.SourcePageType);
+    }
+
+    private void OnSettingsPropertyChanged(
+        object? sender,
+        System.ComponentModel.PropertyChangedEventArgs e
+    )
+    {
+        Type? hiddenPageType = e.PropertyName switch
+        {
+            nameof(AppSettings.IsHomePageVisible) when !_settings.IsHomePageVisible =>
+                typeof(HomePage),
+            nameof(AppSettings.IsRankPageVisible) when !_settings.IsRankPageVisible =>
+                typeof(RankPage),
+            nameof(AppSettings.IsCalendarPageVisible) when !_settings.IsCalendarPageVisible =>
+                typeof(CalendarPage),
+            nameof(AppSettings.IsFilterPageVisible) when !_settings.IsFilterPageVisible =>
+                typeof(FilterPage),
+            _ => null,
+        };
+
+        if (hiddenPageType is null)
+        {
+            return;
+        }
+
+        if (_frame?.DispatcherQueue is { } dq && !dq.HasThreadAccess)
+        {
+            dq.TryEnqueue(() => RemoveHiddenPageFromBackStack(hiddenPageType));
+        }
+        else
+        {
+            RemoveHiddenPageFromBackStack(hiddenPageType);
+        }
+    }
+
+    private void RemoveHiddenPageFromBackStack(Type hiddenPageType)
+    {
+        if (_frame is null || _frame.BackStack.Count == 0)
+        {
+            return;
+        }
+
+        bool removed = false;
+        for (int i = _frame.BackStack.Count - 1; i >= 0; i--)
+        {
+            if (_frame.BackStack[i].SourcePageType == hiddenPageType)
+            {
+                _frame.BackStack.RemoveAt(i);
+                removed = true;
+            }
+        }
+
+        if (!removed)
+        {
+            return;
+        }
+
+        for (int i = _frame.BackStack.Count - 1; i > 0; i--)
+        {
+            if (_frame.BackStack[i].SourcePageType == _frame.BackStack[i - 1].SourcePageType)
+            {
+                _frame.BackStack.RemoveAt(i);
+            }
+        }
+
+        Type? currentPageType = _frame.Content?.GetType();
+        while (
+            _frame.BackStack.Count > 0
+            && _frame.BackStack[^1].SourcePageType == currentPageType
+        )
+        {
+            _frame.BackStack.RemoveAt(_frame.BackStack.Count - 1);
+        }
+
+        CheckSubPageStatus();
     }
 
     private void OnOverlayNavigated(object sender, NavigationEventArgs e)

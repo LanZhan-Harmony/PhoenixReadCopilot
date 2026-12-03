@@ -1,9 +1,13 @@
 using System.Collections.Specialized;
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.ViewModels.Items;
 using Windows.Foundation;
 
@@ -24,12 +28,30 @@ internal sealed partial class HeaderCarousel : UserControl
     };
     private readonly List<int> _numbers = [];
     private readonly Dictionary<string, bool> _luminanceCache = [with(StringComparer.Ordinal)];
+    private ISettingsService? _settingsService;
     private HeaderTile? _selectedTile;
     private int _currentIndex;
     private CancellationTokenSource? _tileCts;
     private INotifyCollectionChanged? _subscribedCollection;
     private Storyboard? _titleStoryboard;
     private bool _isPaused;
+
+    /// <summary>
+    /// 是否启用高级视觉效果（背景模糊遮罩与标题自适应反色动画）.
+    /// </summary>
+    public bool IsAdvancedVisualEffectsEnabled
+    {
+        get => (bool)GetValue(IsAdvancedVisualEffectsEnabledProperty);
+        set => SetValue(IsAdvancedVisualEffectsEnabledProperty, value);
+    }
+
+    public static readonly DependencyProperty IsAdvancedVisualEffectsEnabledProperty =
+        DependencyProperty.Register(
+            nameof(IsAdvancedVisualEffectsEnabled),
+            typeof(bool),
+            typeof(HeaderCarousel),
+            new PropertyMetadata(true)
+        );
 
     /// <summary>
     /// 轮播展示的新剧推荐列表.
@@ -54,12 +76,31 @@ internal sealed partial class HeaderCarousel : UserControl
 
     public HeaderCarousel()
     {
+        IsAdvancedVisualEffectsEnabled = ReadEffectsEnabled();
         InitializeComponent();
+        ApplyTitleForegroundMode();
+    }
+
+    private bool ReadEffectsEnabled()
+    {
+        return (_settingsService ??= Ioc.Default.GetService<ISettingsService>())
+            ?.Settings
+            .EnableAdvancedVisualEffects
+            ?? true;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         ActualThemeChanged += OnActualThemeChanged;
+
+        _settingsService ??= Ioc.Default.GetService<ISettingsService>();
+        if (_settingsService is not null)
+        {
+            _settingsService.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+            _settingsService.Settings.PropertyChanged += OnSettingsPropertyChanged;
+        }
+
+        UpdateEffectsEnabled();
 
         if (ItemsSource is INotifyCollectionChanged notify && _subscribedCollection is null)
         {
@@ -73,10 +114,50 @@ internal sealed partial class HeaderCarousel : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ActualThemeChanged -= OnActualThemeChanged;
+        _settingsService?.Settings.PropertyChanged -= OnSettingsPropertyChanged;
+
         DetachCollectionChanged();
         Pause();
         UnsubscribeToEvents();
         _luminanceCache.Clear();
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppSettings.EnableAdvancedVisualEffects))
+        {
+            DispatcherQueue.TryEnqueue(UpdateEffectsEnabled);
+        }
+    }
+
+    private void UpdateEffectsEnabled()
+    {
+        bool enabled = ReadEffectsEnabled();
+        if (IsAdvancedVisualEffectsEnabled != enabled)
+        {
+            IsAdvancedVisualEffectsEnabled = enabled;
+        }
+
+        ApplyTitleForegroundMode();
+
+        if (enabled && _selectedTile is not null)
+        {
+            SetTileVisuals();
+        }
+    }
+
+    private void ApplyTitleForegroundMode()
+    {
+        if (!IsAdvancedVisualEffectsEnabled)
+        {
+            _titleStoryboard?.Stop();
+            // 清除内联画刷，恢复 TextBlock 默认的 TextFillColorPrimaryBrush（自动适配主题）
+            TitleTextBlock.ClearValue(TextBlock.ForegroundProperty);
+        }
+        else
+        {
+            TitleTextBlock.Foreground = AnimatedGradientBrush;
+        }
     }
 
     /// <summary>
@@ -115,6 +196,11 @@ internal sealed partial class HeaderCarousel : UserControl
 
     private void OnActualThemeChanged(FrameworkElement sender, object args)
     {
+        if (!IsAdvancedVisualEffectsEnabled)
+        {
+            return;
+        }
+
         if (
             _selectedTile is { ImageUri: { Length: > 0 } url }
             && _luminanceCache.TryGetValue(url, out bool isLight)
@@ -124,7 +210,10 @@ internal sealed partial class HeaderCarousel : UserControl
             return;
         }
 
-        ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+        if (IsAdvancedVisualEffectsEnabled)
+        {
+            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+        }
     }
 
     private void OnItemsSourceChanged(
@@ -167,7 +256,10 @@ internal sealed partial class HeaderCarousel : UserControl
             return;
         }
 
-        ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+        if (IsAdvancedVisualEffectsEnabled)
+        {
+            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+        }
 
         foreach (DramaItemViewModel drama in ItemsSource.Take(MaxTileCount))
         {
@@ -266,7 +358,12 @@ internal sealed partial class HeaderCarousel : UserControl
 
     private void Tile_ImageLoaded(object? sender, EventArgs e)
     {
-        if (sender is HeaderTile tile && IsLoaded && tile == _selectedTile)
+        if (
+            IsAdvancedVisualEffectsEnabled
+            && sender is HeaderTile tile
+            && IsLoaded
+            && tile == _selectedTile
+        )
         {
             _ = UpdateTitleForegroundAsync(tile);
         }
@@ -397,7 +494,15 @@ internal sealed partial class HeaderCarousel : UserControl
 
         _selectedTile.IsSelected = true;
 
-        if (Uri.TryCreate(_selectedTile.ImageUri, UriKind.Absolute, out Uri? imageUri))
+        if (!IsAdvancedVisualEffectsEnabled)
+        {
+            return;
+        }
+
+        if (
+            BackDropImage is not null
+            && Uri.TryCreate(_selectedTile.ImageUri, UriKind.Absolute, out Uri? imageUri)
+        )
         {
             BackDropImage.ImageUri = imageUri;
         }
@@ -407,7 +512,7 @@ internal sealed partial class HeaderCarousel : UserControl
 
     private async Task UpdateTitleForegroundAsync(HeaderTile tile)
     {
-        if (!IsLoaded || tile != _selectedTile)
+        if (!IsAdvancedVisualEffectsEnabled || !IsLoaded || tile != _selectedTile)
         {
             return;
         }
@@ -421,7 +526,10 @@ internal sealed partial class HeaderCarousel : UserControl
 
         if (!tile.IsImageLoaded)
         {
-            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+            if (IsAdvancedVisualEffectsEnabled)
+            {
+                ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+            }
             return;
         }
 

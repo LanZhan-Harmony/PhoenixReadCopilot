@@ -95,6 +95,9 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsTopNavBarShown { get; set; } = true;
 
+    [ObservableProperty]
+    public partial bool EnableAdvancedVisualEffects { get; set; } = true;
+
     // ================= 弹幕与字幕 =================
     [ObservableProperty]
     public partial bool IsShowDanmaku { get; set; } = true;
