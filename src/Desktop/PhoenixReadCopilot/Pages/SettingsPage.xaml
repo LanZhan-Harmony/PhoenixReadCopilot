@@ -84,7 +84,7 @@
                         <ic:SymbolIcon Symbol="Replay"/>
                     </community:SettingsExpander.HeaderIcon>
                     <community:SettingsExpander.Items>
-                        <community:SettingsCard Description="{x:Bind strings:Resources.PlayerTypeDescription}" Header="{x:Bind strings:Resources.PlayerType}">
+                        <community:SettingsCard Header="{x:Bind strings:Resources.PlayerType}">
                             <ComboBox MinWidth="120"
                                       essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PlayerTypeCollection, Mode=OneWay}"
@@ -100,10 +100,10 @@
                             <ComboBox MinWidth="120"
                                       essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
-                                      SelectedItem="{x:Bind ViewModel.Settings.PreferQuality, Mode=TwoWay}">
+                                      SelectedItem="{x:Bind ViewModel.Settings.PlaybackPreferQuality, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="constants:PreferQualityType">
-                                        <TextBlock Text="{x:Bind cvt:Converter.PreferQualityToText((constants:PreferQualityType))}"/>
+                                    <DataTemplate x:DataType="constants:VideoQualityPreference">
+                                        <TextBlock Text="{x:Bind cvt:Converter.VideoQualityToText((constants:VideoQualityPreference))}"/>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
@@ -135,6 +135,26 @@
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
+                <community:SettingsExpander Description="配置播放器截图保存路径及截图后行为" Header="截图">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Screenshot"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Header="默认截图文件夹">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <HyperlinkButton Command="{x:Bind ViewModel.OpenScreenshotFolderCommand}" Content="{x:Bind ViewModel.Settings.ScreenShotFolder, Mode=OneWay}"/>
+                                <Button Command="{x:Bind ViewModel.ChooseScreenshotFolderCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Change}"/>
+                            </StackPanel>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="截图后复制到剪贴板">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.CopyAfterScreenshot, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="截图后打开文件">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.OpenAfterScreenshot, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
                 <!--  库  -->
                 <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Library}"/>
 
@@ -148,6 +168,18 @@
                                 <HyperlinkButton Command="{x:Bind ViewModel.OpenDownloadFolderCommand}" Content="{x:Bind ViewModel.Settings.DownloadFolder, Mode=OneWay}"/>
                                 <Button Command="{x:Bind ViewModel.ChooseDownloadFolderCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Change}"/>
                             </StackPanel>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="默认下载清晰度">
+                            <ComboBox MinWidth="120"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.DownloadPreferQuality, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:VideoQualityPreference">
+                                        <TextBlock Text="{x:Bind cvt:Converter.VideoQualityToText((constants:VideoQualityPreference))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </community:SettingsCard>
                         <community:SettingsCard Header="{x:Bind strings:Resources.DownloadWithDanmaku}">
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.DownloadWithDanmaku, Mode=TwoWay}"/>

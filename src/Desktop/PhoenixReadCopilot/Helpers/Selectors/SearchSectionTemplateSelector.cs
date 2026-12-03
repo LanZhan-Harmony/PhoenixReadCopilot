@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Enums;
 
-namespace PhoenixReadCopilot.Extensions;
+namespace PhoenixReadCopilot.Helpers.Selectors;
 
 internal sealed partial class SearchSectionTemplateSelector : DataTemplateSelector
 {

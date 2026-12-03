@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Pages;
@@ -51,6 +52,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private IReadOnlyList<PlaybackMedia>? _currentMediaList;
     private IReadOnlyList<PlayerPartItem>? _parts;
     private PlayerPartItem? _currentPart;
+    private LocalLibraryEntry? _localEntry;
     private Drama? _endRecommendedDrama;
     private Task<Drama?>? _endRecommendTask;
 
@@ -114,7 +116,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public partial double FavoriteCount { get; set; }
 
     [ObservableProperty]
-    public partial string OnlineCountText { get; set; } = string.Empty;
+    public partial string HeatCountText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool IsLiked { get; set; }
@@ -163,7 +165,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     [NotifyPropertyChangedFor(nameof(AuthorFollowText))]
     public partial bool IsAuthorFollowed { get; set; }
 
-    public bool HasAuthor => !string.IsNullOrEmpty(AuthorName);
+    public bool HasAuthor => !IsLocalMode && !string.IsNullOrEmpty(AuthorName);
     public string AuthorFollowText => IsAuthorFollowed ? Resources.Followed : Resources.Follow;
 
     /// <summary>
@@ -187,6 +189,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public SubtitleViewModel Subtitle { get; }
 
     public MediaType CurrentMediaType => _mediaType;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOnlineMode))]
+    public partial bool IsLocalMode { get; set; }
+
+    public bool IsOnlineMode => !IsLocalMode;
+
     public string DramaId => _mediaId;
     public string DramaTitle =>
         _dramaDetails?.Drama?.Title
@@ -328,6 +337,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CancellationToken pageToken = _pageLoadCancellationTokenSource.Token;
         _mediaType = playable.Type;
         _mediaId = playable.MediaId;
+        _localEntry = playable.LocalEntry;
+        IsLocalMode = _localEntry is not null;
         IsPageLoading = true;
         Player.IsPlayerDataLoading = true;
 
@@ -342,14 +353,23 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             initialEpisodeId = playable.MediaId;
         }
 
-        _ = RefreshFavoriteStateAsync(
-            _mediaType == MediaType.Video ? initialEpisodeId! : _mediaId,
-            GetFavoriteContentType(),
-            pageToken
-        );
+        if (!IsLocalMode)
+        {
+            _ = RefreshFavoriteStateAsync(
+                _mediaType == MediaType.Video ? initialEpisodeId! : _mediaId,
+                GetFavoriteContentType(),
+                pageToken
+            );
+        }
 
         try
         {
+            if (playable.LocalEntry is { } localEntry)
+            {
+                await InitializeLocalPageAsync(localEntry, initialEpisodeId);
+                return;
+            }
+
             switch (_mediaType)
             {
                 case MediaType.Drama:
@@ -778,8 +798,6 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _initialProgress = Player.Position;
         }
 
-        _settings.LastSelectedVideoQuality = vm.Data.Quality;
-
         Player.DecryptionKey = media.DecryptionKey;
         Player.CustomReferer = !string.IsNullOrEmpty(media.Referer)
             ? media.Referer
@@ -877,9 +895,44 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         int epNumber = _currentPart?.Number ?? 1;
         long posMs = progress * 1000L;
         long durMs = _currentPart is not null ? (long)_currentPart.Duration.TotalMilliseconds : 0;
-        Drama? drama = _dramaDetails?.Drama;
-        VideoAlbum? album = _albumDetails?.Album;
-        ShortVideo? shortVideo = _currentShortVideo ?? _currentPart?.ShortVideo;
+        bool reportOnline = !IsLocalMode;
+        Drama? drama = IsLocalMode
+            ? new Drama
+            {
+                Id = mediaId,
+                Title = _localEntry!.Metadata.Title,
+                CoverUrl = _localEntry.CoverPath ?? string.Empty,
+                EpisodeCount =
+                    _localEntry.Metadata.TotalEpisodeCount > 0
+                        ? _localEntry.Metadata.TotalEpisodeCount
+                        : _localEntry.AvailableEpisodes.Count,
+                Remark = _localEntry.Metadata.Description,
+            }
+            : _dramaDetails?.Drama;
+        VideoAlbum? album = IsLocalMode
+            ? new VideoAlbum
+            {
+                Id = mediaId,
+                Title = _localEntry!.Metadata.Title,
+                CoverUrl = _localEntry.CoverPath ?? string.Empty,
+                Description = _localEntry.Metadata.Description,
+                VideoCount =
+                    _localEntry.Metadata.TotalEpisodeCount > 0
+                        ? _localEntry.Metadata.TotalEpisodeCount
+                        : _localEntry.AvailableEpisodes.Count,
+            }
+            : _albumDetails?.Album;
+        ShortVideo? shortVideo = IsLocalMode
+            ? new ShortVideo
+            {
+                Id = mediaId,
+                VideoId = videoId,
+                Title = _localEntry!.Metadata.Title,
+                CoverUrl = _localEntry.CoverPath ?? string.Empty,
+                DurationSeconds = durMs > 0 ? (int)(durMs / 1000) : 0,
+                Author = new User { Name = _localEntry.Metadata.Author },
+            }
+            : (_currentShortVideo ?? _currentPart?.ShortVideo);
 
         try
         {
@@ -894,6 +947,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         posMs,
                         durMs,
                         drama,
+                        reportOnline,
                         cts.Token
                     );
                     break;
@@ -905,6 +959,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         posMs,
                         durMs,
                         album,
+                        reportOnline,
                         cts.Token
                     );
                     break;
@@ -914,6 +969,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         posMs,
                         durMs,
                         shortVideo,
+                        reportOnline,
                         cts.Token
                     );
                     break;
@@ -1323,6 +1379,20 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _currentVideoId = part.VideoId;
         Player.CancelNotification();
 
+        if (IsLocalMode)
+        {
+            LocalEpisodeMetadata? localEp = _localEntry!.AvailableEpisodes.FirstOrDefault(e =>
+                e.Index == part.Number
+                || (!string.IsNullOrEmpty(part.VideoId) && e.VideoId == part.VideoId)
+            );
+            if (localEp is not null)
+            {
+                _ = LoadLocalEpisodeAsync(localEp);
+            }
+            UpdateSelectedPartInSection(part);
+            return;
+        }
+
         if (_mediaType == MediaType.Drama && part.Episode is Episode ep)
         {
             IsLiked = _likeService.IsLiked(_mediaId, ep.VideoId);
@@ -1464,7 +1534,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 return;
             }
 
-            if (_settings.AutoPlayNextRecommendDrama)
+            if (!IsLocalMode && _settings.AutoPlayNextRecommendDrama)
             {
                 Drama? rec = await GetOrFetchEndRecommendationAsync();
                 if (rec is not null)
@@ -1562,7 +1632,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 : (double.TryParse(drama.Views, out double vc) ? vc : 0);
         // 短剧整体无 LikeCount，单集赞数在分集加载/切换时从 Episode.LikeCount 填入
         FavoriteCount = drama.FollowCount;
-        OnlineCountText = !string.IsNullOrEmpty(drama.Heat)
+        HeatCountText = !string.IsNullOrEmpty(drama.Heat)
             ? drama.Heat
             : (!string.IsNullOrEmpty(drama.Score) ? $"{drama.Score} 分" : "热播中");
 
@@ -1586,7 +1656,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = album.Title;
         Description = album.Description;
         CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
-        OnlineCountText = album.VideoCount > 0 ? $"共 {album.VideoCount} 集" : Resources.VideoAlbum;
+        HeatCountText = album.VideoCount > 0 ? $"共 {album.VideoCount} 集" : Resources.VideoAlbum;
         Player.Title = Title;
         CalcPlayerHeight();
     }
@@ -1596,7 +1666,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = video.Title;
         Description = video.Description;
         CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
-        OnlineCountText = Resources.ShortVideo;
+        HeatCountText = Resources.ShortVideo;
         if (video.Author is { Name.Length: > 0 } author)
         {
             SetAuthorInfo(author);
@@ -1675,18 +1745,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         Formats = [.. distinctMedias.Select(m => new PlayerFormatItemViewModel(m))];
 
-        PlayerFormatItemViewModel? selectedFormat = Formats.FirstOrDefault();
-        int lastSelectedQuality = _settings.LastSelectedVideoQuality;
-        if (lastSelectedQuality > 0)
-        {
-            PlayerFormatItemViewModel? matched = Formats.Find(p =>
-                p.Data.Quality == lastSelectedQuality
-            );
-            if (matched is not null)
-            {
-                selectedFormat = matched;
-            }
-        }
+        PlaybackMedia? preferred = MediaQualityHelper.SelectBestMedia(
+            distinctMedias,
+            _settings.PlaybackPreferQuality
+        );
+        PlayerFormatItemViewModel? selectedFormat = (
+            preferred is not null ? Formats.Find(p => p.PlaybackMedia?.Url == preferred.Url) : null
+        ) ?? Formats.FirstOrDefault();
 
         if (selectedFormat is not null)
         {
@@ -1700,6 +1765,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         [
             new VideoPlayerInfoSectionDetailViewModel(this),
         ];
+
+        if (IsLocalMode)
+        {
+            Sections = sections;
+            SelectSection(Sections.First());
+            SectionInitialized?.Invoke(this, EventArgs.Empty);
+            return;
+        }
 
         if (_mediaType == MediaType.Drama)
         {
@@ -1762,9 +1835,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InsertPartSectionIfNeeded()
     {
+        bool hasParts = IsLocalMode
+            ? (_mediaType is MediaType.Drama or MediaType.VideoAlbum) && _parts is { Count: > 0 }
+            : _parts is { Count: > 1 };
+
         if (
             Sections is null
-            || _parts is not { Count: > 1 }
+            || _parts is null
+            || !hasParts
             || Sections.OfType<VideoPlayerPartSectionDetailViewModel>().Any()
         )
         {
@@ -1796,6 +1874,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _currentVideoId = string.Empty;
         _parts = null;
         _currentPart = null;
+        _localEntry = null;
+        IsLocalMode = false;
         _dramaDetails = null;
         _albumDetails = null;
         _currentShortVideo = null;
@@ -1811,7 +1891,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = string.Empty;
         Description = string.Empty;
         CoverUri = null;
-        OnlineCountText = string.Empty;
+        HeatCountText = string.Empty;
         PublishRelativeTime = string.Empty;
         AuthorName = string.Empty;
         AuthorAvatar = null;
@@ -2032,7 +2112,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         PlayerPartItem? nextEpisode = FindNextEpisodePart();
         if (nextEpisode is null)
         {
-            if (_settings.AutoPlayNextRecommendDrama)
+            if (!IsLocalMode && _settings.AutoPlayNextRecommendDrama)
             {
                 _ = GetOrFetchEndRecommendationAsync();
             }
@@ -2088,17 +2168,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         _preloadedEpisodeVideoId = nextVideoId;
                         _preloadedMediaList = mediaList;
 
-                        int targetQuality = _settings.LastSelectedVideoQuality;
-                        PlaybackMedia? matchedMedia = null;
-                        if (targetQuality > 0)
-                        {
-                            matchedMedia = mediaList.FirstOrDefault(m =>
-                                PlayerFormatItemViewModel.GetQualityScore(m) == targetQuality
-                            );
-                        }
-                        matchedMedia ??= mediaList
-                            .OrderByDescending(PlayerFormatItemViewModel.GetQualityScore)
-                            .FirstOrDefault();
+                        PlaybackMedia? matchedMedia = MediaQualityHelper.SelectBestMedia(
+                            mediaList,
+                            _settings.PlaybackPreferQuality
+                        );
 
                         if (
                             matchedMedia is not null
@@ -2122,6 +2195,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InitializeNextVideo()
     {
+        if (IsLocalMode)
+        {
+            HasNextVideo = FindCachedNextVideo() is not null;
+            return;
+        }
+
         object? next = FindCachedNextVideo();
         HasNextVideo =
             next is not null
@@ -2183,5 +2262,99 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CurrentLoop = VideoLoopType.None;
         CurrentLoop = currentType;
         Player.LoopType = currentType;
+    }
+
+    private async Task InitializeLocalPageAsync(LocalLibraryEntry entry, string? initialEpisodeId)
+    {
+        LocalMediaMetadata meta = entry.Metadata;
+        Title = meta.Title;
+        Description = meta.Description;
+        AuthorName = meta.Author;
+
+        List<PlayerPartItem> parts =
+        [
+            .. entry.AvailableEpisodes.Select(ep => new PlayerPartItem(
+                VideoId: !string.IsNullOrEmpty(ep.VideoId) ? ep.VideoId : ep.Index.ToString(),
+                Number: ep.Index,
+                Title: string.IsNullOrWhiteSpace(ep.Title) ? $"第 {ep.Index} 集" : ep.Title,
+                Duration: TimeSpan.FromMilliseconds(Math.Max(0, ep.DurationMs)),
+                IsVertical: true
+            )),
+        ];
+
+        _parts = parts;
+        PlayerPartItem? targetPart = (
+            !string.IsNullOrEmpty(initialEpisodeId)
+                ? parts.FirstOrDefault(p => p.VideoId == initialEpisodeId)
+                : null
+        ) ?? parts.FirstOrDefault();
+
+        _currentPart = targetPart;
+        _currentVideoId = targetPart?.VideoId ?? string.Empty;
+
+        InsertPartSectionIfNeeded();
+        InitializeLoops();
+
+        if (targetPart is not null)
+        {
+            LocalEpisodeMetadata? ep = entry.AvailableEpisodes.FirstOrDefault(e =>
+                e.Index == targetPart.Number
+            );
+            if (ep is not null)
+            {
+                await LoadLocalEpisodeAsync(ep);
+            }
+        }
+        else
+        {
+            Player.IsPlayerDataLoading = false;
+        }
+    }
+
+    private async Task LoadLocalEpisodeAsync(LocalEpisodeMetadata ep)
+    {
+        if (_localEntry is null)
+        {
+            return;
+        }
+
+        string filePath = Path.Combine(_localEntry.FolderPath, ep.FileName);
+        if (!File.Exists(filePath))
+        {
+            IsMediaLoadFailed = true;
+            Player.IsPlayerDataLoading = false;
+            return;
+        }
+
+        PlaybackMedia localMedia = new()
+        {
+            Url = new Uri(Path.GetFullPath(filePath)).AbsoluteUri,
+            Quality = ep.Quality,
+            Height = ep.Quality,
+            Width = ep.Quality,
+        };
+
+        _currentMediaList = [localMedia];
+        InitializePlaybackMedias([localMedia]);
+
+        if (_mediaType == MediaType.Drama)
+        {
+            Danmaku?.ResetData(_mediaId, _currentVideoId);
+        }
+        else
+        {
+            Danmaku?.ResetShortVideoData(_currentVideoId);
+        }
+
+        string? xmlFileName = !string.IsNullOrWhiteSpace(ep.DanmakuFileName)
+            ? ep.DanmakuFileName
+            : $"{ep.Index:D3}.xml";
+        string xmlPath = Path.Combine(_localEntry.FolderPath, xmlFileName);
+        if (File.Exists(xmlPath) && Danmaku is not null)
+        {
+            await Danmaku.LoadLocalDanmakuAsync(xmlPath);
+        }
+
+        InitializeNextVideo();
     }
 }

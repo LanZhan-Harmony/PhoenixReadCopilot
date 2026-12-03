@@ -10,6 +10,8 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Strings;
 using Windows.Media.Playback;
+using Windows.Storage;
+using Windows.Storage.Streams;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Core;
@@ -34,6 +36,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 {
     private MediaPlayerElement? _element;
     private FFmpegMediaSource? _ffmpegSource;
+    private IRandomAccessStream? _localStream;
     private FFmpegMediaSource? _preloadedSource;
     private string? _preloadedUrl;
     private readonly SemaphoreSlim _preloadLock = new(1, 1);
@@ -45,7 +48,12 @@ internal sealed partial class FFmpegPlayerViewModel(
     /// </summary>
     public async Task PreloadSourceAsync(string videoUrl, string? decryptionKey, string? referer)
     {
-        if (string.IsNullOrEmpty(videoUrl) || videoUrl == _preloadedUrl || videoUrl == _videoUrl)
+        if (
+            string.IsNullOrEmpty(videoUrl)
+            || videoUrl == _preloadedUrl
+            || videoUrl == _videoUrl
+            || TryGetLocalFilePath(videoUrl, out _)
+        )
         {
             return;
         }
@@ -807,14 +815,54 @@ internal sealed partial class FFmpegPlayerViewModel(
         return config;
     }
 
+    private static MediaSourceConfig CreateLocalMediaSourceConfig()
+    {
+        MediaSourceConfig config = new();
+        config.Video.VideoDecoderMode = VideoDecoderMode.Automatic;
+        config.General.FastSeek = true;
+        config.General.ReadAheadBufferEnabled = true;
+        config.General.ReadAheadBufferDuration = TimeSpan.FromSeconds(15);
+        config.General.ReadAheadBufferSize = 16 * 1024 * 1024;
+        return config;
+    }
+
+    private static bool TryGetLocalFilePath(string source, out string localPath)
+    {
+        if (Uri.TryCreate(source, UriKind.Absolute, out Uri? uri) && uri.IsFile)
+        {
+            localPath = uri.LocalPath;
+            return true;
+        }
+
+        if (Path.IsPathRooted(source))
+        {
+            localPath = source;
+            return true;
+        }
+
+        localPath = string.Empty;
+        return false;
+    }
+
     private async Task LoadMediaSourceAsync()
     {
-        MediaSourceConfig config = CreateMediaSourceConfig();
-
         string? fallbackUrl = string.IsNullOrEmpty(_videoUrl) ? _audioUrl : _videoUrl;
         if (!string.IsNullOrEmpty(fallbackUrl))
         {
-            _ffmpegSource = await FFmpegMediaSource.CreateFromUriAsync(fallbackUrl, config);
+            if (TryGetLocalFilePath(fallbackUrl, out string localPath))
+            {
+                StorageFile file = await StorageFile.GetFileFromPathAsync(localPath);
+                _localStream = await file.OpenReadAsync();
+                _ffmpegSource = await FFmpegMediaSource.CreateFromStreamAsync(
+                    _localStream,
+                    CreateLocalMediaSourceConfig()
+                );
+            }
+            else
+            {
+                MediaSourceConfig config = CreateMediaSourceConfig();
+                _ffmpegSource = await FFmpegMediaSource.CreateFromUriAsync(fallbackUrl, config);
+            }
         }
 
         if (_ffmpegSource is not null)
@@ -851,6 +899,16 @@ internal sealed partial class FFmpegPlayerViewModel(
             }
             catch { }
             _ffmpegSource = null;
+        }
+
+        if (_localStream is not null)
+        {
+            try
+            {
+                _localStream.Dispose();
+            }
+            catch { }
+            _localStream = null;
         }
     }
 }

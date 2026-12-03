@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Core;
 
-namespace PhoenixReadCopilot.Extensions;
+namespace PhoenixReadCopilot.Helpers.Selectors;
 
 internal sealed partial class PlayerTemplateSelector : DataTemplateSelector
 {

@@ -51,7 +51,18 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// 当前选中的首页分区.
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRecommendSection), nameof(IsNewArrivalSection))]
     public partial HomeSectionItemViewModel? SelectedSection { get; set; }
+
+    /// <summary>
+    /// 当前是否选中推荐分区.
+    /// </summary>
+    public bool IsRecommendSection => SelectedSection?.SectionType != HomeSectionType.NewArrival;
+
+    /// <summary>
+    /// 当前是否选中上新分区.
+    /// </summary>
+    public bool IsNewArrivalSection => SelectedSection?.SectionType == HomeSectionType.NewArrival;
 
     /// <summary>
     /// 顶部轮播新剧列表（最多 10 条）.

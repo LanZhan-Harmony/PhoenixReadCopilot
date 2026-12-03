@@ -7,29 +7,34 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
+                <ResourceDictionary Source="ms-appx:///Styles/Button.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/CheckBox.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/ComboBoxItem.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/CommonStyles.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/DropDownButton.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/ItemContainer.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/ItemsRepeaterItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/MenuFlyoutItem.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Styles/SelectorBar.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/Overrides.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/SelectorBar.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Core/Player/PlayerResources.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Home/HeaderTile.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/ShimmerLayout/ShimmerLayout.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/CoverImage/CoverImage.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/IconTextBlock/IconTextBlock.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/NavigationView/NavigationView.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/CommentLikeButton/CommentLikeButton.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/CoverImage/CoverImage.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/EmotePanel/EmotePanel.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/EmptyHolder/EmptyHolder.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/IconTextBlock/IconTextBlock.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/LoadingWidget/LoadingWidget.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/NavigationView/NavigationView.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/ShimmerLayout/ShimmerLayout.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideBottomLoadingWidget/SideBottomLoadingWidget.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideSplitButton/SideSplitButton.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/StatusTip/StatusTip.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/TimelineControl/TimelineControl.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/TipPopup/TipPopup.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/TopNavigationItem/TopNavigationItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/VisibilityToggleButton/VisibilityToggleButton.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/TipPopup/TipPopup.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/EmotePanel/EmotePanel.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <x:Double x:Key="WindowNarrowMinWidth">850</x:Double>

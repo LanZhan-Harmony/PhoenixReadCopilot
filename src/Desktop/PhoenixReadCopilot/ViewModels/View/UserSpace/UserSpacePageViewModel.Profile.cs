@@ -457,6 +457,33 @@ internal sealed partial class UserSpacePageViewModel
             );
             Sections.Add(likesSection);
 
+            UserSpaceSectionItemViewModel downloadsSection = new(
+                "Downloads",
+                "下载",
+                Symbol.ArrowDownload
+            );
+            AddSevenTypeSubTabs(
+                downloadsSection,
+                t =>
+                    t switch
+                    {
+                        DownloadContentType.Drama => Resources.Drama,
+                        DownloadContentType.VideoAlbum => Resources.VideoAlbum,
+                        DownloadContentType.ShortVideo => Resources.ShortVideo,
+                        DownloadContentType.Novel => Resources.Novel,
+                        DownloadContentType.Comic => "漫画",
+                        DownloadContentType.Audiobook => Resources.Audiobook,
+                        _ => Resources.Drama,
+                    },
+                DownloadContentType.Drama,
+                DownloadContentType.VideoAlbum,
+                DownloadContentType.ShortVideo,
+                DownloadContentType.Novel,
+                DownloadContentType.Comic,
+                DownloadContentType.Audiobook
+            );
+            Sections.Add(downloadsSection);
+
             if (_authService.IsAuthenticated)
             {
                 UserSpaceSectionItemViewModel reviewsSection = new(
@@ -609,6 +636,33 @@ internal sealed partial class UserSpacePageViewModel
                             LikeType.Post
                         );
                         Sections.Add(likesSection);
+
+                        UserSpaceSectionItemViewModel downloadsSection = new(
+                            "Downloads",
+                            "下载",
+                            Symbol.ArrowDownload
+                        );
+                        AddSevenTypeSubTabs(
+                            downloadsSection,
+                            t =>
+                                t switch
+                                {
+                                    DownloadContentType.Drama => Resources.Drama,
+                                    DownloadContentType.VideoAlbum => Resources.VideoAlbum,
+                                    DownloadContentType.ShortVideo => Resources.ShortVideo,
+                                    DownloadContentType.Novel => Resources.Novel,
+                                    DownloadContentType.Comic => "漫画",
+                                    DownloadContentType.Audiobook => Resources.Audiobook,
+                                    _ => Resources.Drama,
+                                },
+                            DownloadContentType.Drama,
+                            DownloadContentType.VideoAlbum,
+                            DownloadContentType.ShortVideo,
+                            DownloadContentType.Novel,
+                            DownloadContentType.Comic,
+                            DownloadContentType.Audiobook
+                        );
+                        Sections.Add(downloadsSection);
                     }
                 }
             }

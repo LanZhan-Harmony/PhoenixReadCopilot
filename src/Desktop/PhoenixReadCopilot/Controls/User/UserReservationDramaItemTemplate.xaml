@@ -4,12 +4,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
+                    xmlns:helper="using:PhoenixReadCopilot.Helpers"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="UserReservationDramaItemTemplate" x:DataType="items:DailyReleaseItemViewModel">
-        <Button Command="{x:Bind PlayCommand}"
+        <Button helper:HoverSelectionHelper.Enable="True"
+                Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
@@ -19,7 +21,9 @@
                             <ic:SymbolIcon Symbol="WindowPlay"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">
+                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}"
+                                    Text="{x:Bind strings:Resources.AddToViewLater}"
+                                    Visibility="{x:Bind CanAddToViewLater, Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="CalendarAdd"/>
                         </MenuFlyoutItem.Icon>
@@ -27,6 +31,14 @@
                     <MenuFlyoutItem Command="{x:Bind PinCommand}" Text="{x:Bind strings:Resources.FixContent}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="Pin"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator Visibility="{x:Bind CanManage, Mode=OneWay}"/>
+                    <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"
+                                    Text="{x:Bind DeleteMenuText, Mode=OneWay}"
+                                    Visibility="{x:Bind CanManage, Mode=OneWay}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Delete"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyout>
@@ -51,12 +63,22 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
                         Background="#B0000000"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ShowCheckBox), Mode=OneWay}">
                     <TextBlock FontSize="11"
                                FontWeight="SemiBold"
                                Foreground="White"
                                Text="{x:Bind OnlineStatusText}"/>
                 </Border>
+
+                <!--  左上角：批量选择框  -->
+                <CheckBox Grid.Row="0"
+                          Margin="14,9,0,0"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                          Style="{StaticResource GridViewCheckBoxStyle}"
+                          Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>
 
                 <!--  右下角：评分徽章  -->
                 <Border Grid.Row="0"
@@ -111,9 +133,9 @@
                         <!--  未预约状态：显示“预约”  -->
                         <Button HorizontalAlignment="Stretch"
                                 Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving)}"
+                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
                                 Style="{StaticResource AccentButtonStyle}"
-                                Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved)}">
+                                Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved), Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ic:SymbolIcon FontSize="13" Symbol="CalendarClock"/>
                                 <TextBlock FontSize="12" Text="{x:Bind strings:Resources.Reserve}"/>
@@ -123,8 +145,8 @@
                         <!--  已预约状态：显示“已预约”  -->
                         <Button HorizontalAlignment="Stretch"
                                 Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving)}"
-                                Visibility="{x:Bind IsReserved}">
+                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                                Visibility="{x:Bind IsReserved, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ic:SymbolIcon FontSize="13"
                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"

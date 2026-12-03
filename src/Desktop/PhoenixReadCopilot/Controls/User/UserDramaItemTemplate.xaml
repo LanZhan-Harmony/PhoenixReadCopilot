@@ -4,12 +4,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
+                    xmlns:helper="using:PhoenixReadCopilot.Helpers"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="UserDramaItemTemplate" x:DataType="items:DramaItemViewModel">
-        <Button Command="{x:Bind PlayCommand}"
+        <Button helper:HoverSelectionHelper.Enable="True"
+                Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
@@ -19,7 +21,9 @@
                             <ic:SymbolIcon Symbol="WindowPlay"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">
+                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}"
+                                    Text="{x:Bind strings:Resources.AddToViewLater}"
+                                    Visibility="{x:Bind CanAddToViewLater, Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="CalendarAdd"/>
                         </MenuFlyoutItem.Icon>
@@ -27,6 +31,14 @@
                     <MenuFlyoutItem Command="{x:Bind PinCommand}" Text="{x:Bind strings:Resources.FixContent}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="Pin"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator Visibility="{x:Bind CanManage, Mode=OneWay}"/>
+                    <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"
+                                    Text="{x:Bind DeleteMenuText, Mode=OneWay}"
+                                    Visibility="{x:Bind CanManage, Mode=OneWay}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Delete"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyout>
@@ -43,6 +55,29 @@
                                        Margin="6"
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
+
+                <!--  左上角：批量选择框  -->
+                <CheckBox Grid.Row="0"
+                          Margin="14,9,0,0"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                          Style="{StaticResource GridViewCheckBoxStyle}"
+                          Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>
+
+                <!--  右上角：本地角标  -->
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Background="#B0000000"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind IsLocal, Mode=OneWay}">
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="本地"/>
+                </Border>
 
                 <!--  左下角：集数  -->
                 <Border Grid.Row="0"

@@ -1,10 +1,9 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Models.Player;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -46,40 +45,34 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        if (ViewModel.Formats is { Count: > 0 })
-        {
-            MenuFlyoutSeparator? formatHeader =
-                MenuFlyoutItemHeader.LoadContent() as MenuFlyoutSeparator;
-            if (formatHeader is not null)
-            {
-                formatHeader.Tag = Strings.Resources.Quality;
-                DownloadFlyout.Items.Add(formatHeader);
-            }
+        bool isSingleShortVideo = ViewModel.CurrentMediaType == MediaType.Video;
 
-            foreach (PlayerFormatItemViewModel formatItem in ViewModel.Formats)
-            {
-                PlayerFormatInformation info = formatItem.Data;
-                MenuFlyoutItem menuItem = new() { Text = info.Description, MinWidth = ActualWidth };
-                menuItem.Click += async (_, _) => await DownloadCurrentPartAsync(info);
-                DownloadFlyout.Items.Add(menuItem);
-            }
-        }
+        MenuFlyoutItem downloadCurrentItem = new()
+        {
+            MinWidth = ActualWidth,
+            Text = isSingleShortVideo ? "下载当前视频" : "下载当前分集",
+        };
+        downloadCurrentItem.Click += async (_, _) => await DownloadCurrentPartAsync();
+        DownloadFlyout.Items.Add(downloadCurrentItem);
+
+        MenuFlyoutItem downloadDanmakuItem = new()
+        {
+            MinWidth = ActualWidth,
+            Text = isSingleShortVideo ? "下载当前视频弹幕" : "下载当前分集弹幕",
+        };
+        downloadDanmakuItem.Click += async (_, _) => await DownloadCurrentDanmakuAsync();
+        DownloadFlyout.Items.Add(downloadDanmakuItem);
 
         if (ViewModel.Parts is { Count: > 1 })
         {
             DownloadFlyout.Items.Add(new MenuFlyoutSeparator());
-            MenuFlyoutSeparator? partHeader =
-                MenuFlyoutItemHeader.LoadContent() as MenuFlyoutSeparator;
-            if (partHeader is not null)
-            {
-                partHeader.Tag = Strings.Resources.BatchDownload;
-                DownloadFlyout.Items.Add(partHeader);
-            }
 
             MenuFlyoutItem allPartsItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = Strings.Resources.DownloadAllParts,
+                Text = ViewModel.CurrentMediaType == MediaType.Drama
+                    ? Strings.Resources.DownloadAllParts
+                    : "下载全部视频",
             };
             allPartsItem.Click += async (_, _) => await BatchDownloadAllPartsAsync();
 
@@ -90,38 +83,59 @@ internal sealed partial class DownloadButton : UserControl
             };
             selectPartsItem.Click += (_, _) => ShowPartsSelectionTip();
 
+            MenuFlyoutItem batchDanmakuItem = new()
+            {
+                MinWidth = ActualWidth,
+                Text = "批量下载弹幕",
+            };
+            batchDanmakuItem.Click += async (_, _) => await BatchDownloadAllDanmakuAsync();
+
             DownloadFlyout.Items.Add(allPartsItem);
             DownloadFlyout.Items.Add(selectPartsItem);
+            DownloadFlyout.Items.Add(batchDanmakuItem);
         }
 
         DownloadFlyout.Items.Add(new MenuFlyoutSeparator());
-        MenuFlyoutSeparator? extraHeader =
-            MenuFlyoutItemHeader.LoadContent() as MenuFlyoutSeparator;
-        if (extraHeader is not null)
-        {
-            extraHeader.Tag = Strings.Resources.Extra;
-            DownloadFlyout.Items.Add(extraHeader);
-        }
 
+        string coverText = ViewModel.CurrentMediaType switch
+        {
+            MediaType.Drama => "下载当前短剧封面",
+            MediaType.VideoAlbum => "下载当前合集封面",
+            _ => "下载当前视频封面",
+        };
         MenuFlyoutItem downloadCoverItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.DownloadCover,
+            Text = coverText,
         };
         downloadCoverItem.Click += async (_, _) => await DownloadCoverAsync();
-
-        MenuFlyoutItem downloadDanmakuItem = new()
-        {
-            MinWidth = ActualWidth,
-            Text = Strings.Resources.DownloadDanmaku,
-        };
-        downloadDanmakuItem.Click += async (_, _) => await DownloadDanmakuAsync();
-
         DownloadFlyout.Items.Add(downloadCoverItem);
-        DownloadFlyout.Items.Add(downloadDanmakuItem);
     }
 
-    private async Task DownloadCurrentPartAsync(PlayerFormatInformation? format)
+    private DownloadWorkInfo CreateWorkInfo() =>
+        new(
+            MediaType: ViewModel!.CurrentMediaType,
+            MediaId: ViewModel.DramaId,
+            Title: ViewModel.DramaTitle,
+            Author: ViewModel.AuthorName,
+            Description: ViewModel.Description,
+            CoverUri: ViewModel.CoverUri,
+            TotalEpisodeCount: ViewModel.Parts?.Count ?? 1
+        );
+
+    private static DownloadEpisodeItem ToEpisodeItem(PlayerPartItem part, MediaType mediaType)
+    {
+        int index = mediaType == MediaType.Video ? 1 : part.Number;
+        string title = string.IsNullOrWhiteSpace(part.Title) ? $"第{index}集" : part.Title;
+        return new DownloadEpisodeItem(
+            Index: index,
+            VideoId: part.VideoId,
+            Title: title,
+            DurationMs: (long)part.Duration.TotalMilliseconds
+        );
+    }
+
+    private async Task DownloadCurrentPartAsync()
     {
         if (ViewModel is null)
         {
@@ -138,30 +152,10 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        if (ViewModel.CurrentMediaType == MediaType.Drama)
-        {
-            string epTitle = string.IsNullOrWhiteSpace(part.Title)
-                ? $"第{part.Number}集"
-                : part.Title;
-            await _downloadService.DownloadSingleEpisodeAsync(
-                dramaId: ViewModel.DramaId,
-                videoId: part.VideoId,
-                episodeNumber: part.Number,
-                episodeTitle: epTitle,
-                dramaTitle: ViewModel.DramaTitle,
-                preferFormat: format
-            );
-        }
-        else
-        {
-            await _downloadService.DownloadShortVideoAsync(
-                videoId: part.VideoId,
-                index: ViewModel.CurrentMediaType == MediaType.VideoAlbum ? part.Number : 1,
-                title: part.Title,
-                folderTitle: ViewModel.DramaTitle,
-                preferFormat: format
-            );
-        }
+        await _downloadService.DownloadSingleVideoAsync(
+            CreateWorkInfo(),
+            ToEpisodeItem(part, ViewModel.CurrentMediaType)
+        );
     }
 
     private async Task BatchDownloadAllPartsAsync()
@@ -181,26 +175,11 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        if (ViewModel.CurrentMediaType == MediaType.Drama && ViewModel.Episodes is not null)
-        {
-            List<Episode> episodes = [.. parts.Select(p => p.Episode).OfType<Episode>()];
-            await _downloadService.BatchDownloadEpisodesAsync(
-                dramaId: ViewModel.DramaId,
-                dramaTitle: ViewModel.DramaTitle,
-                episodes: episodes
-            );
-            return;
-        }
-
-        foreach (PlayerPartItem part in parts)
-        {
-            await _downloadService.DownloadShortVideoAsync(
-                videoId: part.VideoId,
-                index: part.Number,
-                title: part.Title,
-                folderTitle: ViewModel.DramaTitle
-            );
-        }
+        List<DownloadEpisodeItem> items =
+        [
+            .. parts.Select(p => ToEpisodeItem(p, ViewModel.CurrentMediaType)),
+        ];
+        await _downloadService.BatchDownloadVideosAsync(CreateWorkInfo(), items);
     }
 
     private void ShowPartsSelectionTip()
@@ -289,10 +268,10 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        await _downloadService.DownloadCoverAsync(ViewModel.CoverUri, ViewModel.DramaTitle);
+        await _downloadService.DownloadCoverAsync(CreateWorkInfo());
     }
 
-    private async Task DownloadDanmakuAsync()
+    private async Task DownloadCurrentDanmakuAsync()
     {
         if (ViewModel is null)
         {
@@ -309,23 +288,24 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        if (ViewModel.CurrentMediaType == MediaType.Drama)
+        await _downloadService.DownloadSingleDanmakuAsync(
+            CreateWorkInfo(),
+            ToEpisodeItem(part, ViewModel.CurrentMediaType)
+        );
+    }
+
+    private async Task BatchDownloadAllDanmakuAsync()
+    {
+        if (ViewModel is null || ViewModel.Parts is not { Count: > 0 })
         {
-            await _downloadService.DownloadDanmakuAsync(
-                dramaId: ViewModel.DramaId,
-                videoId: part.VideoId,
-                episodeNumber: part.Number,
-                dramaTitle: ViewModel.DramaTitle
-            );
+            return;
         }
-        else
-        {
-            await _downloadService.DownloadShortVideoDanmakuAsync(
-                videoId: part.VideoId,
-                index: part.Number,
-                folderTitle: ViewModel.DramaTitle
-            );
-        }
+
+        List<DownloadEpisodeItem> items =
+        [
+            .. ViewModel.Parts.Select(p => ToEpisodeItem(p, ViewModel.CurrentMediaType)),
+        ];
+        await _downloadService.BatchDownloadDanmakuAsync(CreateWorkInfo(), items);
     }
 
     private void OnBtnClick(object sender, RoutedEventArgs e)

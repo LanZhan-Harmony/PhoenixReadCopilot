@@ -714,11 +714,12 @@ internal abstract partial class PlayerViewModelBase(
     {
         try
         {
+            string screenshotFolder = GetScreenshotFolderPath();
             string fileName = DateTimeOffset.Now.ToString("yyyy-MM-dd-HH-mm-ss") + ".png";
-            string path = Path.Combine(GetScreenshotFolderPath(), fileName);
-            if (!Directory.Exists(GetScreenshotFolderPath()))
+            string path = Path.Combine(screenshotFolder, fileName);
+            if (!Directory.Exists(screenshotFolder))
             {
-                Directory.CreateDirectory(GetScreenshotFolderPath());
+                Directory.CreateDirectory(screenshotFolder);
             }
 
             await OnTakeScreenshotAsync(path);
@@ -881,11 +882,13 @@ internal abstract partial class PlayerViewModelBase(
         IsPlayerDataLoading = false;
     }
 
-    private static string GetScreenshotFolderPath() =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            "PhoenixReadCopilot-Screenshots"
-        );
+    private string GetScreenshotFolderPath() =>
+        string.IsNullOrWhiteSpace(_settings.ScreenShotFolder)
+            ? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+                "PhoenixRead Screenshots"
+            )
+            : _settings.ScreenShotFolder;
 
     private void ActiveDisplay()
     {

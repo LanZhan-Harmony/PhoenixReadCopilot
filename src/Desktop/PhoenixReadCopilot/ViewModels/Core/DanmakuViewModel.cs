@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Danmaku.Core.Enums;
 using Microsoft.Extensions.Logging;
@@ -365,6 +366,85 @@ internal sealed partial class DanmakuViewModel(
                 ex,
                 $"加载视频 {currentLoadingDramaId} | {currentLoadingVideoId} 的弹幕失败."
             );
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// 从本地导出的 XML 弹幕文件加载弹幕.
+    /// </summary>
+    public async Task LoadLocalDanmakuAsync(string xmlFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(xmlFilePath) || !File.Exists(xmlFilePath))
+        {
+            return;
+        }
+
+        _loadCancellationTokenSource?.Cancel();
+        _loadCancellationTokenSource?.Dispose();
+        _loadCancellationTokenSource = new CancellationTokenSource();
+        CancellationToken token = _loadCancellationTokenSource.Token;
+
+        IsLoading = true;
+        try
+        {
+            string xml = await File.ReadAllTextAsync(xmlFilePath, token);
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            XDocument doc = XDocument.Parse(xml);
+            List<DanmakuCoreItem> danmakus = [];
+            int idx = 0;
+            foreach (XElement elem in doc.Descendants("d"))
+            {
+                string? p = elem.Attribute("p")?.Value;
+                string text = elem.Value;
+                if (string.IsNullOrWhiteSpace(p) || string.IsNullOrWhiteSpace(text))
+                {
+                    continue;
+                }
+
+                string[] parts = p.Split(',');
+                if (
+                    double.TryParse(
+                        parts[0],
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out double sec
+                    )
+                )
+                {
+                    danmakus.Add(
+                        new DanmakuCoreItem
+                        {
+                            Id = (++idx).ToString(),
+                            Text = text,
+                            StartMs = (uint)Math.Max(0, sec * 1000.0),
+                            Mode = DanmakuMode.Rolling,
+                            TextColor = Microsoft.UI.Colors.White,
+                            BaseFontSize = 24,
+                            HasOutline = true,
+                        }
+                    );
+                }
+            }
+
+            _loadedVideoId = _videoId;
+            CurrentDanmakus = danmakus;
+            CanShowDanmaku = danmakus.Count > 0;
+            if (danmakus.Count > 0)
+            {
+                ListAdded?.Invoke(this, danmakus);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"加载本地弹幕 XML 失败: {xmlFilePath}");
         }
         finally
         {

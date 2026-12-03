@@ -4,8 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
-using Windows.ApplicationModel.Contacts;
-using Windows.Devices.Enumeration;
 
 namespace PhoenixReadCopilot.Pages;
 

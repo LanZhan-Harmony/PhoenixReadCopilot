@@ -5,9 +5,9 @@
              xmlns:comment="using:PhoenixReadCopilot.Controls.Comment"
              xmlns:components="using:PhoenixReadCopilot.ViewModels.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:extensions="using:PhoenixReadCopilot.Extensions"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              mc:Ignorable="d">
 
     <UserControl.Resources>
@@ -26,12 +26,12 @@
         <DataTemplate x:Key="RecommendTemplate" x:DataType="components:VideoPlayerRecommendSectionViewModelBase">
             <local:VideoRecommendSection ViewModel="{x:Bind}"/>
         </DataTemplate>
-        <extensions:PlayerSectionTemplateSelector x:Key="Selector"
-                                                  CommentTemplate="{StaticResource CommentTemplate}"
-                                                  DramaReviewTemplate="{StaticResource DramaReviewTemplate}"
-                                                  InfoTemplate="{StaticResource InfoTemplate}"
-                                                  PartTemplate="{StaticResource PartTemplate}"
-                                                  RecommendTemplate="{StaticResource RecommendTemplate}"/>
+        <selector:PlayerSectionTemplateSelector x:Key="Selector"
+                                                CommentTemplate="{StaticResource CommentTemplate}"
+                                                DramaReviewTemplate="{StaticResource DramaReviewTemplate}"
+                                                InfoTemplate="{StaticResource InfoTemplate}"
+                                                PartTemplate="{StaticResource PartTemplate}"
+                                                RecommendTemplate="{StaticResource RecommendTemplate}"/>
     </UserControl.Resources>
 
     <Grid>

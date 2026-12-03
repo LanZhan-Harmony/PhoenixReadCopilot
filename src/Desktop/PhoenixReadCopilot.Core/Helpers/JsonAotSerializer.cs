@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Like;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
@@ -33,7 +34,7 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(AppTheme))]
 [JsonSerializable(typeof(BackdropMaterialType))]
 [JsonSerializable(typeof(PlayerDisplayMode))]
-[JsonSerializable(typeof(PreferQualityType))]
+[JsonSerializable(typeof(VideoQualityPreference))]
 [JsonSerializable(typeof(PlayerType))]
 [JsonSerializable(typeof(MTCBehavior))]
 [JsonSerializable(typeof(AppSettings))]
@@ -91,6 +92,9 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(LikeType))]
 [JsonSerializable(typeof(DramaLikeItem))]
 [JsonSerializable(typeof(List<DramaLikeItem>))]
+[JsonSerializable(typeof(LocalMediaMetadata))]
+[JsonSerializable(typeof(LocalEpisodeMetadata))]
+[JsonSerializable(typeof(List<LocalEpisodeMetadata>))]
 public sealed partial class SourceGenerationContext : JsonSerializerContext;
 
 public static class JsonAotSerializer

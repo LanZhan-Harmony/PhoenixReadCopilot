@@ -1,8 +1,11 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Updater;
 using PhoenixReadCopilot.Updater.Enums;
@@ -30,6 +33,9 @@ public sealed partial class UpdateWindow : WindowEx
     private CancellationTokenSource? _cts;
     private StagedUpdateInfo? _stagedUpdate;
     private bool _handoffLaunched;
+    private bool _forceClose;
+    private bool _isConfirmingClose;
+    private bool _isErrorState;
 
     public UpdateWindow(GitHubUpdater updater, AppRelease release)
     {
@@ -42,17 +48,14 @@ public sealed partial class UpdateWindow : WindowEx
         IsMinimizable = true;
         IsResizable = false;
 
-        Width = 720;
-        Height = 460;
-
-        Title = Resources.AppName;
         RootGrid.RequestedTheme = _themeSelectorService.RequestedElementTheme;
 
         this.CenterOnScreen();
-        AppWindow.SetIcon("Assets/Logo/Icon.ico");
+        AppWindow.SetIcon("Assets/Logo/UpdaterIcon.ico");
         SetTitleBar(TitleBar);
         _windowService.RegisterWindow(this);
 
+        AppWindow.Closing += OnAppWindowClosing;
         Closed += OnClosed;
         StartDownload();
     }
@@ -63,6 +66,7 @@ public sealed partial class UpdateWindow : WindowEx
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         _stagedUpdate = null;
+        _isErrorState = false;
 
         StatusTextBlock.Text = string.Format(Resources.UpdateDownloadingFormat, _release.Version);
         ProgressPanel.Visibility = Visibility.Visible;
@@ -181,6 +185,7 @@ public sealed partial class UpdateWindow : WindowEx
 
     private void ShowErrorState(string errorMessage)
     {
+        _isErrorState = true;
         ProgressPanel.Visibility = Visibility.Collapsed;
         StatusTextBlock.Text = string.Format(Resources.UpdateFailedFormat, errorMessage);
         PrimaryActionButton.Content = Resources.Retry;
@@ -227,12 +232,66 @@ public sealed partial class UpdateWindow : WindowEx
 
     private void OnCancelClick(object sender, RoutedEventArgs e)
     {
+        _forceClose = true;
         _cts?.Cancel();
         Close();
     }
 
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_forceClose || _handoffLaunched || _isErrorState)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        _ = ConfirmAndCloseAsync();
+    }
+
+    private async Task ConfirmAndCloseAsync()
+    {
+        if (_isConfirmingClose)
+        {
+            return;
+        }
+
+        _isConfirmingClose = true;
+        try
+        {
+            ContentDialog dialog = new()
+            {
+                Title = Resources.CancelUpdateConfirmTitle,
+                Content = Resources.CancelUpdateConfirmContent,
+                PrimaryButtonText = Resources.Confirm,
+                CloseButtonText = Resources.Cancel,
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = RootGrid.XamlRoot,
+                RequestedTheme = RootGrid.RequestedTheme,
+                Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
+            };
+            DialogHelper.EnableLightDismiss(dialog);
+
+            ContentDialogResult result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                _forceClose = true;
+                _cts?.Cancel();
+                Close();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"显示取消更新确认框失败.");
+        }
+        finally
+        {
+            _isConfirmingClose = false;
+        }
+    }
+
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        AppWindow.Closing -= OnAppWindowClosing;
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = null;

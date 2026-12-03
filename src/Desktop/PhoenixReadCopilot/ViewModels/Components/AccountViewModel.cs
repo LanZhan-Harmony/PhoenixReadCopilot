@@ -19,6 +19,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
     private readonly IHistoryService _historyService;
     private readonly IFavoriteService _favoriteService;
     private readonly IFollowService _followService;
+    private readonly IUserService _userService;
     private readonly INavigationService _navService;
     private readonly ILogger<AccountViewModel> _logger;
     private readonly IAppLifecycleService _lifecycleService;
@@ -43,6 +44,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
         IHistoryService historyService,
         IFavoriteService favoriteService,
         IFollowService followService,
+        IUserService userService,
         INavigationService navService,
         IAppLifecycleService lifecycleService,
         ILogger<AccountViewModel> logger
@@ -52,6 +54,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
         _historyService = historyService;
         _favoriteService = favoriteService;
         _followService = followService;
+        _userService = userService;
         _navService = navService;
         _lifecycleService = lifecycleService;
         _logger = logger;
@@ -124,13 +127,29 @@ internal sealed partial class AccountViewModel : ViewModelBase
         {
             IReadOnlyList<Drama> favs = await _favoriteService.GetDramaFavoritesAsync();
             HistoryPage<Drama> history = await _historyService.GetDramaHistoryAsync(count: 1);
-            UserRelationPage followings = await _followService.GetFollowingsAsync(count: 1);
-            FollowCount = followings.Items.Count;
-
-            if (_authService.IsAuthenticated)
+            if (
+                _authService.IsAuthenticated
+                && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
+            )
             {
-                UserRelationPage followers = await _followService.GetFollowersAsync(count: 1);
-                FansCount = followers.Items.Count;
+                try
+                {
+                    UserProfile profile = await _userService.GetUserProfileAsync(
+                        _authService.CurrentUser.Id
+                    );
+                    FollowCount = profile.FollowCount;
+                    FansCount = profile.FansCount;
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"获取已登录用户关注/粉丝数失败，降级使用本地关注计数");
+                    FollowCount = await _followService.GetLocalFollowingsCountAsync();
+                }
+            }
+            else
+            {
+                FollowCount = await _followService.GetLocalFollowingsCountAsync();
+                FansCount = 0;
             }
         }
         catch (Exception ex)

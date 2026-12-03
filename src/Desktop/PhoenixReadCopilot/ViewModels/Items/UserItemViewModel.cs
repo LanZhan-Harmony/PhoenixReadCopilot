@@ -16,7 +16,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 用户项视图模型.
 /// </summary>
-internal sealed partial class UserItemViewModel : ViewModelBase
+internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewModel
 {
     private static readonly ILogger<UserItemViewModel> _logger = Ioc.Default.GetRequiredService<
         ILogger<UserItemViewModel>
@@ -119,8 +119,15 @@ internal sealed partial class UserItemViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ShowUserSpace() =>
+    private void ShowUserSpace()
+    {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         ItemServices.Navigation.NavigateToOver(typeof(UserSpacePage), Id);
+    }
 
     [RelayCommand]
     private void Pin()

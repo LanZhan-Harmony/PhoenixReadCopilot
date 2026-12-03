@@ -4,14 +4,28 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
+                    xmlns:helper="using:PhoenixReadCopilot.Helpers"
+                    xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <!--  图文帖子卡片模板  -->
     <DataTemplate x:Key="UserPostItemTemplate" x:DataType="items:UserPostItemViewModel">
-        <Button Command="{x:Bind OpenCommand}"
+        <Button helper:HoverSelectionHelper.Enable="True"
+                Command="{x:Bind OpenCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
+            <Button.ContextFlyout>
+                <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"
+                                    Text="{x:Bind DeleteMenuText, Mode=OneWay}"
+                                    Visibility="{x:Bind CanManage, Mode=OneWay}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Delete"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                </MenuFlyout>
+            </Button.ContextFlyout>
             <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -22,6 +36,14 @@
                                        Margin="6"
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
+                <CheckBox Grid.Row="0"
+                          MinWidth="0"
+                          Margin="10"
+                          Padding="0"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                          Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>
 
                 <Grid Grid.Row="1"
                       Padding="10,0,10,8"

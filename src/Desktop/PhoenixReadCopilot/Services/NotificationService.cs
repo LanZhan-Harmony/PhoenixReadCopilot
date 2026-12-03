@@ -26,6 +26,9 @@ internal sealed class NotificationService : INotificationService
     private readonly bool _isAppNotificationSupported;
     private readonly ConcurrentDictionary<string, uint> _progressSequenceMap = new();
 
+    /// <inheritdoc/>
+    public event EventHandler<string>? CancelDownloadRequested;
+
     public NotificationService(
         IServiceProvider serviceProvider,
         IWindowService windowService,
@@ -146,7 +149,8 @@ internal sealed class NotificationService : INotificationService
         string progressBarTitle,
         string status,
         double progress,
-        bool isCompleted = false
+        bool isCompleted = false,
+        bool showCancelButton = false
     )
     {
         if (!_isAppNotificationSupported)
@@ -173,6 +177,15 @@ internal sealed class NotificationService : INotificationService
                     )
                     .SetTag(tag)
                     .SetGroup(NotificationGroup);
+
+                if (showCancelButton)
+                {
+                    builder.AddButton(
+                        new AppNotificationButton("取消下载")
+                            .AddArgument("action", "cancelDownload")
+                            .AddArgument("tag", tag)
+                    );
+                }
 
                 AppNotification notification = builder.BuildNotification();
                 notification.Progress = new AppNotificationProgressData(seq)
@@ -248,9 +261,13 @@ internal sealed class NotificationService : INotificationService
     {
         try
         {
+            if (!args.Arguments.TryGetValue("action", out string? action))
+            {
+                return;
+            }
+
             if (
-                args.Arguments.TryGetValue("action", out string? action)
-                && action == "openFolder"
+                action == "openFolder"
                 && args.Arguments.TryGetValue("folder", out string? folder)
                 && !string.IsNullOrWhiteSpace(folder)
                 && Directory.Exists(folder)
@@ -264,6 +281,14 @@ internal sealed class NotificationService : INotificationService
                         UseShellExecute = true,
                     }
                 );
+            }
+            else if (
+                action == "cancelDownload"
+                && args.Arguments.TryGetValue("tag", out string? tag)
+                && !string.IsNullOrWhiteSpace(tag)
+            )
+            {
+                CancelDownloadRequested?.Invoke(this, tag);
             }
         }
         catch (Exception ex)

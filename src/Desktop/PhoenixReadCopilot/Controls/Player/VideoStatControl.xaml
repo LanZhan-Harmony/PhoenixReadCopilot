@@ -26,7 +26,7 @@
         <components:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Fire"
-                                  Text="{x:Bind ViewModel.OnlineCountText, Mode=OneWay}"
+                                  Text="{x:Bind ViewModel.HeatCountText, Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"/>
     </StackPanel>
 </UserControl>

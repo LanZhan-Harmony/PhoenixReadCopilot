@@ -1,5 +1,6 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -33,21 +34,39 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
+                IReadOnlyList<LocalLibraryEntry> localEntries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Drama, ct);
+                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
+                    e => e.Metadata.MediaId,
+                    StringComparer.Ordinal
+                );
+
                 foreach (HistoryItem<Drama> item in page.Items)
                 {
+                    bool hasLocalMatch = localMap.TryGetValue(
+                        item.Target.Id,
+                        out LocalLibraryEntry? localEntry
+                    );
+                    bool isLocalPath =
+                        !string.IsNullOrWhiteSpace(item.Target.CoverUrl)
+                        && Path.IsPathRooted(item.Target.CoverUrl);
+                    string? progressText = HistoryProgressFormatter.Format(
+                        item.EpisodeNumber,
+                        item.Target.EpisodeCount,
+                        "集"
+                    );
+
                     Videos.Add(
                         new DramaItemViewModel(item.Target)
                         {
+                            LocalEntry = hasLocalMatch ? localEntry : null,
+                            IsLocalOverride = hasLocalMatch || isLocalPath,
                             InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
                                 ? null
                                 : item.VideoId,
                             InitialPositionMs =
                                 item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
-                            ProgressText = HistoryProgressFormatter.Format(
-                                item.EpisodeNumber,
-                                item.Target.EpisodeCount,
-                                "集"
-                            ),
+                            ProgressText = progressText,
                         }
                     );
                 }
@@ -68,14 +87,23 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
+                IReadOnlyList<LocalLibraryEntry> localEntries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.VideoAlbum, ct);
+                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
+                    e => e.Metadata.MediaId,
+                    StringComparer.Ordinal
+                );
+
                 foreach (HistoryItem<VideoAlbum> item in page.Items)
                 {
+                    localMap.TryGetValue(item.Target.Id, out LocalLibraryEntry? localEntry);
                     VideoAlbums.Add(
                         new UserVideoAlbumItemViewModel(
                             item.Target,
                             item.VideoId,
                             item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
-                            item.EpisodeNumber
+                            item.EpisodeNumber,
+                            localEntry
                         )
                     );
                 }
@@ -96,12 +124,24 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
+                IReadOnlyList<LocalLibraryEntry> localEntries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Video, ct);
+                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
+                    e => e.Metadata.MediaId,
+                    StringComparer.Ordinal
+                );
+
                 foreach (HistoryItem<ShortVideo> item in page.Items)
                 {
+                    string svId = !string.IsNullOrEmpty(item.Target.VideoId)
+                        ? item.Target.VideoId
+                        : item.Target.Id;
+                    localMap.TryGetValue(svId, out LocalLibraryEntry? localEntry);
                     ShortVideos.Add(
                         new UserShortVideoItemViewModel(
                             item.Target,
-                            item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null
+                            item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
+                            localEntry
                         )
                     );
                 }
@@ -598,6 +638,120 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
             }
+        }
+    }
+
+    private async Task LoadDownloadsDataAsync(
+        UserSpaceSubTabItemViewModel? subTab,
+        long requestId,
+        CancellationToken ct
+    )
+    {
+        DownloadContentType contentType = subTab?.Value is DownloadContentType t
+            ? t
+            : DownloadContentType.Drama;
+
+        switch (contentType)
+        {
+            case DownloadContentType.Drama:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Drama, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    Drama drama = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        EpisodeCount =
+                            entry.Metadata.TotalEpisodeCount > 0
+                                ? entry.Metadata.TotalEpisodeCount
+                                : entry.AvailableEpisodes.Count,
+                        Remark = entry.Metadata.Description,
+                    };
+                    Videos.Add(
+                        new DramaItemViewModel(drama)
+                        {
+                            LocalEntry = entry,
+                            ProgressText = $"已下载 {entry.AvailableEpisodes.Count} 集",
+                        }
+                    );
+                }
+                HasMore = false;
+                break;
+            }
+            case DownloadContentType.VideoAlbum:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.VideoAlbum, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    VideoAlbum album = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        Description = entry.Metadata.Description,
+                        VideoCount =
+                            entry.Metadata.TotalEpisodeCount > 0
+                                ? entry.Metadata.TotalEpisodeCount
+                                : entry.AvailableEpisodes.Count,
+                    };
+                    VideoAlbums.Add(
+                        new UserVideoAlbumItemViewModel(
+                            album,
+                            episodeNumber: entry.AvailableEpisodes.Count,
+                            localEntry: entry
+                        )
+                    );
+                }
+                HasMore = false;
+                break;
+            }
+            case DownloadContentType.ShortVideo:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Video, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    LocalEpisodeMetadata? firstEp = entry.AvailableEpisodes.FirstOrDefault();
+                    ShortVideo sv = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        VideoId = firstEp?.VideoId ?? entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        DurationSeconds = firstEp is not null
+                            ? (int)(firstEp.DurationMs / 1000)
+                            : 0,
+                        Author = new PhoenixReadApi.User { Name = entry.Metadata.Author },
+                    };
+                    ShortVideos.Add(new UserShortVideoItemViewModel(sv, localEntry: entry));
+                }
+                HasMore = false;
+                break;
+            }
+            case DownloadContentType.Novel:
+            case DownloadContentType.Comic:
+            case DownloadContentType.Audiobook:
+                HasMore = false;
+                break;
         }
     }
 }

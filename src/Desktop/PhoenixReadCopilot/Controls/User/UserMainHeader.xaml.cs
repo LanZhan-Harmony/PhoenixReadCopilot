@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -132,5 +133,10 @@ internal sealed partial class UserMainHeader : UserControl
         {
             ViewModel?.SelectSubTab(subTab);
         }
+    }
+
+    private void OnClearSelectionClick(Hyperlink sender, HyperlinkClickEventArgs args)
+    {
+        ViewModel?.ClearSelection();
     }
 }

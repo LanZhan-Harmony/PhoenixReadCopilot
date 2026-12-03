@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Player;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -47,39 +48,14 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     /// <summary>
     /// 获取画质综合得分或分辨率数值用于排序.
     /// </summary>
-    public static int GetQualityScore(PlaybackMedia media)
-    {
-        int res = GetEffectiveResolution(media);
-        if (res > 0)
-        {
-            return res;
-        }
-
-        if (media.Quality > 0)
-        {
-            return media.Quality;
-        }
-
-        return (int)media.Definition;
-    }
+    public static int GetQualityScore(PlaybackMedia media) =>
+        MediaQualityHelper.GetQualityScore(media);
 
     /// <summary>
     /// 计算短剧视频有效短边分辨率（竖屏取宽，横屏取高）.
     /// </summary>
-    public static int GetEffectiveResolution(PlaybackMedia media)
-    {
-        if (media is { Width: > 0, Height: > 0 })
-        {
-            return Math.Min(media.Width, media.Height);
-        }
-
-        if (media.Height > 0)
-        {
-            return media.Height;
-        }
-
-        return (int)media.Definition;
-    }
+    public static int GetEffectiveResolution(PlaybackMedia media) =>
+        MediaQualityHelper.GetEffectiveResolution(media);
 
     /// <summary>
     /// 获取用于画质选项去重的分组键.

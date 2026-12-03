@@ -646,15 +646,12 @@
                                            RadiusY="2"/>
                             </Border>
 
-                            <Grid x:Name="ContentGrid"
-                                  MinHeight="{ThemeResource MainNavViewItemOnLeftMinHeight}"
-                                  RowSpacing="8">
-
+                            <Grid x:Name="ContentGrid" MinHeight="{ThemeResource MainNavViewItemOnLeftMinHeight}">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition/>
-                                    <RowDefinition/>
+                                    <RowDefinition Height="*"/>
                                     <RowDefinition Height="Auto"/>
-                                    <RowDefinition/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
 
                                 <ic:SymbolIcon x:Name="DeselectedIcon"
@@ -679,6 +676,7 @@
 
                                 <Viewbox Grid.Row="2" StretchDirection="DownOnly">
                                     <TextBlock x:Name="ContentPresenter"
+                                               Margin="0,8,0,0"
                                                HorizontalAlignment="Center"
                                                AutomationProperties.AccessibilityView="Raw"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -15,10 +16,13 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     VideoAlbum album,
     string? resumeVideoId = null,
     long? resumePositionMs = null,
-    int? episodeNumber = null
-) : ViewModelBase
+    int? episodeNumber = null,
+    LocalLibraryEntry? localEntry = null
+) : UserSpaceManageableItemViewModel
 {
     public VideoAlbum Data { get; } = album;
+    public LocalLibraryEntry? LocalEntry { get; } = localEntry;
+    public bool IsLocal => LocalEntry is not null;
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(album.CoverUrl);
@@ -35,6 +39,20 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     [RelayCommand]
     private void Play()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
+        if (LocalEntry is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromLocalEntry(LocalEntry, resumeVideoId, resumePositionMs)
+            );
+            return;
+        }
+
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(
@@ -50,10 +68,13 @@ internal sealed partial class UserVideoAlbumItemViewModel(
 /// </summary>
 internal sealed partial class UserShortVideoItemViewModel(
     ShortVideo video,
-    long? resumePositionMs = null
-) : ViewModelBase
+    long? resumePositionMs = null,
+    LocalLibraryEntry? localEntry = null
+) : UserSpaceManageableItemViewModel
 {
     public ShortVideo Data { get; } = video;
+    public LocalLibraryEntry? LocalEntry { get; } = localEntry;
+    public bool IsLocal => LocalEntry is not null;
     public string Id => !string.IsNullOrEmpty(Data.VideoId) ? Data.VideoId : Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(video.CoverUrl);
@@ -67,6 +88,20 @@ internal sealed partial class UserShortVideoItemViewModel(
     [RelayCommand]
     private void Play()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
+        if (LocalEntry is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromLocalEntry(LocalEntry, null, resumePositionMs)
+            );
+            return;
+        }
+
         if (!string.IsNullOrEmpty(Id))
         {
             ItemServices.Navigation.NavigateToOver(
@@ -80,7 +115,7 @@ internal sealed partial class UserShortVideoItemViewModel(
 /// <summary>
 /// 用户空间：图文帖子卡片视图模型.
 /// </summary>
-internal sealed partial class UserPostItemViewModel(Post post) : ViewModelBase
+internal sealed partial class UserPostItemViewModel(Post post) : UserSpaceManageableItemViewModel
 {
     public Post Data { get; } = post;
     public string Id => Data.Id;
@@ -92,6 +127,11 @@ internal sealed partial class UserPostItemViewModel(Post post) : ViewModelBase
     [RelayCommand]
     private void Open()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
@@ -102,7 +142,7 @@ internal sealed partial class UserPostItemViewModel(Post post) : ViewModelBase
 /// <summary>
 /// 用户空间：书籍（小说或漫画）展示卡片视图模型.
 /// </summary>
-internal sealed partial class UserBookItemViewModel : ViewModelBase
+internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemViewModel
 {
     public string Id { get; }
     public bool IsComic { get; }
@@ -149,6 +189,11 @@ internal sealed partial class UserBookItemViewModel : ViewModelBase
     [RelayCommand]
     private void Open()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         ItemServices.Notification.ShowInAppNotification(
             Resources.UnsupportedContentTip,
             NotificationType.Information
@@ -162,7 +207,7 @@ internal sealed partial class UserBookItemViewModel : ViewModelBase
 internal sealed partial class UserAudiobookItemViewModel(
     Audiobook audiobook,
     int? episodeNumber = null
-) : ViewModelBase
+) : UserSpaceManageableItemViewModel
 {
     public Audiobook Data { get; } = audiobook;
     public string Id => Data.Id;
@@ -181,6 +226,11 @@ internal sealed partial class UserAudiobookItemViewModel(
     [RelayCommand]
     private void Open()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         ItemServices.Notification.ShowInAppNotification(
             Resources.UnsupportedContentTip,
             NotificationType.Information

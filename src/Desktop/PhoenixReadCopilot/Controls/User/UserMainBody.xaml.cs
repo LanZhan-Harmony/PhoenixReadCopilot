@@ -8,7 +8,7 @@ using PhoenixReadCopilot.ViewModels.View;
 namespace PhoenixReadCopilot.Controls.User;
 
 /// <summary>
-/// 用户空间主体内容展示控件（基于 DataTemplateSelector 按需实例化各模式视图，已修复切页/切Tab时的 RO_E_CLOSED 生命周期问题）.
+/// 用户空间主体内容展示控件.
 /// </summary>
 internal sealed partial class UserMainBody : UserControl
 {

@@ -190,6 +190,7 @@ internal sealed partial class HomePage : Page
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
+            CoverImage.Reload(element);
 
             // 确保首次排版与从回收池复用就位前关闭动画，防止产生从 (0,0) 或离屏旧位置的飞入滑行动效
             CompositionFactory.DisableStandardReposition(element);

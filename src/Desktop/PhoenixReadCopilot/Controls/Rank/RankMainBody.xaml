@@ -4,10 +4,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ext="using:PhoenixReadCopilot.Extensions"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Rank"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">
 
@@ -18,9 +18,9 @@
         <DataTemplate x:Key="ActorTemplate" x:DataType="items:RankSectionItemViewModel">
             <local:RankActorBody ViewModel="{x:Bind PageViewModel, Mode=OneWay}"/>
         </DataTemplate>
-        <ext:RankSectionTemplateSelector x:Key="SectionSelector"
-                                         ActorTemplate="{StaticResource ActorTemplate}"
-                                         DramaTemplate="{StaticResource DramaTemplate}"/>
+        <selector:RankSectionTemplateSelector x:Key="SectionSelector"
+                                              ActorTemplate="{StaticResource ActorTemplate}"
+                                              DramaTemplate="{StaticResource DramaTemplate}"/>
     </UserControl.Resources>
 
     <Grid>

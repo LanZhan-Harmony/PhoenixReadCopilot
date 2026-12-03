@@ -17,7 +17,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 上新日历与待播预约短剧项视图模型.
 /// </summary>
-internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
+internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableItemViewModel
 {
     private static readonly ILogger<DailyReleaseItemViewModel> _logger =
         Ioc.Default.GetRequiredService<ILogger<DailyReleaseItemViewModel>>();
@@ -118,6 +118,11 @@ internal sealed partial class DailyReleaseItemViewModel : ViewModelBase
     [RelayCommand]
     public void Play()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         // 若尚未正式上线，点击卡片直接触发预约
         if (!IsOnline)
         {

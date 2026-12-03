@@ -22,6 +22,7 @@ public interface IHistoryService
         long currentPositionMs,
         long durationMs,
         Drama? drama = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     );
 
@@ -35,6 +36,7 @@ public interface IHistoryService
         long currentPositionMs,
         long durationMs,
         VideoAlbum? album = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     );
 
@@ -46,6 +48,7 @@ public interface IHistoryService
         long currentPositionMs,
         long durationMs,
         ShortVideo? video = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     );
 
@@ -117,6 +120,7 @@ public interface IHistoryService
     /// </summary>
     Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
+        bool deleteOnline = true,
         CancellationToken cancellationToken = default
     );
 

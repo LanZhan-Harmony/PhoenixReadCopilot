@@ -305,6 +305,7 @@ public sealed class HistoryService : IHistoryService
         long currentPositionMs,
         long durationMs,
         Drama? drama = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     )
     {
@@ -313,18 +314,21 @@ public sealed class HistoryService : IHistoryService
         long posMs = Math.Max(0, currentPositionMs);
         int epNum = episodeNumber > 0 ? episodeNumber : 1;
 
-        await ReportOnlineAsync(
-            HistoryUpdate.FromDrama(dramaId, videoId, epNum, posMs, posMs, nowMs),
-            ProgressUpdate.FromDrama(
-                dramaId,
-                videoId,
-                posMs,
-                Math.Max(0, durationMs),
-                epNum - 1,
-                nowMs
-            ),
-            cancellationToken
-        );
+        if (reportOnline)
+        {
+            await ReportOnlineAsync(
+                HistoryUpdate.FromDrama(dramaId, videoId, epNum, posMs, posMs, nowMs),
+                ProgressUpdate.FromDrama(
+                    dramaId,
+                    videoId,
+                    posMs,
+                    Math.Max(0, durationMs),
+                    epNum - 1,
+                    nowMs
+                ),
+                cancellationToken
+            );
+        }
 
         HistoryItem<Drama> item = new()
         {
@@ -349,6 +353,7 @@ public sealed class HistoryService : IHistoryService
         long currentPositionMs,
         long durationMs,
         VideoAlbum? album = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     )
     {
@@ -357,18 +362,21 @@ public sealed class HistoryService : IHistoryService
         long posMs = Math.Max(0, currentPositionMs);
         int epNum = videoIndex > 0 ? videoIndex : 1;
 
-        await ReportOnlineAsync(
-            HistoryUpdate.FromVideoAlbum(albumId, videoId, epNum, posMs, posMs, nowMs),
-            ProgressUpdate.FromVideoAlbum(
-                albumId,
-                videoId,
-                posMs,
-                Math.Max(0, durationMs),
-                epNum - 1,
-                nowMs
-            ),
-            cancellationToken
-        );
+        if (reportOnline)
+        {
+            await ReportOnlineAsync(
+                HistoryUpdate.FromVideoAlbum(albumId, videoId, epNum, posMs, posMs, nowMs),
+                ProgressUpdate.FromVideoAlbum(
+                    albumId,
+                    videoId,
+                    posMs,
+                    Math.Max(0, durationMs),
+                    epNum - 1,
+                    nowMs
+                ),
+                cancellationToken
+            );
+        }
 
         HistoryItem<VideoAlbum> item = new()
         {
@@ -396,6 +404,7 @@ public sealed class HistoryService : IHistoryService
         long currentPositionMs,
         long durationMs,
         ShortVideo? video = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     )
     {
@@ -403,11 +412,14 @@ public sealed class HistoryService : IHistoryService
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         long posMs = Math.Max(0, currentPositionMs);
 
-        await ReportOnlineAsync(
-            HistoryUpdate.FromShortVideo(videoId, posMs, posMs, nowMs),
-            ProgressUpdate.FromShortVideo(videoId, posMs, Math.Max(0, durationMs), 0, nowMs),
-            cancellationToken
-        );
+        if (reportOnline)
+        {
+            await ReportOnlineAsync(
+                HistoryUpdate.FromShortVideo(videoId, posMs, posMs, nowMs),
+                ProgressUpdate.FromShortVideo(videoId, posMs, Math.Max(0, durationMs), 0, nowMs),
+                cancellationToken
+            );
+        }
 
         HistoryItem<ShortVideo> item = new()
         {
@@ -615,12 +627,13 @@ public sealed class HistoryService : IHistoryService
     /// <inheritdoc/>
     public async Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
+        bool deleteOnline = true,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        if (_authService.IsAuthenticated)
+        if (deleteOnline)
         {
             try
             {

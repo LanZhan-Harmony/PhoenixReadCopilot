@@ -4,7 +4,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.ViewModels.Items;
 
-namespace PhoenixReadCopilot.Extensions;
+namespace PhoenixReadCopilot.Helpers.Selectors;
 
 /// <summary>
 /// 用户空间主体内容数据模板选择器（基于选中的 Section 或 SubTab 自动选择对应专用视图模板）.
@@ -69,6 +69,19 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 };
             }
 
+            if (subTab.Value is DownloadContentType dlType)
+            {
+                return dlType switch
+                {
+                    DownloadContentType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
+                    DownloadContentType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    DownloadContentType.Novel or DownloadContentType.Comic => BookTemplate
+                        ?? DramaTemplate,
+                    DownloadContentType.Audiobook => AudiobookTemplate ?? DramaTemplate,
+                    _ => DramaTemplate,
+                };
+            }
+
             if (subTab.Value is LikeType likeType)
             {
                 return likeType switch
@@ -91,7 +104,10 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 };
             }
 
-            if (subTab.Value is string circleTag && circleTag.StartsWith("Circle", StringComparison.Ordinal))
+            if (
+                subTab.Value is string circleTag
+                && circleTag.StartsWith("Circle", StringComparison.Ordinal)
+            )
             {
                 return CircleTemplate;
             }

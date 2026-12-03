@@ -36,6 +36,7 @@ internal partial class HoverLight : XamlLight
         spotLight.LinearAttenuation = 0.253f;
         spotLight.QuadraticAttenuation = 0.58f;
         spotLight.InnerConeIntensity = 0f;
+        spotLight.OuterConeIntensity = 0f;
         spotLight.IsEnabled = false;
 
         CompositionLight = spotLight;
@@ -98,6 +99,7 @@ internal partial class HoverLight : XamlLight
         if (_intensityForwardAnimation is not null)
         {
             spotLight.StartAnimation("InnerConeIntensity", _intensityForwardAnimation);
+            spotLight.StartAnimation("OuterConeIntensity", _intensityForwardAnimation);
         }
     }
 
@@ -139,6 +141,7 @@ internal partial class HoverLight : XamlLight
         if (_intensityBackwardAnimation is null)
         {
             spotLight.InnerConeIntensity = 0f;
+            spotLight.OuterConeIntensity = 0f;
             spotLight.IsEnabled = false;
             return;
         }
@@ -147,6 +150,7 @@ internal partial class HoverLight : XamlLight
             CompositionBatchTypes.Animation
         );
         spotLight.StartAnimation("InnerConeIntensity", _intensityBackwardAnimation);
+        spotLight.StartAnimation("OuterConeIntensity", _intensityBackwardAnimation);
         batch.End();
 
         batch.Completed += (object batchSender, CompositionBatchCompletedEventArgs batchArgs) =>

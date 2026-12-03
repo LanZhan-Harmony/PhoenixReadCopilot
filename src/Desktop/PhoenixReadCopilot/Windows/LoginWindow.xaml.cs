@@ -28,13 +28,12 @@ internal sealed partial class LoginWindow : WindowEx
         IsMaximizable = false;
         IsMinimizable = false;
         IsResizable = false;
+
         AppWindow.SetPresenter(AppWindowPresenterKind.CompactOverlay);
 
+        // 必须在 AppWindow.SetPresenter 之后设置窗口大小，否则会被重置
         Width = 720;
         Height = 460;
-
-        Title = Strings.Resources.AppName;
-
         this.CenterOnScreen();
         AppWindow.SetIcon("Assets/Logo/Icon.ico");
         SetTitleBar(TitleBar);

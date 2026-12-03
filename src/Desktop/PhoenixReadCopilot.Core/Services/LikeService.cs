@@ -473,31 +473,28 @@ public sealed class LikeService : ILikeService
         ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
 
-        if (_authService.IsAuthenticated)
+        try
         {
-            try
-            {
-                PhoenixOperationResult apiResult = await _apiClient.SetDramaEpisodeLikeAsync(
-                    dramaId,
-                    videoId,
-                    active,
-                    cancellationToken
-                );
+            PhoenixOperationResult apiResult = await _apiClient.SetDramaEpisodeLikeAsync(
+                dramaId,
+                videoId,
+                active,
+                cancellationToken
+            );
 
-                if (!apiResult.Succeeded)
-                {
-                    _logger.ZLogWarning($"在线分集点赞接口返回失败: {apiResult.Message}");
-                    return apiResult;
-                }
-            }
-            catch (OperationCanceledException)
+            if (!apiResult.Succeeded && _authService.IsAuthenticated)
             {
-                throw;
+                _logger.ZLogWarning($"在线分集点赞接口返回失败: {apiResult.Message}");
+                return apiResult;
             }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"在线分集点赞异常，仍更新本地状态");
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"在线分集点赞异常，仍更新本地状态");
         }
 
         await _lock.WaitAsync(cancellationToken);
@@ -598,39 +595,36 @@ public sealed class LikeService : ILikeService
             };
         }
 
-        if (_authService.IsAuthenticated)
+        try
         {
-            try
+            PhoenixOperationResult apiResult = type switch
             {
-                PhoenixOperationResult apiResult = type switch
-                {
-                    LikeType.ShortVideo => await _apiClient.SetShortVideoLikeAsync(
-                        id,
-                        active,
-                        cancellationToken
-                    ),
-                    LikeType.Post => await _apiClient.SetPostLikeAsync(
-                        id,
-                        active,
-                        cancellationToken
-                    ),
-                    // TODO: 待 PhoenixReadApi 开放 VideoAlbum、Novel、Comic、Audiobook 在线点赞接口后接入
-                    _ => new PhoenixOperationResult { Succeeded = true },
-                };
+                LikeType.ShortVideo => await _apiClient.SetShortVideoLikeAsync(
+                    id,
+                    active,
+                    cancellationToken
+                ),
+                LikeType.Post => await _apiClient.SetPostLikeAsync(
+                    id,
+                    active,
+                    cancellationToken
+                ),
+                // TODO: 待 PhoenixReadApi 开放 VideoAlbum、Novel、Comic、Audiobook 在线点赞接口后接入
+                _ => new PhoenixOperationResult { Succeeded = true },
+            };
 
-                if (!apiResult.Succeeded)
-                {
-                    return apiResult;
-                }
-            }
-            catch (OperationCanceledException)
+            if (!apiResult.Succeeded && _authService.IsAuthenticated)
             {
-                throw;
+                return apiResult;
             }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"在线点赞异常，仍更新本地状态: id={id}, type={type}");
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"在线点赞异常，仍更新本地状态: id={id}, type={type}");
         }
 
         await _lock.WaitAsync(cancellationToken);

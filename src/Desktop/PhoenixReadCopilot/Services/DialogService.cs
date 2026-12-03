@@ -27,4 +27,18 @@ internal class DialogService : IDialogService
     {
         await new ClearAuthendicationCredentialDialog().ShowAsync();
     }
+
+    public async Task<bool> ShowDeleteConfirmDialogAsync(
+        string title,
+        string message,
+        string primaryButtonText = "删除"
+    )
+    {
+        ContentDialogResult result = await new DeleteConfirmDialog(
+            title,
+            message,
+            primaryButtonText
+        ).ShowAsync();
+        return result == ContentDialogResult.Primary;
+    }
 }

@@ -4,16 +4,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:PhoenixReadCopilot.ViewModels.Core"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ext="using:PhoenixReadCopilot.Extensions"
              xmlns:local="using:PhoenixReadCopilot.Controls.Core"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              mc:Ignorable="d">
 
     <UserControl.Resources>
         <DataTemplate x:Key="FFmpegTemplate" x:DataType="core:FFmpegPlayerViewModel">
             <local:FFmpegPlayer ViewModel="{x:Bind Mode=OneWay}"/>
         </DataTemplate>
-        <ext:PlayerTemplateSelector x:Key="PlayerTemplateSelector" FFmpegTemplate="{StaticResource FFmpegTemplate}"/>
+        <selector:PlayerTemplateSelector x:Key="PlayerTemplateSelector" FFmpegTemplate="{StaticResource FFmpegTemplate}"/>
     </UserControl.Resources>
 
     <Grid Background="Black">

@@ -1,5 +1,6 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Download;
 
 namespace PhoenixReadCopilot.Core.Models.Media;
 
@@ -15,9 +16,14 @@ public sealed record PlayableMedia(
     long? InitialPositionMs = null,
     Drama? Drama = null,
     VideoAlbum? VideoAlbum = null,
-    ShortVideo? ShortVideo = null
+    ShortVideo? ShortVideo = null,
+    LocalLibraryEntry? LocalEntry = null
 )
 {
+    /// <summary>
+    /// 是否为本地离线下载播放模式.
+    /// </summary>
+    public bool IsLocal => LocalEntry is not null;
     private static Uri? ParseUri(string? url) =>
         !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
             ? uri
@@ -76,6 +82,31 @@ public sealed record PlayableMedia(
             InitialEpisodeId: vid,
             InitialPositionMs: initialPositionMs,
             ShortVideo: video
+        );
+    }
+
+    /// <summary>
+    /// 从本地已下载条目构造离线播放导航参数.
+    /// </summary>
+    public static PlayableMedia FromLocalEntry(
+        LocalLibraryEntry entry,
+        string? initialEpisodeId = null,
+        long? initialPositionMs = null
+    )
+    {
+        Uri? coverUri =
+            !string.IsNullOrWhiteSpace(entry.CoverPath) && File.Exists(entry.CoverPath)
+                ? new Uri(Path.GetFullPath(entry.CoverPath))
+                : null;
+
+        return new(
+            entry.Metadata.MediaId,
+            entry.Metadata.Title,
+            coverUri,
+            entry.Metadata.MediaType,
+            initialEpisodeId,
+            initialPositionMs,
+            LocalEntry: entry
         );
     }
 }

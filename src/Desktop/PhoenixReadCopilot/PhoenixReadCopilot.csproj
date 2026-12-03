@@ -36,10 +36,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Windows\UpdateWindow.xaml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
@@ -103,14 +99,6 @@
     <ProjectReference Include="..\..\Libs\Danmaku.Core\Danmaku.Core.csproj" />
     <ProjectReference Include="..\..\Updater\PhoenixReadCopilot.Updater\PhoenixReadCopilot.Updater.csproj" />
     <ProjectReference Include="..\PhoenixReadCopilot.Core\PhoenixReadCopilot.Core.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Controls\Dialog\ClearAuthendicationCredentialDialog.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Windows\UpdateWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
   </ItemGroup>
   
   <!--

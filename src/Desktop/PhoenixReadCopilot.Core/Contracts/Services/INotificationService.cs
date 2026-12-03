@@ -32,6 +32,11 @@ public enum NotificationType
 public interface INotificationService
 {
     /// <summary>
+    /// 用户在系统通知上点击“取消下载”按钮时触发（参数为通知 Tag）.
+    /// </summary>
+    event EventHandler<string>? CancelDownloadRequested;
+
+    /// <summary>
     /// 显示应用内轻量提示（状态栏/Toast浮层）.
     /// </summary>
     /// <param name="message">提示内容.</param>
@@ -68,13 +73,15 @@ public interface INotificationService
     /// <param name="status">进度条下方的状态描述（例如：“已下载 3/10 集” 或 “全部 10 集已下载完成！”）.</param>
     /// <param name="progress">进度 (0.0 ~ 1.0).</param>
     /// <param name="isCompleted">是否已完成任务.</param>
+    /// <param name="showCancelButton">是否在通知底部附带“取消下载”操作按钮.</param>
     void UpdateProgressNotification(
         string tag,
         string headerTitle,
         string progressBarTitle,
         string status,
         double progress,
-        bool isCompleted = false
+        bool isCompleted = false,
+        bool showCancelButton = false
     );
 
     /// <summary>

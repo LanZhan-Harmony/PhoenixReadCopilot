@@ -175,6 +175,11 @@ internal sealed partial class CoverImage : Control
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        if (IsLoaded) // 重要！！！
+        {
+            return;
+        }
+
         if (_image is not null)
         {
             _image.Tag = null;
@@ -212,6 +217,11 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
+        if (!IsLoaded)
+        {
+            return;
+        }
+
         if (
             _image.Source is BitmapImage loadedBmp
             && loadedBmp.UriSource == Source
@@ -237,22 +247,30 @@ internal sealed partial class CoverImage : Control
 
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            if (IsLoaded && _image is not null && Equals(_image.Tag, Source))
+            if (_image is null || !Equals(_image.Tag, Source))
             {
-                if (_image.Source is not BitmapImage bitmap)
-                {
-                    bitmap = new BitmapImage
-                    {
-                        DecodePixelType = DecodePixelType.Logical,
-                        DecodePixelWidth = DecodePixelWidth > 0 ? DecodePixelWidth : 300,
-                    };
-                    _image.Source = bitmap;
-                }
+                return;
+            }
 
-                if (bitmap.UriSource != Source)
+            if (!IsLoaded)
+            {
+                _image.Tag = null;
+                return;
+            }
+
+            if (_image.Source is not BitmapImage bitmap)
+            {
+                bitmap = new BitmapImage
                 {
-                    bitmap.UriSource = Source;
-                }
+                    DecodePixelType = DecodePixelType.Logical,
+                    DecodePixelWidth = DecodePixelWidth > 0 ? DecodePixelWidth : 300,
+                };
+                _image.Source = bitmap;
+            }
+
+            if (bitmap.UriSource != Source)
+            {
+                bitmap.UriSource = Source;
             }
         });
     }
@@ -326,17 +344,32 @@ internal sealed partial class CoverImage : Control
     }
 
     /// <summary>
+    /// 当容器从 ItemsRepeater 回收池重新启用时恢复图片加载.
+    /// </summary>
+    public void Reload()
+    {
+        if (Source is not null)
+        {
+            QueueLoadImage();
+        }
+    }
+
+    /// <summary>
+    /// 静态重载辅助方法，供 ItemsRepeater.ElementPrepared 快捷调用.
+    /// </summary>
+    public static void Reload(FrameworkElement container)
+    {
+        FindCoverImage(container)?.Reload();
+    }
+
+    /// <summary>
     /// 静态清理辅助方法，供 ItemsRepeater.ElementClearing 快捷调用.
     /// </summary>
     public static void Clear(FrameworkElement container)
     {
-        if (container is CoverImage cover)
-        {
-            cover.Clear();
-        }
-        else if (container.FindName("CoverImage") is CoverImage innerCover)
-        {
-            innerCover.Clear();
-        }
+        FindCoverImage(container)?.Clear();
     }
+
+    private static CoverImage? FindCoverImage(FrameworkElement container) =>
+        container.FindName("CoverImage") as CoverImage ?? container as CoverImage;
 }

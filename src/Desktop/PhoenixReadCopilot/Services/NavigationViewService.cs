@@ -57,6 +57,7 @@ internal sealed class NavigationViewService : INavigationViewService
         _navigationView.BackRequested += OnBackRequested;
         _navigationView.ItemInvoked += OnItemInvoked;
         _navigationService.Navigated += OnNavigated;
+        _navigationService.OverlayStateChanged += OnOverlayStateChanged;
     }
 
     /// <inheritdoc/>
@@ -69,6 +70,7 @@ internal sealed class NavigationViewService : INavigationViewService
         }
 
         _navigationService.Navigated -= OnNavigated;
+        _navigationService.OverlayStateChanged -= OnOverlayStateChanged;
         _settings.PropertyChanged -= OnSettingsPropertyChanged;
     }
 
@@ -155,18 +157,41 @@ internal sealed class NavigationViewService : INavigationViewService
         AppNavigationItemViewModel? item = GetSelectedItem(pageType);
         if (item is not null)
         {
-            foreach (AppNavigationItemViewModel m in MenuItems)
-            {
-                m.IsSelected = (m == item);
-            }
-
-            foreach (AppNavigationItemViewModel f in FooterItems)
-            {
-                f.IsSelected = (f == item);
-            }
-
-            _navigationView?.SelectedItem = item;
+            UpdateSelectedItem(item);
         }
+    }
+
+    private void OnOverlayStateChanged(object? sender, bool isOpen)
+    {
+        if (isOpen)
+        {
+            UpdateSelectedItem(null);
+        }
+        else if (_navigationView?.SelectedItem is null)
+        {
+            AppNavigationItemViewModel? item =
+                MenuItems.FirstOrDefault(p => p.PageKey == _settings.LastSelectedFeaturePage)
+                ?? FooterItems.FirstOrDefault(p => p.PageKey == _settings.LastSelectedFeaturePage);
+            if (item is not null)
+            {
+                UpdateSelectedItem(item);
+            }
+        }
+    }
+
+    private void UpdateSelectedItem(AppNavigationItemViewModel? item)
+    {
+        foreach (AppNavigationItemViewModel m in MenuItems)
+        {
+            m.IsSelected = (m == item);
+        }
+
+        foreach (AppNavigationItemViewModel f in FooterItems)
+        {
+            f.IsSelected = (f == item);
+        }
+
+        _navigationView?.SelectedItem = item;
     }
 
     private IReadOnlyList<AppNavigationItemViewModel> CreateMenuItems()

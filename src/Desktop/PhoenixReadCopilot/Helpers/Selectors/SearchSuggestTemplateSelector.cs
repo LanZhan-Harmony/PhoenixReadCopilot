@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Items;
 
-namespace PhoenixReadCopilot.Extensions;
+namespace PhoenixReadCopilot.Helpers.Selectors;
 
 /// <summary>
 /// 搜索建议模板选择器.

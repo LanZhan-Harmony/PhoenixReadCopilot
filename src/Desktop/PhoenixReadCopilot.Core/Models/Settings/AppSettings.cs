@@ -44,7 +44,8 @@ public sealed partial class AppSettings : ObservableObject
         PlayerDisplayMode.Default;
 
     [ObservableProperty]
-    public partial PreferQualityType PreferQuality { get; set; } = PreferQualityType.Auto;
+    public partial VideoQualityPreference PlaybackPreferQuality { get; set; } =
+        VideoQualityPreference.P1080;
 
     [ObservableProperty]
     public partial PlayerType PlayerType { get; set; } = PlayerType.FFmpeg;
@@ -62,7 +63,11 @@ public sealed partial class AppSettings : ObservableObject
     public partial bool OpenAfterScreenshot { get; set; } = true;
 
     [ObservableProperty]
-    public partial int LastSelectedVideoQuality { get; set; } = 0;
+    public partial string ScreenShotFolder { get; set; } =
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            "PhoenixRead Screenshots"
+        );
 
     // ================= 主题与外观 =================
     [ObservableProperty]
@@ -131,6 +136,10 @@ public sealed partial class AppSettings : ObservableObject
             Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
             "PhoenixRead Downloads"
         );
+
+    [ObservableProperty]
+    public partial VideoQualityPreference DownloadPreferQuality { get; set; } =
+        VideoQualityPreference.P1080;
 
     [ObservableProperty]
     public partial bool OpenFolderAfterDownload { get; set; } = true;

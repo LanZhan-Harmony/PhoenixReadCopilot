@@ -9,12 +9,6 @@
                           xmlns:strings="using:PhoenixReadCopilot.Strings"
                           mc:Ignorable="d">
 
-    <UserControl.Resources>
-        <DataTemplate x:Name="MenuFlyoutItemHeader">
-            <MenuFlyoutSeparator x:Name="QualityHeader" Style="{StaticResource MenuFlyoutHeaderSeparatorStyle}"/>
-        </DataTemplate>
-    </UserControl.Resources>
-
     <Grid>
         <DropDownButton x:Name="Btn"
                         HorizontalAlignment="Stretch"

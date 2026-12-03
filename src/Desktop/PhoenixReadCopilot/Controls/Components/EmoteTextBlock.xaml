@@ -3,10 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:appearance="using:PhoenixReadCopilot.Core.Models.Appearance"
-             xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
-             xmlns:ic="using:FluentIcons.WinUI"
              xmlns:local="using:PhoenixReadCopilot.Controls.Components"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              Loaded="OnLoaded"
@@ -26,7 +23,6 @@
                        IsTextSelectionEnabled="True"
                        IsTextTrimmedChanged="OnTextTrimChanged"
                        LineHeight="24"
-                       MaxLines="{x:Bind MaxLines, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"
                        TextWrapping="Wrap"/>
 
@@ -63,21 +59,12 @@
         <Button x:Name="OverflowButton"
                 Grid.Row="2"
                 Margin="0,4,0,0"
-                Padding="6,4"
+                Padding="0"
+                Background="Transparent"
                 BorderThickness="0"
-                Visibility="Collapsed">
-            <ic:SymbolIcon FontSize="12" Symbol="MoreHorizontal"/>
-            <Button.Flyout>
-                <Flyout essential:FlyoutHelper.AcrylicWorkaround="True"
-                        Opened="OnOverflowFlyoutOpened"
-                        ShouldConstrainToRootBounds="False">
-                    <RichTextBlock x:Name="FlyoutRichBlock"
-                                   MaxWidth="360"
-                                   IsTextSelectionEnabled="True"
-                                   LineHeight="24"
-                                   TextWrapping="Wrap"/>
-                </Flyout>
-            </Button.Flyout>
-        </Button>
+                Click="OnOverflowButtonClick"
+                FontSize="14"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                Visibility="Collapsed"/>
     </Grid>
 </UserControl>

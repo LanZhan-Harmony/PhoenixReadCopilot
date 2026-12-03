@@ -4,10 +4,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ext="using:PhoenixReadCopilot.Extensions"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.User"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              Loaded="OnLoaded"
              Unloaded="OnUnloaded"
@@ -179,17 +179,17 @@
             </DataTemplate>
 
             <!--  数据模板选择器  -->
-            <ext:UserSectionTemplateSelector x:Key="SectionSelector"
-                                             AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
-                                             BookTemplate="{StaticResource BookSectionTemplate}"
-                                             CircleTemplate="{StaticResource CircleSectionTemplate}"
-                                             DramaTemplate="{StaticResource VideoSectionTemplate}"
-                                             PostTemplate="{StaticResource PostSectionTemplate}"
-                                             RelationTemplate="{StaticResource RelationSectionTemplate}"
-                                             ReservationTemplate="{StaticResource ReservationSectionTemplate}"
-                                             ReviewTemplate="{StaticResource ReviewSectionTemplate}"
-                                             ShortVideoTemplate="{StaticResource ShortVideoSectionTemplate}"
-                                             VideoAlbumTemplate="{StaticResource VideoAlbumSectionTemplate}"/>
+            <selector:UserSectionTemplateSelector x:Key="SectionSelector"
+                                                  AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
+                                                  BookTemplate="{StaticResource BookSectionTemplate}"
+                                                  CircleTemplate="{StaticResource CircleSectionTemplate}"
+                                                  DramaTemplate="{StaticResource VideoSectionTemplate}"
+                                                  PostTemplate="{StaticResource PostSectionTemplate}"
+                                                  RelationTemplate="{StaticResource RelationSectionTemplate}"
+                                                  ReservationTemplate="{StaticResource ReservationSectionTemplate}"
+                                                  ReviewTemplate="{StaticResource ReviewSectionTemplate}"
+                                                  ShortVideoTemplate="{StaticResource ShortVideoSectionTemplate}"
+                                                  VideoAlbumTemplate="{StaticResource VideoAlbumSectionTemplate}"/>
         </ResourceDictionary>
     </UserControl.Resources>
 

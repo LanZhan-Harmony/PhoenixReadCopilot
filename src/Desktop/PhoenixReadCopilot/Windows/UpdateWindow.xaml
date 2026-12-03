@@ -8,31 +8,42 @@
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                   xmlns:strings="using:PhoenixReadCopilot.Strings"
                   xmlns:winuiex="using:WinUIEx"
+                  Title="{x:Bind strings:Resources.UpdateWindowName}"
+                  Width="620"
+                  Height="400"
                   mc:Ignorable="d">
 
     <Grid x:Name="RootGrid" Background="{ThemeResource LayerFillColorDefaultBrush}">
         <Grid.Resources>
             <essential:ModernStandardWindowContextMenu x:Name="Menu" Window="{x:Bind}"/>
         </Grid.Resources>
-        <TitleBar x:Name="TitleBar" VerticalAlignment="Top"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TitleBar x:Name="TitleBar"
+                  Grid.Row="0"
+                  VerticalAlignment="Top"/>
 
-        <Grid Padding="48,40,48,32">
-            <StackPanel Width="460"
+        <Grid Grid.Row="1">
+            <StackPanel Width="480"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Spacing="16">
-                <Image Width="72"
-                       Height="72"
+                <Image Width="100"
+                       Height="100"
                        HorizontalAlignment="Center"
-                       Source="ms-appx:///Assets/Logo/Icon.png"/>
+                       Source="ms-appx:///Assets/Logo/UpdaterIcon.png"/>
 
                 <TextBlock x:Name="StatusTextBlock"
                            HorizontalAlignment="Center"
-                           Style="{StaticResource SubtitleTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            TextAlignment="Center"
                            TextWrapping="Wrap"/>
 
-                <StackPanel x:Name="ProgressPanel" Spacing="8">
+                <StackPanel x:Name="ProgressPanel"
+                            Margin="0,30,0,0"
+                            Spacing="8">
                     <ProgressBar x:Name="DownloadProgressBar"
                                  IsIndeterminate="True"
                                  Maximum="100"
@@ -41,15 +52,17 @@
                     <Grid>
                         <TextBlock x:Name="PercentTextBlock"
                                    HorizontalAlignment="Left"
+                                   FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    Text="0%"/>
                         <TextBlock x:Name="SpeedTextBlock"
                                    HorizontalAlignment="Right"
+                                   FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </Grid>
                 </StackPanel>
 
-                <StackPanel Margin="0,8,0,0"
+                <StackPanel Margin="0,10,0,0"
                             HorizontalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="12">

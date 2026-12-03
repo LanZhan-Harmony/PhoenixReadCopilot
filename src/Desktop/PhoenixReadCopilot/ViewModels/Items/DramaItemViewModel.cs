@@ -6,6 +6,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Helpers;
@@ -19,7 +20,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 短剧卡片项视图模型 (专用于推荐、榜单、筛选、搜索、相关推荐与追剧列表).
 /// </summary>
-internal partial class DramaItemViewModel : ViewModelBase
+internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 {
     private static readonly ILogger<DramaItemViewModel> _logger = Ioc.Default.GetRequiredService<
         ILogger<DramaItemViewModel>
@@ -29,6 +30,21 @@ internal partial class DramaItemViewModel : ViewModelBase
     /// 短剧原始数据实体.
     /// </summary>
     public Drama Drama { get; }
+
+    /// <summary>
+    /// 本地已下载作品条目（非空时点击直接离线播放）.
+    /// </summary>
+    public LocalLibraryEntry? LocalEntry { get; init; }
+
+    /// <summary>
+    /// 强制标记为本地历史（即使文件夹已被删除）.
+    /// </summary>
+    public bool IsLocalOverride { get; init; }
+
+    /// <summary>
+    /// 是否为本地项目（用于封面右上角角标显示）.
+    /// </summary>
+    public bool IsLocal => LocalEntry is not null || IsLocalOverride;
 
     /// <summary>
     /// 标题.
@@ -171,8 +187,32 @@ internal partial class DramaItemViewModel : ViewModelBase
     [RelayCommand]
     public void Play()
     {
+        if (TryToggleSelection())
+        {
+            return;
+        }
+
         if (IsUpcoming)
         {
+            return;
+        }
+
+        if (LocalEntry is not null)
+        {
+            PlayerDisplayMode localDisplayMode = ItemServices.Settings.DefaultPlayerDisplayMode;
+            PlayableMedia localPlayable = PlayableMedia.FromLocalEntry(
+                LocalEntry,
+                InitialEpisodeId,
+                InitialPositionMs
+            );
+            if (localDisplayMode == PlayerDisplayMode.NewWindow)
+            {
+                new PlayerWindow().OpenPlayable(localPlayable);
+            }
+            else
+            {
+                ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), localPlayable);
+            }
             return;
         }
 
@@ -202,9 +242,11 @@ internal partial class DramaItemViewModel : ViewModelBase
             return;
         }
 
-        new PlayerWindow().OpenPlayable(
-            PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
-        );
+        PlayableMedia playable =
+            LocalEntry is not null
+                ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
+                : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs);
+        new PlayerWindow().OpenPlayable(playable);
     }
 
     [RelayCommand]

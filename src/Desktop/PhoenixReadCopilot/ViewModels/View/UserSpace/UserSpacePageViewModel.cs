@@ -7,6 +7,7 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.User;
+using PhoenixReadCopilot.Core.Services;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Core;
@@ -27,6 +28,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly IFavoriteService _favoriteService;
     private readonly IViewLaterService _viewLaterService;
     private readonly IReservationService _reservationService;
+    private readonly IDownloadService _downloadService;
+    private readonly UserSpaceDeleteCoordinator _deleteCoordinator;
     private readonly INavigationService _navigationService;
     private readonly INotificationService _notificationService;
     private readonly PinnerViewModel _pinnerViewModel;
@@ -34,6 +37,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly DispatcherQueue _dispatcherQueue;
 
     private CancellationTokenSource? _loadingCts;
+    private readonly DownloadFolderWatcher _downloadWatcher = new();
     private long _currentRequestId;
     private string _userId = string.Empty;
     private UserProfile? _phoenixProfile;
@@ -193,6 +197,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         IFavoriteService favoriteService,
         IViewLaterService viewLaterService,
         IReservationService reservationService,
+        IDownloadService downloadService,
+        IDialogService dialogService,
         INavigationService navigationService,
         ISettingsService settingsService,
         INotificationService notificationService,
@@ -210,6 +216,17 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _favoriteService = favoriteService;
         _viewLaterService = viewLaterService;
         _reservationService = reservationService;
+        _downloadService = downloadService;
+        _deleteCoordinator = new UserSpaceDeleteCoordinator(
+            historyService,
+            favoriteService,
+            viewLaterService,
+            likeService,
+            reservationService,
+            followService,
+            downloadService,
+            dialogService
+        );
         _navigationService = navigationService;
         _notificationService = notificationService;
         _pinnerViewModel = pinnerViewModel;
@@ -238,10 +255,12 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         Badges = [];
 
         SetupCollectionWatchers();
+        InitializeManagementWatchers();
 
         _followService.FollowChanged += OnFollowServiceChanged;
         _likeService.LikeChanged += OnLikeServiceChanged;
         _authService.StateChanged += OnAuthStateChanged;
+        _downloadWatcher.FolderChanged += OnDownloadWatcherFolderChanged;
 
         EmptyDescription = Resources.NoSpecificData;
         EmptySymbol = Symbol.Warning;
@@ -345,9 +364,11 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public void Uninitialize()
     {
         _isUninitializing = true;
+        StopDownloadFolderWatcher();
         _followService.FollowChanged -= OnFollowServiceChanged;
         _likeService.LikeChanged -= OnLikeServiceChanged;
         _authService.StateChanged -= OnAuthStateChanged;
+        _reservationService.ReservationChanged -= OnReservationServiceChanged;
         _loadingCts?.Cancel();
     }
 
@@ -377,7 +398,13 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _likeService.LikeChanged += OnLikeServiceChanged;
         _authService.StateChanged -= OnAuthStateChanged;
         _authService.StateChanged += OnAuthStateChanged;
+        _reservationService.ReservationChanged -= OnReservationServiceChanged;
+        _reservationService.ReservationChanged += OnReservationServiceChanged;
         IsAnonymous = IsMe && !_authService.IsAuthenticated;
+        if (SelectedSection?.Id == "Downloads")
+        {
+            StartDownloadFolderWatcher();
+        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated) =>
@@ -400,6 +427,16 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
         SelectedSection = section;
         section.PageViewModel = this;
+        ExitSelectionModeOnSectionSwitch();
+
+        if (section.Id == "Downloads")
+        {
+            StartDownloadFolderWatcher();
+        }
+        else
+        {
+            StopDownloadFolderWatcher();
+        }
 
         if (section.SelectedSubTab is not null)
         {
@@ -526,6 +563,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 case "Likes":
                     await LoadLikesDataAsync(subTab, requestId, ct);
                     break;
+                case "Downloads":
+                    await LoadDownloadsDataAsync(subTab, requestId, ct);
+                    break;
                 case "Reviews":
                     await LoadReviewsDataAsync(requestId, ct);
                     break;
@@ -631,6 +671,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 "Favorite" => Resources.NoFavorite,
                 "ViewLater" => Resources.NoViewLater,
                 "Reservation" => Resources.NoReservation,
+                "Downloads" => "暂无已下载内容",
                 "Follows" => Resources.NoFollows,
                 "Fans" => Resources.NoFans,
                 _ => Resources.NoSpecificData,
@@ -641,6 +682,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 "Favorite" => Symbol.StarLineHorizontal3,
                 "ViewLater" => Symbol.CalendarClock,
                 "Reservation" => Symbol.Calendar,
+                "Downloads" => Symbol.ArrowDownload,
                 "Follows" => Symbol.PeopleEye,
                 "Fans" => Symbol.People,
                 _ => Symbol.Warning,
@@ -727,7 +769,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
         return SelectedSection?.Id switch
         {
-            "History" or "Favorite" or "ViewLater" or "Likes" => videos
+            "History" or "Favorite" or "ViewLater" or "Likes" or "Downloads" => videos
                 .Select(v => (string?)v.Title)
                 .Concat(albums.Select(a => (string?)a.Title))
                 .Concat(shortVideos.Select(s => (string?)s.Title))
@@ -846,6 +888,31 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         {
             CheckEmptyState(SelectedSection);
         }
+    }
+
+    private void StartDownloadFolderWatcher() =>
+        _downloadWatcher.Start(_downloadService.DownloadFolderPath);
+
+    private void StopDownloadFolderWatcher() => _downloadWatcher.Stop();
+
+    private void OnDownloadWatcherFolderChanged(object? sender, EventArgs e)
+    {
+        if (_isUninitializing || SelectedSection?.Id != "Downloads")
+        {
+            return;
+        }
+
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_isUninitializing && SelectedSection?.Id == "Downloads")
+            {
+                _ = LoadSectionDataAsync(
+                    SelectedSection,
+                    SelectedSection.SelectedSubTab,
+                    reset: true
+                );
+            }
+        });
     }
 
     private void CaptureSearchSnapshotIfNeeded()

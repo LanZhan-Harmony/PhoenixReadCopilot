@@ -143,7 +143,7 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     public partial List<PlayerDisplayMode> PlayerDisplayModeCollection { get; set; }
 
     [ObservableProperty]
-    public partial List<PreferQualityType> PreferQualityCollection { get; set; }
+    public partial List<VideoQualityPreference> PreferQualityCollection { get; set; }
 
     [ObservableProperty]
     public partial List<PlayerType> PlayerTypeCollection { get; set; }
@@ -165,7 +165,10 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     {
         Settings = settingsService.Settings;
         PlayerDisplayModeCollection = [.. Enum.GetValues<PlayerDisplayMode>()];
-        PreferQualityCollection = [.. Enum.GetValues<PreferQualityType>()];
+        PreferQualityCollection =
+        [
+            .. Enum.GetValues<VideoQualityPreference>().OrderByDescending(q => (int)q),
+        ];
         PlayerTypeCollection = [.. Enum.GetValues<PlayerType>()];
         MTCBehaviorCollection = [.. Enum.GetValues<MTCBehavior>()];
 
@@ -241,6 +244,33 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     {
         Directory.CreateDirectory(Settings.DownloadFolder);
         await Launcher.LaunchFolderPathAsync(Settings.DownloadFolder);
+    }
+
+    [RelayCommand]
+    private async Task ChooseScreenshotFolderAsync()
+    {
+        try
+        {
+            FolderPicker picker = new(_windowService.GetActiveWindowId() ?? default)
+            {
+                SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+            };
+
+            PickFolderResult? result = await picker.PickSingleFolderAsync();
+            string? folderPath = result?.Path;
+            if (folderPath is not null)
+            {
+                Settings.ScreenShotFolder = folderPath;
+            }
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    private async Task OpenScreenshotFolderAsync()
+    {
+        Directory.CreateDirectory(Settings.ScreenShotFolder);
+        await Launcher.LaunchFolderPathAsync(Settings.ScreenShotFolder);
     }
 
     [RelayCommand]

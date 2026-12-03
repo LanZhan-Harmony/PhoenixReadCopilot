@@ -1172,4 +1172,19 @@
   <data name="Change" xml:space="preserve">
     <value>更改</value>
   </data>
+  <data name="UpdateWindowName" xml:space="preserve">
+    <value>红果助理 更新器</value>
+  </data>
+  <data name="CancelUpdateConfirmTitle" xml:space="preserve">
+    <value>确认取消更新</value>
+  </data>
+  <data name="CancelUpdateConfirmContent" xml:space="preserve">
+    <value>关闭此窗口将停止更新，确定要取消吗？</value>
+  </data>
+  <data name="ExpandFullText" xml:space="preserve">
+    <value>展开全文</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>收起</value>
+  </data>
 </root>

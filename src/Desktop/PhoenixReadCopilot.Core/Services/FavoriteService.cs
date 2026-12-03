@@ -719,33 +719,30 @@ public sealed class FavoriteService : IFavoriteService
             return false;
         }
 
-        if (_authService.IsAuthenticated)
+        try
         {
-            try
-            {
-                PhoenixOperationResult result = await _apiClient.SetFavoriteAsync(
-                    target,
-                    isFavorite,
-                    cancellationToken
-                );
+            PhoenixOperationResult result = await _apiClient.SetFavoriteAsync(
+                target,
+                isFavorite,
+                cancellationToken
+            );
 
-                if (!result.Succeeded)
-                {
-                    _logger.ZLogWarning($"调用在线设置收藏接口失败: {result.Message}");
-                    return false;
-                }
-            }
-            catch (OperationCanceledException)
+            if (!result.Succeeded && _authService.IsAuthenticated)
             {
-                throw;
+                _logger.ZLogWarning($"调用在线设置收藏接口失败: {result.Message}");
+                return false;
             }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(
-                    ex,
-                    $"调用在线收藏接口异常，同步更新本地缓存: type={target.ContentType}, id={target.TargetId}"
-                );
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(
+                ex,
+                $"调用在线收藏接口异常，同步更新本地缓存: type={target.ContentType}, id={target.TargetId}"
+            );
         }
 
         await _lock.WaitAsync(cancellationToken);

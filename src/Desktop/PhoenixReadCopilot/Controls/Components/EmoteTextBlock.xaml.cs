@@ -15,6 +15,8 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// </summary>
 internal sealed partial class EmoteTextBlock : UserControl
 {
+    private bool _isExpanded;
+
     /// <summary>
     /// 最大行数.
     /// </summary>
@@ -28,7 +30,7 @@ internal sealed partial class EmoteTextBlock : UserControl
         nameof(MaxLines),
         typeof(int),
         typeof(EmoteTextBlock),
-        new PropertyMetadata(4)
+        new PropertyMetadata(4, OnMaxLinesChanged)
     );
 
     /// <summary>
@@ -50,6 +52,15 @@ internal sealed partial class EmoteTextBlock : UserControl
     public EmoteTextBlock()
     {
         InitializeComponent();
+        UpdateExpandedState();
+    }
+
+    private static void OnMaxLinesChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is EmoteTextBlock instance && !instance._isExpanded)
+        {
+            instance.UpdateExpandedState();
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -62,11 +73,11 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        EmoteTextBlock? instance = d as EmoteTextBlock;
-        if (instance is not null)
+        if (d is EmoteTextBlock instance)
         {
+            instance._isExpanded = false;
+            instance.UpdateExpandedState();
             instance.InitializeContent();
-            instance.FlyoutRichBlock?.Blocks?.Clear();
         }
     }
 
@@ -183,9 +194,30 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private void CheckTextTrim()
     {
+        if (_isExpanded)
+        {
+            OverflowButton.Visibility = Visibility.Visible;
+            return;
+        }
+
         OverflowButton.Visibility = RichBlock.IsTextTrimmed
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    private void UpdateExpandedState()
+    {
+        if (RichBlock is not null)
+        {
+            RichBlock.MaxLines = _isExpanded ? 0 : MaxLines;
+        }
+
+        if (OverflowButton is not null)
+        {
+            OverflowButton.Content = _isExpanded
+                ? Strings.Resources.Collapse
+                : Strings.Resources.ExpandFullText;
+        }
     }
 
     private void OnImageTapped(object sender, TappedRoutedEventArgs e)
@@ -197,18 +229,11 @@ internal sealed partial class EmoteTextBlock : UserControl
         }
     }
 
-    private void OnOverflowFlyoutOpened(object sender, object e)
+    private void OnOverflowButtonClick(object sender, RoutedEventArgs e)
     {
-        if (FlyoutRichBlock.Blocks.Count > 0)
-        {
-            return;
-        }
-
-        Paragraph? para = ParseText();
-        if (para is not null)
-        {
-            FlyoutRichBlock.Blocks.Add(para);
-        }
+        _isExpanded = !_isExpanded;
+        UpdateExpandedState();
+        CheckTextTrim();
     }
 
     [GeneratedRegex(@"(\[.*?\])")]

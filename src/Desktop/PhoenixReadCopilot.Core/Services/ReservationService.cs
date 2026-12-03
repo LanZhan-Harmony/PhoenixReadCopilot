@@ -196,7 +196,17 @@ public sealed class ReservationService : IReservationService
                 }
             }
 
-            return [.. _cache!.Skip(offset).Take(count)];
+            List<ReservationItem> resultList =
+                (_authService.IsAuthenticated && _cache is { Count: > 0 })
+                    ? [.. _cache!.Skip(offset).Take(count)]
+                    : [.. _cache!.Skip(offset).Take(count)];
+
+            if (!_authService.IsAuthenticated && resultList.Count > 0)
+            {
+                await RefreshAvailabilityLockedAsync(resultList, cancellationToken);
+            }
+
+            return resultList;
         }
         finally
         {
@@ -271,7 +281,7 @@ public sealed class ReservationService : IReservationService
                     CoverUrl = coverUri?.AbsoluteUri ?? string.Empty,
                     ReservedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                     ReleaseAtUnixSeconds = releaseAtUnixSeconds,
-                    IsAvailable = true,
+                    IsAvailable = false,
                 };
 
                 if (index >= 0)
@@ -318,6 +328,78 @@ public sealed class ReservationService : IReservationService
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
         _ = await GetReservationsAsync(count: 100, offset: 0, cancellationToken: cancellationToken);
+    }
+
+    private async Task RefreshAvailabilityLockedAsync(
+        List<ReservationItem> items,
+        CancellationToken cancellationToken
+    )
+    {
+        List<string> ids =
+        [
+            .. items
+                .Select(i => i.DramaId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            IReadOnlyList<DramaDetails> details =
+                await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(ids, cancellationToken);
+            Dictionary<string, DramaDetails> detailMap = details.ToDictionary(
+                d => d.Drama.Id,
+                StringComparer.Ordinal
+            );
+
+            bool changed = false;
+            for (int i = 0; i < items.Count; i++)
+            {
+                ReservationItem item = items[i];
+                if (detailMap.TryGetValue(item.DramaId, out DramaDetails? detail))
+                {
+                    bool online = detail.Episodes is { Count: > 0 };
+                    if (item.IsAvailable != online)
+                    {
+                        ReservationItem updated = new()
+                        {
+                            Id = item.Id,
+                            DramaId = item.DramaId,
+                            VideoId = item.VideoId,
+                            Title = item.Title,
+                            CoverUrl = item.CoverUrl,
+                            ReservedAtUnixSeconds = item.ReservedAtUnixSeconds,
+                            ReleaseAtUnixSeconds = item.ReleaseAtUnixSeconds,
+                            IsAvailable = online,
+                        };
+                        items[i] = updated;
+                        int cacheIdx = _cache!.FindIndex(p => p.DramaId == item.DramaId);
+                        if (cacheIdx >= 0)
+                        {
+                            _cache[cacheIdx] = updated;
+                        }
+                        changed = true;
+                    }
+                }
+            }
+
+            if (changed)
+            {
+                await SaveLockedAsync();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"批量校验预约剧集上线状态失败");
+        }
     }
 
     private async Task EnsureLoadedLockedAsync()

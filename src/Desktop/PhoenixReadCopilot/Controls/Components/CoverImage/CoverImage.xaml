@@ -24,7 +24,8 @@
                                VerticalAlignment="Center"
                                Canvas.ZIndex="1"
                                Opacity="0"
-                               Stretch="{TemplateBinding Stretch}"/>
+                               Stretch="{TemplateBinding Stretch}"
+                               UseLayoutRounding="False"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
