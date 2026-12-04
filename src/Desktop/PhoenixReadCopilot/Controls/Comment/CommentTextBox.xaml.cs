@@ -98,7 +98,7 @@ internal sealed partial class CommentTextBox : UserControl
         ReplyBox.IsEnabled = isAuthenticated;
         ReplyBox.PlaceholderText = isAuthenticated
             ? Strings.Resources.ReplyPlaceholderText
-            : "请先登录后发表评论";
+            : Strings.Resources.LoginRequiredToComment;
     }
 
     private async void OnReplySubmittedAsync(
@@ -122,7 +122,7 @@ internal sealed partial class CommentTextBox : UserControl
         string formattedText = EmojiHelper.FormatEmojiText(Text);
         string finalText = string.IsNullOrEmpty(ReplyTip)
             ? formattedText
-            : $"回复 @{ReplyTip} : {formattedText}";
+            : string.Format(Strings.Resources.ReplyToUserFormat, ReplyTip, formattedText);
         await SendCommand.ExecuteAsync(finalText);
         Text = string.Empty;
     }

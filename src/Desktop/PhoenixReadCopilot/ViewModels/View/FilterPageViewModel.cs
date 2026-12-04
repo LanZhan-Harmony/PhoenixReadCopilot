@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Filter;
 using PhoenixReadCopilot.Pages;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
 
@@ -95,7 +96,9 @@ internal sealed partial class FilterPageViewModel(
             List<IndexFilterViewModel> filterList = [];
             foreach (ShortDramaFilterGroup group in rows)
             {
-                string dimName = group.Name.StartsWith("全部") ? group.Name[2..] : group.Name;
+                string dimName = group.Name.StartsWith(Resources.FilterAll)
+                    ? group.Name[2..]
+                    : group.Name;
                 List<Condition> conditions =
                 [
                     new(group.Name, string.Empty),

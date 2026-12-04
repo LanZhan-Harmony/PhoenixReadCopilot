@@ -40,12 +40,12 @@
                         Spacing="10">
                 <TextBlock HorizontalAlignment="Center"
                            Style="{StaticResource SubtitleTextBlockStyle}"
-                           Text="扫码登录"/>
+                           Text="{x:Bind strings:Resources.QrCodeLoginTitle}"/>
                 <TextBlock x:Name="TipBlock"
                            HorizontalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            Style="{StaticResource CaptionTextBlockStyle}"
-                           Text="请使用红果短剧 App 扫码登录"
+                           Text="{x:Bind strings:Resources.QrCodeLoginSubtitle}"
                            TextWrapping="Wrap"/>
                 <Grid x:Name="QRLoginContainer"
                       Width="190"
@@ -104,15 +104,15 @@
                         Spacing="12">
                 <TextBlock HorizontalAlignment="Center"
                            Style="{StaticResource SubtitleTextBlockStyle}"
-                           Text="短信登录"/>
+                           Text="{x:Bind strings:Resources.SmsLoginTitle}"/>
                 <TextBlock HorizontalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            Style="{StaticResource CaptionTextBlockStyle}"
-                           Text="未注册手机号验证后自动创建账号"/>
+                           Text="{x:Bind strings:Resources.SmsLoginSubtitle}"/>
 
                 <TextBox InputScope="TelephoneNumber"
                          MaxLength="11"
-                         PlaceholderText="请输入手机号码"
+                         PlaceholderText="{x:Bind strings:Resources.PhoneNumberPlaceholder}"
                          Text="{x:Bind ViewModel.PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <Grid ColumnSpacing="8">
@@ -122,7 +122,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBox InputScope="Number"
                              MaxLength="6"
-                             PlaceholderText="短信验证码"
+                             PlaceholderText="{x:Bind strings:Resources.SmsCodePlaceholder}"
                              Text="{x:Bind ViewModel.VerificationCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     <Button Grid.Column="1"
                             Width="105"
@@ -135,7 +135,7 @@
                         Margin="0,8,0,0"
                         HorizontalAlignment="Stretch"
                         Command="{x:Bind ViewModel.LoginWithSmsCommand}"
-                        Content="登 录"
+                        Content="{x:Bind strings:Resources.LoginButtonContent}"
                         IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsLoggingIn), Mode=OneWay}"
                         Style="{StaticResource AccentButtonStyle}"/>
 
@@ -169,7 +169,7 @@
                              HorizontalAlignment="Right"
                              VerticalAlignment="Center"
                              Command="{x:Bind ViewModel.SkipLoginCommand}"
-                             Content="跳过登录"/>
+                             Content="{x:Bind strings:Resources.SkipLogin}"/>
         </Grid>
     </Grid>
 </winuiex:WindowEx>

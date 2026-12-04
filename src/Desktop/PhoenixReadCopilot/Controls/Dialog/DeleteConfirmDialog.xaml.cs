@@ -7,7 +7,7 @@ namespace PhoenixReadCopilot.Controls.Dialog;
 
 internal sealed partial class DeleteConfirmDialog : ContentDialog
 {
-    public DeleteConfirmDialog(string title, string message, string primaryButtonText = "删除")
+    public DeleteConfirmDialog(string title, string message, string? primaryButtonText = null)
     {
         XamlRoot = App.GetMainWindow()?.Content.XamlRoot;
         RequestedTheme = Ioc
@@ -18,6 +18,6 @@ internal sealed partial class DeleteConfirmDialog : ContentDialog
 
         Title = title;
         Content = message;
-        PrimaryButtonText = primaryButtonText;
+        PrimaryButtonText = primaryButtonText ?? Strings.Resources.Delete;
     }
 }

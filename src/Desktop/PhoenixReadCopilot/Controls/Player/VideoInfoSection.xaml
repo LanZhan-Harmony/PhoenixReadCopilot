@@ -103,7 +103,7 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Text="作者"
+                       Text="{x:Bind strings:Resources.Author}"
                        Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}"/>
             <Button Padding="12,6"
                     HorizontalAlignment="Stretch"

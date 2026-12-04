@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using PhoenixReadCopilot.Strings;
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
@@ -50,7 +51,7 @@ internal abstract partial class UserSpaceManageableItemViewModel : ViewModelBase
     /// 右键菜单删除项文案（如“从历史记录删除”、“取消收藏”等）.
     /// </summary>
     [ObservableProperty]
-    public partial string DeleteMenuText { get; set; } = "删除";
+    public partial string DeleteMenuText { get; set; } = Resources.Delete;
 
     /// <summary>
     /// 选中状态变化回调.

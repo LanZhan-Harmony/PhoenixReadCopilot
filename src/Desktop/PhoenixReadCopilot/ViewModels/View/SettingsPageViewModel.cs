@@ -307,9 +307,9 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task ClearAuthendicationCredentialAsync()
+    private async Task ClearAuthenticationCredentialAsync()
     {
-        await _dialogService.ShowClearAuthendicationCredentialDialog();
+        await _dialogService.ShowClearAuthenticationCredentialDialog();
     }
 
     [RelayCommand]

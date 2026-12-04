@@ -26,10 +26,10 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(album.CoverUrl);
-    public string BadgeText => Data.VideoCount > 0 ? $"{Data.VideoCount}集" : Resources.VideoAlbum;
+    public string BadgeText => Data.VideoCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.VideoCount) : Resources.VideoAlbum;
     public string SecondaryText =>
         episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.VideoCount, "集")!
+            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.VideoCount, Resources.EpisodeCount)!
             : (
                 !string.IsNullOrWhiteSpace(Data.Description)
                     ? Data.Description
@@ -161,11 +161,11 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Author = novel.Author;
         BadgeText = Resources.Novel;
         StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, novel.SerialCount, "章")!
+            ? HistoryProgressFormatter.Format(episodeNumber.Value, novel.SerialCount, Resources.ChapterUnit)!
             : (
                 !string.IsNullOrWhiteSpace(novel.StatusText)
                     ? novel.StatusText
-                    : (novel.SerialCount > 0 ? $"{novel.SerialCount}章" : Resources.Novel)
+                    : (novel.SerialCount > 0 ? string.Format(Resources.ChapterCountFormat, novel.SerialCount) : Resources.Novel)
             );
     }
 
@@ -176,13 +176,13 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Title = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
         Author = comic.Author;
-        BadgeText = "漫画";
+        BadgeText = Resources.Comic;
         StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, comic.SerialCount, "章")!
+            ? HistoryProgressFormatter.Format(episodeNumber.Value, comic.SerialCount, Resources.ChapterUnit)!
             : (
                 !string.IsNullOrWhiteSpace(comic.StatusText)
                     ? comic.StatusText
-                    : (comic.SerialCount > 0 ? $"{comic.SerialCount}话" : "漫画")
+                    : (comic.SerialCount > 0 ? string.Format(Resources.ComicEpisodeCountFormat, comic.SerialCount) : Resources.Comic)
             );
     }
 
@@ -216,11 +216,11 @@ internal sealed partial class UserAudiobookItemViewModel(
     public string Author => Data.Author;
     public string CategoryOrCount =>
         episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.SerialCount, "章")!
+            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.SerialCount, Resources.ChapterUnit)!
             : (
                 !string.IsNullOrWhiteSpace(Data.Category)
                     ? Data.Category
-                    : (Data.SerialCount > 0 ? $"{Data.SerialCount}集" : Resources.Audiobook)
+                    : (Data.SerialCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.SerialCount) : Resources.Audiobook)
             );
 
     [RelayCommand]

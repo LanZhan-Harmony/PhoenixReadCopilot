@@ -439,7 +439,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             .. details.Episodes.Select(ep => new PlayerPartItem(
                 ep.VideoId,
                 ep.Number,
-                string.IsNullOrWhiteSpace(ep.Title) ? $"第 {ep.Number} 集" : ep.Title,
+                string.IsNullOrWhiteSpace(ep.Title) ? string.Format(Resources.EpisodeNumberFormat, ep.Number) : ep.Title,
                 ep.Duration,
                 ep.IsVertical,
                 Episode: ep
@@ -460,7 +460,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ApplyDramaEpisodeStats(initialPart.Episode!);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUri, $"{Title} - 第{initialPart.Number}集");
+            Player.InitializeSmtc(CoverUri, string.Format(Resources.TitleWithEpisodeFormat, Title, initialPart.Number));
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -512,7 +512,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                     return new PlayerPartItem(
                         vid,
                         i + 1,
-                        string.IsNullOrWhiteSpace(v.Title) ? $"第 {i + 1} 集" : v.Title,
+                        string.IsNullOrWhiteSpace(v.Title) ? string.Format(Resources.EpisodeNumberFormat, i + 1) : v.Title,
                         TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
                         IsVertical: true,
                         ShortVideo: v
@@ -534,7 +534,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _ = RefreshShortVideoDetailsAsync(initialPart.VideoId, pageToken);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUri, $"{Title} - 第{initialPart.Number}集");
+            Player.InitializeSmtc(CoverUri, string.Format(Resources.TitleWithEpisodeFormat, Title, initialPart.Number));
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -814,7 +814,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         string smtcTitle =
             _currentPart is not null && _parts is { Count: > 1 }
-                ? $"{Title} - 第{_currentPart.Number}集"
+                ? string.Format(Resources.TitleWithEpisodeFormat, Title, _currentPart.Number)
                 : Title;
         Player.InitializeSmtc(CoverUri, smtcTitle);
 
@@ -1029,7 +1029,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "点赞操作失败",
+                    res.Message ?? Resources.LikeOperationFailed,
                     NotificationType.Warning
                 );
             }
@@ -1145,14 +1145,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             {
                 IsAuthorFollowed = next;
                 _notificationService.ShowInAppNotification(
-                    next ? "关注成功" : "已取消关注",
+                    next ? Resources.FollowSucceed : Resources.Unfollowed,
                     NotificationType.Success
                 );
             }
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "操作失败",
+                    res.Message ?? Resources.OperationFailed,
                     NotificationType.Warning
                 );
             }
@@ -1256,7 +1256,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (nextPart is null)
         {
             _notificationService.ShowInAppNotification(
-                "已经是最后一集了",
+                Resources.AlreadyLastEpisode,
                 NotificationType.Information
             );
             Player.BackToDefaultMode();
@@ -1298,7 +1298,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (prevPart is null)
         {
             _notificationService.ShowInAppNotification(
-                "已经是第一集了",
+                Resources.AlreadyFirstEpisode,
                 NotificationType.Information
             );
             return;
@@ -1634,7 +1634,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         PublishRelativeTime = !string.IsNullOrEmpty(drama.OnlineDate)
             ? drama.OnlineDate
-            : "红果独播";
+            : Resources.ExclusiveBadge;
 
         Credits = drama
             .Credits?.Select(c => new DramaCreditItemViewModel(c, _notificationService))
@@ -2206,11 +2206,11 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             );
         if (next is PlayerPartItem part)
         {
-            NextVideoTip = string.Format(Resources.PlayNextPartTipTemplate, $"第 {part.Number} 集");
+            NextVideoTip = string.Format(Resources.PlayNextPartTipFormat, string.Format(Resources.EpisodeNumberFormat, part.Number));
         }
         else if (next is Drama rec)
         {
-            NextVideoTip = string.Format(Resources.PlayNextVideoTipTemplate, rec.Title);
+            NextVideoTip = string.Format(Resources.PlayNextVideoTipFormat, rec.Title);
         }
         else if (
             _mediaType is MediaType.Drama or MediaType.VideoAlbum
@@ -2272,7 +2272,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             .. entry.AvailableEpisodes.Select(ep => new PlayerPartItem(
                 VideoId: !string.IsNullOrEmpty(ep.VideoId) ? ep.VideoId : ep.Index.ToString(),
                 Number: ep.Index,
-                Title: string.IsNullOrWhiteSpace(ep.Title) ? $"第 {ep.Index} 集" : ep.Title,
+                Title: string.IsNullOrWhiteSpace(ep.Title) ? string.Format(Resources.EpisodeNumberFormat, ep.Index) : ep.Title,
                 Duration: TimeSpan.FromMilliseconds(Math.Max(0, ep.DurationMs)),
                 IsVertical: true
             )),

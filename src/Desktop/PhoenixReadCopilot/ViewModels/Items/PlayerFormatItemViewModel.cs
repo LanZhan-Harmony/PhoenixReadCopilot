@@ -2,6 +2,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Player;
 
+using PhoenixReadCopilot.Strings;
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
@@ -55,15 +56,15 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     {
         return media.Definition switch
         {
-            MediaDefinition.P1080 => "1080P 超清",
-            MediaDefinition.P720 => "720P 高清",
-            MediaDefinition.P540 => "540P 准高清",
-            MediaDefinition.P480 => "480P 标清",
-            MediaDefinition.P360 => "360P 流畅",
+            MediaDefinition.P1080 => Resources.Quality1080P,
+            MediaDefinition.P720 => Resources.Quality720P,
+            MediaDefinition.P540 => Resources.Quality540P,
+            MediaDefinition.P480 => Resources.Quality480P,
+            MediaDefinition.P360 => Resources.Quality360P,
             _ => !string.IsNullOrWhiteSpace(media.QualityName)
             && !media.QualityName.Equals("normal", StringComparison.OrdinalIgnoreCase)
                 ? media.QualityName
-                : "未知",
+                : Resources.Unknown,
         };
     }
 

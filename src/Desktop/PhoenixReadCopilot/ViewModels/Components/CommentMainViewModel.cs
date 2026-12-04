@@ -264,7 +264,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         if (!_authService.IsAuthenticated)
         {
             _notificationService?.ShowInAppNotification(
-                "请先登录后再发表评论",
+                Resources.LoginRequiredBeforeComment,
                 NotificationType.Warning
             );
             return;
@@ -287,7 +287,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                 );
             }
 
-            _notificationService?.ShowInAppNotification("评论已发表", NotificationType.Success);
+            _notificationService?.ShowInAppNotification(Resources.CommentPublishedSucceed, NotificationType.Success);
             ResetReplyTarget();
             await RefreshAsync();
         }
@@ -295,7 +295,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         {
             _logger.ZLogError(ex, $"发送评论失败");
             _notificationService?.ShowInAppNotification(
-                $"发送评论失败: {ex.Message}",
+                string.Format(Resources.SendCommentFailedFormat, ex.Message),
                 NotificationType.Error
             );
         }

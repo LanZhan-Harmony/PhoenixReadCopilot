@@ -119,7 +119,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         LikeCount = comment.LikeCount;
         ChildCount = comment.ReplyCount;
 
-        UserName = comment.Author?.Name ?? "匿名观众";
+        UserName = comment.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = comment.Author?.Id ?? string.Empty;
 
         (RelativeTime, ActualTime) = FormatTimestamp(comment.CreatedAtUnixSeconds);
@@ -151,7 +151,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         LikeCount = reply.LikeCount;
         ChildCount = 0;
 
-        UserName = reply.Author?.Name ?? "匿名观众";
+        UserName = reply.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = reply.Author?.Id ?? string.Empty;
 
         (RelativeTime, ActualTime) = FormatTimestamp(reply.CreatedAtUnixSeconds);
@@ -163,7 +163,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     {
         if (createdAtUnixSeconds <= 0)
         {
-            return ("刚刚", string.Empty);
+            return (Strings.Resources.JustNow, string.Empty);
         }
 
         DateTimeOffset time = DateTimeOffset
@@ -179,12 +179,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
 
     private static List<Uri>? BuildPictures(IReadOnlyList<CommentImage>? images) =>
         images is { Count: > 0 }
-            ?
-            [
-                .. images
-                    .Select(img => TryCreateUri(img.Url))
-                    .OfType<Uri>(),
-            ]
+            ? [.. images.Select(img => TryCreateUri(img.Url)).OfType<Uri>()]
             : null;
 
     [RelayCommand]

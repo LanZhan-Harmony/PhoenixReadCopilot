@@ -671,7 +671,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 "Favorite" => Resources.NoFavorite,
                 "ViewLater" => Resources.NoViewLater,
                 "Reservation" => Resources.NoReservation,
-                "Downloads" => "暂无已下载内容",
+                "Downloads" => Resources.NoDownloadedContent,
                 "Follows" => Resources.NoFollows,
                 "Fans" => Resources.NoFans,
                 _ => Resources.NoSpecificData,

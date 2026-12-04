@@ -203,8 +203,16 @@ private void SelectEpisode(EpisodeItemViewModel episode)
 
 ### 5.5 本地化与字符串资源
 
-- **禁止在代码和 XAML 中硬编码业务文本**；
-- 文本统一在 `src/Desktop/PhoenixReadCopilot/Strings/zh-CN/Resources.resw` 中定义，在 C# 中通过 `Resources.KeyName` 强类型调用（由 ReswPlus 自动生成）。
+- **禁止在代码和 XAML 中硬编码业务文本**（注释、日志、`Exception` 除外）；
+- **资源文件与调用方式**：
+  - 文本统一在 `src/Desktop/PhoenixReadCopilot/Strings/zh-Hans/Resources.resw` 中定义；
+  - 主项目（`PhoenixReadCopilot`）：XAML 中通过 `{x:Bind strings:Resources.KeyName}` 调用，普通 `.cs` 中通过 `Resources.KeyName` 调用；`.xaml.cs` 及存在命名空间冲突（如 `Humanizer.Resources`）的文件中显式使用 `Strings.Resources.KeyName`；
+  - 核心类库（`PhoenixReadCopilot.Core`）：由于 ReswPlus 无法在该项目生成强类型引用，统一通过 `PhoenixReadCopilot.Core.Helpers` 提供的扩展方法 `"KeyName".GetLocalized()` 或 `"KeyName".GetLocalized(params object[] args)` 调用；
+- **键名命名规范（统一 `PascalCase`）**：
+  - **XAML 专属文本**：`<所属页面或控件名><元素用途>`，如 `ClearAuthenticationCredentialDialogTitle`、`SettingsCacheSectionHeader`；
+  - **代码业务文本**：`<业务语义><结果/类型>`，如 `LoginFailed`、`AddFavoriteSucceed`（成功状态统一使用 `Succeed` 后缀）；
+  - **带占位符的格式化文本**：统一使用 `Format` 后缀（如 `EpisodeCountFormat`、`PlayNextPartTipFormat`），配合 `string.Format(Resources.KeyFormat, ...)` 或 `"KeyFormat".GetLocalized(...)` 使用；
+  - **通用高频短词**：直接提取为公共键复用（如 `Confirm`、`Cancel`、`Delete`、`Refresh`）。
 
 ---
 

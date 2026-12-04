@@ -13,7 +13,7 @@ public interface IDialogService
 
     Task ShowResetApplicationDialog();
 
-    Task ShowClearAuthendicationCredentialDialog();
+    Task ShowClearAuthenticationCredentialDialog();
 
     /// <summary>
     /// 显示删除确认对话框，返回用户是否确认删除.
@@ -21,6 +21,6 @@ public interface IDialogService
     Task<bool> ShowDeleteConfirmDialogAsync(
         string title,
         string message,
-        string primaryButtonText = "删除"
+        string? primaryButtonText = null
     );
 }

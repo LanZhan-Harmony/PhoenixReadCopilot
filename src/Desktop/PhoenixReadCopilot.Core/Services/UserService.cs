@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 
+using PhoenixReadCopilot.Core.Helpers;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
@@ -62,7 +63,7 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
         {
             _logger.LogError(
                 ex,
-                "获取用户作品列表失败: {UserId}, SubTab={SubTab}",
+                "FetchUserWorksFailedLog".GetLocalized(),
                 userId,
                 query.SubTab
             );

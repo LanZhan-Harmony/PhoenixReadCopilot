@@ -81,7 +81,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
 
         Id = comment.Id;
         Text = comment.Text;
-        UserName = comment.Author?.Name ?? "匿名观众";
+        UserName = comment.Author?.Name ?? Strings.Resources.AnonymousViewer;
         if (
             !string.IsNullOrEmpty(comment.Author?.AvatarUrl)
             && Uri.TryCreate(comment.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
@@ -103,7 +103,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         }
         else
         {
-            RelativeTime = "刚刚";
+            RelativeTime = Strings.Resources.JustNow;
             ActualTime = string.Empty;
         }
 
@@ -145,7 +145,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         if (!_authService.IsAuthenticated)
         {
             _notificationService.ShowInAppNotification(
-                "请先登录后再点赞",
+                Strings.Resources.LoginRequiredBeforeLike,
                 NotificationType.Warning
             );
             return;
@@ -167,7 +167,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "点赞失败",
+                    res.Message ?? Strings.Resources.LikeFailed,
                     NotificationType.Error
                 );
             }
@@ -203,7 +203,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     private bool _hasMore = true;
 
     /// <inheritdoc/>
-    public string Title => "剧评";
+    public string Title => Strings.Resources.UserReviews;
 
     [ObservableProperty]
     public partial string DramaId { get; set; } = string.Empty;
@@ -262,7 +262,9 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public bool CanSendReview => IsLoggedIn && !IsSending;
 
     public string ReviewPlaceholderText =>
-        IsLoggedIn ? "发表你对本剧的评价..." : "请先登录后发表剧评";
+        IsLoggedIn
+            ? Strings.Resources.DramaReviewPlaceholder
+            : Strings.Resources.LoginRequiredToReview;
 
     /// <summary>
     /// 初始化剧评组件.
@@ -326,7 +328,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService.ShowInAppNotification(
-                "请先登录后再发表剧评",
+                Strings.Resources.LoginRequiredBeforeReview,
                 NotificationType.Warning
             );
             return;
@@ -339,14 +341,17 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         {
             double sendRating = Math.Clamp(Math.Round(Rating * 2.0) / 2.0, 0.5, 5.0);
             await _commentService.SendDramaReviewAsync(DramaId, sendRating, formatted);
-            _notificationService.ShowInAppNotification("剧评发表成功", NotificationType.Success);
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.DramaReviewPublishedSucceed,
+                NotificationType.Success
+            );
             await RefreshAsync();
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"发送剧评失败.");
             _notificationService.ShowInAppNotification(
-                $"发送剧评失败: {ex.Message}",
+                string.Format(Strings.Resources.SendDramaReviewFailedFormat, ex.Message),
                 NotificationType.Error
             );
         }
@@ -408,7 +413,10 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
                 : string.Empty;
             ScoreCountText =
                 page.ScoreCount > 0
-                    ? $"{FormatHelper.FormatCount(page.ScoreCount)}人评分"
+                    ? string.Format(
+                        Strings.Resources.RatingCountFormat,
+                        FormatHelper.FormatCount(page.ScoreCount)
+                    )
                     : string.Empty;
 
             foreach (DramaReview item in page.Items)

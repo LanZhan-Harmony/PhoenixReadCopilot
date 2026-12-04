@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.User;
 
@@ -28,5 +30,27 @@ internal sealed partial class UserProfileCard : UserControl
     public UserProfileCard()
     {
         InitializeComponent();
+    }
+
+    private void BackgroundCover_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (
+            ViewModel?.BackgroundCoverUrl is not null
+            && Uri.TryCreate(ViewModel.BackgroundCoverUrl, UriKind.Absolute, out Uri? uri)
+        )
+        {
+            new GalleryWindow(uri, [uri]).Activate();
+        }
+    }
+
+    private void Avatar_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (
+            ViewModel?.AvatarUrl is not null
+            && Uri.TryCreate(ViewModel.AvatarUrl, UriKind.Absolute, out Uri? uri)
+        )
+        {
+            new GalleryWindow(uri, [uri]).Activate();
+        }
     }
 }

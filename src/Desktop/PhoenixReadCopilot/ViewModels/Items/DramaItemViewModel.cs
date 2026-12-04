@@ -101,7 +101,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// <summary>
     /// 集数格式化文本.
     /// </summary>
-    public string? EpisodeCountText => $"{EpisodeCount}{Resources.EpisodeCount(EpisodeCount)}";
+    public string? EpisodeCountText => $"{EpisodeCount}{Resources.EpisodeCount}";
 
     /// <summary>
     /// 播放量.

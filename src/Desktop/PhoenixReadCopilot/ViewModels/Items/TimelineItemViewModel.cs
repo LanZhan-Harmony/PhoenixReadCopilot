@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using PhoenixReadCopilot.Strings;
 using Windows.Globalization;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -76,7 +77,7 @@ internal sealed partial class TimelineItemViewModel : ViewModelBase
             ApplicationLanguages.Languages.Count > 0 ? ApplicationLanguages.Languages[0] : "zh-CN";
         CultureInfo culture = new(firstLan);
         DayOfWeek = isToday
-            ? "今天"
+            ? Resources.Today
             : targetDate.ToDateTime(TimeOnly.MinValue).ToString("ddd", culture);
         Date = targetDate.ToString("MM-dd");
 

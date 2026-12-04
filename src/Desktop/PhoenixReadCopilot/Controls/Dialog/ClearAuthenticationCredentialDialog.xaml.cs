@@ -7,11 +7,11 @@ using PhoenixReadCopilot.Helpers;
 
 namespace PhoenixReadCopilot.Controls.Dialog;
 
-internal sealed partial class ClearAuthendicationCredentialDialog : ContentDialog
+internal sealed partial class ClearAuthenticationCredentialDialog : ContentDialog
 {
     private readonly string _authFolderPath;
 
-    public ClearAuthendicationCredentialDialog()
+    public ClearAuthenticationCredentialDialog()
     {
         XamlRoot = App.GetMainWindow()?.Content.XamlRoot;
         RequestedTheme = Ioc

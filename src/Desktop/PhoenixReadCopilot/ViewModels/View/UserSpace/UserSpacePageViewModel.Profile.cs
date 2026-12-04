@@ -188,17 +188,17 @@ internal sealed partial class UserSpacePageViewModel
             {
                 UserName = _authService.IsAuthenticated
                     ? (_authService.CurrentUser?.Name ?? Resources.User)
-                    : "未登录用户";
+                    : Resources.GuestUser;
                 HongguoId = _authService.IsAuthenticated
                     ? (_authService.CurrentUser?.Id ?? string.Empty)
-                    : "点击登录可同步云端数据";
+                    : Resources.ClickToLoginSyncTip;
                 AvatarUrl = _authService.IsAuthenticated
                     ? (_authService.CurrentUser?.AvatarUrl ?? string.Empty)
                     : string.Empty;
                 BackgroundCoverUrl = string.Empty;
                 Introduce = _authService.IsAuthenticated
                     ? string.Empty
-                    : "登录后可同步播放历史、短剧收藏、追剧预约与个人评论";
+                    : Resources.LoginSyncBenefitsTip;
             }
             else
             {
@@ -316,7 +316,7 @@ internal sealed partial class UserSpacePageViewModel
             new UserSpaceSubTabItemViewModel("Post", Resources.Post, HistoryContentType.Post)
         );
         section.SubTabs.Add(
-            new UserSpaceSubTabItemViewModel("Book", "书籍", HistoryContentType.Novel)
+            new UserSpaceSubTabItemViewModel("Book", Resources.Book, HistoryContentType.Novel)
         );
         section.SubTabs.Add(
             new UserSpaceSubTabItemViewModel(
@@ -385,7 +385,7 @@ internal sealed partial class UserSpacePageViewModel
                         ViewLaterType.ShortVideo => Resources.ShortVideo,
                         ViewLaterType.Post => Resources.Post,
                         ViewLaterType.Novel => Resources.Novel,
-                        ViewLaterType.Comic => "漫画",
+                        ViewLaterType.Comic => Resources.Comic,
                         ViewLaterType.Audiobook => Resources.Audiobook,
                         _ => Resources.Drama,
                     },
@@ -459,7 +459,7 @@ internal sealed partial class UserSpacePageViewModel
 
             UserSpaceSectionItemViewModel downloadsSection = new(
                 "Downloads",
-                "下载",
+                Resources.Download,
                 Symbol.ArrowDownload
             );
             AddSevenTypeSubTabs(
@@ -471,7 +471,7 @@ internal sealed partial class UserSpacePageViewModel
                         DownloadContentType.VideoAlbum => Resources.VideoAlbum,
                         DownloadContentType.ShortVideo => Resources.ShortVideo,
                         DownloadContentType.Novel => Resources.Novel,
-                        DownloadContentType.Comic => "漫画",
+                        DownloadContentType.Comic => Resources.Comic,
                         DownloadContentType.Audiobook => Resources.Audiobook,
                         _ => Resources.Drama,
                     },
@@ -639,7 +639,7 @@ internal sealed partial class UserSpacePageViewModel
 
                         UserSpaceSectionItemViewModel downloadsSection = new(
                             "Downloads",
-                            "下载",
+                            Resources.Download,
                             Symbol.ArrowDownload
                         );
                         AddSevenTypeSubTabs(
@@ -651,7 +651,7 @@ internal sealed partial class UserSpacePageViewModel
                                     DownloadContentType.VideoAlbum => Resources.VideoAlbum,
                                     DownloadContentType.ShortVideo => Resources.ShortVideo,
                                     DownloadContentType.Novel => Resources.Novel,
-                                    DownloadContentType.Comic => "漫画",
+                                    DownloadContentType.Comic => Resources.Comic,
                                     DownloadContentType.Audiobook => Resources.Audiobook,
                                     _ => Resources.Drama,
                                 },
@@ -759,7 +759,7 @@ internal sealed partial class UserSpacePageViewModel
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "关注操作失败",
+                    res.Message ?? Resources.FollowFailed,
                     NotificationType.Error
                 );
             }

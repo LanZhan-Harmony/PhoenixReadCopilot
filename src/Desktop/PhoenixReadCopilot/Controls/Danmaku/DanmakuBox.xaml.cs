@@ -53,7 +53,7 @@ internal sealed partial class DanmakuBox : UserControl
         DanmakuInputBox.IsEnabled = isAuthenticated;
         DanmakuInputBox.PlaceholderText = isAuthenticated
             ? Strings.Resources.DanmakuPlaceholder
-            : "请先登录后发送弹幕";
+            : Strings.Resources.LoginRequiredToSendDanmaku;
     }
 
     private async void OnDanmakuInputBoxSubmittedAsync(

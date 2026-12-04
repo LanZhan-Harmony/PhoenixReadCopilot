@@ -86,9 +86,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: $"正在下载 {work.Title}",
+            headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
             progressBarTitle: itemLabel,
-            status: "正在解析播放源...",
+            status: "ResolvingPlaybackSource".GetLocalized(),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -113,8 +113,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             {
                 await _notificationService.RemoveNotificationAsync(tag);
                 _notificationService.ShowSystemNotification(
-                    title: $"下载失败 {work.Title}",
-                    message: $"{itemLabel} 未获取到可用播放源"
+                    title: "DownloadItemFailedFormat".GetLocalized(work.Title),
+                    message: "NoPlaybackSourceForItemFormat".GetLocalized(itemLabel)
                 );
                 return null;
             }
@@ -129,9 +129,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
                 progress =>
                     _notificationService.UpdateProgressNotification(
                         tag: tag,
-                        headerTitle: $"正在下载 {work.Title}",
+                        headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
                         progressBarTitle: itemLabel,
-                        status: "正在下载视频...",
+                        status: "DownloadingVideo".GetLocalized(),
                         progress: progress,
                         isCompleted: false,
                         showCancelButton: true
@@ -160,8 +160,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
                 await _notificationService.RemoveNotificationAsync(tag);
                 _notificationService.ShowSystemNotification(
-                    title: $"下载完成 {work.Title}",
-                    message: $"{itemLabel} 下载完成！",
+                    title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
+                    message: "ItemDownloadCompletedExclaimFormat".GetLocalized(itemLabel),
                     folderPath: targetDir
                 );
                 OpenFolderIfConfigured(targetDir);
@@ -173,8 +173,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: $"已取消下载 {work.Title}",
-                message: $"{itemLabel} 下载已取消，未完成文件已清理。"
+                title: "DownloadItemCancelledFormat".GetLocalized(work.Title),
+                message: "ItemDownloadCancelledCleanedFormat".GetLocalized(itemLabel)
             );
             return null;
         }
@@ -183,8 +183,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             _logger.ZLogError(ex, $"下载失败 ({itemLabel}): {ex.Message}");
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: $"下载失败 {work.Title}",
-                message: $"{itemLabel} 下载失败: {ex.Message}"
+                title: "DownloadItemFailedFormat".GetLocalized(work.Title),
+                message: "ItemDownloadFailedWithReasonFormat".GetLocalized(itemLabel, ex.Message)
             );
             return null;
         }
@@ -219,9 +219,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: $"正在下载 {work.Title}",
+            headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
             progressBarTitle: work.Title,
-            status: $"准备下载共 {total} 集...",
+            status: "PreparingEpisodeDownloadFormat".GetLocalized(total),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -260,7 +260,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
                     if (targetMedia is null)
                     {
-                        failedItems.Add((ep.Index, "无法获取视频播放源"));
+                        failedItems.Add((ep.Index, "FetchPlaybackSourceFailed".GetLocalized()));
                         return;
                     }
 
@@ -295,9 +295,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
                         int done = Interlocked.Increment(ref completedCount);
                         _notificationService.UpdateProgressNotification(
                             tag: tag,
-                            headerTitle: $"正在下载 {work.Title}",
+                            headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
                             progressBarTitle: work.Title,
-                            status: $"已下载 {done}/{total} 集",
+                            status: "DownloadedEpisodesProgressFormat".GetLocalized(done, total),
                             progress: (double)done / total,
                             isCompleted: false,
                             showCancelButton: true
@@ -305,7 +305,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
                     }
                     else
                     {
-                        failedItems.Add((ep.Index, "无法写入视频文件"));
+                        failedItems.Add((ep.Index, "WriteVideoFileFailed".GetLocalized()));
                     }
                 }
                 catch (OperationCanceledException)
@@ -324,8 +324,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             if (failedItems.IsEmpty)
             {
                 _notificationService.ShowSystemNotification(
-                    title: $"下载完成 {work.Title}",
-                    message: $"全部 {total} 集已下载完成！",
+                    title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
+                    message: "AllEpisodesDownloadedFormat".GetLocalized(total),
                     folderPath: targetDir
                 );
                 OpenFolderIfConfigured(targetDir);
@@ -337,8 +337,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
                     failedItems.Select(f => f.Index).OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
-                    title: $"下载完成 {work.Title}",
-                    message: $"成功 {completedCount}/{total} 集，第 {failedNums} 集下载失败。",
+                    title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
+                    message: "PartialEpisodesDownloadFailedFormat".GetLocalized(completedCount, total, failedNums),
                     folderPath: targetDir
                 );
                 if (completedCount > 0)
@@ -351,8 +351,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: $"已取消下载 {work.Title}",
-                message: $"已保留已完成的 {completedCount} 集，未完成文件已清理。",
+                title: "DownloadItemCancelledFormat".GetLocalized(work.Title),
+                message: "KeptCompletedEpisodesCleanedFormat".GetLocalized(completedCount),
                 folderPath: completedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
         }
@@ -372,8 +372,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         if (work.CoverUri is null)
         {
             _notificationService.ShowSystemNotification(
-                title: $"封面下载失败 {work.Title}",
-                message: "未找到封面图片地址"
+                title: "CoverDownloadFailedFormat".GetLocalized(work.Title),
+                message: "CoverImageUrlNotFound".GetLocalized()
             );
             return null;
         }
@@ -394,8 +394,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             );
 
             _notificationService.ShowSystemNotification(
-                title: $"封面下载完成 {work.Title}",
-                message: "封面已成功保存至本地！",
+                title: "CoverDownloadCompletedFormat".GetLocalized(work.Title),
+                message: "CoverSavedToLocalSucceed".GetLocalized(),
                 folderPath: targetDir
             );
             OpenFolderIfConfigured(targetDir);
@@ -406,8 +406,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             _logger.ZLogError(ex, $"下载封面失败.");
             _notificationService.ShowSystemNotification(
-                title: $"封面下载失败 {work.Title}",
-                message: $"下载封面失败: {ex.Message}"
+                title: "CoverDownloadFailedFormat".GetLocalized(work.Title),
+                message: "DownloadCoverFailedWithReasonFormat".GetLocalized(ex.Message)
             );
             return null;
         }
@@ -426,8 +426,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         if (string.IsNullOrWhiteSpace(episode.VideoId))
         {
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载提示 {work.Title}",
-                message: $"{itemLabel} 无可用弹幕数据"
+                title: "DanmakuDownloadTipFormat".GetLocalized(work.Title),
+                message: "NoDanmakuDataForItemFormat".GetLocalized(itemLabel)
             );
             return null;
         }
@@ -444,8 +444,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             if (empty)
             {
                 _notificationService.ShowSystemNotification(
-                    title: $"弹幕下载提示 {work.Title}",
-                    message: $"{itemLabel} 暂无弹幕数据",
+                    title: "DanmakuDownloadTipFormat".GetLocalized(work.Title),
+                    message: "NoDanmakuYetForItemFormat".GetLocalized(itemLabel),
                     folderPath: Directory.Exists(targetDir) ? targetDir : null
                 );
                 return null;
@@ -454,8 +454,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
             if (path is not null)
             {
                 _notificationService.ShowSystemNotification(
-                    title: $"弹幕下载完成 {work.Title}",
-                    message: $"{itemLabel}弹幕已下载完成！",
+                    title: "DanmakuDownloadCompletedFormat".GetLocalized(work.Title),
+                    message: "ItemDanmakuDownloadedFormat".GetLocalized(itemLabel),
                     folderPath: targetDir
                 );
                 OpenFolderIfConfigured(targetDir);
@@ -471,8 +471,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             _logger.ZLogError(ex, $"下载{itemLabel}弹幕失败.");
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载失败 {work.Title}",
-                message: $"下载{itemLabel}弹幕失败: {ex.Message}"
+                title: "DanmakuDownloadFailedFormat".GetLocalized(work.Title),
+                message: "DownloadItemDanmakuFailedWithReasonFormat".GetLocalized(itemLabel, ex.Message)
             );
             return null;
         }
@@ -503,9 +503,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: $"正在下载弹幕 {work.Title}",
+            headerTitle: "DownloadingDanmakuForItemFormat".GetLocalized(work.Title),
             progressBarTitle: work.Title,
-            status: $"准备下载共 {total} 集弹幕...",
+            status: "PreparingDanmakuDownloadFormat".GetLocalized(total),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -551,9 +551,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
                     int done = Interlocked.Increment(ref completedCount);
                     _notificationService.UpdateProgressNotification(
                         tag: tag,
-                        headerTitle: $"正在下载弹幕 {work.Title}",
+                        headerTitle: "DownloadingDanmakuForItemFormat".GetLocalized(work.Title),
                         progressBarTitle: work.Title,
-                        status: $"已处理 {done}/{total} 集",
+                        status: "ProcessedEpisodesProgressFormat".GetLocalized(done, total),
                         progress: (double)done / total,
                         isCompleted: false,
                         showCancelButton: true
@@ -563,8 +563,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载完成 {work.Title}",
-                message: $"共保存 {savedCount}/{total} 集弹幕。",
+                title: "DanmakuDownloadCompletedFormat".GetLocalized(work.Title),
+                message: "SavedDanmakuEpisodesFormat".GetLocalized(savedCount, total),
                 folderPath: savedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
             if (savedCount > 0)
@@ -576,8 +576,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: $"已取消弹幕下载 {work.Title}",
-                message: $"已保留已下载的 {savedCount} 集弹幕，未完成文件已清理。",
+                title: "DanmakuDownloadCancelledFormat".GetLocalized(work.Title),
+                message: "KeptDownloadedDanmakuCleanedFormat".GetLocalized(savedCount),
                 folderPath: savedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
         }
@@ -914,6 +914,6 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
     private static string FormatItemLabel(MediaType mediaType, DownloadEpisodeItem episode) =>
         mediaType == MediaType.ShortVideo
-            ? (string.IsNullOrWhiteSpace(episode.Title) ? "当前视频" : episode.Title)
-            : $"第 {episode.Index} 集";
+            ? (string.IsNullOrWhiteSpace(episode.Title) ? "CurrentVideo".GetLocalized() : episode.Title)
+            : "EpisodeNumberFormat".GetLocalized(episode.Index);
 }

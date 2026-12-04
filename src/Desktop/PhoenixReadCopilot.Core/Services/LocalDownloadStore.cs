@@ -281,7 +281,7 @@ internal static class LocalDownloadStore
         {
             int durationSec = ep.DurationMs > 0 ? (int)Math.Ceiling(ep.DurationMs / 1000.0) : -1;
             string epTitle = string.IsNullOrWhiteSpace(ep.Title)
-                ? $"第 {ep.Index} 集"
+                ? "EpisodeNumberFormat".GetLocalized(ep.Index)
                 : ep.Title.Replace('\r', ' ').Replace('\n', ' ');
             sb.AppendLine($"#EXTINF:{durationSec},{epTitle}");
             sb.AppendLine(ep.FileName);

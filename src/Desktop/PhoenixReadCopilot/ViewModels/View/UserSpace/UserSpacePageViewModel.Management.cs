@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -47,7 +48,8 @@ internal sealed partial class UserSpacePageViewModel
     /// <summary>
     /// 已选择项目提示文案.
     /// </summary>
-    public string SelectedCountText => $"已选择 {SelectedCount} 个项目";
+    public string SelectedCountText =>
+        string.Format(Resources.SelectedItemsCountFormat, SelectedCount);
 
     /// <summary>
     /// 是否有至少 1 个选中项目.
@@ -124,14 +126,14 @@ internal sealed partial class UserSpacePageViewModel
         vm.CanAddToViewLater = sectionId != "ViewLater";
         vm.DeleteMenuText = sectionId switch
         {
-            "History" => "从历史记录删除",
-            "Favorite" => "取消收藏",
-            "ViewLater" => "从稍后再看移除",
-            "Likes" => "取消点赞",
-            "Reservation" => "取消预约",
-            "Follows" => "取消关注",
-            "Downloads" => "删除本地文件",
-            _ => "删除",
+            "History" => Resources.RemoveFromHistory,
+            "Favorite" => Resources.Unfavorite,
+            "ViewLater" => Resources.RemoveFromViewLater,
+            "Likes" => Resources.Unlike,
+            "Reservation" => Resources.CancelReserve,
+            "Follows" => Resources.Unfollow,
+            "Downloads" => Resources.DeleteLocalFiles,
+            _ => Resources.Delete,
         };
         vm.IsSelectionMode = IsSelectionMode && vm.CanManage;
         vm.SelectionChangedCallback = _ => UpdateSelectionStats();

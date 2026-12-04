@@ -571,7 +571,7 @@ public sealed class LikeService : ILikeService
         return new PhoenixOperationResult
         {
             Succeeded = true,
-            Message = active ? "点赞成功" : "取消点赞成功",
+            Message = active ? "LikeSucceed".GetLocalized() : "UnlikeSucceed".GetLocalized(),
         };
     }
 
@@ -604,11 +604,7 @@ public sealed class LikeService : ILikeService
                     active,
                     cancellationToken
                 ),
-                LikeType.Post => await _apiClient.SetPostLikeAsync(
-                    id,
-                    active,
-                    cancellationToken
-                ),
+                LikeType.Post => await _apiClient.SetPostLikeAsync(id, active, cancellationToken),
                 // TODO: 待 PhoenixReadApi 开放 VideoAlbum、Novel、Comic、Audiobook 在线点赞接口后接入
                 _ => new PhoenixOperationResult { Succeeded = true },
             };
@@ -641,7 +637,7 @@ public sealed class LikeService : ILikeService
         return new PhoenixOperationResult
         {
             Succeeded = true,
-            Message = active ? "点赞成功" : "取消点赞成功",
+            Message = active ? "LikeSucceed".GetLocalized() : "UnlikeSucceed".GetLocalized(),
         };
     }
 

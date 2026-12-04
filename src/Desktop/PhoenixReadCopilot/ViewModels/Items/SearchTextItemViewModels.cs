@@ -53,7 +53,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         BadgeText = Resources.Novel;
         StatusText = !string.IsNullOrWhiteSpace(novel.StatusText)
             ? novel.StatusText
-            : (novel.SerialCount > 0 ? $"{novel.SerialCount}章" : Resources.Novel);
+            : (novel.SerialCount > 0 ? string.Format(Resources.ChapterCountFormat, novel.SerialCount) : Resources.Novel);
     }
 
     public SearchBookItemViewModel(Comic comic)
@@ -63,10 +63,10 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         Title = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
         Author = comic.Author;
-        BadgeText = "漫画";
+        BadgeText = Resources.Comic;
         StatusText = !string.IsNullOrWhiteSpace(comic.StatusText)
             ? comic.StatusText
-            : (comic.SerialCount > 0 ? $"{comic.SerialCount}话" : "漫画");
+            : (comic.SerialCount > 0 ? string.Format(Resources.ComicEpisodeCountFormat, comic.SerialCount) : Resources.Comic);
     }
 
     [RelayCommand]
@@ -92,7 +92,7 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
     public string CategoryOrCount =>
         !string.IsNullOrWhiteSpace(Data.Category)
             ? Data.Category
-            : (Data.SerialCount > 0 ? $"{Data.SerialCount}集" : Resources.Audiobook);
+            : (Data.SerialCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.SerialCount) : Resources.Audiobook);
 
     [RelayCommand]
     private void Open()

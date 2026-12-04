@@ -164,7 +164,7 @@ public sealed partial class UpdateWindow : WindowEx
             }
             else
             {
-                ShowErrorState(result.ErrorMessage ?? "未知错误");
+                ShowErrorState(result.ErrorMessage ?? Strings.Resources.UnknownError);
             }
         });
     }
@@ -221,7 +221,7 @@ public sealed partial class UpdateWindow : WindowEx
             else
             {
                 _stagedUpdate = null;
-                ShowErrorState("无法启动更新替换进程。");
+                ShowErrorState(Strings.Resources.StartUpdaterProcessFailed);
             }
 
             return;

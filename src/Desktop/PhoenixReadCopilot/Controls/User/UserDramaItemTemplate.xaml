@@ -76,7 +76,7 @@
                         Visibility="{x:Bind IsLocal, Mode=OneWay}">
                     <TextBlock Foreground="White"
                                Style="{StaticResource CaptionTextBlockStyle}"
-                               Text="本地"/>
+                               Text="{x:Bind strings:Resources.LocalBadge}"/>
                 </Border>
 
                 <!--  左下角：集数  -->

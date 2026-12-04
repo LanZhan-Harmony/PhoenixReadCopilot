@@ -15,7 +15,7 @@ internal static partial class Converter
             SearchSectionType.Video => Resources.VideoAndAlbum,
             SearchSectionType.Discussion => Resources.Discussion,
             SearchSectionType.User => Resources.User,
-            SearchSectionType.Book => "书籍",
+            SearchSectionType.Book => Resources.Book,
             SearchSectionType.Audiobook => Resources.Audiobook,
             _ => throw new ArgumentOutOfRangeException(nameof(sectionType), sectionType, null),
         };

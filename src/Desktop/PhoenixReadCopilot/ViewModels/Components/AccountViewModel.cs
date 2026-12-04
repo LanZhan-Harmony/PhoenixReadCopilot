@@ -6,6 +6,7 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.User;
 using PhoenixReadCopilot.Pages;
+using PhoenixReadCopilot.Strings;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Components;
@@ -94,12 +95,14 @@ internal sealed partial class AccountViewModel : ViewModelBase
                     User = new PhoenixReadCopilot.Core.Models.User.User
                     {
                         Id = info.Id,
-                        Name = string.IsNullOrEmpty(info.Name) ? "红果短剧用户" : info.Name,
+                        Name = string.IsNullOrEmpty(info.Name)
+                            ? Resources.DefaultUserNickname
+                            : info.Name,
                         AvatarUri = avatar,
                     },
                     Introduce = !string.IsNullOrEmpty(info.Description)
                         ? info.Description
-                        : (info.IsVip ? "红果 VIP 会员" : "红果短剧用户"),
+                        : (info.IsVip ? Resources.VipMemberBadge : Resources.DefaultUserNickname),
                     IsVip = info.IsVip,
                 };
                 Introduce = MyProfile.Introduce;

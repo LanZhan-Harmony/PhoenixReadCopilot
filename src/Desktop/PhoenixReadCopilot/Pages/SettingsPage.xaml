@@ -135,21 +135,21 @@
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
-                <community:SettingsExpander Description="配置播放器截图保存路径及截图后行为" Header="截图">
+                <community:SettingsExpander Description="{x:Bind strings:Resources.ScreenshotDescription}" Header="{x:Bind strings:Resources.Screenshot}">
                     <community:SettingsExpander.HeaderIcon>
                         <ic:SymbolIcon Symbol="Screenshot"/>
                     </community:SettingsExpander.HeaderIcon>
                     <community:SettingsExpander.Items>
-                        <community:SettingsCard Header="默认截图文件夹">
+                        <community:SettingsCard Header="{x:Bind strings:Resources.DefaultScreenshotFolder}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <HyperlinkButton Command="{x:Bind ViewModel.OpenScreenshotFolderCommand}" Content="{x:Bind ViewModel.Settings.ScreenShotFolder, Mode=OneWay}"/>
                                 <Button Command="{x:Bind ViewModel.ChooseScreenshotFolderCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Change}"/>
                             </StackPanel>
                         </community:SettingsCard>
-                        <community:SettingsCard Header="截图后复制到剪贴板">
+                        <community:SettingsCard Header="{x:Bind strings:Resources.CopyToClipboardAfterScreenshot}">
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.CopyAfterScreenshot, Mode=TwoWay}"/>
                         </community:SettingsCard>
-                        <community:SettingsCard Header="截图后打开文件">
+                        <community:SettingsCard Header="{x:Bind strings:Resources.OpenFileAfterScreenshot}">
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.OpenAfterScreenshot, Mode=TwoWay}"/>
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>
@@ -169,7 +169,7 @@
                                 <Button Command="{x:Bind ViewModel.ChooseDownloadFolderCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Change}"/>
                             </StackPanel>
                         </community:SettingsCard>
-                        <community:SettingsCard Header="默认下载清晰度">
+                        <community:SettingsCard Header="{x:Bind strings:Resources.DefaultDownloadQuality}">
                             <ComboBox MinWidth="120"
                                       essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
@@ -333,9 +333,9 @@
                             Command="{x:Bind ViewModel.ResetApplicationCommand}"
                             Content="{x:Bind strings:Resources.Reset}"/>
                     <community:SettingsExpander.Items>
-                        <community:SettingsCard Description="{x:Bind strings:Resources.ClearAuthendicationCredentialDescription}" Header="{x:Bind strings:Resources.ClearAuthendicationCredential}">
-                            <Button x:Name="ClearAuthendicationCredentialButton"
-                                    Command="{x:Bind ViewModel.ClearAuthendicationCredentialCommand}"
+                        <community:SettingsCard Description="{x:Bind strings:Resources.ClearAuthenticationCredentialDescription}" Header="{x:Bind strings:Resources.ClearAuthenticationCredential}">
+                            <Button x:Name="ClearAuthenticationCredentialButton"
+                                    Command="{x:Bind ViewModel.ClearAuthenticationCredentialCommand}"
                                     Content="{x:Bind strings:Resources.Clear}"/>
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>

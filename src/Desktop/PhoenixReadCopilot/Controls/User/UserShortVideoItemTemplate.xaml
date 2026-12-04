@@ -2,6 +2,7 @@
 <ResourceDictionary x:Class="PhoenixReadCopilot.Controls.User.UserShortVideoItemTemplate"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:strings="using:PhoenixReadCopilot.Strings"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:helper="using:PhoenixReadCopilot.Helpers"
@@ -53,7 +54,7 @@
                     <TextBlock FontWeight="SemiBold"
                                Foreground="White"
                                Style="{StaticResource CaptionTextBlockStyle}"
-                               Text="本地"/>
+                               Text="{x:Bind strings:Resources.LocalBadge}"/>
                 </Border>
                 <Border Grid.Row="0"
                         Margin="12"

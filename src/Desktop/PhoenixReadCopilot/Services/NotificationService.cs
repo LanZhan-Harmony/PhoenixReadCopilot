@@ -7,6 +7,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
 using ZLogger;
 
@@ -127,7 +128,7 @@ internal sealed class NotificationService : INotificationService
             if (!string.IsNullOrWhiteSpace(folderPath) && Directory.Exists(folderPath))
             {
                 builder.AddButton(
-                    new AppNotificationButton("打开文件夹").SetInvokeUri(
+                    new AppNotificationButton(Resources.OpenFolder).SetInvokeUri(
                         new Uri(Path.GetFullPath(folderPath))
                     )
                 );
@@ -181,7 +182,7 @@ internal sealed class NotificationService : INotificationService
                 if (showCancelButton)
                 {
                     builder.AddButton(
-                        new AppNotificationButton("取消下载")
+                        new AppNotificationButton(Resources.CancelDownload)
                             .AddArgument("action", "cancelDownload")
                             .AddArgument("tag", tag)
                     );

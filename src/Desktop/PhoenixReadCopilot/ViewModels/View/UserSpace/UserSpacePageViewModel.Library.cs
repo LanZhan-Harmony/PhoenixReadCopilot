@@ -1,6 +1,7 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -53,7 +54,7 @@ internal sealed partial class UserSpacePageViewModel
                     string? progressText = HistoryProgressFormatter.Format(
                         item.EpisodeNumber,
                         item.Target.EpisodeCount,
-                        "集"
+                        Resources.EpisodeCount
                     );
 
                     Videos.Add(
@@ -679,7 +680,10 @@ internal sealed partial class UserSpacePageViewModel
                         new DramaItemViewModel(drama)
                         {
                             LocalEntry = entry,
-                            ProgressText = $"已下载 {entry.AvailableEpisodes.Count} 集",
+                            ProgressText = string.Format(
+                                Resources.DownloadedEpisodeCountFormat,
+                                entry.AvailableEpisodes.Count
+                            ),
                         }
                     );
                 }

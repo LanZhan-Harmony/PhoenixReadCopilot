@@ -9,6 +9,7 @@ using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Pages.Overlay;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
 using ZLogger;
 
@@ -64,8 +65,8 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     /// </summary>
     public string OnlineStatusText =>
         IsOnline
-            ? Strings.Resources.Online
-            : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Strings.Resources.Upcoming);
+            ? Resources.Online
+            : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Resources.Upcoming);
 
     /// <summary>
     /// 评分.
@@ -173,14 +174,14 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
             {
                 IsReserved = targetActive;
                 string msg = targetActive
-                    ? Strings.Resources.ReserveSucceed
-                    : Strings.Resources.CancelReserveSucceed;
+                    ? Resources.ReserveSucceed
+                    : Resources.CancelReserveSucceed;
                 ItemServices.Notification.ShowInAppNotification(msg, NotificationType.Success);
             }
             else
             {
                 ItemServices.Notification.ShowInAppNotification(
-                    Strings.Resources.ReserveFailed,
+                    Resources.ReserveFailed,
                     NotificationType.Warning
                 );
             }
@@ -189,7 +190,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
         {
             _logger.ZLogError(ex, $"操作剧集预约状态失败: {Drama.Id}");
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.ReserveFailed,
+                Resources.ReserveFailed,
                 NotificationType.Error
             );
         }
@@ -210,7 +211,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
         {
             await ItemServices.ViewLater.AddAsync(Drama);
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.AddViewLaterSucceed,
+                Resources.AddViewLaterSucceed,
                 NotificationType.Success
             );
         }
@@ -218,7 +219,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
         {
             _logger.ZLogError(ex, $"添加稍后再看失败");
             ItemServices.Notification.ShowInAppNotification(
-                Strings.Resources.AddViewLaterFailed,
+                Resources.AddViewLaterFailed,
                 NotificationType.Error
             );
         }

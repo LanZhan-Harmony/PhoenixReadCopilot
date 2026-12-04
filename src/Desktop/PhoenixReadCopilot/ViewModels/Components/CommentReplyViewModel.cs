@@ -6,6 +6,7 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
 
@@ -165,7 +166,7 @@ internal sealed partial class CommentReplyViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService?.ShowInAppNotification(
-                "请先登录后再发表回复",
+                Resources.LoginRequiredBeforeReply,
                 NotificationType.Warning
             );
             return;
@@ -175,14 +176,12 @@ internal sealed partial class CommentReplyViewModel(
         try
         {
             string targetUserId = _replyItem?.UserId ?? Data.UserId;
-            await _commentService.SendCommentReplyAsync(
-                _target,
-                Data.Id,
-                content,
-                targetUserId
-            );
+            await _commentService.SendCommentReplyAsync(_target, Data.Id, content, targetUserId);
 
-            _notificationService?.ShowInAppNotification("回复已发送", NotificationType.Success);
+            _notificationService?.ShowInAppNotification(
+                Resources.ReplySentSucceed,
+                NotificationType.Success
+            );
             ResetReplyTarget();
             Refresh();
         }
@@ -190,7 +189,7 @@ internal sealed partial class CommentReplyViewModel(
         {
             _logger.ZLogError(ex, $"发送评论回复失败");
             _notificationService?.ShowInAppNotification(
-                $"发送回复失败: {ex.Message}",
+                string.Format(Resources.SendReplyFailedFormat, ex.Message),
                 NotificationType.Error
             );
         }

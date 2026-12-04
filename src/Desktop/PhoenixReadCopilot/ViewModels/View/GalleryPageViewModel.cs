@@ -115,7 +115,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
             SuggestedFileName = fileName,
         };
 
-        savePicker.FileTypeChoices.Add($"{extension.TrimStart('.').ToUpper()} 图片", [extension]);
+        savePicker.FileTypeChoices.Add(string.Format(Resources.GalleryImageTitleFormat, extension.TrimStart('.').ToUpper()), [extension]);
         PickFileResult? file = await savePicker.PickSaveFileAsync();
         if (file is null)
         {
@@ -174,7 +174,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         if (result)
         {
             _notificationService.ShowInAppNotification(
-                Resources.SetSuccess,
+                Resources.SetSucceed,
                 NotificationType.Success
             );
         }

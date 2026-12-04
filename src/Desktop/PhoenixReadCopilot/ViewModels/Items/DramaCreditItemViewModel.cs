@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Pages;
+using PhoenixReadCopilot.Strings;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -53,7 +54,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(RoleText))
         {
-            RoleText = "参演";
+            RoleText = Resources.CastRoleActed;
         }
 
         IsFollowed =
@@ -74,7 +75,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(FollowButtonText))]
     public partial bool IsFollowed { get; set; }
 
-    public string FollowButtonText => IsFollowed ? "已关注" : "关注";
+    public string FollowButtonText => IsFollowed ? Resources.Followed : Resources.Follow;
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -112,17 +113,26 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
             if (res.Succeeded)
             {
                 IsFollowed = next;
-                _notificationService.ShowInAppNotification(next ? "关注成功" : "已取消关注", NotificationType.Success);
+                _notificationService.ShowInAppNotification(
+                    next ? Resources.FollowSucceed : Resources.Unfollowed,
+                    NotificationType.Success
+                );
             }
             else
             {
-                _notificationService.ShowInAppNotification(res.Message ?? "操作失败", NotificationType.Error);
+                _notificationService.ShowInAppNotification(
+                    res.Message ?? Resources.OperationFailed,
+                    NotificationType.Error
+                );
             }
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"关注用户操作异常.");
-            _notificationService.ShowInAppNotification("关注操作失败", NotificationType.Error);
+            _notificationService.ShowInAppNotification(
+                Resources.FollowFailed,
+                NotificationType.Error
+            );
         }
         finally
         {

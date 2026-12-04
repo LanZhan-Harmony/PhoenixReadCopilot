@@ -34,7 +34,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             Title = album.Title;
             CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
             BadgeText =
-                album.VideoCount > 0 ? $"合集 • {album.VideoCount}集" : Resources.VideoAlbum;
+                album.VideoCount > 0 ? string.Format(Resources.AlbumEpisodeCountFormat, album.VideoCount) : Resources.VideoAlbum;
             Author = album.Author;
         }
         else if (item.Value is ShortVideo sv)

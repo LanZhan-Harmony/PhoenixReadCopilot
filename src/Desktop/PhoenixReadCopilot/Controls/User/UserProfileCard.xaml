@@ -29,7 +29,7 @@
 
             <!--  顶部背景封面 (若有)  -->
             <Border CornerRadius="8,8,0,0" Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.BackgroundCoverUrl), Mode=OneWay}">
-                <Image Stretch="UniformToFill">
+                <Image Stretch="UniformToFill" Tapped="BackgroundCover_Tapped">
                     <Image.Source>
                         <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(ViewModel.BackgroundCoverUrl), Mode=OneWay}"/>
                     </Image.Source>
@@ -49,7 +49,8 @@
                                Height="52"
                                VerticalAlignment="Top"
                                DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
-                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 52), Mode=OneWay}"/>
+                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 52), Mode=OneWay}"
+                               Tapped="Avatar_Tapped"/>
 
                 <StackPanel Grid.Column="1"
                             VerticalAlignment="Center"

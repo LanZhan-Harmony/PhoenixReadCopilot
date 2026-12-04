@@ -9,6 +9,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
 
@@ -71,7 +72,7 @@ internal sealed partial class LoginWindowViewModel(
     /// 发送验证码按钮文字.
     /// </summary>
     public string SendCodeButtonText =>
-        SendCodeCountdown > 0 ? $"{SendCodeCountdown}s" : "获取验证码";
+        SendCodeCountdown > 0 ? $"{SendCodeCountdown}s" : Resources.GetVerificationCode;
 
     /// <summary>
     /// 二维码图片控件.
@@ -151,7 +152,7 @@ internal sealed partial class LoginWindowViewModel(
                             {
                                 _dispatcherQueue.TryEnqueue(() =>
                                 {
-                                    ErrorTip = "二维码已过期，请刷新";
+                                    ErrorTip = Resources.QrCodeExpired;
                                 });
                                 break;
                             }
@@ -187,7 +188,7 @@ internal sealed partial class LoginWindowViewModel(
         string phone = PhoneNumber.Trim();
         if (string.IsNullOrWhiteSpace(phone) || phone.Length != 11)
         {
-            ErrorTip = "请输入正确的11位手机号码";
+            ErrorTip = Resources.InvalidPhoneNumberTip;
             return;
         }
 
@@ -234,13 +235,13 @@ internal sealed partial class LoginWindowViewModel(
 
         if (string.IsNullOrWhiteSpace(phone) || phone.Length != 11)
         {
-            ErrorTip = "请输入正确的11位手机号码";
+            ErrorTip = Resources.InvalidPhoneNumberTip;
             return;
         }
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            ErrorTip = "请输入收到的短信验证码";
+            ErrorTip = Resources.SmsCodeRequiredTip;
             return;
         }
 

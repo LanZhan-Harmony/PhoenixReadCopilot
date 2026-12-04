@@ -232,7 +232,7 @@ internal sealed partial class ArticlePageViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService.ShowInAppNotification(
-                "请先登录后再点赞",
+                Resources.LoginRequiredBeforeLike,
                 NotificationType.Warning
             );
             return;
@@ -255,7 +255,7 @@ internal sealed partial class ArticlePageViewModel(
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "点赞失败",
+                    res.Message ?? Resources.LikeFailed,
                     NotificationType.Warning
                 );
             }
@@ -277,7 +277,7 @@ internal sealed partial class ArticlePageViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService.ShowInAppNotification(
-                "请先登录后再收藏",
+                Resources.LoginRequiredBeforeFavorite,
                 NotificationType.Warning
             );
             return;
@@ -351,7 +351,7 @@ internal sealed partial class ArticlePageViewModel(
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? "关注操作失败",
+                    res.Message ?? Resources.FollowFailed,
                     NotificationType.Error
                 );
             }

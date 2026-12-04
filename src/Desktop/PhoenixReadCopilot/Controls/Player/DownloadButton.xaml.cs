@@ -50,7 +50,9 @@ internal sealed partial class DownloadButton : UserControl
         MenuFlyoutItem downloadCurrentItem = new()
         {
             MinWidth = ActualWidth,
-            Text = isSingleShortVideo ? "下载当前视频" : "下载当前分集",
+            Text = isSingleShortVideo
+                ? Strings.Resources.DownloadCurrentVideo
+                : Strings.Resources.DownloadCurrentEpisode,
         };
         downloadCurrentItem.Click += async (_, _) => await DownloadCurrentPartAsync();
         DownloadFlyout.Items.Add(downloadCurrentItem);
@@ -58,7 +60,9 @@ internal sealed partial class DownloadButton : UserControl
         MenuFlyoutItem downloadDanmakuItem = new()
         {
             MinWidth = ActualWidth,
-            Text = isSingleShortVideo ? "下载当前视频弹幕" : "下载当前分集弹幕",
+            Text = isSingleShortVideo
+                ? Strings.Resources.DownloadCurrentVideoDanmaku
+                : Strings.Resources.DownloadCurrentEpisodeDanmaku,
         };
         downloadDanmakuItem.Click += async (_, _) => await DownloadCurrentDanmakuAsync();
         DownloadFlyout.Items.Add(downloadDanmakuItem);
@@ -73,7 +77,7 @@ internal sealed partial class DownloadButton : UserControl
                 Text =
                     ViewModel.CurrentMediaType == MediaType.Drama
                         ? Strings.Resources.DownloadAllParts
-                        : "下载全部视频",
+                        : Strings.Resources.DownloadAllVideos,
             };
             allPartsItem.Click += async (_, _) => await BatchDownloadAllPartsAsync();
 
@@ -87,7 +91,7 @@ internal sealed partial class DownloadButton : UserControl
             MenuFlyoutItem batchDanmakuItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = "批量下载弹幕",
+                Text = Strings.Resources.BatchDownloadDanmaku,
             };
             batchDanmakuItem.Click += async (_, _) => await BatchDownloadAllDanmakuAsync();
 
@@ -100,9 +104,9 @@ internal sealed partial class DownloadButton : UserControl
 
         string coverText = ViewModel.CurrentMediaType switch
         {
-            MediaType.Drama => "下载当前短剧封面",
-            MediaType.VideoAlbum => "下载当前合集封面",
-            _ => "下载当前视频封面",
+            MediaType.Drama => Strings.Resources.DownloadCurrentDramaCover,
+            MediaType.VideoAlbum => Strings.Resources.DownloadCurrentAlbumCover,
+            _ => Strings.Resources.DownloadCurrentVideoCover,
         };
         MenuFlyoutItem downloadCoverItem = new() { MinWidth = ActualWidth, Text = coverText };
         downloadCoverItem.Click += async (_, _) => await DownloadCoverAsync();
@@ -123,7 +127,9 @@ internal sealed partial class DownloadButton : UserControl
     private static DownloadEpisodeItem ToEpisodeItem(PlayerPartItem part, MediaType mediaType)
     {
         int index = mediaType == MediaType.ShortVideo ? 1 : part.Number;
-        string title = string.IsNullOrWhiteSpace(part.Title) ? $"第{index}集" : part.Title;
+        string title = string.IsNullOrWhiteSpace(part.Title)
+            ? string.Format(Strings.Resources.EpisodeNumberCompactFormat, index)
+            : part.Title;
         return new DownloadEpisodeItem(
             Index: index,
             VideoId: part.VideoId,
@@ -143,8 +149,9 @@ internal sealed partial class DownloadButton : UserControl
         if (part is null || string.IsNullOrWhiteSpace(part.VideoId))
         {
             _notificationService.ShowSystemNotification(
-                title: $"下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "未能获取当前视频信息"
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                    .Trim(),
+                message: Strings.Resources.FetchCurrentVideoInfoFailed
             );
             return;
         }
@@ -207,8 +214,9 @@ internal sealed partial class DownloadButton : UserControl
         if (indices.Count == 0)
         {
             _notificationService.ShowSystemNotification(
-                title: $"下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "分集选择格式不正确，例如: 1-5 或 1,3,5"
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                    .Trim(),
+                message: Strings.Resources.InvalidEpisodeSelectionFormatTip
             );
             return;
         }
@@ -220,8 +228,9 @@ internal sealed partial class DownloadButton : UserControl
         if (selectedParts.Count == 0)
         {
             _notificationService.ShowSystemNotification(
-                title: $"下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "未匹配到指定的分集序号"
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                    .Trim(),
+                message: Strings.Resources.NoMatchingEpisodesFound
             );
             return;
         }
@@ -279,8 +288,12 @@ internal sealed partial class DownloadButton : UserControl
         if (part is null || string.IsNullOrWhiteSpace(part.VideoId))
         {
             _notificationService.ShowSystemNotification(
-                title: $"弹幕下载提示 {ViewModel.DramaTitle}".Trim(),
-                message: "未能获取当前视频信息"
+                title: string.Format(
+                        Strings.Resources.DanmakuDownloadTipFormat,
+                        ViewModel.DramaTitle
+                    )
+                    .Trim(),
+                message: Strings.Resources.FetchCurrentVideoInfoFailed
             );
             return;
         }

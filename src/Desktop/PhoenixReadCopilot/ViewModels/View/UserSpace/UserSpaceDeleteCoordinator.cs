@@ -1,6 +1,7 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -34,15 +35,21 @@ internal sealed class UserSpaceDeleteCoordinator(
 
         if (isBatch || sectionId == "Downloads")
         {
-            string title = sectionId == "Downloads" ? "确认删除本地下载" : "确认批量删除";
+            string title =
+                sectionId == "Downloads"
+                    ? Resources.ConfirmDeleteLocalDownloadTitle
+                    : Resources.ConfirmBatchDeleteTitle;
             string message =
                 sectionId == "Downloads"
                     ? (
                         isBatch
-                            ? $"确定要删除选中的 {items.Count} 个本地下载作品及其全部视频文件吗？此操作不可恢复。"
-                            : "确定要删除该本地下载作品及其全部视频文件吗？此操作不可恢复。"
+                            ? string.Format(
+                                Resources.ConfirmBatchDeleteLocalDownloadFormat,
+                                items.Count
+                            )
+                            : Resources.ConfirmDeleteSingleLocalDownloadContent
                     )
-                    : $"确定要删除选中的 {items.Count} 个项目吗？";
+                    : string.Format(Resources.ConfirmBatchDeleteItemsFormat, items.Count);
 
             bool confirmed = await dialogService.ShowDeleteConfirmDialogAsync(title, message);
             if (!confirmed)
@@ -82,7 +89,10 @@ internal sealed class UserSpaceDeleteCoordinator(
                 await DeleteLikeItemAsync(subTab, item, ct);
                 break;
             case "Reservation":
-                if (item is DailyReleaseItemViewModel resVm && !string.IsNullOrEmpty(resVm.Drama.Id))
+                if (
+                    item is DailyReleaseItemViewModel resVm
+                    && !string.IsNullOrEmpty(resVm.Drama.Id)
+                )
                 {
                     await reservationService.SetReservationAsync(
                         resVm.Drama.Id,

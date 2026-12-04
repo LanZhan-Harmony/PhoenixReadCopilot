@@ -38,7 +38,7 @@
                 <TextBlock VerticalAlignment="Center"
                            FontSize="14"
                            Style="{StaticResource SubtitleTextBlockStyle}"
-                           Text="剧评"/>
+                           Text="{x:Bind strings:Resources.DramaReviews}"/>
                 <Border Padding="6,2"
                         VerticalAlignment="Center"
                         Background="#B0D32F2F"
@@ -230,7 +230,7 @@
                     <TextBlock VerticalAlignment="Center"
                                FontSize="12"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="我的评分:"/>
+                               Text="{x:Bind strings:Resources.MyRatingLabel}"/>
                     <RatingControl VerticalAlignment="Center"
                                    IsEnabled="{x:Bind ViewModel.CanSendReview, Mode=OneWay}"
                                    MaxRating="5"
