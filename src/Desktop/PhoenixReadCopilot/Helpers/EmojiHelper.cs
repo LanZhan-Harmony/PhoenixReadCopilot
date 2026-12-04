@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using PhoenixReadCopilot.Core.Models.Appearance;
 
 namespace PhoenixReadCopilot.Helpers;
 
@@ -22,11 +21,6 @@ internal sealed class EmojiItem(string name, Uri uri)
     /// 表情图片资源 URI.
     /// </summary>
     public Uri Uri { get; } = uri;
-
-    /// <summary>
-    /// 对应的应用内图片模型.
-    /// </summary>
-    public AppImage Image { get; } = new AppImage(uri, 32, 32);
 }
 
 /// <summary>

@@ -45,7 +45,7 @@ internal sealed partial class DownloadButton : UserControl
             return;
         }
 
-        bool isSingleShortVideo = ViewModel.CurrentMediaType == MediaType.Video;
+        bool isSingleShortVideo = ViewModel.CurrentMediaType == MediaType.ShortVideo;
 
         MenuFlyoutItem downloadCurrentItem = new()
         {
@@ -70,9 +70,10 @@ internal sealed partial class DownloadButton : UserControl
             MenuFlyoutItem allPartsItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = ViewModel.CurrentMediaType == MediaType.Drama
-                    ? Strings.Resources.DownloadAllParts
-                    : "下载全部视频",
+                Text =
+                    ViewModel.CurrentMediaType == MediaType.Drama
+                        ? Strings.Resources.DownloadAllParts
+                        : "下载全部视频",
             };
             allPartsItem.Click += async (_, _) => await BatchDownloadAllPartsAsync();
 
@@ -103,11 +104,7 @@ internal sealed partial class DownloadButton : UserControl
             MediaType.VideoAlbum => "下载当前合集封面",
             _ => "下载当前视频封面",
         };
-        MenuFlyoutItem downloadCoverItem = new()
-        {
-            MinWidth = ActualWidth,
-            Text = coverText,
-        };
+        MenuFlyoutItem downloadCoverItem = new() { MinWidth = ActualWidth, Text = coverText };
         downloadCoverItem.Click += async (_, _) => await DownloadCoverAsync();
         DownloadFlyout.Items.Add(downloadCoverItem);
     }
@@ -125,7 +122,7 @@ internal sealed partial class DownloadButton : UserControl
 
     private static DownloadEpisodeItem ToEpisodeItem(PlayerPartItem part, MediaType mediaType)
     {
-        int index = mediaType == MediaType.Video ? 1 : part.Number;
+        int index = mediaType == MediaType.ShortVideo ? 1 : part.Number;
         string title = string.IsNullOrWhiteSpace(part.Title) ? $"第{index}集" : part.Title;
         return new DownloadEpisodeItem(
             Index: index,

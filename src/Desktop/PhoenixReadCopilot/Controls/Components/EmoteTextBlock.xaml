@@ -2,10 +2,10 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Components.EmoteTextBlock"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:appearance="using:PhoenixReadCopilot.Core.Models.Appearance"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:PhoenixReadCopilot.Controls.Components"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="using:System"
              Loaded="OnLoaded"
              mc:Ignorable="d">
 
@@ -31,7 +31,7 @@
                        x:Load="False"
                        Visibility="Collapsed">
             <ItemsRepeater.ItemTemplate>
-                <DataTemplate x:DataType="appearance:AppImage">
+                <DataTemplate x:DataType="sys:Uri">
                     <Border Width="120"
                             Height="120"
                             CornerRadius="{StaticResource ControlCornerRadius}">
@@ -43,7 +43,7 @@
                             <Image.Source>
                                 <BitmapImage DecodePixelType="Logical"
                                              DecodePixelWidth="120"
-                                             UriSource="{x:Bind Uri}"/>
+                                             UriSource="{x:Bind}"/>
                             </Image.Source>
                         </Image>
                     </Border>

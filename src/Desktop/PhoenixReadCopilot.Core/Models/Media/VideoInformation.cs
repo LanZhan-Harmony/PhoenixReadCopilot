@@ -1,5 +1,3 @@
-using PhoenixReadCopilot.Core.Enums;
-
 namespace PhoenixReadCopilot.Core.Models.Media;
 
 /// <summary>
@@ -10,9 +8,7 @@ public sealed class VideoInformation(
     double? duration = null,
     DateTime? publishTime = null,
     double? danmakuCount = null,
-    double? playCount = null,
-    VideoPublisher? publisher = null,
-    VideoCommunityInformation? communityInformation = null
+    double? playCount = null
 )
 {
     /// <summary>
@@ -39,38 +35,4 @@ public sealed class VideoInformation(
     /// 播放量.
     /// </summary>
     public double? PlayCount { get; init; } = playCount;
-
-    /// <summary>
-    /// 发布者信息.
-    /// </summary>
-    public VideoPublisher? Publisher { get; init; } = publisher;
-
-    /// <summary>
-    /// 社区互动数据.
-    /// </summary>
-    public VideoCommunityInformation? CommunityInformation { get; init; } = communityInformation;
-
-    /// <summary>
-    /// 扩展数据字典.
-    /// </summary>
-    public Dictionary<string, object> ExtensionData { get; init; } = [];
-
-    /// <summary>
-    /// 获取扩展属性.
-    /// </summary>
-    public T? GetExtensionIfNotNull<T>(VideoExtensionDataId id) =>
-        GetExtensionIfNotNull<T>(id.ToString());
-
-    /// <summary>
-    /// 获取扩展属性.
-    /// </summary>
-    public T? GetExtensionIfNotNull<T>(string key)
-    {
-        if (ExtensionData.TryGetValue(key, out object? value) && value is T typedValue)
-        {
-            return typedValue;
-        }
-
-        return default;
-    }
 }

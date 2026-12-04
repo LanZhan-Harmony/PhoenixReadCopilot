@@ -26,7 +26,7 @@ internal static class LocalDownloadStore
         {
             MediaType.Drama => "Drama",
             MediaType.VideoAlbum => "VideoAlbum",
-            MediaType.Video => "ShortVideo",
+            MediaType.ShortVideo => "ShortVideo",
             _ => "Other",
         };
 
@@ -52,9 +52,8 @@ internal static class LocalDownloadStore
                 try
                 {
                     string json = File.ReadAllText(metaPath, Encoding.UTF8);
-                    LocalMediaMetadata? existing = JsonAotSerializer.Deserialize<LocalMediaMetadata>(
-                        json
-                    );
+                    LocalMediaMetadata? existing =
+                        JsonAotSerializer.Deserialize<LocalMediaMetadata>(json);
                     if (
                         existing is not null
                         && !string.IsNullOrEmpty(existing.MediaId)
@@ -75,8 +74,7 @@ internal static class LocalDownloadStore
     /// <summary>
     /// 格式化固定宽度分集文件名（不含扩展名），保证资源管理器自然排序.
     /// </summary>
-    public static string FormatEpisodeStem(int index) =>
-        index > 0 ? index.ToString("D3") : "001";
+    public static string FormatEpisodeStem(int index) => index > 0 ? index.ToString("D3") : "001";
 
     /// <summary>
     /// 线程安全地增量更新作品 metadata.json 与（针对短剧/合集）playlist.m3u8.
@@ -95,8 +93,8 @@ internal static class LocalDownloadStore
         {
             Directory.CreateDirectory(folderPath);
             string metaPath = Path.Combine(folderPath, MetadataFileName);
-            LocalMediaMetadata metadata =
-                await ReadMetadataCoreAsync(metaPath, cancellationToken).ConfigureAwait(false)
+            LocalMediaMetadata metadata = await ReadMetadataCoreAsync(metaPath, cancellationToken)
+                .ConfigureAwait(false)
                 ?? new LocalMediaMetadata
                 {
                     MediaType = work.MediaType,
@@ -347,7 +345,7 @@ internal static class LocalDownloadStore
         {
             MediaType.Drama => "Drama",
             MediaType.VideoAlbum => "VideoAlbum",
-            MediaType.Video => "ShortVideo",
+            MediaType.ShortVideo => "ShortVideo",
             _ => "Media",
         };
 

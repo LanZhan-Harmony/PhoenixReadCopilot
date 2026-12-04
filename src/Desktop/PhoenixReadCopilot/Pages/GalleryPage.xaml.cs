@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Pages;
@@ -28,7 +27,7 @@ internal sealed partial class GalleryPage : Page
     /// <inheritdoc/>
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (e.Parameter is (AppImage image, List<AppImage> list))
+        if (e.Parameter is (Uri image, List<Uri> list))
         {
             ViewModel = new GalleryPageViewModel(
                 image,
@@ -89,7 +88,7 @@ internal sealed partial class GalleryPage : Page
 
     private void OnImageSelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs args)
     {
-        if (ViewModel is not null && sender.SelectedItem is AppImage image)
+        if (ViewModel is not null && sender.SelectedItem is Uri image)
         {
             ViewModel.ChangeImage(image);
         }

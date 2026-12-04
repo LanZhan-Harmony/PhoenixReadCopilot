@@ -11,6 +11,7 @@ using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -283,7 +284,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             }
 
             HistoryContentType favType = GetFavoriteContentType();
-            string favId = _mediaType == MediaType.Video ? _currentVideoId : _mediaId;
+            string favId = _mediaType == MediaType.ShortVideo ? _currentVideoId : _mediaId;
             if (!string.IsNullOrEmpty(favId))
             {
                 IsFavorited = _favoriteService.IsFavorited(favId, favType);
@@ -295,7 +296,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _mediaType switch
         {
             MediaType.VideoAlbum => HistoryContentType.VideoAlbum,
-            MediaType.Video => HistoryContentType.ShortVideo,
+            MediaType.ShortVideo => HistoryContentType.ShortVideo,
             _ => HistoryContentType.Drama,
         };
 
@@ -348,7 +349,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         InitializeLoops();
 
         string? initialEpisodeId = playable.InitialEpisodeId;
-        if (_mediaType == MediaType.Video && string.IsNullOrEmpty(initialEpisodeId))
+        if (_mediaType == MediaType.ShortVideo && string.IsNullOrEmpty(initialEpisodeId))
         {
             initialEpisodeId = playable.MediaId;
         }
@@ -356,7 +357,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (!IsLocalMode)
         {
             _ = RefreshFavoriteStateAsync(
-                _mediaType == MediaType.Video ? initialEpisodeId! : _mediaId,
+                _mediaType == MediaType.ShortVideo ? initialEpisodeId! : _mediaId,
                 GetFavoriteContentType(),
                 pageToken
             );
@@ -382,7 +383,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         pageToken
                     );
                     break;
-                case MediaType.Video:
+                case MediaType.ShortVideo:
                     await InitializeShortVideoPageAsync(initialEpisodeId!, pageToken);
                     break;
             }
@@ -769,7 +770,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         if (
             vm is null
-            || vm == SelectedFormat
+            || Equals(vm, SelectedFormat)
             || (
                 SelectedFormat is not null
                 && vm.Data.Quality == SelectedFormat.Data.Quality
@@ -963,7 +964,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                         cts.Token
                     );
                     break;
-                case MediaType.Video:
+                case MediaType.ShortVideo:
                     await _historyService.ReportShortVideoHistoryAsync(
                         videoId,
                         posMs,
@@ -1103,7 +1104,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 metadata = _albumDetails?.Album;
                 return FavoriteTarget.FromVideoAlbum(_mediaId);
 
-            case MediaType.Video:
+            case MediaType.ShortVideo:
                 string shortVid = !string.IsNullOrEmpty(_currentVideoId)
                     ? _currentVideoId
                     : _mediaId;
@@ -1509,7 +1510,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             }
 
             // 独立短视频放完即停
-            if (_mediaType == MediaType.Video)
+            if (_mediaType == MediaType.ShortVideo)
             {
                 if (!_isFormatChanging)
                 {
@@ -1626,15 +1627,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = drama.Title;
         Description = drama.Description;
         CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
-        PlayCount =
-            drama.PlayCount > 0
-                ? drama.PlayCount
-                : (double.TryParse(drama.Views, out double vc) ? vc : 0);
+        PlayCount = drama.PlayCount;
         // 短剧整体无 LikeCount，单集赞数在分集加载/切换时从 Episode.LikeCount 填入
         FavoriteCount = drama.FollowCount;
-        HeatCountText = !string.IsNullOrEmpty(drama.Heat)
-            ? drama.Heat
-            : (!string.IsNullOrEmpty(drama.Score) ? $"{drama.Score} 分" : "热播中");
+        HeatCountText = FormatHelper.FormatCount(drama.Heat);
 
         PublishRelativeTime = !string.IsNullOrEmpty(drama.OnlineDate)
             ? drama.OnlineDate
@@ -1656,7 +1652,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = album.Title;
         Description = album.Description;
         CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
-        HeatCountText = album.VideoCount > 0 ? $"共 {album.VideoCount} 集" : Resources.VideoAlbum;
+        HeatCountText = FormatHelper.FormatCount(album.Heat);
         Player.Title = Title;
         CalcPlayerHeight();
     }
@@ -1666,7 +1662,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Title = video.Title;
         Description = video.Description;
         CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
-        HeatCountText = Resources.ShortVideo;
+        HeatCountText = string.Empty;
         if (video.Author is { Name.Length: > 0 } author)
         {
             SetAuthorInfo(author);
@@ -1692,12 +1688,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     {
         LikeCount = video.LikeCount;
         CommentCount = video.CommentCount;
-        if (video.ViewCount > 0)
+        if (video.PlayCount > 0)
         {
-            PlayCount = video.ViewCount;
+            PlayCount = video.PlayCount;
         }
 
-        if (_mediaType == MediaType.Video)
+        if (_mediaType == MediaType.ShortVideo)
         {
             FavoriteCount = video.CollectCount;
             IsFavorited =
@@ -1977,7 +1973,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private object? FindCachedNextVideo()
     {
-        if (_mediaType == MediaType.Video)
+        if (_mediaType == MediaType.ShortVideo)
         {
             return null;
         }
@@ -1998,7 +1994,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private async Task<object?> ResolveNextPlayTargetAsync()
     {
-        if (_mediaType == MediaType.Video)
+        if (_mediaType == MediaType.ShortVideo)
         {
             return null;
         }
@@ -2104,7 +2100,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     /// </summary>
     private void PreloadNextEpisodeMedia()
     {
-        if (_mediaType == MediaType.Video || string.IsNullOrEmpty(_mediaId))
+        if (_mediaType == MediaType.ShortVideo || string.IsNullOrEmpty(_mediaId))
         {
             return;
         }

@@ -107,16 +107,18 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             ActualTime = string.Empty;
         }
 
-        List<AppImage>? pictures =
+        List<Uri>? pictures =
             comment.Images?.Count > 0
                 ?
                 [
                     .. comment
-                        .Images.Where(img =>
+                        .Images.Select(img =>
                             !string.IsNullOrEmpty(img.Url)
-                            && Uri.TryCreate(img.Url, UriKind.Absolute, out _)
+                            && Uri.TryCreate(img.Url, UriKind.Absolute, out Uri? uri)
+                                ? uri
+                                : null
                         )
-                        .Select(img => new AppImage(img)),
+                        .OfType<Uri>(),
                 ]
                 : null;
         Content = new EmoteText(comment.Text, pictures);

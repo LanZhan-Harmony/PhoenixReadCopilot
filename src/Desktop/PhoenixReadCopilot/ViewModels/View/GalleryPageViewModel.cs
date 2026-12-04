@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Windows.Storage.Pickers;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Strings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -23,7 +22,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
     private readonly IPathService _pathService = Ioc.Default.GetRequiredService<IPathService>();
 
     [ObservableProperty]
-    public partial List<AppImage> Images { get; set; }
+    public partial List<Uri> Images { get; set; }
 
     [ObservableProperty]
     public partial bool IsGroup { get; set; }
@@ -32,11 +31,11 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
     public partial bool IsMenuHide { get; set; }
 
     [ObservableProperty]
-    public partial AppImage SelectedImage { get; set; }
+    public partial Uri SelectedImage { get; set; }
 
     public GalleryPageViewModel(
-        AppImage image,
-        List<AppImage> images,
+        Uri image,
+        List<Uri> images,
         IWindowService windowService,
         INotificationService notificationService
     )
@@ -49,7 +48,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         _notificationService = notificationService;
     }
 
-    public void ChangeImage(AppImage image)
+    public void ChangeImage(Uri image)
     {
         if (image is null || SelectedImage == image)
         {
@@ -94,8 +93,8 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         }
 
         DataPackage dp = new();
-        dp.SetWebLink(SelectedImage.Uri);
-        dp.SetBitmap(RandomAccessStreamReference.CreateFromUri(SelectedImage.Uri));
+        dp.SetWebLink(SelectedImage);
+        dp.SetBitmap(RandomAccessStreamReference.CreateFromUri(SelectedImage));
         Clipboard.SetContent(dp);
         _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
     }
@@ -108,7 +107,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
             return;
         }
 
-        string fileName = Path.GetFileName(SelectedImage.Uri.AbsolutePath);
+        string fileName = Path.GetFileName(SelectedImage.AbsolutePath);
         string extension = Path.GetExtension(fileName);
         FileSavePicker savePicker = new(_windowService.GetActiveWindowId() ?? default)
         {
@@ -125,7 +124,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
 
         using HttpClient client = new();
         using HttpResponseMessage response = await client.GetAsync(
-            SelectedImage.Uri,
+            SelectedImage,
             HttpCompletionOption.ResponseHeadersRead
         );
         await using FileStream fileStream = new(
@@ -149,13 +148,13 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
 
         UserProfilePersonalizationSettings profileSettings =
             UserProfilePersonalizationSettings.Current;
-        string fileName = Path.GetFileName(SelectedImage.Uri.AbsolutePath);
+        string fileName = Path.GetFileName(SelectedImage.AbsolutePath);
         string tempFolder = Path.Combine(_pathService.TempFolderPath, "TempImages");
         Directory.CreateDirectory(tempFolder);
         string filePath = Path.Combine(tempFolder, fileName);
         using HttpClient client = new();
         using HttpResponseMessage response = await client.GetAsync(
-            SelectedImage.Uri,
+            SelectedImage,
             HttpCompletionOption.ResponseHeadersRead
         );
         await using FileStream fileStream = new(

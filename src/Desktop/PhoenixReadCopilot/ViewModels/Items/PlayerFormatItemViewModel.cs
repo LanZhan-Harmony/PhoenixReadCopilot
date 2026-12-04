@@ -1,4 +1,3 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Player;
@@ -15,9 +14,6 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     /// </summary>
     public PlayerFormatInformation Data { get; }
 
-    [ObservableProperty]
-    public partial bool IsEnabled { get; set; }
-
     /// <summary>
     /// 红果媒体源对象.
     /// </summary>
@@ -26,8 +22,6 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     public PlayerFormatItemViewModel(PlayerFormatInformation data)
     {
         Data = data;
-        bool userIsVip = ItemServices.Account.MyProfile?.IsVip ?? false;
-        IsEnabled = !data.NeedVip || (data.NeedVip && userIsVip);
     }
 
     /// <summary>
@@ -35,14 +29,8 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     /// </summary>
     public PlayerFormatItemViewModel(PlaybackMedia media)
     {
-        Data = new PlayerFormatInformation(
-            GetQualityScore(media),
-            FormatDescription(media),
-            NeedVip: false,
-            NeedLogin: false
-        );
+        Data = new PlayerFormatInformation(GetQualityScore(media), FormatDescription(media));
         PlaybackMedia = media;
-        IsEnabled = true;
     }
 
     /// <summary>
@@ -50,12 +38,6 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     /// </summary>
     public static int GetQualityScore(PlaybackMedia media) =>
         MediaQualityHelper.GetQualityScore(media);
-
-    /// <summary>
-    /// 计算短剧视频有效短边分辨率（竖屏取宽，横屏取高）.
-    /// </summary>
-    public static int GetEffectiveResolution(PlaybackMedia media) =>
-        MediaQualityHelper.GetEffectiveResolution(media);
 
     /// <summary>
     /// 获取用于画质选项去重的分组键.
@@ -71,46 +53,18 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     /// </summary>
     public static string FormatDescription(PlaybackMedia media)
     {
-        int res = GetEffectiveResolution(media);
-        string text;
-
-        if (res >= 1080)
+        return media.Definition switch
         {
-            text = "1080P 超清";
-        }
-        else if (res >= 720)
-        {
-            text = "720P 高清";
-        }
-        else if (res >= 540)
-        {
-            text = "540P 高清";
-        }
-        else if (res >= 480)
-        {
-            text = "480P 标清";
-        }
-        else if (res >= 360)
-        {
-            text = "360P 流畅";
-        }
-        else
-        {
-            text = media.Definition switch
-            {
-                MediaDefinition.P1080 => "1080P 超清",
-                MediaDefinition.P720 => "720P 高清",
-                MediaDefinition.P540 => "540P 准高清",
-                MediaDefinition.P480 => "480P 标清",
-                MediaDefinition.P360 => "360P 流畅",
-                _ => !string.IsNullOrWhiteSpace(media.QualityName)
-                && !media.QualityName.Equals("normal", StringComparison.OrdinalIgnoreCase)
-                    ? media.QualityName
-                    : "未知",
-            };
-        }
-
-        return text;
+            MediaDefinition.P1080 => "1080P 超清",
+            MediaDefinition.P720 => "720P 高清",
+            MediaDefinition.P540 => "540P 准高清",
+            MediaDefinition.P480 => "480P 标清",
+            MediaDefinition.P360 => "360P 流畅",
+            _ => !string.IsNullOrWhiteSpace(media.QualityName)
+            && !media.QualityName.Equals("normal", StringComparison.OrdinalIgnoreCase)
+                ? media.QualityName
+                : "未知",
+        };
     }
 
     /// <inheritdoc/>
@@ -134,31 +88,5 @@ internal sealed partial class PlayerFormatItemViewModel : ViewModelBase
     public override int GetHashCode()
     {
         return HashCode.Combine(Data.Quality, PlaybackMedia?.Url);
-    }
-
-    public static bool operator ==(
-        PlayerFormatItemViewModel? left,
-        PlayerFormatItemViewModel? right
-    )
-    {
-        if (ReferenceEquals(left, right))
-        {
-            return true;
-        }
-
-        if (left is null || right is null)
-        {
-            return false;
-        }
-
-        return left.Equals(right);
-    }
-
-    public static bool operator !=(
-        PlayerFormatItemViewModel? left,
-        PlayerFormatItemViewModel? right
-    )
-    {
-        return !(left == right);
     }
 }

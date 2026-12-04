@@ -177,15 +177,13 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
             ? uri
             : null;
 
-    private static List<AppImage>? BuildPictures(IReadOnlyList<CommentImage>? images) =>
+    private static List<Uri>? BuildPictures(IReadOnlyList<CommentImage>? images) =>
         images is { Count: > 0 }
             ?
             [
                 .. images
-                    .Where(img =>
-                        !string.IsNullOrEmpty(img.Url) && Uri.TryCreate(img.Url, UriKind.Absolute, out _)
-                    )
-                    .Select(img => new AppImage(img)),
+                    .Select(img => TryCreateUri(img.Url))
+                    .OfType<Uri>(),
             ]
             : null;
 

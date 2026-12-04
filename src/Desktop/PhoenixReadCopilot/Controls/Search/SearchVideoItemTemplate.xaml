@@ -4,7 +4,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
-                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items">
+                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+                    xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="SearchVideoItemTemplate" x:DataType="items:SearchVideoItemViewModel">
         <Button Command="{x:Bind PlayCommand}"
@@ -66,12 +67,36 @@
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind Title}"/>
-                    <TextBlock Grid.Row="1"
-                               FontSize="12"
-                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                               Text="{x:Bind SecondaryText}"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTipService.ToolTip="{x:Bind SecondaryText}"/>
+
+                    <!--  底部行：作者信息  -->
+                    <Grid Grid.Row="1" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!--  作者  -->
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                            <PersonPicture Width="18"
+                                           Height="18"
+                                           DisplayName="{x:Bind Author.Name}"
+                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(Author.AvatarUrl, 18)}"/>
+                            <TextBlock VerticalAlignment="Center"
+                                       FontSize="11"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{x:Bind Author.Name}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <!--  点赞数  -->
+                        <components:IconTextBlock Grid.Column="1"
+                                                  IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                  Symbol="Heart"
+                                                  Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
+                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"/>
+                    </Grid>
                 </Grid>
             </Grid>
         </Button>

@@ -132,7 +132,7 @@ internal sealed partial class EmoteTextBlock : UserControl
         }
 
         string text = Text.Text;
-        Dictionary<string, AppImage>? emotes = Text.Emotes;
+        Dictionary<string, Uri>? emotes = Text.Emotes;
         Paragraph para = new();
 
         Regex emojiRegex = EmojiRegex();
@@ -161,8 +161,8 @@ internal sealed partial class EmoteTextBlock : UserControl
                 }
                 else if (
                     emotes is not null
-                    && emotes.TryGetValue(content, out AppImage? emoji)
-                    && emoji?.Uri is not null
+                    && emotes.TryGetValue(content, out Uri? emojiUri)
+                    && emojiUri is not null
                 )
                 {
                     InlineUIContainer inlineCon = new();
@@ -173,7 +173,7 @@ internal sealed partial class EmoteTextBlock : UserControl
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(2, 0, 2, -4),
                     };
-                    BitmapImage bitmap = new(emoji.Uri) { DecodePixelWidth = 40 };
+                    BitmapImage bitmap = new(emojiUri) { DecodePixelWidth = 40 };
                     img.Source = bitmap;
                     inlineCon.Child = img;
                     para.Inlines.Add(inlineCon);
@@ -216,7 +216,7 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private void OnImageTapped(object sender, TappedRoutedEventArgs e)
     {
-        AppImage? image = (sender as Image)?.DataContext as AppImage;
+        Uri? image = (sender as Image)?.DataContext as Uri;
         if (image is not null && Text?.Pictures is not null)
         {
             new GalleryWindow(image, [.. Text.Pictures]).Activate();

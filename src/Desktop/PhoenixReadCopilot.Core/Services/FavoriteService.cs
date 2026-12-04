@@ -800,7 +800,7 @@ public sealed class FavoriteService : IFavoriteService
                 ? online.Description
                 : local.Description,
             EpisodeCount = online.EpisodeCount > 0 ? online.EpisodeCount : local.EpisodeCount,
-            Score = !string.IsNullOrEmpty(online.Score) ? online.Score : local.Score,
+            Score = online.Score > 0 ? online.Score : local.Score,
             Category = !string.IsNullOrEmpty(online.Category) ? online.Category : local.Category,
             Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
         };
@@ -833,7 +833,7 @@ public sealed class FavoriteService : IFavoriteService
             LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
             CommentCount = online.CommentCount > 0 ? online.CommentCount : local.CommentCount,
             CollectCount = online.CollectCount > 0 ? online.CollectCount : local.CollectCount,
-            ViewCount = online.ViewCount > 0 ? online.ViewCount : local.ViewCount,
+            PlayCount = online.PlayCount > 0 ? online.PlayCount : local.PlayCount,
         };
 
     private static Novel MergeNovel(Novel online, Novel local) =>
@@ -877,7 +877,7 @@ public sealed class FavoriteService : IFavoriteService
                 : local.StatusText,
             CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
             ListenCount = online.ListenCount > 0 ? online.ListenCount : local.ListenCount,
-            Score = !string.IsNullOrEmpty(online.Score) ? online.Score : local.Score,
+            Score = online.Score > 0 ? online.Score : local.Score,
             SerialCount = online.SerialCount > 0 ? online.SerialCount : local.SerialCount,
             Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
         };

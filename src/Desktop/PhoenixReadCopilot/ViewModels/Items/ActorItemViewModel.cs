@@ -70,7 +70,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
     /// 副标题拼接文本.
     /// </summary>
     public string Subtitles =>
-        SubTitleList is { Count: > 0 } ? string.Join(" · ", SubTitleList) : string.Empty;
+        SubTitleList is { Count: > 0 } ? string.Join(" • ", SubTitleList) : string.Empty;
 
     /// <summary>
     /// 是否有副标题.

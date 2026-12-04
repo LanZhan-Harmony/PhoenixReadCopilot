@@ -1193,4 +1193,7 @@
   <data name="Collapse" xml:space="preserve">
     <value>收起</value>
   </data>
+  <data name="Book" xml:space="preserve">
+    <value>书籍</value>
+  </data>
 </root>

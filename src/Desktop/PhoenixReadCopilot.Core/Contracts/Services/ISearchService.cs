@@ -1,5 +1,4 @@
 using PhoenixReadApi;
-using CoreHotSearchItem = PhoenixReadCopilot.Core.Models.Search.HotSearchItem;
 
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
@@ -93,18 +92,6 @@ public interface ISearchService
         int maxResults = 8,
         CancellationToken cancellationToken = default
     );
-
-    /// <summary>
-    /// 获取热搜榜单与热门推荐短剧（已映射为 UI 热搜模型）.
-    /// </summary>
-    Task<IReadOnlyList<CoreHotSearchItem>> GetHotSearchesAsync(
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 获取原始完整热搜数据（包含所有榜单与猜你想搜）.
-    /// </summary>
-    Task<HotSearch> GetRawHotSearchAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 获取本地保存的搜索历史记录（按时间倒序排列）.

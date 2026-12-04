@@ -27,6 +27,7 @@
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Fire"
                                   Text="{x:Bind ViewModel.HeatCountText, Mode=OneWay}"
-                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.HeatCountText), Mode=OneWay}"/>
     </StackPanel>
 </UserControl>

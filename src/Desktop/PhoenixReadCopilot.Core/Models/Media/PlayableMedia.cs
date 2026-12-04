@@ -24,6 +24,7 @@ public sealed record PlayableMedia(
     /// 是否为本地离线下载播放模式.
     /// </summary>
     public bool IsLocal => LocalEntry is not null;
+
     private static Uri? ParseUri(string? url) =>
         !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
             ? uri
@@ -68,17 +69,14 @@ public sealed record PlayableMedia(
     /// <summary>
     /// 从独立短视频实体构造可播放导航参数.
     /// </summary>
-    public static PlayableMedia FromShortVideo(
-        ShortVideo video,
-        long? initialPositionMs = null
-    )
+    public static PlayableMedia FromShortVideo(ShortVideo video, long? initialPositionMs = null)
     {
         string vid = !string.IsNullOrEmpty(video.VideoId) ? video.VideoId : video.Id;
         return new(
             vid,
             video.Title,
             ParseUri(video.CoverUrl),
-            MediaType.Video,
+            MediaType.ShortVideo,
             InitialEpisodeId: vid,
             InitialPositionMs: initialPositionMs,
             ShortVideo: video

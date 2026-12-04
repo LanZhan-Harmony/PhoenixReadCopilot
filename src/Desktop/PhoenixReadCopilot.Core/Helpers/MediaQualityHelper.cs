@@ -13,16 +13,6 @@ public static class MediaQualityHelper
     /// </summary>
     public static int GetEffectiveResolution(PlaybackMedia media)
     {
-        if (media is { Width: > 0, Height: > 0 })
-        {
-            return Math.Min(media.Width, media.Height);
-        }
-
-        if (media.Height > 0)
-        {
-            return media.Height;
-        }
-
         return media.Definition switch
         {
             MediaDefinition.P1080 => 1080,
@@ -75,8 +65,7 @@ public static class MediaQualityHelper
         int target = (int)preference;
 
         // 1. 精确匹配分辨率
-        PlaybackMedia? exact = list
-            .Where(m => GetEffectiveResolution(m) == target)
+        PlaybackMedia? exact = list.Where(m => GetEffectiveResolution(m) == target)
             .OrderByDescending(m => !string.IsNullOrEmpty(m.DecryptionKey))
             .ThenByDescending(m => m.Bitrate)
             .FirstOrDefault();
@@ -86,8 +75,7 @@ public static class MediaQualityHelper
         }
 
         // 2. 向下就近降级（小于等于目标的最高清晰度）
-        PlaybackMedia? lowerOrEqual = list
-            .Where(m => GetQualityScore(m) <= target)
+        PlaybackMedia? lowerOrEqual = list.Where(m => GetQualityScore(m) <= target)
             .OrderByDescending(GetQualityScore)
             .ThenByDescending(m => m.Bitrate)
             .FirstOrDefault();
@@ -97,9 +85,6 @@ public static class MediaQualityHelper
         }
 
         // 3. 向上就近兜底（所有流均高于目标时取最低的一个）
-        return list
-            .OrderBy(GetQualityScore)
-            .ThenByDescending(m => m.Bitrate)
-            .FirstOrDefault();
+        return list.OrderBy(GetQualityScore).ThenByDescending(m => m.Bitrate).FirstOrDefault();
     }
 }

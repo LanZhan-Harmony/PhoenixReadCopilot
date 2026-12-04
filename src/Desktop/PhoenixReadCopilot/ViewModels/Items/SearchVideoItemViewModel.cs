@@ -21,7 +21,8 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     public string Title { get; }
     public Uri? CoverUri { get; }
     public string BadgeText { get; }
-    public string SecondaryText { get; }
+    public User? Author { get; }
+    public long LikeCount { get; }
 
     public SearchVideoItemViewModel(VideoSearchItem item)
     {
@@ -33,10 +34,8 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             Title = album.Title;
             CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
             BadgeText =
-                album.VideoCount > 0 ? $"合集 · {album.VideoCount}集" : Resources.VideoAlbum;
-            SecondaryText = !string.IsNullOrWhiteSpace(album.Description)
-                ? album.Description
-                : Resources.VideoAlbum;
+                album.VideoCount > 0 ? $"合集 • {album.VideoCount}集" : Resources.VideoAlbum;
+            Author = album.Author;
         }
         else if (item.Value is ShortVideo sv)
         {
@@ -49,16 +48,14 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                 sv.DurationSeconds > 0
                     ? TimeSpan.FromSeconds(sv.DurationSeconds).ToString(@"mm\:ss")
                     : Resources.ShortVideo;
-            SecondaryText = !string.IsNullOrWhiteSpace(sv.Author.Name)
-                ? sv.Author.Name
-                : (sv.ViewCount > 0 ? $"{sv.ViewCount} 次播放" : Resources.ShortVideo);
+            Author = sv.Author;
+            LikeCount = sv.LikeCount;
         }
         else
         {
             Id = string.Empty;
             Title = string.Empty;
             BadgeText = string.Empty;
-            SecondaryText = string.Empty;
         }
     }
 
@@ -80,7 +77,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                             Id,
                             Title,
                             CoverUri,
-                            MediaType.Video,
+                            MediaType.ShortVideo,
                             InitialEpisodeId: Id
                         )
                 );

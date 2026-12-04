@@ -5,8 +5,8 @@ namespace PhoenixReadCopilot.Core.Models.Appearance;
 /// </summary>
 public sealed class EmoteText(
     string text,
-    Dictionary<string, AppImage>? emotes,
-    IList<AppImage>? pictures = null
+    Dictionary<string, Uri>? emotes,
+    IList<Uri>? pictures = null
 )
 {
     /// <summary>
@@ -17,17 +17,17 @@ public sealed class EmoteText(
     /// <summary>
     /// 表情索引.
     /// </summary>
-    public Dictionary<string, AppImage>? Emotes { get; } = emotes;
+    public Dictionary<string, Uri>? Emotes { get; } = emotes;
 
     /// <summary>
     /// 评论图片.
     /// </summary>
-    public IList<AppImage>? Pictures { get; } = pictures;
+    public IList<Uri>? Pictures { get; } = pictures;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EmoteText"/> class with pictures.
     /// </summary>
-    public EmoteText(string text, IList<AppImage>? pictures = null)
+    public EmoteText(string text, IList<Uri>? pictures = null)
         : this(text, null, pictures) { }
 
     /// <inheritdoc/>

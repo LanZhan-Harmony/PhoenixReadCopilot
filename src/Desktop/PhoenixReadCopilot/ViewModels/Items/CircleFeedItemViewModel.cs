@@ -44,7 +44,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             AuthorAvatarUrl = sv.Author.AvatarUrl;
             LikeCount = sv.LikeCount;
             CommentCount = sv.CommentCount;
-            ViewCount = sv.ViewCount;
+            ViewCount = sv.PlayCount;
             createdAt = sv.CreatedAtUnixSeconds;
         }
         else if (item.Value is Post post)

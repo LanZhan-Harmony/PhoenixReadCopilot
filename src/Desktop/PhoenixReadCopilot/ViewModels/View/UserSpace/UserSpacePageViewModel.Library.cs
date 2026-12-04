@@ -125,7 +125,7 @@ internal sealed partial class UserSpacePageViewModel
                 }
 
                 IReadOnlyList<LocalLibraryEntry> localEntries =
-                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Video, ct);
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.ShortVideo, ct);
                 Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
                     e => e.Metadata.MediaId,
                     StringComparer.Ordinal
@@ -722,7 +722,7 @@ internal sealed partial class UserSpacePageViewModel
             case DownloadContentType.ShortVideo:
             {
                 IReadOnlyList<LocalLibraryEntry> entries =
-                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Video, ct);
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.ShortVideo, ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;

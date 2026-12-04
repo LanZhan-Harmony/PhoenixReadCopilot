@@ -105,7 +105,7 @@ internal sealed partial class SearchPageViewModel(
                 _dispatcherQueue,
                 _loggerFactory.CreateLogger<BookSearchSectionDetailViewModel>()
             );
-            bookSection.Initialize(keyword, new SearchPartition(4, "书籍"));
+            bookSection.Initialize(keyword, new SearchPartition(4, Resources.Book));
 
             AudiobookSearchSectionDetailViewModel audiobookSection = new(
                 _searchService,

@@ -13,7 +13,7 @@ public enum MediaType
     /// <summary>
     /// 单个视频.
     /// </summary>
-    Video = 1,
+    ShortVideo = 1,
 
     /// <summary>
     /// 合集.

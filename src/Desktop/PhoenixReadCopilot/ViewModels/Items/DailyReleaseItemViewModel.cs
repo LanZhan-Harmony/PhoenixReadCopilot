@@ -70,12 +70,12 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     /// <summary>
     /// 评分.
     /// </summary>
-    public string? Score => Drama.Score;
+    public double Score => Drama.Score;
 
     /// <summary>
     /// 是否有评分.
     /// </summary>
-    public bool HasScore => !string.IsNullOrWhiteSpace(Score) && Score != "0" && Score != "0.0";
+    public bool HasScore => Score > 0;
 
     /// <summary>
     /// 是否已预约.
@@ -103,7 +103,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
 
         CoverUri = UriHelper.TryCreateAbsolute(item.Drama.CoverUrl);
         Category = item.Categories is { Count: > 0 }
-            ? string.Join(" · ", item.Categories)
+            ? string.Join(" • ", item.Categories)
             : (!string.IsNullOrEmpty(item.Drama.Category) ? item.Drama.Category : string.Empty);
 
         if (!string.IsNullOrEmpty(item.Drama.Id))

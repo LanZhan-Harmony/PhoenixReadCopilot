@@ -8,7 +8,6 @@ using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
-using HotSearchItem = PhoenixReadCopilot.Core.Models.Search.HotSearchItem;
 
 namespace PhoenixReadCopilot.ViewModels.Components;
 
@@ -35,11 +34,6 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
     /// 搜索建议.
     /// </summary>
     public ObservableCollection<SearchSuggestItemViewModel> Suggestion { get; } = [];
-
-    /// <summary>
-    /// 热搜列表.
-    /// </summary>
-    public ObservableCollection<HotSearchItem> HotSearchItems { get; } = [];
 
     public SearchBoxViewModel(
         ISearchService searchService,

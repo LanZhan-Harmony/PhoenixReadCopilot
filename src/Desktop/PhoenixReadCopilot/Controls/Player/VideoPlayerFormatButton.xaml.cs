@@ -38,7 +38,7 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
         }
 
         int index = ViewModel.Formats.FindIndex(f =>
-            f == ViewModel.SelectedFormat
+            Equals(f, ViewModel.SelectedFormat)
             || (
                 f.Data.Quality == ViewModel.SelectedFormat.Data.Quality
                 && f.PlaybackMedia?.Url == ViewModel.SelectedFormat.PlaybackMedia?.Url
@@ -69,7 +69,7 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
         if (sender.SelectedItem is PlayerFormatItemViewModel format)
         {
             if (
-                format != ViewModel.SelectedFormat
+                !Equals(format, ViewModel.SelectedFormat)
                 && (
                     ViewModel.SelectedFormat is null
                     || format.Data.Quality != ViewModel.SelectedFormat.Data.Quality

@@ -79,14 +79,14 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     public string? Tag => Drama.Category;
 
     /// <summary>
-    /// 评分 (如 "9.5").
+    /// 评分.
     /// </summary>
-    public string? Score => Drama.Score;
+    public double Score => Drama.Score;
 
     /// <summary>
     /// 是否有评分.
     /// </summary>
-    public bool HasScore => !string.IsNullOrWhiteSpace(Score) && Score != "0" && Score != "0.0";
+    public bool HasScore => Score > 0;
 
     /// <summary>
     /// 总集数.
@@ -167,10 +167,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 
         CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
 
-        if (long.TryParse(drama.Views, out long vc))
-        {
-            PlayCount = vc;
-        }
+        PlayCount = drama.PlayCount;
 
         if (!string.IsNullOrEmpty(drama.Id))
         {
@@ -242,10 +239,9 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
             return;
         }
 
-        PlayableMedia playable =
-            LocalEntry is not null
-                ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
-                : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs);
+        PlayableMedia playable = LocalEntry is not null
+            ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
+            : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs);
         new PlayerWindow().OpenPlayable(playable);
     }
 

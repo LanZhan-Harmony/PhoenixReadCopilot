@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Controls.Components;
-using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
@@ -40,8 +39,7 @@ internal sealed partial class VideoInfoSection : UserControl
     {
         if (ViewModel?.CoverUri is { } coverUri)
         {
-            AppImage image = new(coverUri);
-            new GalleryWindow(image, [image]).Activate();
+            new GalleryWindow(coverUri, [coverUri]).Activate();
         }
     }
 

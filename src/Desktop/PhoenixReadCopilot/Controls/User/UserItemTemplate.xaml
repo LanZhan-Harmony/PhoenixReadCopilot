@@ -38,6 +38,7 @@
                           Margin="0,4,0,0"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Top"
+                          Canvas.ZIndex="1"
                           IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
                           Style="{StaticResource GridViewCheckBoxStyle}"
                           Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>

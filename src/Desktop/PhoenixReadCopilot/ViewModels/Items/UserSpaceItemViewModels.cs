@@ -242,6 +242,10 @@ internal static class HistoryProgressFormatter
 {
     public static string? Format(int episodeNumber, int totalCount, string unit) =>
         episodeNumber > 0
-            ? (totalCount > 0 ? $"{episodeNumber}{unit}/{totalCount}{unit}" : $"{episodeNumber}{unit}")
+            ? (
+                totalCount > 0
+                    ? $"{episodeNumber}{unit}/{totalCount}{unit}"
+                    : $"{episodeNumber}{unit}"
+            )
             : null;
 }

@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Pages;
 using Windows.Graphics;
@@ -24,7 +23,7 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
 
     private bool _isActivated;
 
-    public GalleryWindow(AppImage image, List<AppImage>? list = null)
+    public GalleryWindow(Uri image, List<Uri>? list = null)
     {
         _settings = Ioc.Default.GetRequiredService<ISettingsService>().Settings;
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();

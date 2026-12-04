@@ -1,5 +1,3 @@
-using PhoenixReadCopilot.Core.Models.Appearance;
-
 namespace PhoenixReadCopilot.Core.Models.Media;
 
 /// <summary>
@@ -8,7 +6,7 @@ namespace PhoenixReadCopilot.Core.Models.Media;
 public sealed class VideoFavoriteFolder(
     string id,
     string title,
-    AppImage? cover = null,
+    Uri? cover = null,
     User.User? user = null,
     string? description = null,
     int count = 0
@@ -27,7 +25,7 @@ public sealed class VideoFavoriteFolder(
     /// <summary>
     /// 封面.
     /// </summary>
-    public AppImage? Cover { get; init; } = cover;
+    public Uri? Cover { get; init; } = cover;
 
     /// <summary>
     /// 创建者.

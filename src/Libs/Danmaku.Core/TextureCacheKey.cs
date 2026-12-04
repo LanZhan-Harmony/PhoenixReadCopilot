@@ -90,22 +90,6 @@ internal readonly struct TextureCacheKey : IEquatable<TextureCacheKey>
     }
 
     /// <summary>
-    /// 相等性运算符.
-    /// </summary>
-    public static bool operator ==(TextureCacheKey left, TextureCacheKey right)
-    {
-        return left.Equals(right);
-    }
-
-    /// <summary>
-    /// 不等性运算符.
-    /// </summary>
-    public static bool operator !=(TextureCacheKey left, TextureCacheKey right)
-    {
-        return !(left == right);
-    }
-
-    /// <summary>
     /// 调试用字符串表示（仅用于日志）.
     /// </summary>
     public override string ToString()

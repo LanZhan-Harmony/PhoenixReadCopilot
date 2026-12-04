@@ -2,10 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
-using PhoenixReadCopilot.Core.Models.Search;
 using ZLogger;
-using ApiHotSearchItem = PhoenixReadApi.HotSearchItem;
-using CoreHotSearchItem = PhoenixReadCopilot.Core.Models.Search.HotSearchItem;
 
 namespace PhoenixReadCopilot.Core.Services;
 
@@ -228,52 +225,6 @@ public sealed class SearchService : ISearchService
 
         return _apiClient.GetSuggestionsAsync(keyword, maxResults, cancellationToken);
     }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<CoreHotSearchItem>> GetHotSearchesAsync(
-        CancellationToken cancellationToken = default
-    )
-    {
-        HotSearch hotSearch = await _apiClient.GetHotSearchAsync(cancellationToken);
-        int index = 1;
-
-        HotSearchBoard? board = hotSearch.Boards.FirstOrDefault(b => b.Title.Contains("短剧"))
-            ?? hotSearch.Boards.FirstOrDefault();
-
-        IEnumerable<ApiHotSearchItem> sourceItems = board?.Items ?? hotSearch.Guesses;
-        List<CoreHotSearchItem> result = [];
-
-        foreach (ApiHotSearchItem item in sourceItems)
-        {
-            SearchItemIcon? icon = null;
-            if (
-                !string.IsNullOrEmpty(item.CoverUrl)
-                && Uri.TryCreate(item.CoverUrl, UriKind.Absolute, out Uri? coverUri)
-            )
-            {
-                icon = new SearchItemIcon { Uri = coverUri };
-            }
-
-            string heat = !string.IsNullOrEmpty(item.CardTips) ? item.CardTips : item.Heat;
-            result.Add(
-                new CoreHotSearchItem
-                {
-                    Index = index++,
-                    Text = item.Title,
-                    Keyword = item.Title,
-                    Tag = item.Tag,
-                    Heat = heat,
-                    Icon = icon,
-                }
-            );
-        }
-
-        return result;
-    }
-
-    /// <inheritdoc/>
-    public Task<HotSearch> GetRawHotSearchAsync(CancellationToken cancellationToken = default) =>
-        _apiClient.GetHotSearchAsync(cancellationToken);
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<string>> GetSearchHistoryAsync(
