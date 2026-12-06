@@ -117,19 +117,14 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
-                        <StackPanel VerticalAlignment="Center"
-                                    Orientation="Horizontal"
-                                    Spacing="6">
-                            <ic:SymbolIcon VerticalAlignment="Center"
-                                           FontSize="14"
-                                           Foreground="#FF5722"
-                                           Symbol="Fire"/>
-                            <TextBlock VerticalAlignment="Center"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       Foreground="#FF5722"
-                                       Text="{x:Bind Popularity}"/>
-                        </StackPanel>
+                        <components:IconTextBlock VerticalAlignment="Center"
+                                                  Foreground="#FF5722"
+                                                  IconSize="14"
+                                                  IconTextSpacing="6"
+                                                  Symbol="Fire"
+                                                  Text="{x:Bind Popularity}"
+                                                  TextSize="13"
+                                                  TextWeight="SemiBold"/>
                     </Border>
 
                     <!--  前往主页指示图标  -->

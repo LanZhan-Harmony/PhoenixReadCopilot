@@ -62,6 +62,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     private CancellationTokenSource? _preloadCancellationTokenSource;
     private VideoPlayerRelatedWorksSectionViewModel? _relatedWorksSection;
     private VideoPlayerGuessYouLikeSectionViewModel? _guessYouLikeSection;
+    private bool _hasManualSectionSelection;
     private string? _preloadedEpisodeVideoId;
     private IReadOnlyList<PlaybackMedia>? _preloadedMediaList;
 
@@ -870,7 +871,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     public void Clean() => _ = CleanAsync();
 
-    public void SelectSection(IPlayerSectionDetailViewModel section)
+    public void SelectSection(IPlayerSectionDetailViewModel section) =>
+        SelectSectionInternal(section, isUserAction: true);
+
+    private void SelectSectionInternal(IPlayerSectionDetailViewModel? section, bool isUserAction)
     {
         if (section is null || section == SelectedSection)
         {
@@ -878,6 +882,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         SelectedSection = section;
+        if (isUserAction)
+        {
+            _hasManualSectionSelection = true;
+            _settings.VideoPlayerPageLastSelectedSectionId = section.GetType().Name;
+        }
+
         _ = SelectedSection.TryFirstLoadAsync();
     }
 
@@ -1792,6 +1802,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void InitializeBaseSections(string? initialEpisodeId)
     {
+        _hasManualSectionSelection = false;
         List<IPlayerSectionDetailViewModel> sections =
         [
             new VideoPlayerInfoSectionDetailViewModel(this),
@@ -1800,7 +1811,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (IsLocalMode)
         {
             Sections = sections;
-            SelectSection(Sections.First());
+            SelectSectionInternal(ResolveInitialSection(sections), isUserAction: false);
             SectionInitialized?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -1859,9 +1870,31 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         Sections = sections;
-        SelectSection(Sections.First());
+        SelectSectionInternal(ResolveInitialSection(sections), isUserAction: false);
         InitializeNextVideo();
         SectionInitialized?.Invoke(this, EventArgs.Empty);
+    }
+
+    private IPlayerSectionDetailViewModel ResolveInitialSection(
+        IReadOnlyList<IPlayerSectionDetailViewModel> sections
+    )
+    {
+        if (!string.IsNullOrEmpty(_settings.VideoPlayerPageLastSelectedSectionId))
+        {
+            IPlayerSectionDetailViewModel? matched = sections.FirstOrDefault(s =>
+                string.Equals(
+                    s.GetType().Name,
+                    _settings.VideoPlayerPageLastSelectedSectionId,
+                    StringComparison.Ordinal
+                )
+            );
+            if (matched is not null)
+            {
+                return matched;
+            }
+        }
+
+        return sections[0];
     }
 
     private void InsertPartSectionIfNeeded()
@@ -1887,6 +1920,18 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _settingsService
         );
         Sections.Insert(1, partSection);
+        if (
+            !_hasManualSectionSelection
+            && string.Equals(
+                _settings.VideoPlayerPageLastSelectedSectionId,
+                nameof(VideoPlayerPartSectionDetailViewModel),
+                StringComparison.Ordinal
+            )
+        )
+        {
+            SelectSectionInternal(partSection, isUserAction: false);
+        }
+
         SectionInitialized?.Invoke(this, EventArgs.Empty);
     }
 

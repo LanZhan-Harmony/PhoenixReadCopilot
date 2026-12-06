@@ -231,6 +231,33 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsFilterPageNavColumnManualHide { get; set; } = false;
 
+    [ObservableProperty]
+    public partial double UserSpacePageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsUserSpacePageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string UserSpacePageLastSelectedSectionId { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double SearchPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsSearchPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string SearchPageLastSelectedSectionId { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double VideoPlayerPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsVideoPlayerPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string VideoPlayerPageLastSelectedSectionId { get; set; } = string.Empty;
+
     // ================= 导航项可见性 =================
     [ObservableProperty]
     public partial bool IsHomePageVisible { get; set; } = true;
@@ -262,6 +289,13 @@ public sealed partial class AppSettings : ObservableObject
                 ? defaultValue
                 : CalendarPageNavColumnWidth,
             "FilterPage" => FilterPageNavColumnWidth <= 0 ? defaultValue : FilterPageNavColumnWidth,
+            "UserSpacePage" => UserSpacePageNavColumnWidth <= 0
+                ? defaultValue
+                : UserSpacePageNavColumnWidth,
+            "SearchPage" => SearchPageNavColumnWidth <= 0 ? defaultValue : SearchPageNavColumnWidth,
+            "VideoPlayerPage" => VideoPlayerPageNavColumnWidth <= 0
+                ? defaultValue
+                : VideoPlayerPageNavColumnWidth,
             _ => defaultValue,
         };
 
@@ -281,6 +315,15 @@ public sealed partial class AppSettings : ObservableObject
             case "FilterPage":
                 FilterPageNavColumnWidth = value;
                 break;
+            case "UserSpacePage":
+                UserSpacePageNavColumnWidth = value;
+                break;
+            case "SearchPage":
+                SearchPageNavColumnWidth = value;
+                break;
+            case "VideoPlayerPage":
+                VideoPlayerPageNavColumnWidth = value;
+                break;
         }
     }
 
@@ -293,6 +336,9 @@ public sealed partial class AppSettings : ObservableObject
             "RankPage" => IsRankPageNavColumnManualHide,
             "CalendarPage" => IsCalendarPageNavColumnManualHide,
             "FilterPage" => IsFilterPageNavColumnManualHide,
+            "UserSpacePage" => IsUserSpacePageNavColumnManualHide,
+            "SearchPage" => IsSearchPageNavColumnManualHide,
+            "VideoPlayerPage" => IsVideoPlayerPageNavColumnManualHide,
             _ => defaultValue,
         };
 
@@ -311,6 +357,15 @@ public sealed partial class AppSettings : ObservableObject
                 break;
             case "FilterPage":
                 IsFilterPageNavColumnManualHide = value;
+                break;
+            case "UserSpacePage":
+                IsUserSpacePageNavColumnManualHide = value;
+                break;
+            case "SearchPage":
+                IsSearchPageNavColumnManualHide = value;
+                break;
+            case "VideoPlayerPage":
+                IsVideoPlayerPageNavColumnManualHide = value;
                 break;
         }
     }

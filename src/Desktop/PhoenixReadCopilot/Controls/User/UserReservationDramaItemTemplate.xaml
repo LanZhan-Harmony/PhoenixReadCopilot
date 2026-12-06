@@ -56,11 +56,11 @@
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
 
-                <!--  左上角：未上线 / 待播说明徽章  -->
+                <!--  右上角：未上线 / 待播说明徽章  -->
                 <Border Grid.Row="0"
                         Margin="12"
                         Padding="4"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Background="#B0000000"
                         CornerRadius="{StaticResource ControlCornerRadius}"
@@ -89,16 +89,14 @@
                         Background="#B0D32F2F"
                         CornerRadius="{StaticResource ControlCornerRadius}"
                         Visibility="{x:Bind HasScore}">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <TextBlock FontWeight="Bold"
-                                   Foreground="Gold"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Text="{x:Bind Score}"/>
-                        <ic:SymbolIcon FontSize="{StaticResource CaptionTextBlockFontSize}"
-                                       Foreground="Gold"
-                                       IconVariant="Filled"
-                                       Symbol="Star"/>
-                    </StackPanel>
+                    <components:IconTextBlock Foreground="Gold"
+                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                              IconTextSpacing="3"
+                                              IconVarient="Filled"
+                                              IsReversed="True"
+                                              Symbol="Star"
+                                              Text="{x:Bind Score}"
+                                              TextWeight="Bold"/>
                 </Border>
 
                 <!--  信息与操作区域  -->

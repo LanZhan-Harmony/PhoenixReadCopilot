@@ -68,16 +68,14 @@
                         Background="#B0D32F2F"
                         CornerRadius="{StaticResource ControlCornerRadius}"
                         Visibility="{x:Bind HasScore}">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <TextBlock FontWeight="Bold"
-                                   Foreground="Gold"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Text="{x:Bind Score}"/>
-                        <ic:SymbolIcon FontSize="{StaticResource CaptionTextBlockFontSize}"
-                                       Foreground="Gold"
-                                       IconVariant="Filled"
-                                       Symbol="Star"/>
-                    </StackPanel>
+                    <components:IconTextBlock Foreground="Gold"
+                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                              IconTextSpacing="3"
+                                              IconVarient="Filled"
+                                              IsReversed="True"
+                                              Symbol="Star"
+                                              Text="{x:Bind Score}"
+                                              TextWeight="Bold"/>
                 </Border>
 
                 <!--  信息与元数据  -->

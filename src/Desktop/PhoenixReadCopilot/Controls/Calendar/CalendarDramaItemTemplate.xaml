@@ -44,11 +44,11 @@
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
 
-                <!--  左上角：上线状态徽章  -->
+                <!--  右上角：上线状态徽章  -->
                 <Border Grid.Row="0"
                         Margin="12"
                         Padding="4"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Background="{x:Bind cvt:Converter.CalendarBadgeBackground(IsOnline)}"
                         CornerRadius="{StaticResource ControlCornerRadius}">
@@ -75,7 +75,8 @@
                                MaxLines="1"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               ToolTipService.ToolTip="{x:Bind Title}"/>
 
                     <!--  题材分类 / 上线说明  -->
                     <components:IconTextBlock Grid.Row="1"
@@ -93,6 +94,8 @@
                             IsEnabled="{x:Bind cvt:Converter.CalendarActionEnabled(IsOnline, IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.CalendarActionStyle(IsOnline, IsReserved), Mode=OneWay}">
                         <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.CalendarActionContentBrush(IsOnline, IsReserved), Mode=OneWay}"
+                                                  IconSize="12"
+                                                  IconTextSpacing="6"
                                                   IconVarient="{x:Bind cvt:Converter.CalendarActionIconVariant(IsOnline)}"
                                                   Symbol="{x:Bind cvt:Converter.CalendarActionSymbol(IsOnline, IsReserved), Mode=OneWay}"
                                                   Text="{x:Bind cvt:Converter.CalendarActionText(IsOnline, IsReserved), Mode=OneWay}"

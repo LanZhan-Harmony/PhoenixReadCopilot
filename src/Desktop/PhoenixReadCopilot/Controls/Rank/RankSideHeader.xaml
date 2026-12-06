@@ -3,6 +3,7 @@
     x:Class="PhoenixReadCopilot.Controls.Rank.RankSideHeader"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
     xmlns:animations="using:CommunityToolkit.WinUI.Animations"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -26,13 +27,10 @@
             Padding="4"
             Command="{x:Bind ViewModel.PlayCuratedListCommand}"
             FontSize="12">
-            <StackPanel Orientation="Horizontal"
-                    Spacing="4">
-                <ic:SymbolIcon FontSize="12"
-                        Symbol="ReceiptPlay"/>
-                <TextBlock VerticalAlignment="Center"
-                        Text="{x:Bind strings:Resources.FeaturedRecommend}"/>
-            </StackPanel>
+            <components:IconTextBlock IconSize="12"
+                                      Symbol="ReceiptPlay"
+                                      Text="{x:Bind strings:Resources.FeaturedRecommend}"
+                                      TextSize="14"/>
         </HyperlinkButton>
 
         <animations:Implicit.ShowAnimations>

@@ -106,12 +106,10 @@
                               Command="{x:Bind ViewModel.ToggleFollowCommand}"
                               CornerRadius="16"
                               IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ic:SymbolIcon FontSize="12"
-                                       IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
-                                       Symbol="Heart"/>
-                        <TextBlock FontSize="12" Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
-                    </StackPanel>
+                    <components:IconTextBlock IconSize="12"
+                                              IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
+                                              Symbol="Heart"
+                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
                 </ToggleButton>
             </Grid>
 
@@ -142,24 +140,20 @@
                                       Command="{x:Bind ViewModel.ToggleLikeCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsLiked, Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ic:SymbolIcon FontSize="13"
-                                               IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
-                                               Symbol="ThumbLike"/>
-                                <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
-                            </StackPanel>
+                            <components:IconTextBlock IconSize="13"
+                                                      IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
+                                                      Symbol="ThumbLike"
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
                         </ToggleButton>
                         <ToggleButton Height="30"
                                       Padding="10,0"
                                       Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsFavorited, Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ic:SymbolIcon FontSize="13"
-                                               IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
-                                               Symbol="Star"/>
-                                <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
-                            </StackPanel>
+                            <components:IconTextBlock IconSize="13"
+                                                      IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
+                                                      Symbol="Star"
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
                         </ToggleButton>
                     </StackPanel>
 

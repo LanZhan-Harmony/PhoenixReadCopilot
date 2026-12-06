@@ -269,11 +269,30 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         AvatarUrl = string.Empty;
         BackgroundCoverUrl = string.Empty;
         Introduce = string.Empty;
-
-        NavColumnWidth = 260;
     }
 
     protected override string GetPageKey() => "UserSpacePage";
+
+    protected override double GetDefaultNavColumnWidth() => 260d;
+
+    protected override bool CanPersistNavColumnState() => IsMe;
+
+    private void ApplyNavColumnState()
+    {
+        if (IsMe)
+        {
+            bool isManualHide = _settings.GetNavColumnManualHide(GetPageKey(), false);
+            IsNavColumnManualHide = isManualHide;
+            NavColumnWidth = isManualHide
+                ? 0
+                : _settings.GetNavColumnWidth(GetPageKey(), GetDefaultNavColumnWidth());
+        }
+        else
+        {
+            IsNavColumnManualHide = false;
+            NavColumnWidth = GetDefaultNavColumnWidth();
+        }
+    }
 
     public async Task InitializeAsync(object? parameter)
     {
@@ -295,6 +314,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             ) = ParseNavigationParameter(parameter);
 
             _userId = targetUserId;
+            ApplyNavColumnState();
 
             if (!string.IsNullOrEmpty(targetUserId))
             {
@@ -426,6 +446,11 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         }
 
         SelectedSection = section;
+        if (IsMe && section != _followsSection && section != _fansSection)
+        {
+            _settings.UserSpacePageLastSelectedSectionId = section.Id;
+        }
+
         section.PageViewModel = this;
         ExitSelectionModeOnSectionSwitch();
 

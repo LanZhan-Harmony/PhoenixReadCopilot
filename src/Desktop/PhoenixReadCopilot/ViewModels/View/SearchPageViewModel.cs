@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Search;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -123,10 +124,24 @@ internal sealed partial class SearchPageViewModel(
                 bookSection,
                 audiobookSection,
             ];
-            SelectSection(dramaSection);
+
+            ISearchSectionDetailViewModel targetSection = dramaSection;
+            if (
+                !string.IsNullOrEmpty(_settings.SearchPageLastSelectedSectionId)
+                && Enum.TryParse<SearchSectionType>(
+                    _settings.SearchPageLastSelectedSectionId,
+                    out SearchSectionType lastSectionType
+                )
+            )
+            {
+                targetSection =
+                    Sections.FirstOrDefault(s => s.SectionType == lastSectionType) ?? dramaSection;
+            }
+
+            SelectSection(targetSection);
             SectionInitialized?.Invoke(this, EventArgs.Empty);
 
-            await dramaSection.TryFirstLoadAsync();
+            await targetSection.TryFirstLoadAsync();
         }
         catch (Exception ex)
         {
@@ -149,6 +164,7 @@ internal sealed partial class SearchPageViewModel(
         }
 
         SelectedSection = section;
+        _settings.SearchPageLastSelectedSectionId = section.SectionType.ToString();
         _ = section.TryFirstLoadAsync();
     }
 }

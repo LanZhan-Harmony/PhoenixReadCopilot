@@ -121,6 +121,20 @@ internal sealed partial class UserSpacePageViewModel
     {
         if (string.IsNullOrEmpty(targetSection))
         {
+            if (IsMe && !string.IsNullOrEmpty(_settings.UserSpacePageLastSelectedSectionId))
+            {
+                UserSpaceSectionItemViewModel? lastSection = Sections.FirstOrDefault(s =>
+                    s.Id.Equals(
+                        _settings.UserSpacePageLastSelectedSectionId,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+                if (lastSection is not null)
+                {
+                    return lastSection;
+                }
+            }
+
             return Sections.FirstOrDefault();
         }
 

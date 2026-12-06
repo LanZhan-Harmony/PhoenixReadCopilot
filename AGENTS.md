@@ -32,7 +32,6 @@ d:\code\WinUI\PhoenixReadCopilot\
 │   │   │   ├── Activation/                     # 应用生命周期与激活调度（协议、命令行等激活器）
 │   │   │   ├── Controls/                       # 自定义控件与复合组件（按业务模块聚合，直接继承原生控件）
 │   │   │   ├── Converters/                     # XAML x:Bind 专用静态分部类 Converter（各文件定义 partial 方法）
-│   │   │   ├── Extensions/                     # 扩展方法、TemplateSelector、MarkupExtension
 │   │   │   ├── Forms/                          # 独立弹出框、ContentDialog、确认弹窗
 │   │   │   ├── Helpers/                        # UI 层通用无状态辅助类（动画、颜色、字体、服务定位等）
 │   │   │   ├── Models/                         # UI 专用常量、设置模型与配置映射

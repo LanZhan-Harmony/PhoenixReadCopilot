@@ -44,16 +44,14 @@
                         Background="#B0D32F2F"
                         CornerRadius="4"
                         Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.DramaScore), Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <TextBlock FontSize="12"
-                                   FontWeight="Bold"
-                                   Foreground="Gold"
-                                   Text="{x:Bind ViewModel.DramaScore, Mode=OneWay}"/>
-                        <ic:SymbolIcon FontSize="{StaticResource CaptionTextBlockFontSize}"
-                                       Foreground="Gold"
-                                       IconVariant="Filled"
-                                       Symbol="Star"/>
-                    </StackPanel>
+                    <components:IconTextBlock Foreground="Gold"
+                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                              IconTextSpacing="3"
+                                              IconVarient="Filled"
+                                              IsReversed="True"
+                                              Symbol="Star"
+                                              Text="{x:Bind ViewModel.DramaScore, Mode=OneWay}"
+                                              TextWeight="Bold"/>
                 </Border>
                 <TextBlock VerticalAlignment="Center"
                            FontSize="12"
@@ -161,15 +159,11 @@
                                             <ToggleButton VerticalAlignment="Center"
                                                           Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
                                                           IsChecked="{x:Bind IsLiked, Mode=OneWay}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <ic:SymbolIcon VerticalAlignment="Center"
-                                                                   FontSize="12"
-                                                                   IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
-                                                                   Symbol="ThumbLike"/>
-                                                    <TextBlock VerticalAlignment="Center"
-                                                               FontSize="12"
-                                                               Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
-                                                </StackPanel>
+                                                <components:IconTextBlock IconSize="12"
+                                                                          IconTextSpacing="8"
+                                                                          IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
+                                                                          Symbol="ThumbLike"
+                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
                                             </ToggleButton>
 
                                             <!--  回复条数链接  -->

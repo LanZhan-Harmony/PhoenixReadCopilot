@@ -40,14 +40,23 @@ internal abstract partial class LayoutPageViewModelBase : ViewModelBase
     protected virtual double GetDefaultNavColumnWidth() => 240d;
 
     /// <summary>
+    /// 当前页面状态是否允许持久化导航栏宽度与显隐状态.
+    /// </summary>
+    protected virtual bool CanPersistNavColumnState() => true;
+
+    /// <summary>
     /// 导航栏手动关闭时的行为.
     /// </summary>
     protected virtual void IsNavManualHideChanged(bool value) =>
-        NavColumnWidth = value ? 0 : _settings.GetNavColumnWidth(GetPageKey(), 240d);
+        NavColumnWidth = value
+            ? 0
+            : CanPersistNavColumnState()
+                ? _settings.GetNavColumnWidth(GetPageKey(), GetDefaultNavColumnWidth())
+                : GetDefaultNavColumnWidth();
 
     partial void OnNavColumnWidthChanged(double value)
     {
-        if (value > 0)
+        if (value > 0 && CanPersistNavColumnState())
         {
             _settings.SetNavColumnWidth(GetPageKey(), value);
         }
@@ -55,7 +64,11 @@ internal abstract partial class LayoutPageViewModelBase : ViewModelBase
 
     partial void OnIsNavColumnManualHideChanged(bool value)
     {
-        _settings.SetNavColumnManualHide(GetPageKey(), value);
+        if (CanPersistNavColumnState())
+        {
+            _settings.SetNavColumnManualHide(GetPageKey(), value);
+        }
+
         IsNavManualHideChanged(value);
     }
 }

@@ -65,16 +65,14 @@
                         <Border Padding="4"
                                 Background="#B0D32F2F"
                                 CornerRadius="{StaticResource ControlCornerRadius}">
-                            <StackPanel Orientation="Horizontal" Spacing="3">
-                                <TextBlock FontWeight="Bold"
-                                           Foreground="Gold"
-                                           Style="{StaticResource CaptionTextBlockStyle}"
-                                           Text="{x:Bind Rating}"/>
-                                <ic:SymbolIcon FontSize="{StaticResource CaptionTextBlockFontSize}"
-                                               Foreground="Gold"
-                                               IconVariant="Filled"
-                                               Symbol="Star"/>
-                            </StackPanel>
+                            <components:IconTextBlock Foreground="Gold"
+                                                      IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                                      IconTextSpacing="3"
+                                                      IconVarient="Filled"
+                                                      IsReversed="True"
+                                                      Symbol="Star"
+                                                      Text="{x:Bind Rating}"
+                                                      TextWeight="Bold"/>
                         </Border>
 
                         <!--  评分时已观看时间  -->

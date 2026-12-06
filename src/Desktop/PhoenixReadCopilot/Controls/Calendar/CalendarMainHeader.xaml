@@ -3,8 +3,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:components="using:PhoenixReadCopilot.ViewModels.Components"
+             xmlns:controls="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ext="using:PhoenixReadCopilot.Extensions"
              xmlns:ic="using:FluentIcons.WinUI"
              xmlns:local="using:PhoenixReadCopilot.Controls.Calendar"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -36,13 +36,12 @@
                 VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Bind strings:Resources.Reserve}"
                 Command="{x:Bind ViewModel.ShowMyFavoriteCalendarCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <ic:SymbolIcon VerticalAlignment="Center"
-                               FontSize="14"
-                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                               Symbol="Calendar"/>
-                <TextBlock VerticalAlignment="Center" Text="{x:Bind strings:Resources.Reserve}"/>
-            </StackPanel>
+            <controls:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    IconSize="14"
+                                    IconTextSpacing="8"
+                                    Symbol="Calendar"
+                                    Text="{x:Bind strings:Resources.Reserve}"
+                                    TextSize="14"/>
         </Button>
         <Button Grid.Column="2"
                 Padding="12,8"

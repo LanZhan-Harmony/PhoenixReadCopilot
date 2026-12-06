@@ -1,4 +1,3 @@
-using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Strings;
@@ -30,9 +29,8 @@ internal static partial class Converter
     /// 预约按钮样式.
     /// </summary>
     public static Style? ReservationActionStyle(bool isReserved) =>
-        Application.Current.Resources[
-            isReserved ? "DefaultButtonStyle" : "AccentButtonStyle"
-        ] as Style;
+        Application.Current.Resources[isReserved ? "DefaultButtonStyle" : "AccentButtonStyle"]
+        as Style;
 
     /// <summary>
     /// 预约按钮内容前景画刷（仅已预约状态覆盖）.

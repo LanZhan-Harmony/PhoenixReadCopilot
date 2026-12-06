@@ -11,7 +11,12 @@ namespace PhoenixReadCopilot.Converters;
 
 internal static partial class Converter
 {
-    private static readonly Color _upcomingBadgeBackgroundColor = Color.FromArgb(0xB0, 0x00, 0x00, 0x00);
+    private static readonly Color _upcomingBadgeBackgroundColor = Color.FromArgb(
+        0xB0,
+        0x00,
+        0x00,
+        0x00
+    );
 
     /// <summary>
     /// 上新日历状态徽章背景画刷.
@@ -48,9 +53,7 @@ internal static partial class Converter
     /// 上新日历操作按钮图标.
     /// </summary>
     public static Symbol CalendarActionSymbol(bool isOnline, bool isReserved) =>
-        isOnline
-            ? Symbol.Play
-            : (isReserved ? Symbol.CheckmarkCircle : Symbol.CalendarClock);
+        isOnline ? Symbol.Play : (isReserved ? Symbol.CheckmarkCircle : Symbol.CalendarClock);
 
     /// <summary>
     /// 上新日历操作按钮图标填充样式.
@@ -62,9 +65,7 @@ internal static partial class Converter
     /// 上新日历操作按钮文案.
     /// </summary>
     public static string CalendarActionText(bool isOnline, bool isReserved) =>
-        isOnline
-            ? Resources.PlayNow
-            : (isReserved ? Resources.Reserved : Resources.Reserve);
+        isOnline ? Resources.PlayNow : (isReserved ? Resources.Reserved : Resources.Reserve);
 
     /// <summary>
     /// 上新日历操作按钮样式.
@@ -80,5 +81,5 @@ internal static partial class Converter
     public static Brush? CalendarActionContentBrush(bool isOnline, bool isReserved) =>
         !isOnline && isReserved
             ? Application.Current.Resources["AccentTextFillColorPrimaryBrush"] as Brush
-            : null;
+            : Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"] as Brush;
 }
