@@ -129,34 +129,19 @@
                                               Visibility="{x:Bind cvt:Converter.StringToVisibility(Category)}"/>
 
                     <!--  操作按钮区：保留未预约/预约交互  -->
-                    <Grid Grid.Row="2" VerticalAlignment="Bottom">
-                        <!--  未预约状态：显示“预约”  -->
-                        <Button HorizontalAlignment="Stretch"
-                                Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved), Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ic:SymbolIcon FontSize="13" Symbol="CalendarClock"/>
-                                <TextBlock FontSize="12" Text="{x:Bind strings:Resources.Reserve}"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!--  已预约状态：显示“已预约”  -->
-                        <Button HorizontalAlignment="Stretch"
-                                Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
-                                Visibility="{x:Bind IsReserved, Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ic:SymbolIcon FontSize="13"
-                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                               Symbol="Checkmark"/>
-                                <TextBlock FontSize="12"
-                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                           Text="{x:Bind strings:Resources.Reserved}"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
+                    <Button Grid.Row="2"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ToggleReservationCommand}"
+                            IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}">
+                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"
+                                                  IconSize="13"
+                                                  IconTextSpacing="6"
+                                                  Symbol="{x:Bind cvt:Converter.ReservationCheckActionSymbol(IsReserved), Mode=OneWay}"
+                                                  Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"
+                                                  TextBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"/>
+                    </Button>
                 </Grid>
             </Grid>
         </Button>

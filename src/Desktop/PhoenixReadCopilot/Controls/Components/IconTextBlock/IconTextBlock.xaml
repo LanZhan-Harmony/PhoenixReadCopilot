@@ -8,10 +8,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:IconTextBlock">
-                    <Grid VerticalAlignment="Center" ColumnSpacing="{TemplateBinding IconTextSpacing}">
+                    <Grid x:Name="PART_RootGrid"
+                          VerticalAlignment="Center"
+                          ColumnSpacing="{TemplateBinding IconTextSpacing}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <ic:SymbolIcon x:Name="PART_Icon"
                                        Grid.Column="0"
@@ -25,7 +27,8 @@
                                    FontSize="{TemplateBinding TextSize}"
                                    FontWeight="{TemplateBinding TextWeight}"
                                    Text="{TemplateBinding Text}"
-                                   TextTrimming="{TemplateBinding TextTrimming}"/>
+                                   TextTrimming="{TemplateBinding TextTrimming}"
+                                   ToolTipService.ToolTip="{TemplateBinding Text}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

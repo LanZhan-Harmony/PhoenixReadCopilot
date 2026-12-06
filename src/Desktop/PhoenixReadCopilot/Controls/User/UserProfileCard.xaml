@@ -138,7 +138,7 @@
                         <TextBlock HorizontalAlignment="Center"
                                    FontSize="11"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="{x:Bind strings:Resources.Follow}"/>
+                                   Text="{x:Bind strings:Resources.Following}"/>
                     </StackPanel>
                 </Button>
 

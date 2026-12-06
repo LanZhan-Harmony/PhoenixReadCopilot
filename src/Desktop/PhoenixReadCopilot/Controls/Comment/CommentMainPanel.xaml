@@ -18,12 +18,12 @@
     <Grid Padding="0,12" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid Padding="12,0" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Margin="12,0,0,0"

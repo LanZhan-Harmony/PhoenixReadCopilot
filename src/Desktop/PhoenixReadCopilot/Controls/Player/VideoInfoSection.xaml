@@ -149,7 +149,7 @@
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
-                       Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.Credits), Mode=OneWay}"/>
+                       Visibility="{x:Bind ViewModel.HasCredits, Mode=OneWay}"/>
             <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
                                ElementClearing="DramaCreditRepeater_ElementClearing"

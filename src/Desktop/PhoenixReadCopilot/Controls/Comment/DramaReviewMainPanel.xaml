@@ -20,14 +20,14 @@
     <Grid Padding="0,12" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!--  顶部剧评标题、评分与排序切换，与评论列表位置和样式完全一致  -->
         <Grid Padding="12,0" Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Margin="12,0,0,0"

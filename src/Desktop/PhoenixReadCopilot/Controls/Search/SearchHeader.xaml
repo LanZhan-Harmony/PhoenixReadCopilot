@@ -14,7 +14,7 @@
 
     <Grid Padding="16,0" ColumnSpacing="8">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <TextBlock VerticalAlignment="Center"

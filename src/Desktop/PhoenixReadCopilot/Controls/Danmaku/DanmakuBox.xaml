@@ -39,7 +39,52 @@
                     <Flyout essential:FlyoutHelper.AcrylicWorkaround="True"
                             Closed="OnDisplayFlyoutClosed"
                             FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}">
-                        <local:DanmakuDisplayOptions ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+                        <StackPanel Width="240"
+                                    Padding="8,4"
+                                    Spacing="12">
+                            <Slider x:Name="OpacitySlider"
+                                    essential:SliderHelper.AcrylicWorkaround="True"
+                                    Header="{x:Bind strings:Resources.DanmakuOpacity}"
+                                    Maximum="1"
+                                    Minimum="0"
+                                    StepFrequency="0.1"
+                                    Value="{x:Bind ViewModel.DanmakuOpacity, Mode=TwoWay}"/>
+                            <Slider x:Name="ZoomSlider"
+                                    essential:SliderHelper.AcrylicWorkaround="True"
+                                    Header="{x:Bind strings:Resources.DanmakuFontSize}"
+                                    Maximum="2.5"
+                                    Minimum="0.5"
+                                    StepFrequency="0.1"
+                                    Value="{x:Bind ViewModel.DanmakuFontSize, Mode=TwoWay}"/>
+                            <Slider x:Name="AreaSlider"
+                                    essential:SliderHelper.AcrylicWorkaround="True"
+                                    Header="{x:Bind strings:Resources.DanmakuArea}"
+                                    Maximum="1"
+                                    Minimum="0.25"
+                                    StepFrequency="0.25"
+                                    Value="{x:Bind ViewModel.DanmakuArea, Mode=TwoWay}"/>
+                            <Slider x:Name="SpeedSlider"
+                                    essential:SliderHelper.AcrylicWorkaround="True"
+                                    Header="{x:Bind strings:Resources.DanmakuSpeed}"
+                                    Maximum="2"
+                                    Minimum="0.1"
+                                    StepFrequency="0.1"
+                                    Value="{x:Bind ViewModel.DanmakuSpeed, Mode=TwoWay}"/>
+                            <Slider x:Name="OutlineSizeSlider"
+                                    essential:SliderHelper.AcrylicWorkaround="True"
+                                    Header="{x:Bind strings:Resources.DanmakuOutlineSize}"
+                                    Maximum="2"
+                                    Minimum="0"
+                                    StepFrequency="0.1"
+                                    Value="{x:Bind ViewModel.DanmakuOutlineSize, Mode=TwoWay}"/>
+                            <ComboBox x:Name="DanmakuFontComboBox"
+                                      HorizontalAlignment="Stretch"
+                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
+                                      Header="{x:Bind strings:Resources.DanmakuFont}"
+                                      ItemsSource="{x:Bind ViewModel.Fonts, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.DanmakuFontFamily, Mode=TwoWay}"/>
+                            <ToggleSwitch Header="{x:Bind strings:Resources.DanmakuBold}" IsOn="{x:Bind ViewModel.IsDanmakuBold, Mode=TwoWay}"/>
+                        </StackPanel>
                     </Flyout>
                 </Button.Flyout>
             </Button>

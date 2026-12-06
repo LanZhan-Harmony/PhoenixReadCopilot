@@ -1,6 +1,7 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
@@ -51,10 +52,9 @@ internal sealed partial class UserSpacePageViewModel
                     bool isLocalPath =
                         !string.IsNullOrWhiteSpace(item.Target.CoverUrl)
                         && Path.IsPathRooted(item.Target.CoverUrl);
-                    string? progressText = HistoryProgressFormatter.Format(
+                    string? progressText = HistoryProgressFormatter.FormatEpisode(
                         item.EpisodeNumber,
-                        item.Target.EpisodeCount,
-                        Resources.EpisodeCount
+                        item.Target.EpisodeCount
                     );
 
                     Videos.Add(
@@ -680,9 +680,10 @@ internal sealed partial class UserSpacePageViewModel
                         new DramaItemViewModel(drama)
                         {
                             LocalEntry = entry,
-                            ProgressText = string.Format(
-                                Resources.DownloadedEpisodeCountFormat,
-                                entry.AvailableEpisodes.Count
+                            ProgressText = FormatHelper.FormatPlural(
+                                entry.AvailableEpisodes.Count,
+                                Resources.DownloadedEpisodeCountSingularFormat,
+                                Resources.DownloadedEpisodeCountFormat
                             ),
                         }
                     );

@@ -19,5 +19,11 @@ internal static class LocalizationExtensions
         {
             return _localizationService.GetString(resourceKey, args);
         }
+
+        internal string GetLocalizedPlural(int count, string singularKey, params object[] args)
+        {
+            string key = count == 1 ? singularKey : resourceKey;
+            return _localizationService.GetString(key, args);
+        }
     }
 }

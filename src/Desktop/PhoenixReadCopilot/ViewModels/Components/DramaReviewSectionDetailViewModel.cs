@@ -414,7 +414,9 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
             ScoreCountText =
                 page.ScoreCount > 0
                     ? string.Format(
-                        Strings.Resources.RatingCountFormat,
+                        page.ScoreCount == 1
+                            ? Strings.Resources.RatingCountSingularFormat
+                            : Strings.Resources.RatingCountFormat,
                         FormatHelper.FormatCount(page.ScoreCount)
                     )
                     : string.Empty;

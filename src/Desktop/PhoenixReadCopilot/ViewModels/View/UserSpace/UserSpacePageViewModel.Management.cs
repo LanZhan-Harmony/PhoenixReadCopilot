@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
@@ -49,7 +50,11 @@ internal sealed partial class UserSpacePageViewModel
     /// 已选择项目提示文案.
     /// </summary>
     public string SelectedCountText =>
-        string.Format(Resources.SelectedItemsCountFormat, SelectedCount);
+        FormatHelper.FormatPlural(
+            SelectedCount,
+            Resources.SelectedItemsCountSingularFormat,
+            Resources.SelectedItemsCountFormat
+        );
 
     /// <summary>
     /// 是否有至少 1 个选中项目.

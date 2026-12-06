@@ -832,7 +832,7 @@ public sealed class FavoriteService : IFavoriteService
             Author = !string.IsNullOrEmpty(online.Author.Id) ? online.Author : local.Author,
             LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
             CommentCount = online.CommentCount > 0 ? online.CommentCount : local.CommentCount,
-            CollectCount = online.CollectCount > 0 ? online.CollectCount : local.CollectCount,
+            FavoriteCount = online.FavoriteCount > 0 ? online.FavoriteCount : local.FavoriteCount,
             PlayCount = online.PlayCount > 0 ? online.PlayCount : local.PlayCount,
         };
 

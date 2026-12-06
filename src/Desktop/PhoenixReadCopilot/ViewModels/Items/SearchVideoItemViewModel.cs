@@ -3,6 +3,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 
@@ -34,7 +35,13 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             Title = album.Title;
             CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
             BadgeText =
-                album.VideoCount > 0 ? string.Format(Resources.AlbumEpisodeCountFormat, album.VideoCount) : Resources.VideoAlbum;
+                album.VideoCount > 0
+                    ? FormatHelper.FormatPlural(
+                        album.VideoCount,
+                        Resources.AlbumEpisodeCountSingularFormat,
+                        Resources.AlbumEpisodeCountFormat
+                    )
+                    : Resources.VideoAlbum;
             Author = album.Author;
         }
         else if (item.Value is ShortVideo sv)

@@ -16,7 +16,7 @@
           ColumnSpacing="8"
           CornerRadius="{StaticResource ControlCornerRadius}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <TextBlock VerticalAlignment="Center"

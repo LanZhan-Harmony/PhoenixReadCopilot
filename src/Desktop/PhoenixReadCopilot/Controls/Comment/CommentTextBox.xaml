@@ -29,7 +29,7 @@
               ColumnSpacing="8"
               Visibility="{x:Bind cvt:Converter.StringToVisibility(ReplyTip), Mode=OneWay}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock HorizontalAlignment="Left"

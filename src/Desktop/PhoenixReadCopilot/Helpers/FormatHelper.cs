@@ -1,7 +1,22 @@
+using System.Globalization;
+using PhoenixReadCopilot.Strings;
+using Windows.Globalization;
+
 namespace PhoenixReadCopilot.Helpers;
 
 internal static class FormatHelper
 {
+    private static readonly bool _isChineseCulture;
+
+    static FormatHelper()
+    {
+        string lang =
+            ApplicationLanguages.Languages.Count > 0
+                ? ApplicationLanguages.Languages[0]
+                : CultureInfo.CurrentUICulture.Name;
+        _isChineseCulture = lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>
     /// 格式化时长.
     /// </summary>
@@ -10,9 +25,9 @@ internal static class FormatHelper
         duration.TotalHours >= 1 ? duration.ToString(@"hh\:mm\:ss") : duration.ToString(@"mm\:ss");
 
     /// <summary>
-    /// 格式化数量.
+    /// 格式化数量（中文使用万/亿，英文等语言使用 K/M/B）.
     /// </summary>
-    /// <returns>数量文本，如 233万.</returns>
+    /// <returns>数量文本，如 233万 或 2.33M.</returns>
     public static string FormatCount(long count)
     {
         if (count < 0)
@@ -20,17 +35,43 @@ internal static class FormatHelper
             return string.Empty;
         }
 
-        if (count >= 100_000_000)
+        if (_isChineseCulture)
         {
-            string unit = Strings.Resources.Billion;
-            return Math.Round(count / 100_000_000d, 2) + unit;
-        }
-        else if (count >= 10_000)
-        {
-            string unit = Strings.Resources.TenThousands;
-            return Math.Round(count / 10_000d, 2) + unit;
+            if (count >= 100_000_000)
+            {
+                string unit = Resources.Billion;
+                return Math.Round(count / 100_000_000d, 2).ToString(CultureInfo.InvariantCulture)
+                    + unit;
+            }
+            else if (count >= 10_000)
+            {
+                string unit = Resources.TenThousands;
+                return Math.Round(count / 10_000d, 2).ToString(CultureInfo.InvariantCulture) + unit;
+            }
+
+            return count.ToString(CultureInfo.InvariantCulture);
         }
 
-        return count.ToString();
+        if (count >= 1_000_000_000)
+        {
+            return Math.Round(count / 1_000_000_000d, 2).ToString(CultureInfo.InvariantCulture)
+                + "B";
+        }
+        else if (count >= 1_000_000)
+        {
+            return Math.Round(count / 1_000_000d, 2).ToString(CultureInfo.InvariantCulture) + "M";
+        }
+        else if (count >= 1_000)
+        {
+            return Math.Round(count / 1_000d, 2).ToString(CultureInfo.InvariantCulture) + "K";
+        }
+
+        return count.ToString(CultureInfo.InvariantCulture);
     }
+
+    /// <summary>
+    /// 按单复数格式化文本（数量为 1 时使用单数格式）.
+    /// </summary>
+    public static string FormatPlural(long count, string singularFormat, string pluralFormat) =>
+        string.Format(count == 1 ? singularFormat : pluralFormat, count);
 }

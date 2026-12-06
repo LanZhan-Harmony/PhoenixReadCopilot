@@ -2,7 +2,6 @@
 <ResourceDictionary x:Class="PhoenixReadCopilot.Controls.Rank.RankActorItemTemplate"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:community="using:CommunityToolkit.WinUI.Controls"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:ic="using:FluentIcons.WinUI"
@@ -24,67 +23,17 @@
                 </Grid.ColumnDefinitions>
 
                 <!--  0: 排名徽章  -->
-                <community:SwitchPresenter TargetType="x:Int32" Value="{x:Bind Rank}">
-                    <community:Case Value="1">
-                        <!--  冠军金牌  -->
-                        <Border Width="36"
-                                Height="26"
-                                HorizontalAlignment="Center"
-                                Background="#FFB800"
-                                CornerRadius="6">
-                            <TextBlock HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="White"
-                                       Text="1"/>
-                        </Border>
-                    </community:Case>
-                    <community:Case Value="2">
-                        <!--  亚军银牌  -->
-                        <Border Width="36"
-                                Height="26"
-                                HorizontalAlignment="Center"
-                                Background="#94A3B8"
-                                CornerRadius="6">
-                            <TextBlock HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="White"
-                                       Text="2"/>
-                        </Border>
-                    </community:Case>
-                    <community:Case Value="3">
-                        <!--  季军铜牌  -->
-                        <Border Width="36"
-                                Height="26"
-                                HorizontalAlignment="Center"
-                                Background="#D97706"
-                                CornerRadius="6">
-                            <TextBlock HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="White"
-                                       Text="3"/>
-                        </Border>
-                    </community:Case>
-                </community:SwitchPresenter>
-
-                <!--  4+ 名  -->
                 <Border Width="36"
                         Height="26"
                         HorizontalAlignment="Center"
-                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                        CornerRadius="6"
-                        Visibility="{x:Bind cvt:Converter.InvertVisibility(IsTopRank)}">
+                        Background="{x:Bind cvt:Converter.RankBadgeBackground(Rank), Mode=OneWay}"
+                        CornerRadius="6">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="{x:Bind RankDisplay}"/>
+                               FontSize="{x:Bind cvt:Converter.RankBadgeFontSize(Rank), Mode=OneWay}"
+                               FontWeight="{x:Bind cvt:Converter.RankBadgeFontWeight(Rank), Mode=OneWay}"
+                               Foreground="{x:Bind cvt:Converter.RankBadgeForeground(Rank), Mode=OneWay}"
+                               Text="{x:Bind RankDisplay, Mode=OneWay}"/>
                 </Border>
 
 
@@ -97,21 +46,30 @@
                                ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 58)}"/>
 
                 <!--  2: 核心信息  -->
-                <StackPanel Grid.Column="2"
-                            Margin="4,0,0,0"
-                            VerticalAlignment="Center"
-                            Spacing="6">
+                <Grid Grid.Column="2"
+                      Margin="4,0,20,0"
+                      VerticalAlignment="Center"
+                      RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
                     <!--  姓名与代表作  -->
-                    <StackPanel VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Spacing="10">
-                        <TextBlock VerticalAlignment="Center"
+                    <Grid Grid.Row="0"
+                          VerticalAlignment="Center"
+                          ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   VerticalAlignment="Center"
                                    FontSize="16"
                                    FontWeight="SemiBold"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                    Text="{x:Bind Name}"
                                    TextTrimming="CharacterEllipsis"/>
-                        <Grid MaxWidth="420"
+                        <Grid Grid.Column="1"
                               Padding="8,2"
                               VerticalAlignment="Center"
                               Background="{ThemeResource SubtleFillColorSecondaryBrush}"
@@ -136,15 +94,16 @@
                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                              Text="{x:Bind RepresentativeWorkDisplay}"/>
                         </Grid>
-                    </StackPanel>
+                    </Grid>
 
                     <!--  副标题/标签  -->
-                    <TextBlock FontSize="12"
+                    <TextBlock Grid.Row="1"
+                               FontSize="12"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Text="{x:Bind Subtitles}"
                                TextTrimming="CharacterEllipsis"
                                Visibility="{x:Bind HasSubtitles}"/>
-                </StackPanel>
+                </Grid>
 
                 <!--  3: 热度与箭头指示  -->
                 <StackPanel Grid.Column="3"

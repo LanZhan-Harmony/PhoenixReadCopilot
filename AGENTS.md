@@ -39,7 +39,7 @@ d:\code\WinUI\PhoenixReadCopilot\
 │   │   │   ├── Pages/                          # 顶级导航页面（RankPage, SettingsPage, UserSpacePage 等）
 │   │   │   │   └── Overlay/                    # 浮层与二级页面（播放页等）
 │   │   │   ├── Services/                       # 业务服务层实现（依赖注入托管，有状态及生命周期管理）
-│   │   │   ├── Strings/                        # ReswPlus 多语言本地化资源（zh-Hans）
+│   │   │   ├── Strings/                        # ReswPlus 多语言本地化资源
 │   │   │   ├── Styles/                         # XAML 样式与 ResourceDictionary 资源字典
 │   │   │   └── ViewModels/                     # MVVM 视图模型（按业务彻底解耦）
 │   │   │       ├── Core/                       # 应用级核心 ViewModel（App, Navigation, Player 等）
@@ -75,12 +75,15 @@ d:\code\WinUI\PhoenixReadCopilot\
 ## 3. 页面与控件架构规范
 
 ### 3.1 页面（Page）开发规范
+
 - **生命周期显式化**：统一在 XAML 中声明 `Loaded="OnLoaded"` 与 `Unloaded="OnUnloaded"`，并在 code-behind 中实现，确保事件订阅与注销清晰可见。
 
 ### 3.2 自定义控件（Control / UserControl）开发规范
+
 - **属性与依赖属性布局规范**：
   - 强类型属性必须写在对应 `DependencyProperty` 的**上方**；
   - 属性与依赖属性必须统一放置在**构造函数的上方**；
+
   ```csharp
   /// <summary>
   /// 视图模型.
@@ -103,12 +106,15 @@ d:\code\WinUI\PhoenixReadCopilot\
       InitializeComponent();
   }
   ```
+
 - **XAML 根标签标准**：根标签使用标准的 `<UserControl>` 与 `<UserControl.Resources>`，杜绝命名空间垫片污染。
 
 ### 3.3 WinRT / CsWinRT 投影约束
+
 - **动态加入视觉树的 WinRT 派生类必须为 `public`**：从 WinRT 类型（如 `Grid`）派生并加入 XAML 视觉树的类（如 `CursorGrid : Grid`），**必须声明为 `public partial class`**。若声明为 `internal`，CsWinRT 将无法生成激活工厂与元数据，导致运行时抛出 `0x800F1000`（`RO_E_METADATA_NAME_NOT_FOUND`）异常。
 
 ### 3.4 `x:Bind` 绑定函数与 Converter 规范
+
 - **统一使用 `x:Bind` 静态绑定函数替代 `IValueConverter`**：禁止新建 `IValueConverter` 实现及在 `App.xaml` / 控件资源中注册转换器实例。所有无状态值转换函数统一定义在 `Converters/` 目录下各 `*Converter.cs` 文件中的 `internal static partial class Converter` 分部类中，并在 XAML 中通过 `xmlns:cvt="using:PhoenixReadCopilot.Converters"` 与 `{x:Bind cvt:Converter.Method(...), Mode=OneWay}` 调用（动态入参务必显式声明 `Mode=OneWay`）。
 - **正向 `bool -> Visibility` 直接绑定**：WinUI 3 的 `x:Bind` 原生支持 `bool` 到 `Visibility` 的隐式转换，直接写 `Visibility="{x:Bind IsLoading, Mode=OneWay}"`，仅反转显隐时调用 `cvt:Converter.InvertVisibility(...)`。
 - **禁止同参个数同名重载**：WinUI 3 XAML 编译器对 `x:Bind` 函数的重载解析**仅按参数个数匹配，不按参数类型区分**。不同输入类型必须使用不同方法名（如 `StringToBitmap` 与 `UriToBitmap`、`CountToText` 与 `DoubleCountToText`）。
@@ -205,7 +211,7 @@ private void SelectEpisode(EpisodeItemViewModel episode)
 
 - **禁止在代码和 XAML 中硬编码业务文本**（注释、日志、`Exception` 除外）；
 - **资源文件与调用方式**：
-  - 文本统一在 `src/Desktop/PhoenixReadCopilot/Strings/zh-Hans/Resources.resw` 中定义；
+  - 文本统一在 `src/Desktop/PhoenixReadCopilot/Strings/<语言代码>/Resources.resw` 中定义；
   - 主项目（`PhoenixReadCopilot`）：XAML 中通过 `{x:Bind strings:Resources.KeyName}` 调用，普通 `.cs` 中通过 `Resources.KeyName` 调用；`.xaml.cs` 及存在命名空间冲突（如 `Humanizer.Resources`）的文件中显式使用 `Strings.Resources.KeyName`；
   - 核心类库（`PhoenixReadCopilot.Core`）：由于 ReswPlus 无法在该项目生成强类型引用，统一通过 `PhoenixReadCopilot.Core.Helpers` 提供的扩展方法 `"KeyName".GetLocalized()` 或 `"KeyName".GetLocalized(params object[] args)` 调用；
 - **键名命名规范（统一 `PascalCase`）**：
@@ -229,3 +235,4 @@ private void SelectEpisode(EpisodeItemViewModel episode)
 3. **分页游标规范**：
    - 红果接口返回分页游标 `NextOffset`（而非固定的 PageIndex）；
    - ViewModel 维护 `_offset`，首次传 0，后续翻页传入上一次响应的 `page.NextOffset`，结合 `page.HasMore` 控制加载状态。
+

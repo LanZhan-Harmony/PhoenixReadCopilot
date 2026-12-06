@@ -752,7 +752,7 @@ internal sealed partial class UserSpacePageViewModel
             {
                 IsFollowed = next;
                 _notificationService.ShowInAppNotification(
-                    next ? Resources.Followed : Resources.Unfollowed,
+                    next ? Resources.Following : Resources.Unfollowed,
                     NotificationType.Success
                 );
             }

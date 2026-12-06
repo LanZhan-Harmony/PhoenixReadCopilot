@@ -75,7 +75,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(FollowButtonText))]
     public partial bool IsFollowed { get; set; }
 
-    public string FollowButtonText => IsFollowed ? Resources.Followed : Resources.Follow;
+    public string FollowButtonText => IsFollowed ? Resources.Following : Resources.Follow;
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }

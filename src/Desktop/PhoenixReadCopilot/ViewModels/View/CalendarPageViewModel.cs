@@ -27,7 +27,17 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
     private bool _isInitialized;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMainLoading))]
     public partial bool IsTimelineLoading { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMainLoading))]
+    public partial bool IsReleasesLoading { get; set; }
+
+    /// <summary>
+    /// 右侧剧集主区域是否处于加载状态（含初次加载、切换日期及加载更多）.
+    /// </summary>
+    public bool IsMainLoading => IsTimelineLoading || IsReleasesLoading;
 
     [ObservableProperty]
     public partial bool IsEmpty { get; set; }
@@ -242,7 +252,7 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
     {
         try
         {
-            IsTimelineLoading = true;
+            IsReleasesLoading = true;
             UpdateVisibilityStates();
             _dateReleasesCts?.Cancel();
             _dateReleasesCts?.Dispose();
@@ -282,7 +292,7 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
         {
             _dispatcherQueue.TryEnqueue(() =>
             {
-                IsTimelineLoading = false;
+                IsReleasesLoading = false;
                 UpdateVisibilityStates();
             });
         }
@@ -300,12 +310,14 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
             || !current.HasMore
             || current.IsLoadingMore
             || IsTimelineLoading
+            || IsReleasesLoading
         )
         {
             return;
         }
 
         current.IsLoadingMore = true;
+        IsReleasesLoading = true;
         try
         {
             DailyReleasePage page = await _calendarService.GetDailyReleasesAsync(
@@ -348,7 +360,12 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
         }
         finally
         {
-            current.IsLoadingMore = false;
+            _dispatcherQueue.TryEnqueue(() =>
+            {
+                current.IsLoadingMore = false;
+                IsReleasesLoading = false;
+                UpdateVisibilityStates();
+            });
         }
     }
 
@@ -356,7 +373,7 @@ internal sealed partial class CalendarPageViewModel : LayoutPageViewModelBase
     {
         ShowSideEmptyHolder =
             !IsTimelineLoading && (IsError || (_isInitialized && Timelines.Count == 0));
-        ShowTimelineEmptyHolder = !IsTimelineLoading && (SelectedTimeline is { IsEmpty: true });
+        ShowTimelineEmptyHolder = !IsMainLoading && (SelectedTimeline is { IsEmpty: true });
         IsEmpty = ShowSideEmptyHolder;
     }
 }

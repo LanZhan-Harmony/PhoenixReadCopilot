@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
@@ -53,7 +54,15 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         BadgeText = Resources.Novel;
         StatusText = !string.IsNullOrWhiteSpace(novel.StatusText)
             ? novel.StatusText
-            : (novel.SerialCount > 0 ? string.Format(Resources.ChapterCountFormat, novel.SerialCount) : Resources.Novel);
+            : (
+                novel.SerialCount > 0
+                    ? FormatHelper.FormatPlural(
+                        novel.SerialCount,
+                        Resources.ChapterCountSingularFormat,
+                        Resources.ChapterCountFormat
+                    )
+                    : Resources.Novel
+            );
     }
 
     public SearchBookItemViewModel(Comic comic)
@@ -66,7 +75,15 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         BadgeText = Resources.Comic;
         StatusText = !string.IsNullOrWhiteSpace(comic.StatusText)
             ? comic.StatusText
-            : (comic.SerialCount > 0 ? string.Format(Resources.ComicEpisodeCountFormat, comic.SerialCount) : Resources.Comic);
+            : (
+                comic.SerialCount > 0
+                    ? FormatHelper.FormatPlural(
+                        comic.SerialCount,
+                        Resources.ComicEpisodeCountSingularFormat,
+                        Resources.ComicEpisodeCountFormat
+                    )
+                    : Resources.Comic
+            );
     }
 
     [RelayCommand]
@@ -92,7 +109,15 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
     public string CategoryOrCount =>
         !string.IsNullOrWhiteSpace(Data.Category)
             ? Data.Category
-            : (Data.SerialCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.SerialCount) : Resources.Audiobook);
+            : (
+                Data.SerialCount > 0
+                    ? FormatHelper.FormatPlural(
+                        Data.SerialCount,
+                        Resources.EpisodeCountCompactSingularFormat,
+                        Resources.EpisodeCountCompactFormat
+                    )
+                    : Resources.Audiobook
+            );
 
     [RelayCommand]
     private void Open()

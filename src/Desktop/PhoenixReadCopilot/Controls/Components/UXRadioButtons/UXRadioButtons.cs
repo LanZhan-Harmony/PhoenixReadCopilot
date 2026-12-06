@@ -1,7 +1,9 @@
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Helpers.Animations;
 using Windows.Foundation;
 
@@ -29,7 +31,7 @@ public partial class UXRadioButtons : RadioButtons
             "ColumnSpacing",
             typeof(double),
             typeof(UXRadioButtons),
-            new PropertyMetadata(default(double))
+            new PropertyMetadata(default(double), OnLayoutSpacingChanged)
         );
 
     public static double GetRowSpacing(DependencyObject obj) =>
@@ -43,7 +45,7 @@ public partial class UXRadioButtons : RadioButtons
             "RowSpacing",
             typeof(double),
             typeof(UXRadioButtons),
-            new PropertyMetadata(default(double))
+            new PropertyMetadata(default(double), OnLayoutSpacingChanged)
         );
 
     public static DataTemplate GetLayoutTemplate(DependencyObject obj) =>
@@ -64,6 +66,10 @@ public partial class UXRadioButtons : RadioButtons
     {
         DefaultStyleKey = typeof(RadioButtons);
         Loaded += UXRadioButtons_Loaded;
+        RegisterPropertyChangedCallback(
+            MaxColumnsProperty,
+            (_, _) => SyncLayoutProperties(_innerRepeater?.Layout)
+        );
     }
 
     private void UXRadioButtons_Loaded(object sender, RoutedEventArgs e)
@@ -92,6 +98,7 @@ public partial class UXRadioButtons : RadioButtons
             repeater.ElementPrepared += OnElementPrepared;
 
             _innerRepeater = repeater;
+            SyncLayoutProperties(repeater.Layout);
         }
 
         AddHandler(
@@ -127,6 +134,41 @@ public partial class UXRadioButtons : RadioButtons
         }
     }
 
+    private void SyncLayoutProperties(Layout? layout)
+    {
+        if (layout is ColumnMajorUniformToLargestGridLayout gridLayout)
+        {
+            gridLayout.MaxColumns = MaxColumns;
+            gridLayout.ColumnSpacing = GetColumnSpacing(this);
+            gridLayout.RowSpacing = GetRowSpacing(this);
+        }
+    }
+
+    private static void OnLayoutSpacingChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is UXRadioButtons radioButtons)
+        {
+            radioButtons.SyncLayoutProperties(radioButtons._innerRepeater?.Layout);
+        }
+    }
+
+    private static UXRadioButtons? FindParentUXRadioButtons(DependencyObject child)
+    {
+        var current = VisualTreeHelper.GetParent(child);
+        while (current is not null)
+        {
+            if (current is UXRadioButtons radioButtons)
+            {
+                return radioButtons;
+            }
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return null;
+    }
+
     private static void OnLayoutTemplateChanged(
         DependencyObject d,
         DependencyPropertyChangedEventArgs e
@@ -137,6 +179,10 @@ public partial class UXRadioButtons : RadioButtons
             if (e.NewValue is DataTemplate t && t.LoadContent() is Layout l)
             {
                 repeater.Layout = l;
+                if (FindParentUXRadioButtons(repeater) is { } owner)
+                {
+                    owner.SyncLayoutProperties(l);
+                }
             }
             else
             {

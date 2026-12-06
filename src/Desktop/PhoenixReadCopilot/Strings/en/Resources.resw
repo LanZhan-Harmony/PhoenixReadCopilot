@@ -1,0 +1,1484 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Aborted" xml:space="preserve">
+    <value>Operation aborted</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AddToViewLater" xml:space="preserve">
+    <value>Add to Watch Later</value>
+  </data>
+  <data name="AddViewLaterFailed" xml:space="preserve">
+    <value>Failed to add to Watch Later</value>
+  </data>
+  <data name="AddViewLaterSucceed" xml:space="preserve">
+    <value>Added to Watch Later</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>PhoenixRead Copilot</value>
+  </data>
+  <data name="AppTheme" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="AutoLoadHistoryWhenLoaded" xml:space="preserve">
+    <value>Resume from last position on load</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="AutoNextRelatedVideo" xml:space="preserve">
+    <value>Auto-play recommended drama</value>
+  </data>
+  <data name="AutoNextRelatedVideoDescription" xml:space="preserve">
+    <value>Automatically play the next recommended short drama when playback ends</value>
+  </data>
+  <data name="AutoPlayWhenLoaded" xml:space="preserve">
+    <value>Auto-play when loaded</value>
+  </data>
+  <data name="BackToPrevious" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Billion" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="BottomDanmaku" xml:space="preserve">
+    <value>Bottom danmaku</value>
+  </data>
+  <data name="BottomProgressVisible" xml:space="preserve">
+    <value>Show bottom progress bar</value>
+  </data>
+  <data name="BottomProgressVisibleDescription" xml:space="preserve">
+    <value>Display playback progress along the bottom edge during video playback</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Clean" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="CleanLogger" xml:space="preserve">
+    <value>Clear logs</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="CompactOverlayMode" xml:space="preserve">
+    <value>Picture-in-Picture</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="ContinuousPlay" xml:space="preserve">
+    <value>Continuous playback</value>
+  </data>
+  <data name="ContinuousPlayDescription" xml:space="preserve">
+    <value>Automatically play the next episode when a drama has multiple episodes</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>© 2026 Untamed Corporation. All rights reserved.</value>
+  </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>Copy to clipboard</value>
+  </data>
+  <data name="CurrentVolume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="DanmakuArea" xml:space="preserve">
+    <value>Danmaku display area</value>
+  </data>
+  <data name="DanmakuBold" xml:space="preserve">
+    <value>Bold danmaku</value>
+  </data>
+  <data name="DanmakuDisplaySettings" xml:space="preserve">
+    <value>Danmaku display settings</value>
+  </data>
+  <data name="DanmakuFont" xml:space="preserve">
+    <value>Danmaku font</value>
+  </data>
+  <data name="DanmakuFontSize" xml:space="preserve">
+    <value>Danmaku size</value>
+  </data>
+  <data name="DanmakuOpacity" xml:space="preserve">
+    <value>Danmaku opacity</value>
+  </data>
+  <data name="DanmakuOutlineSize" xml:space="preserve">
+    <value>Danmaku outline size</value>
+  </data>
+  <data name="DanmakuPlaceholder" xml:space="preserve">
+    <value>Send a friendly danmaku...</value>
+  </data>
+  <data name="DanmakuSpeed" xml:space="preserve">
+    <value>Danmaku speed</value>
+  </data>
+  <data name="DanmakuSwitch" xml:space="preserve">
+    <value>Danmaku</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="DecodingError" xml:space="preserve">
+    <value>Decoding failed or switching source</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="DefaultPlayerDisplayMode" xml:space="preserve">
+    <value>Default player display mode</value>
+  </data>
+  <data name="DownloadVideo" xml:space="preserve">
+    <value>Download video</value>
+  </data>
+  <data name="Emote" xml:space="preserve">
+    <value>Emoji</value>
+  </data>
+  <data name="EnterCompactOverlay" xml:space="preserve">
+    <value>Enter Picture-in-Picture</value>
+  </data>
+  <data name="EnterFullScreen" xml:space="preserve">
+    <value>Enter full screen</value>
+  </data>
+  <data name="EnterFullWindow" xml:space="preserve">
+    <value>Enter full window</value>
+  </data>
+  <data name="ExitCompactOverlay" xml:space="preserve">
+    <value>Exit Picture-in-Picture</value>
+  </data>
+  <data name="ExitFullScreen" xml:space="preserve">
+    <value>Exit full screen</value>
+  </data>
+  <data name="ExitFullWindow" xml:space="preserve">
+    <value>Exit full window</value>
+  </data>
+  <data name="Fans" xml:space="preserve">
+    <value>Followers</value>
+  </data>
+  <data name="Likes" xml:space="preserve">
+    <value>Likes</value>
+  </data>
+  <data name="Favorite" xml:space="preserve">
+    <value>Favorite</value>
+  </data>
+  <data name="FeaturedRecommend" xml:space="preserve">
+    <value>Featured</value>
+  </data>
+  <data name="FixContent" xml:space="preserve">
+    <value>Pin item</value>
+  </data>
+  <data name="Fixed" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>Follow</value>
+  </data>
+  <data name="Following" xml:space="preserve">
+    <value>Following</value>
+  </data>
+  <data name="FullScreenMode" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="FullWindowMode" xml:space="preserve">
+    <value>Full window</value>
+  </data>
+  <data name="GettingPartitions" xml:space="preserve">
+    <value>Loading categories...</value>
+  </data>
+  <data name="GlobalPlaybackRate" xml:space="preserve">
+    <value>Global playback speed</value>
+  </data>
+  <data name="GlobalPlaybackRateDescription" xml:space="preserve">
+    <value>Share the same playback speed across all videos</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="HotReply" xml:space="preserve">
+    <value>Top comments</value>
+  </data>
+  <data name="ImageGallery" xml:space="preserve">
+    <value>Gallery</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="LatestReply" xml:space="preserve">
+    <value>Latest comments</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Like" xml:space="preserve">
+    <value>Like</value>
+  </data>
+  <data name="LikeCount" xml:space="preserve">
+    <value>Likes</value>
+  </data>
+  <data name="LoadingAndWait" xml:space="preserve">
+    <value>Loading, please wait...</value>
+  </data>
+  <data name="LogEmptied" xml:space="preserve">
+    <value>Logs cleared</value>
+  </data>
+  <data name="LoggerModule" xml:space="preserve">
+    <value>Logging</value>
+  </data>
+  <data name="Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="MoreReplyDisplay" xml:space="preserve">
+    <value>View {0} replies ⪢</value>
+  </data>
+  <data name="MyFans" xml:space="preserve">
+    <value>My followers</value>
+  </data>
+  <data name="MyFollow" xml:space="preserve">
+    <value>Following</value>
+  </data>
+  <data name="NetworkError" xml:space="preserve">
+    <value>Network error, please try again later</value>
+  </data>
+  <data name="NoFans" xml:space="preserve">
+    <value>No followers yet</value>
+  </data>
+  <data name="NoFollows" xml:space="preserve">
+    <value>Not following anyone yet</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>No watch history yet</value>
+  </data>
+  <data name="NoReservation" xml:space="preserve">
+    <value>No upcoming reservations</value>
+  </data>
+  <data name="NoComment" xml:space="preserve">
+    <value>No comments yet</value>
+  </data>
+  <data name="NoReply" xml:space="preserve">
+    <value>No replies yet</value>
+  </data>
+  <data name="NoDramaReview" xml:space="preserve">
+    <value>No reviews yet</value>
+  </data>
+  <data name="NoSelfIntroduce" xml:space="preserve">
+    <value>No bio yet</value>
+  </data>
+  <data name="NoSpecificData" xml:space="preserve">
+    <value>No matching data found</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>No matching users found</value>
+  </data>
+  <data name="NoViewLater" xml:space="preserve">
+    <value>Watch Later is empty</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="OpenFolderWhenDownloaded" xml:space="preserve">
+    <value>Open folder after download</value>
+  </data>
+  <data name="Parts" xml:space="preserve">
+    <value>Episodes</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="PlaybackRate" xml:space="preserve">
+    <value>Playback speed</value>
+  </data>
+  <data name="PlaybackRateEnhancement" xml:space="preserve">
+    <value>Extended playback speeds</value>
+  </data>
+  <data name="PlaybackRateEnhancementDescription" xml:space="preserve">
+    <value>Supports up to 6x speed with 0.1x steps; higher speeds may cause frame drops</value>
+  </data>
+  <data name="PlayCount" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="PlayerControl" xml:space="preserve">
+    <value>Player controls</value>
+  </data>
+  <data name="PlayerControlDescription" xml:space="preserve">
+    <value>Configure preferred decoding and media controller options</value>
+  </data>
+  <data name="PlayerBehavior" xml:space="preserve">
+    <value>Playback behavior</value>
+  </data>
+  <data name="PlayerBehaviorDescription" xml:space="preserve">
+    <value>Configure default player behavior</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="PlayerType" xml:space="preserve">
+    <value>Player engine</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Charts</value>
+  </data>
+  <data name="PreferQuality" xml:space="preserve">
+    <value>Preferred quality</value>
+  </data>
+  <data name="ProjectHomePage" xml:space="preserve">
+    <value>Project homepage</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="Recommend" xml:space="preserve">
+    <value>For You</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="ReplyCount" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="ReplyPlaceholderText" xml:space="preserve">
+    <value>Write a comment...</value>
+  </data>
+  <data name="RequestTimeLineFailed" xml:space="preserve">
+    <value>Failed to load release calendar</value>
+  </data>
+  <data name="RequestVideoFailed" xml:space="preserve">
+    <value>Failed to load video playback info</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="SaveTo" xml:space="preserve">
+    <value>Save as</value>
+  </data>
+  <data name="Screenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="ScrollDanmaku" xml:space="preserve">
+    <value>Scrolling danmaku</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="OnlineSearchTip" xml:space="preserve">
+    <value>Search dramas, videos, or users</value>
+  </data>
+  <data name="SpaceSearchTip" xml:space="preserve">
+    <value>Search within this user's space</value>
+  </data>
+  <data name="SendFeedback" xml:space="preserve">
+    <value>Send feedback</value>
+  </data>
+  <data name="SetFailed" xml:space="preserve">
+    <value>Failed to apply setting</value>
+  </data>
+  <data name="SetSucceed" xml:space="preserve">
+    <value>Setting updated</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingTo" xml:space="preserve">
+    <value>Set as</value>
+  </data>
+  <data name="SettingToBackground" xml:space="preserve">
+    <value>Set as desktop background</value>
+  </data>
+  <data name="SettingToLockScreen" xml:space="preserve">
+    <value>Set as lock screen</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ShowSubtitle" xml:space="preserve">
+    <value>Show subtitles</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="SingleFastForwardAndRewindSpan" xml:space="preserve">
+    <value>Seek step (seconds)</value>
+  </data>
+  <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
+    <value>Jump duration in seconds when pressing the Left or Right arrow key</value>
+  </data>
+  <data name="SortByDanmaku" xml:space="preserve">
+    <value>Most danmaku</value>
+  </data>
+  <data name="SortByDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="SortByNewest" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="SortByPlay" xml:space="preserve">
+    <value>Most viewed</value>
+  </data>
+  <data name="SourceNotSupported" xml:space="preserve">
+    <value>Unsupported source</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>Subtitles</value>
+  </data>
+  <data name="SystemDefault" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="TenThousands" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="LeaderboardActor" xml:space="preserve">
+    <value>Actors</value>
+  </data>
+  <data name="BoardRecommend" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="BoardHotPlay" xml:space="preserve">
+    <value>Trending</value>
+  </data>
+  <data name="BoardNewRelease" xml:space="preserve">
+    <value>New Releases</value>
+  </data>
+  <data name="BoardHotSearch" xml:space="preserve">
+    <value>Hot Searches</value>
+  </data>
+  <data name="ChannelAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ChannelFemale" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="ChannelMale" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="TimelineHasNoVideo" xml:space="preserve">
+    <value>No new releases on this day</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="TopDanmaku" xml:space="preserve">
+    <value>Top danmaku</value>
+  </data>
+  <data name="UnfixContent" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="ViewLater" xml:space="preserve">
+    <value>Watch Later</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="PlayNextPartTipFormat" xml:space="preserve">
+    <value>Up next: {0}</value>
+  </data>
+  <data name="PlayNextVideoTipFormat" xml:space="preserve">
+    <value>Up next: {0}</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="Unfollowed" xml:space="preserve">
+    <value>Unfollowed</value>
+  </data>
+  <data name="FailedToFollowUser" xml:space="preserve">
+    <value>Failed to follow user, please try again later</value>
+  </data>
+  <data name="DownloadSetting" xml:space="preserve">
+    <value>Download settings</value>
+  </data>
+  <data name="DownloadSettingDescription" xml:space="preserve">
+    <value>Configure default video download behavior</value>
+  </data>
+  <data name="DefaultDownloadFolder" xml:space="preserve">
+    <value>Default download folder</value>
+  </data>
+  <data name="DownloadWithDanmaku" xml:space="preserve">
+    <value>Download danmaku with video</value>
+  </data>
+  <data name="DownloadAllParts" xml:space="preserve">
+    <value>Download all episodes</value>
+  </data>
+  <data name="SelectPartsDownload" xml:space="preserve">
+    <value>Select episodes to download</value>
+  </data>
+  <data name="DownloadSelectPartTip" xml:space="preserve">
+    <value>Select episodes or ranges, for example:
+- Episode 2: enter 2
+- Episodes 1 and 4: enter 1,4 (comma-separated)
+- Episodes 1 to 4: enter 1-4
+- All episodes: enter ALL
+- Last episode: enter LAST</value>
+  </data>
+  <data name="FailedToPlay" xml:space="preserve">
+    <value>Playback failed</value>
+  </data>
+  <data name="FailedToPlayDescription" xml:space="preserve">
+    <value>Playback failed for an unknown reason. Click Reload below to try again.</value>
+  </data>
+  <data name="OpenInNewWindow" xml:space="preserve">
+    <value>Open in new window</value>
+  </data>
+  <data name="AlreadyPinned" xml:space="preserve">
+    <value>This item is already pinned</value>
+  </data>
+  <data name="UserSpace" xml:space="preserve">
+    <value>User Space</value>
+  </data>
+  <data name="NewWindow" xml:space="preserve">
+    <value>New window</value>
+  </data>
+  <data name="SingleLoop" xml:space="preserve">
+    <value>Repeat one</value>
+  </data>
+  <data name="ListLoop" xml:space="preserve">
+    <value>Loop playlist</value>
+  </data>
+  <data name="NoLoop" xml:space="preserve">
+    <value>No loop</value>
+  </data>
+  <data name="AdvancedVisualEffects" xml:space="preserve">
+    <value>Advanced visual effects</value>
+  </data>
+  <data name="AdvancedVisualEffectsDescription" xml:space="preserve">
+    <value>Enhanced animations and lighting effects; turn off on lower-end devices</value>
+  </data>
+  <data name="TopNavVisibility" xml:space="preserve">
+    <value>Show top navigation bar</value>
+  </data>
+  <data name="TopNavVisibilityDescription" xml:space="preserve">
+    <value>Show top navigation shortcuts (Favorites, Watch Later, History)</value>
+  </data>
+  <data name="CanNotSeek" xml:space="preserve">
+    <value>Seeking is not available right now</value>
+  </data>
+  <data name="MTCBehavior" xml:space="preserve">
+    <value>Media controls display</value>
+  </data>
+  <data name="MTCBehaviorDescription" xml:space="preserve">
+    <value>Choose automatic (show on mouse move) or manual (show on click)</value>
+  </data>
+  <data name="FFmpegPlayer" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="ShowSearchRecommend" xml:space="preserve">
+    <value>Show search suggestions</value>
+  </data>
+  <data name="ShowSearchRecommendDescription" xml:space="preserve">
+    <value>Show search suggestions when the top search box is focused</value>
+  </data>
+  <data name="CopyTitle" xml:space="preserve">
+    <value>Copy title</value>
+  </data>
+  <data name="SideNavigationSetting" xml:space="preserve">
+    <value>Sidebar settings</value>
+  </data>
+  <data name="Drama" xml:space="preserve">
+    <value>Short Dramas</value>
+  </data>
+  <data name="Reserve" xml:space="preserve">
+    <value>Reserve</value>
+  </data>
+  <data name="Reserved" xml:space="preserve">
+    <value>Reserved</value>
+  </data>
+  <data name="ReserveSucceed" xml:space="preserve">
+    <value>Reserved successfully</value>
+  </data>
+  <data name="CancelReserveSucceed" xml:space="preserve">
+    <value>Reservation cancelled</value>
+  </data>
+  <data name="ReserveFailed" xml:space="preserve">
+    <value>Reservation failed</value>
+  </data>
+  <data name="PlayNow" xml:space="preserve">
+    <value>Watch now</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="AddFavoriteSucceed" xml:space="preserve">
+    <value>Added to Favorites</value>
+  </data>
+  <data name="CancelFavoriteSucceed" xml:space="preserve">
+    <value>Removed from Favorites</value>
+  </data>
+  <data name="FavoriteFailed" xml:space="preserve">
+    <value>Failed to update Favorites</value>
+  </data>
+  <data name="PersonalSpace" xml:space="preserve">
+    <value>My Space</value>
+  </data>
+  <data name="UserWorks" xml:space="preserve">
+    <value>Works</value>
+  </data>
+  <data name="UserCollections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="UserReviews" xml:space="preserve">
+    <value>Reviews</value>
+  </data>
+  <data name="CircleFeed" xml:space="preserve">
+    <value>PhoenixRead Circle</value>
+  </data>
+  <data name="Article" xml:space="preserve">
+    <value>Posts</value>
+  </data>
+  <data name="ShortVideo" xml:space="preserve">
+    <value>Short Videos</value>
+  </data>
+  <data name="PrivacyProtectedTip" xml:space="preserve">
+    <value>This user's profile is private</value>
+  </data>
+  <data name="UserLikes" xml:space="preserve">
+    <value>Likes</value>
+  </data>
+  <data name="NewArrival" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="NewDramaRecommend" xml:space="preserve">
+    <value>New Dramas</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="WindowMaterial" xml:space="preserve">
+    <value>Window backdrop</value>
+  </data>
+  <data name="MaterialPure" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="MaterialMica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="MaterialDesktopAcrylic" xml:space="preserve">
+    <value>Desktop Acrylic</value>
+  </data>
+  <data name="MaterialAcrylicBase" xml:space="preserve">
+    <value>Acrylic Base</value>
+  </data>
+  <data name="MaterialAcrylicThin" xml:space="preserve">
+    <value>Acrylic Thin</value>
+  </data>
+  <data name="MaterialBlur" xml:space="preserve">
+    <value>Blur</value>
+  </data>
+  <data name="MaterialTransparent" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="MaterialAnimated" xml:space="preserve">
+    <value>Animated</value>
+  </data>
+  <data name="BackdropFallback" xml:space="preserve">
+    <value>Pause backdrop when unfocused</value>
+  </data>
+  <data name="BackdropFallbackDescription" xml:space="preserve">
+    <value>Turn off to keep Mica or Acrylic active when the window loses focus</value>
+  </data>
+  <data name="BackdropLuminosityOpacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="BackdropTintColor" xml:space="preserve">
+    <value>Window tint color</value>
+  </data>
+  <data name="RelatedWorks" xml:space="preserve">
+    <value>Related Works</value>
+  </data>
+  <data name="GuessYouLike" xml:space="preserve">
+    <value>You May Also Like</value>
+  </data>
+  <data name="EpisodeComments" xml:space="preserve">
+    <value>Episode Comments</value>
+  </data>
+  <data name="VideoAlbum" xml:space="preserve">
+    <value>Collection</value>
+  </data>
+  <data name="Post" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="Novel" xml:space="preserve">
+    <value>Novel</value>
+  </data>
+  <data name="Audiobook" xml:space="preserve">
+    <value>Audiobook</value>
+  </data>
+  <data name="VideoAndAlbum" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Discussion" xml:space="preserve">
+    <value>Discussion</value>
+  </data>
+  <data name="DramaReviews" xml:space="preserve">
+    <value>Reviews</value>
+  </data>
+  <data name="Collections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="UnsupportedContentTip" xml:space="preserve">
+    <value>Novels, comics, and audiobooks are not supported yet</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="NoFavorite" xml:space="preserve">
+    <value>No favorites in this category yet</value>
+  </data>
+  <data name="DramaCredit" xml:space="preserve">
+    <value>Cast &amp; Crew</value>
+  </data>
+  <data name="DeveloperSetting" xml:space="preserve">
+    <value>Developer options</value>
+  </data>
+  <data name="Personalization" xml:space="preserve">
+    <value>Personalization</value>
+  </data>
+  <data name="Playback" xml:space="preserve">
+    <value>Playback</value>
+  </data>
+  <data name="Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="ResetApplicationTitle" xml:space="preserve">
+    <value>Reset this application?</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDialogTitle" xml:space="preserve">
+    <value>Clear authentication credentials?</value>
+  </data>
+  <data name="ResetApplicationContent" xml:space="preserve">
+    <value>This will clear all app data, including settings and local history. This action cannot be undone.</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDialogContent" xml:space="preserve">
+    <value>This will clear saved authentication credentials, including guest and signed-in sessions.</value>
+  </data>
+  <data name="ResetAndRestart" xml:space="preserve">
+    <value>Reset and restart</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="UpdateFoundTitleFormat" xml:space="preserve">
+    <value>New version {0} available</value>
+  </data>
+  <data name="UpdateContentHeader" xml:space="preserve">
+    <value>What's new:</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="IgnoreThisVersion" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>Downloading version {0}</value>
+  </data>
+  <data name="UpdateDownloadCompletedFormat" xml:space="preserve">
+    <value>Version {0} downloaded</value>
+  </data>
+  <data name="RestartAndUpdate" xml:space="preserve">
+    <value>Restart and update</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="CheckUpdate" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="CheckingUpdate" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="AlreadyUpToDate" xml:space="preserve">
+    <value>You're up to date</value>
+  </data>
+  <data name="CheckUpdateFailed" xml:space="preserve">
+    <value>Failed to check for updates, please try again later</value>
+  </data>
+  <data name="UpdatePreparingMirror" xml:space="preserve">
+    <value>Testing mirrors and selecting the fastest node...</value>
+  </data>
+  <data name="UpdateFailedFormat" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="ResetApplication" xml:space="preserve">
+    <value>Reset app</value>
+  </data>
+  <data name="ClearAuthenticationCredential" xml:space="preserve">
+    <value>Clear credentials</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDescription" xml:space="preserve">
+    <value>Clear saved guest or signed-in session credentials</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ClearAndRestart" xml:space="preserve">
+    <value>Clear and restart</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="UpdateWindowName" xml:space="preserve">
+    <value>PhoenixRead Copilot Updater</value>
+  </data>
+  <data name="CancelUpdateConfirmTitle" xml:space="preserve">
+    <value>Cancel update?</value>
+  </data>
+  <data name="CancelUpdateConfirmContent" xml:space="preserve">
+    <value>Closing this window will stop the update. Are you sure you want to cancel?</value>
+  </data>
+  <data name="ExpandFullText" xml:space="preserve">
+    <value>Read more</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>Show less</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="EpisodeCount" xml:space="preserve">
+    <value>ep.</value>
+  </data>
+  <data name="MyRatingLabel" xml:space="preserve">
+    <value>My rating:</value>
+  </data>
+  <data name="LocalBadge" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="ToggleSelectAll" xml:space="preserve">
+    <value>Select / Deselect all</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="ScreenshotDescription" xml:space="preserve">
+    <value>Configure screenshot save folder and post-capture actions</value>
+  </data>
+  <data name="DefaultScreenshotFolder" xml:space="preserve">
+    <value>Default screenshot folder</value>
+  </data>
+  <data name="CopyToClipboardAfterScreenshot" xml:space="preserve">
+    <value>Copy to clipboard after screenshot</value>
+  </data>
+  <data name="OpenFileAfterScreenshot" xml:space="preserve">
+    <value>Open file after screenshot</value>
+  </data>
+  <data name="DefaultDownloadQuality" xml:space="preserve">
+    <value>Default download quality</value>
+  </data>
+  <data name="QrCodeLoginTitle" xml:space="preserve">
+    <value>QR Code Sign In</value>
+  </data>
+  <data name="QrCodeLoginSubtitle" xml:space="preserve">
+    <value>Scan with the PhoenixRead app to sign in</value>
+  </data>
+  <data name="SmsLoginTitle" xml:space="preserve">
+    <value>SMS Sign In</value>
+  </data>
+  <data name="SmsLoginSubtitle" xml:space="preserve">
+    <value>Unregistered numbers will automatically create an account</value>
+  </data>
+  <data name="PhoneNumberPlaceholder" xml:space="preserve">
+    <value>Enter phone number</value>
+  </data>
+  <data name="SmsCodePlaceholder" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="LoginButtonContent" xml:space="preserve">
+    <value>Sign In</value>
+  </data>
+  <data name="SkipLogin" xml:space="preserve">
+    <value>Skip for now</value>
+  </data>
+  <data name="LoginRequiredToComment" xml:space="preserve">
+    <value>Please sign in to post a comment</value>
+  </data>
+  <data name="ReplyToUserFormat" xml:space="preserve">
+    <value>Reply @{0}: {1}</value>
+  </data>
+  <data name="LoginRequiredToSendDanmaku" xml:space="preserve">
+    <value>Please sign in to send danmaku</value>
+  </data>
+  <data name="DownloadCurrentVideo" xml:space="preserve">
+    <value>Download current video</value>
+  </data>
+  <data name="DownloadCurrentEpisode" xml:space="preserve">
+    <value>Download current episode</value>
+  </data>
+  <data name="DownloadCurrentVideoDanmaku" xml:space="preserve">
+    <value>Download video danmaku</value>
+  </data>
+  <data name="DownloadCurrentEpisodeDanmaku" xml:space="preserve">
+    <value>Download episode danmaku</value>
+  </data>
+  <data name="DownloadAllVideos" xml:space="preserve">
+    <value>Download all videos</value>
+  </data>
+  <data name="BatchDownloadDanmaku" xml:space="preserve">
+    <value>Batch download danmaku</value>
+  </data>
+  <data name="DownloadCurrentDramaCover" xml:space="preserve">
+    <value>Download drama cover</value>
+  </data>
+  <data name="DownloadCurrentAlbumCover" xml:space="preserve">
+    <value>Download collection cover</value>
+  </data>
+  <data name="DownloadCurrentVideoCover" xml:space="preserve">
+    <value>Download video cover</value>
+  </data>
+  <data name="DownloadTipFormat" xml:space="preserve">
+    <value>Download Notice: {0}</value>
+  </data>
+  <data name="FetchCurrentVideoInfoFailed" xml:space="preserve">
+    <value>Failed to retrieve current video info</value>
+  </data>
+  <data name="InvalidEpisodeSelectionFormatTip" xml:space="preserve">
+    <value>Invalid episode selection format, e.g. 1-5 or 1,3,5</value>
+  </data>
+  <data name="NoMatchingEpisodesFound" xml:space="preserve">
+    <value>No matching episodes found</value>
+  </data>
+  <data name="DanmakuDownloadTipFormat" xml:space="preserve">
+    <value>Danmaku Download Notice: {0}</value>
+  </data>
+  <data name="CancelDownload" xml:space="preserve">
+    <value>Cancel download</value>
+  </data>
+  <data name="DefaultUserNickname" xml:space="preserve">
+    <value>PhoenixRead User</value>
+  </data>
+  <data name="VipMemberBadge" xml:space="preserve">
+    <value>PhoenixRead VIP</value>
+  </data>
+  <data name="LoginRequiredBeforeComment" xml:space="preserve">
+    <value>Please sign in to post a comment</value>
+  </data>
+  <data name="CommentPublishedSucceed" xml:space="preserve">
+    <value>Comment posted</value>
+  </data>
+  <data name="SendCommentFailedFormat" xml:space="preserve">
+    <value>Failed to post comment: {0}</value>
+  </data>
+  <data name="LoginRequiredBeforeReply" xml:space="preserve">
+    <value>Please sign in to post a reply</value>
+  </data>
+  <data name="ReplySentSucceed" xml:space="preserve">
+    <value>Reply sent</value>
+  </data>
+  <data name="SendReplyFailedFormat" xml:space="preserve">
+    <value>Failed to send reply: {0}</value>
+  </data>
+  <data name="AnonymousViewer" xml:space="preserve">
+    <value>Guest Viewer</value>
+  </data>
+  <data name="JustNow" xml:space="preserve">
+    <value>Just now</value>
+  </data>
+  <data name="LoginRequiredBeforeLike" xml:space="preserve">
+    <value>Please sign in to like</value>
+  </data>
+  <data name="LikeFailed" xml:space="preserve">
+    <value>Failed to like</value>
+  </data>
+  <data name="DramaReviewPlaceholder" xml:space="preserve">
+    <value>Share your thoughts on this drama...</value>
+  </data>
+  <data name="LoginRequiredToReview" xml:space="preserve">
+    <value>Please sign in to write a review</value>
+  </data>
+  <data name="LoginRequiredBeforeReview" xml:space="preserve">
+    <value>Please sign in to write a review</value>
+  </data>
+  <data name="DramaReviewPublishedSucceed" xml:space="preserve">
+    <value>Review published</value>
+  </data>
+  <data name="SendDramaReviewFailedFormat" xml:space="preserve">
+    <value>Failed to post review: {0}</value>
+  </data>
+  <data name="RatingCountFormat" xml:space="preserve">
+    <value>{0} ratings</value>
+  </data>
+  <data name="CastRoleActed" xml:space="preserve">
+    <value>Cast</value>
+  </data>
+  <data name="FollowSucceed" xml:space="preserve">
+    <value>Followed</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>Operation failed</value>
+  </data>
+  <data name="FollowFailed" xml:space="preserve">
+    <value>Failed to follow</value>
+  </data>
+  <data name="Quality1080P" xml:space="preserve">
+    <value>1080P Full HD</value>
+  </data>
+  <data name="Quality720P" xml:space="preserve">
+    <value>720P HD</value>
+  </data>
+  <data name="Quality540P" xml:space="preserve">
+    <value>540P SD+</value>
+  </data>
+  <data name="Quality480P" xml:space="preserve">
+    <value>480P SD</value>
+  </data>
+  <data name="Quality360P" xml:space="preserve">
+    <value>360P Smooth</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="ChapterCountFormat" xml:space="preserve">
+    <value>{0} chapters</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Comics</value>
+  </data>
+  <data name="ComicEpisodeCountFormat" xml:space="preserve">
+    <value>{0} ch.</value>
+  </data>
+  <data name="EpisodeCountCompactFormat" xml:space="preserve">
+    <value>{0} eps</value>
+  </data>
+  <data name="AlbumEpisodeCountFormat" xml:space="preserve">
+    <value>Collection • {0} eps</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ChapterUnit" xml:space="preserve">
+    <value>ch.</value>
+  </data>
+  <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
+    <value>Please sign in to favorite</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="GalleryImageTitleFormat" xml:space="preserve">
+    <value>{0} Image</value>
+  </data>
+  <data name="GetVerificationCode" xml:space="preserve">
+    <value>Get code</value>
+  </data>
+  <data name="QrCodeExpired" xml:space="preserve">
+    <value>QR code expired, please refresh</value>
+  </data>
+  <data name="InvalidPhoneNumberTip" xml:space="preserve">
+    <value>Please enter a valid 11-digit phone number</value>
+  </data>
+  <data name="SmsCodeRequiredTip" xml:space="preserve">
+    <value>Please enter the SMS verification code</value>
+  </data>
+  <data name="EpisodeNumberFormat" xml:space="preserve">
+    <value>Episode {0}</value>
+  </data>
+  <data name="TitleWithEpisodeFormat" xml:space="preserve">
+    <value>{0} • Ep. {1}</value>
+  </data>
+  <data name="LikeOperationFailed" xml:space="preserve">
+    <value>Failed to update like</value>
+  </data>
+  <data name="AlreadyLastEpisode" xml:space="preserve">
+    <value>Already on the last episode</value>
+  </data>
+  <data name="AlreadyFirstEpisode" xml:space="preserve">
+    <value>Already on the first episode</value>
+  </data>
+  <data name="ConfirmDeleteLocalDownloadTitle" xml:space="preserve">
+    <value>Delete local download</value>
+  </data>
+  <data name="ConfirmBatchDeleteTitle" xml:space="preserve">
+    <value>Confirm batch delete</value>
+  </data>
+  <data name="ConfirmBatchDeleteLocalDownloadFormat" xml:space="preserve">
+    <value>Delete the {0} selected local downloads and all their video files? This cannot be undone.</value>
+  </data>
+  <data name="ConfirmDeleteSingleLocalDownloadContent" xml:space="preserve">
+    <value>Delete this local download and all its video files? This cannot be undone.</value>
+  </data>
+  <data name="ConfirmBatchDeleteItemsFormat" xml:space="preserve">
+    <value>Are you sure you want to delete the {0} selected items?</value>
+  </data>
+  <data name="NoDownloadedContent" xml:space="preserve">
+    <value>No downloaded content yet</value>
+  </data>
+  <data name="DownloadedEpisodeCountFormat" xml:space="preserve">
+    <value>{0} episodes downloaded</value>
+  </data>
+  <data name="SelectedItemsCountFormat" xml:space="preserve">
+    <value>{0} items selected</value>
+  </data>
+  <data name="RemoveFromHistory" xml:space="preserve">
+    <value>Remove from history</value>
+  </data>
+  <data name="Unfavorite" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="RemoveFromViewLater" xml:space="preserve">
+    <value>Remove from Watch Later</value>
+  </data>
+  <data name="Unlike" xml:space="preserve">
+    <value>Unlike</value>
+  </data>
+  <data name="CancelReserve" xml:space="preserve">
+    <value>Cancel reservation</value>
+  </data>
+  <data name="Unfollow" xml:space="preserve">
+    <value>Unfollow</value>
+  </data>
+  <data name="DeleteLocalFiles" xml:space="preserve">
+    <value>Delete local files</value>
+  </data>
+  <data name="GuestUser" xml:space="preserve">
+    <value>Guest</value>
+  </data>
+  <data name="ClickToLoginSyncTip" xml:space="preserve">
+    <value>Sign in to sync your cloud data</value>
+  </data>
+  <data name="LoginSyncBenefitsTip" xml:space="preserve">
+    <value>Sign in to sync watch history, favorites, and drama reservations</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="StartUpdaterProcessFailed" xml:space="preserve">
+    <value>Unable to launch the updater process.</value>
+  </data>
+  <data name="DownloadingItemFormat" xml:space="preserve">
+    <value>Downloading {0}</value>
+  </data>
+  <data name="ResolvingPlaybackSource" xml:space="preserve">
+    <value>Resolving playback source...</value>
+  </data>
+  <data name="DownloadItemFailedFormat" xml:space="preserve">
+    <value>Download failed: {0}</value>
+  </data>
+  <data name="NoPlaybackSourceForItemFormat" xml:space="preserve">
+    <value>No playable source found for {0}</value>
+  </data>
+  <data name="DownloadingVideo" xml:space="preserve">
+    <value>Downloading video...</value>
+  </data>
+  <data name="DownloadItemCompletedFormat" xml:space="preserve">
+    <value>Download completed: {0}</value>
+  </data>
+  <data name="ItemDownloadCompletedExclaimFormat" xml:space="preserve">
+    <value>{0} downloaded!</value>
+  </data>
+  <data name="DownloadItemCancelledFormat" xml:space="preserve">
+    <value>Download cancelled: {0}</value>
+  </data>
+  <data name="ItemDownloadCancelledCleanedFormat" xml:space="preserve">
+    <value>{0} download cancelled; incomplete files cleaned up.</value>
+  </data>
+  <data name="ItemDownloadFailedWithReasonFormat" xml:space="preserve">
+    <value>{0} download failed: {1}</value>
+  </data>
+  <data name="PreparingEpisodeDownloadFormat" xml:space="preserve">
+    <value>Preparing to download {0} episodes...</value>
+  </data>
+  <data name="FetchPlaybackSourceFailed" xml:space="preserve">
+    <value>Unable to fetch video playback source</value>
+  </data>
+  <data name="DownloadedEpisodesProgressFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} episodes</value>
+  </data>
+  <data name="WriteVideoFileFailed" xml:space="preserve">
+    <value>Failed to write video file</value>
+  </data>
+  <data name="AllEpisodesDownloadedFormat" xml:space="preserve">
+    <value>All {0} episodes downloaded!</value>
+  </data>
+  <data name="PartialEpisodesDownloadFailedFormat" xml:space="preserve">
+    <value>{0}/{1} episodes succeeded; episode {2} failed.</value>
+  </data>
+  <data name="KeptCompletedEpisodesCleanedFormat" xml:space="preserve">
+    <value>Kept {0} completed episodes; incomplete files cleaned up.</value>
+  </data>
+  <data name="CoverDownloadFailedFormat" xml:space="preserve">
+    <value>Cover download failed: {0}</value>
+  </data>
+  <data name="CoverImageUrlNotFound" xml:space="preserve">
+    <value>Cover image URL not found</value>
+  </data>
+  <data name="CoverDownloadCompletedFormat" xml:space="preserve">
+    <value>Cover downloaded: {0}</value>
+  </data>
+  <data name="CoverSavedToLocalSucceed" xml:space="preserve">
+    <value>Cover saved locally!</value>
+  </data>
+  <data name="DownloadCoverFailedWithReasonFormat" xml:space="preserve">
+    <value>Failed to download cover: {0}</value>
+  </data>
+  <data name="NoDanmakuDataForItemFormat" xml:space="preserve">
+    <value>No danmaku available for {0}</value>
+  </data>
+  <data name="NoDanmakuYetForItemFormat" xml:space="preserve">
+    <value>No danmaku yet for {0}</value>
+  </data>
+  <data name="DanmakuDownloadCompletedFormat" xml:space="preserve">
+    <value>Danmaku downloaded: {0}</value>
+  </data>
+  <data name="ItemDanmakuDownloadedFormat" xml:space="preserve">
+    <value>{0} danmaku downloaded!</value>
+  </data>
+  <data name="DanmakuDownloadFailedFormat" xml:space="preserve">
+    <value>Danmaku download failed: {0}</value>
+  </data>
+  <data name="DownloadItemDanmakuFailedWithReasonFormat" xml:space="preserve">
+    <value>Failed to download {0} danmaku: {1}</value>
+  </data>
+  <data name="DownloadingDanmakuForItemFormat" xml:space="preserve">
+    <value>Downloading danmaku: {0}</value>
+  </data>
+  <data name="PreparingDanmakuDownloadFormat" xml:space="preserve">
+    <value>Preparing danmaku for {0} episodes...</value>
+  </data>
+  <data name="ProcessedEpisodesProgressFormat" xml:space="preserve">
+    <value>Processed {0}/{1} episodes</value>
+  </data>
+  <data name="SavedDanmakuEpisodesFormat" xml:space="preserve">
+    <value>Saved danmaku for {0}/{1} episodes.</value>
+  </data>
+  <data name="DanmakuDownloadCancelledFormat" xml:space="preserve">
+    <value>Danmaku download cancelled: {0}</value>
+  </data>
+  <data name="KeptDownloadedDanmakuCleanedFormat" xml:space="preserve">
+    <value>Kept danmaku for {0} episodes; incomplete files cleaned up.</value>
+  </data>
+  <data name="CurrentVideo" xml:space="preserve">
+    <value>Current video</value>
+  </data>
+  <data name="LikeSucceed" xml:space="preserve">
+    <value>Liked</value>
+  </data>
+  <data name="UnlikeSucceed" xml:space="preserve">
+    <value>Like removed</value>
+  </data>
+  <data name="FetchUserWorksFailedLog" xml:space="preserve">
+    <value>Failed to fetch user works: {UserId}, SubTab={SubTab}</value>
+  </data>
+  <data name="MoreReplyDisplaySingular" xml:space="preserve">
+    <value>View {0} reply ⪢</value>
+  </data>
+  <data name="EpisodeCountFormat" xml:space="preserve">
+    <value>{0} episodes</value>
+  </data>
+  <data name="EpisodeCountSingularFormat" xml:space="preserve">
+    <value>{0} episode</value>
+  </data>
+  <data name="RatingCountSingularFormat" xml:space="preserve">
+    <value>{0} rating</value>
+  </data>
+  <data name="ChapterCountSingularFormat" xml:space="preserve">
+    <value>{0} chapter</value>
+  </data>
+  <data name="ComicEpisodeCountSingularFormat" xml:space="preserve">
+    <value>{0} ch.</value>
+  </data>
+  <data name="EpisodeCountCompactSingularFormat" xml:space="preserve">
+    <value>{0} ep.</value>
+  </data>
+  <data name="AlbumEpisodeCountSingularFormat" xml:space="preserve">
+    <value>Collection • {0} ep.</value>
+  </data>
+  <data name="EpisodeProgressWithTotalFormat" xml:space="preserve">
+    <value>Ep. {0}/{1}</value>
+  </data>
+  <data name="EpisodeProgressFormat" xml:space="preserve">
+    <value>Ep. {0}</value>
+  </data>
+  <data name="ChapterProgressWithTotalFormat" xml:space="preserve">
+    <value>Ch. {0}/{1}</value>
+  </data>
+  <data name="ChapterProgressFormat" xml:space="preserve">
+    <value>Ch. {0}</value>
+  </data>
+  <data name="DownloadedEpisodeCountSingularFormat" xml:space="preserve">
+    <value>{0} episode downloaded</value>
+  </data>
+  <data name="SelectedItemsCountSingularFormat" xml:space="preserve">
+    <value>{0} item selected</value>
+  </data>
+  <data name="ConfirmBatchDeleteItemsSingularFormat" xml:space="preserve">
+    <value>Are you sure you want to delete the {0} selected item?</value>
+  </data>
+  <data name="PreparingEpisodeDownloadSingularFormat" xml:space="preserve">
+    <value>Preparing to download {0} episode...</value>
+  </data>
+  <data name="DownloadedEpisodesProgressSingularFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} episode</value>
+  </data>
+  <data name="AllEpisodesDownloadedSingularFormat" xml:space="preserve">
+    <value>{0} episode downloaded!</value>
+  </data>
+  <data name="PartialEpisodesDownloadFailedSingularFormat" xml:space="preserve">
+    <value>{0}/{1} episode succeeded; episode {2} failed.</value>
+  </data>
+  <data name="KeptCompletedEpisodesCleanedSingularFormat" xml:space="preserve">
+    <value>Kept {0} completed episode; incomplete files cleaned up.</value>
+  </data>
+  <data name="PreparingDanmakuDownloadSingularFormat" xml:space="preserve">
+    <value>Preparing danmaku for {0} episode...</value>
+  </data>
+  <data name="ProcessedEpisodesProgressSingularFormat" xml:space="preserve">
+    <value>Processed {0}/{1} episode</value>
+  </data>
+  <data name="SavedDanmakuEpisodesSingularFormat" xml:space="preserve">
+    <value>Saved danmaku for {0}/{1} episode.</value>
+  </data>
+  <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
+    <value>Kept danmaku for {0} episode; incomplete files cleaned up.</value>
+  </data>
+</root>

@@ -9,13 +9,16 @@ using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
+[TemplatePart(Name = RootGridPartName, Type = typeof(Grid))]
 [TemplatePart(Name = IconPartName, Type = typeof(FluentSymbolIcon))]
 [TemplatePart(Name = TextPartName, Type = typeof(TextBlock))]
 internal sealed partial class IconTextBlock : Control
 {
+    private const string RootGridPartName = "PART_RootGrid";
     private const string IconPartName = "PART_Icon";
     private const string TextPartName = "PART_Text";
 
+    private Grid? _rootGrid;
     private FluentSymbolIcon? _iconPart;
     private TextBlock? _textPart;
 
@@ -206,6 +209,7 @@ internal sealed partial class IconTextBlock : Control
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        _rootGrid = GetTemplateChild(RootGridPartName) as Grid;
         _iconPart = GetTemplateChild(IconPartName) as FluentSymbolIcon;
         _textPart = GetTemplateChild(TextPartName) as TextBlock;
         UpdateLayoutOrder();
@@ -240,6 +244,16 @@ internal sealed partial class IconTextBlock : Control
         {
             Grid.SetColumn(_iconPart, IsReversed ? 1 : 0);
             Grid.SetColumn(_textPart, IsReversed ? 0 : 1);
+        }
+
+        if (_rootGrid is { ColumnDefinitions.Count: 2 })
+        {
+            _rootGrid.ColumnDefinitions[0].Width = IsReversed
+                ? new GridLength(1, GridUnitType.Star)
+                : GridLength.Auto;
+            _rootGrid.ColumnDefinitions[1].Width = IsReversed
+                ? GridLength.Auto
+                : new GridLength(1, GridUnitType.Star);
         }
     }
 

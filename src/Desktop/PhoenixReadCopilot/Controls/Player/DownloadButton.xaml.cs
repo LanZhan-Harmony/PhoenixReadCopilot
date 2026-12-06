@@ -128,7 +128,7 @@ internal sealed partial class DownloadButton : UserControl
     {
         int index = mediaType == MediaType.ShortVideo ? 1 : part.Number;
         string title = string.IsNullOrWhiteSpace(part.Title)
-            ? string.Format(Strings.Resources.EpisodeNumberCompactFormat, index)
+            ? string.Format(Strings.Resources.EpisodeNumberFormat, index)
             : part.Title;
         return new DownloadEpisodeItem(
             Index: index,

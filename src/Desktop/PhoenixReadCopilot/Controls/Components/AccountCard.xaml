@@ -12,7 +12,7 @@
     <Grid Padding="12,12,12,8" ColumnSpacing="12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <Grid VerticalAlignment="Top">

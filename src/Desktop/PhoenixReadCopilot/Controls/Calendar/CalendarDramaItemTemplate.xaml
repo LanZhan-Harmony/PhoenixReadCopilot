@@ -44,52 +44,18 @@
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
 
-                <!--  左上角：已上线状态徽章  -->
+                <!--  左上角：上线状态徽章  -->
                 <Border Grid.Row="0"
                         Margin="12"
                         Padding="4"
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
-                        Background="{ThemeResource AccentFillColorDefaultBrush}"
-                        CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind IsOnline}">
+                        Background="{x:Bind cvt:Converter.CalendarBadgeBackground(IsOnline)}"
+                        CornerRadius="{StaticResource ControlCornerRadius}">
                     <TextBlock FontSize="11"
                                FontWeight="SemiBold"
-                               Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                               Text="{x:Bind strings:Resources.Online}"/>
-                </Border>
-
-                <!--  左上角：未上线 / 待播说明徽章  -->
-                <Border Grid.Row="0"
-                        Margin="12"
-                        Padding="4"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Background="#B0000000"
-                        CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind cvt:Converter.InvertVisibility(IsOnline)}">
-                    <TextBlock FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="White"
+                               Foreground="{x:Bind cvt:Converter.CalendarBadgeForeground(IsOnline)}"
                                Text="{x:Bind OnlineStatusText}"/>
-                </Border>
-
-                <!--  右下角：评分徽章  -->
-                <Border Grid.Row="0"
-                        Margin="12"
-                        Padding="4"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Bottom"
-                        Background="#B0D32F2F"
-                        CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind HasScore}">
-                    <components:IconTextBlock IconBrush="Gold"
-                                              IconVarient="Filled"
-                                              IsReversed="True"
-                                              Symbol="Star"
-                                              Text="{x:Bind Score}"
-                                              TextBrush="Gold"
-                                              TextWeight="Bold"/>
                 </Border>
 
                 <!--  信息与操作区域  -->
@@ -120,40 +86,18 @@
                                               Visibility="{x:Bind cvt:Converter.StringToVisibility(Category)}"/>
 
                     <!--  操作按钮区  -->
-                    <Grid Grid.Row="2" VerticalAlignment="Bottom">
-                        <!--  已上线：立即观看  -->
-                        <Button HorizontalAlignment="Stretch"
-                                Command="{x:Bind PlayCommand}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Visibility="{x:Bind IsOnline}">
-                            <components:IconTextBlock IconVarient="Filled"
-                                                      Symbol="Play"
-                                                      Text="{x:Bind strings:Resources.PlayNow}"/>
-                        </Button>
-
-                        <!--  未上线：预约控制区  -->
-                        <Grid Visibility="{x:Bind cvt:Converter.InvertVisibility(IsOnline)}">
-                            <!--  未预约状态：显示“预约”  -->
-                            <Button HorizontalAlignment="Stretch"
-                                    Command="{x:Bind ToggleReservationCommand}"
-                                    IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving)}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved)}">
-                                <components:IconTextBlock Symbol="CalendarClock" Text="{x:Bind strings:Resources.Reserve}"/>
-                            </Button>
-
-                            <!--  已预约状态：显示“已预约”  -->
-                            <Button Padding="0,3"
-                                    HorizontalAlignment="Stretch"
-                                    Command="{x:Bind ToggleReservationCommand}"
-                                    IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving)}"
-                                    Visibility="{x:Bind IsReserved}">
-                                <components:IconTextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                          Symbol="CheckmarkCircle"
-                                                          Text="{x:Bind strings:Resources.Reserved}"/>
-                            </Button>
-                        </Grid>
-                    </Grid>
+                    <Button Grid.Row="2"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind cvt:Converter.CalendarActionCommand(IsOnline, PlayCommand, ToggleReservationCommand)}"
+                            IsEnabled="{x:Bind cvt:Converter.CalendarActionEnabled(IsOnline, IsReserving), Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.CalendarActionStyle(IsOnline, IsReserved), Mode=OneWay}">
+                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.CalendarActionContentBrush(IsOnline, IsReserved), Mode=OneWay}"
+                                                  IconVarient="{x:Bind cvt:Converter.CalendarActionIconVariant(IsOnline)}"
+                                                  Symbol="{x:Bind cvt:Converter.CalendarActionSymbol(IsOnline, IsReserved), Mode=OneWay}"
+                                                  Text="{x:Bind cvt:Converter.CalendarActionText(IsOnline, IsReserved), Mode=OneWay}"
+                                                  TextBrush="{x:Bind cvt:Converter.CalendarActionContentBrush(IsOnline, IsReserved), Mode=OneWay}"/>
+                    </Button>
                 </Grid>
             </Grid>
         </Button>

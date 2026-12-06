@@ -1,0 +1,1484 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Aborted" xml:space="preserve">
+    <value>操作已中止</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>關於</value>
+  </data>
+  <data name="AddToViewLater" xml:space="preserve">
+    <value>加入稍後觀看</value>
+  </data>
+  <data name="AddViewLaterFailed" xml:space="preserve">
+    <value>加入稍後觀看失敗</value>
+  </data>
+  <data name="AddViewLaterSucceed" xml:space="preserve">
+    <value>已加入稍後觀看清單</value>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>上架日曆</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>紅果助理</value>
+  </data>
+  <data name="AppTheme" xml:space="preserve">
+    <value>應用程式主題</value>
+  </data>
+  <data name="AutoLoadHistoryWhenLoaded" xml:space="preserve">
+    <value>載入後自動跳轉至上次播放進度</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="AutoNextRelatedVideo" xml:space="preserve">
+    <value>自動播放推薦短劇</value>
+  </data>
+  <data name="AutoNextRelatedVideoDescription" xml:space="preserve">
+    <value>影片播放結束後，若有推薦短劇則自動播放下一部</value>
+  </data>
+  <data name="AutoPlayWhenLoaded" xml:space="preserve">
+    <value>載入完成後自動播放</value>
+  </data>
+  <data name="BackToPrevious" xml:space="preserve">
+    <value>返回上一頁</value>
+  </data>
+  <data name="Billion" xml:space="preserve">
+    <value>億</value>
+  </data>
+  <data name="BottomDanmaku" xml:space="preserve">
+    <value>底部彈幕</value>
+  </data>
+  <data name="BottomProgressVisible" xml:space="preserve">
+    <value>顯示底部進度列</value>
+  </data>
+  <data name="BottomProgressVisibleDescription" xml:space="preserve">
+    <value>播放影片時在底部顯示目前播放進度</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="Clean" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="CleanLogger" xml:space="preserve">
+    <value>清除日誌紀錄</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>留言列表</value>
+  </data>
+  <data name="CompactOverlayMode" xml:space="preserve">
+    <value>子母畫面模式</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="ContinuousPlay" xml:space="preserve">
+    <value>連續播放</value>
+  </data>
+  <data name="ContinuousPlayDescription" xml:space="preserve">
+    <value>當影片有多個分集時自動連續播放（一集結束後自動切換至下一集）</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已複製</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>© 2026 Untamed Corporation。保留所有權利。</value>
+  </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>複製到剪貼簿</value>
+  </data>
+  <data name="CurrentVolume" xml:space="preserve">
+    <value>目前音量</value>
+  </data>
+  <data name="DanmakuArea" xml:space="preserve">
+    <value>彈幕顯示區域</value>
+  </data>
+  <data name="DanmakuBold" xml:space="preserve">
+    <value>彈幕粗體</value>
+  </data>
+  <data name="DanmakuDisplaySettings" xml:space="preserve">
+    <value>彈幕顯示設定</value>
+  </data>
+  <data name="DanmakuFont" xml:space="preserve">
+    <value>彈幕字型</value>
+  </data>
+  <data name="DanmakuFontSize" xml:space="preserve">
+    <value>彈幕大小</value>
+  </data>
+  <data name="DanmakuOpacity" xml:space="preserve">
+    <value>彈幕不透明度</value>
+  </data>
+  <data name="DanmakuOutlineSize" xml:space="preserve">
+    <value>彈幕描邊粗細</value>
+  </data>
+  <data name="DanmakuPlaceholder" xml:space="preserve">
+    <value>發送友善的彈幕見證當下</value>
+  </data>
+  <data name="DanmakuSpeed" xml:space="preserve">
+    <value>彈幕速度</value>
+  </data>
+  <data name="DanmakuSwitch" xml:space="preserve">
+    <value>彈幕開關</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="DecodingError" xml:space="preserve">
+    <value>解碼失敗或正在切換片源</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>預設</value>
+  </data>
+  <data name="DefaultPlayerDisplayMode" xml:space="preserve">
+    <value>預設播放器顯示模式</value>
+  </data>
+  <data name="DownloadVideo" xml:space="preserve">
+    <value>下載影片</value>
+  </data>
+  <data name="Emote" xml:space="preserve">
+    <value>表情</value>
+  </data>
+  <data name="EnterCompactOverlay" xml:space="preserve">
+    <value>進入子母畫面模式</value>
+  </data>
+  <data name="EnterFullScreen" xml:space="preserve">
+    <value>進入全螢幕模式</value>
+  </data>
+  <data name="EnterFullWindow" xml:space="preserve">
+    <value>進入全視窗模式</value>
+  </data>
+  <data name="ExitCompactOverlay" xml:space="preserve">
+    <value>離開子母畫面模式</value>
+  </data>
+  <data name="ExitFullScreen" xml:space="preserve">
+    <value>離開全螢幕模式</value>
+  </data>
+  <data name="ExitFullWindow" xml:space="preserve">
+    <value>離開全視窗模式</value>
+  </data>
+  <data name="Fans" xml:space="preserve">
+    <value>粉絲</value>
+  </data>
+  <data name="Likes" xml:space="preserve">
+    <value>獲讚</value>
+  </data>
+  <data name="Favorite" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="FeaturedRecommend" xml:space="preserve">
+    <value>精選推薦</value>
+  </data>
+  <data name="FixContent" xml:space="preserve">
+    <value>釘選內容</value>
+  </data>
+  <data name="Fixed" xml:space="preserve">
+    <value>已釘選</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>追蹤</value>
+  </data>
+  <data name="Following" xml:space="preserve">
+    <value>追蹤中</value>
+  </data>
+  <data name="FullScreenMode" xml:space="preserve">
+    <value>全螢幕模式</value>
+  </data>
+  <data name="FullWindowMode" xml:space="preserve">
+    <value>全視窗模式</value>
+  </data>
+  <data name="GettingPartitions" xml:space="preserve">
+    <value>正在取得分類...</value>
+  </data>
+  <data name="GlobalPlaybackRate" xml:space="preserve">
+    <value>全域播放速度</value>
+  </data>
+  <data name="GlobalPlaybackRateDescription" xml:space="preserve">
+    <value>啟用後，所有影片共用同一個播放速度</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>隱藏</value>
+  </data>
+  <data name="HotReply" xml:space="preserve">
+    <value>最熱留言</value>
+  </data>
+  <data name="ImageGallery" xml:space="preserve">
+    <value>圖片展示</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>資訊</value>
+  </data>
+  <data name="LatestReply" xml:space="preserve">
+    <value>最新留言</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>淺色</value>
+  </data>
+  <data name="Like" xml:space="preserve">
+    <value>按讚</value>
+  </data>
+  <data name="LikeCount" xml:space="preserve">
+    <value>按讚數</value>
+  </data>
+  <data name="LoadingAndWait" xml:space="preserve">
+    <value>載入中，請稍候</value>
+  </data>
+  <data name="LogEmptied" xml:space="preserve">
+    <value>已清除日誌紀錄</value>
+  </data>
+  <data name="LoggerModule" xml:space="preserve">
+    <value>日誌紀錄</value>
+  </data>
+  <data name="Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="MoreReplyDisplay" xml:space="preserve">
+    <value>共 {0} 則回覆 ⪢</value>
+  </data>
+  <data name="MyFans" xml:space="preserve">
+    <value>我的粉絲</value>
+  </data>
+  <data name="MyFollow" xml:space="preserve">
+    <value>我的追蹤</value>
+  </data>
+  <data name="NetworkError" xml:space="preserve">
+    <value>網路連線錯誤，請稍後重試</value>
+  </data>
+  <data name="NoFans" xml:space="preserve">
+    <value>該使用者還沒有粉絲</value>
+  </data>
+  <data name="NoFollows" xml:space="preserve">
+    <value>該使用者還沒有追蹤任何人</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>沒有該項目的觀看紀錄</value>
+  </data>
+  <data name="NoReservation" xml:space="preserve">
+    <value>沒有預約的短劇</value>
+  </data>
+  <data name="NoComment" xml:space="preserve">
+    <value>目前還沒有留言</value>
+  </data>
+  <data name="NoReply" xml:space="preserve">
+    <value>目前還沒有回覆</value>
+  </data>
+  <data name="NoDramaReview" xml:space="preserve">
+    <value>目前還沒有劇評</value>
+  </data>
+  <data name="NoSelfIntroduce" xml:space="preserve">
+    <value>還沒有自我介紹</value>
+  </data>
+  <data name="NoSpecificData" xml:space="preserve">
+    <value>找不到指定的資料</value>
+  </data>
+  <data name="NoUsers" xml:space="preserve">
+    <value>找不到符合條件的使用者</value>
+  </data>
+  <data name="NoViewLater" xml:space="preserve">
+    <value>稍後觀看清單中還沒有此類內容</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>開啟資料夾</value>
+  </data>
+  <data name="OpenFolderWhenDownloaded" xml:space="preserve">
+    <value>下載完成後開啟資料夾</value>
+  </data>
+  <data name="Parts" xml:space="preserve">
+    <value>分集</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="PlaybackRate" xml:space="preserve">
+    <value>播放速度</value>
+  </data>
+  <data name="PlaybackRateEnhancement" xml:space="preserve">
+    <value>播放速度增強</value>
+  </data>
+  <data name="PlaybackRateEnhancementDescription" xml:space="preserve">
+    <value>開啟後，播放速度最高支援 6 倍速，步進值改為 0.1，但較高倍速可能導致影片掉幀，請謹慎調整</value>
+  </data>
+  <data name="PlayCount" xml:space="preserve">
+    <value>播放次數</value>
+  </data>
+  <data name="PlayerControl" xml:space="preserve">
+    <value>播放器控制</value>
+  </data>
+  <data name="PlayerControlDescription" xml:space="preserve">
+    <value>包含優先解碼及媒體控制器的相關設定</value>
+  </data>
+  <data name="PlayerBehavior" xml:space="preserve">
+    <value>播放行為</value>
+  </data>
+  <data name="PlayerBehaviorDescription" xml:space="preserve">
+    <value>設定播放器的預設行為</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>首頁</value>
+  </data>
+  <data name="PlayerType" xml:space="preserve">
+    <value>播放器類型</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>排行榜</value>
+  </data>
+  <data name="PreferQuality" xml:space="preserve">
+    <value>畫質偏好</value>
+  </data>
+  <data name="ProjectHomePage" xml:space="preserve">
+    <value>專案首頁</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>畫質</value>
+  </data>
+  <data name="Recommend" xml:space="preserve">
+    <value>推薦</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>留言</value>
+  </data>
+  <data name="ReplyCount" xml:space="preserve">
+    <value>留言數</value>
+  </data>
+  <data name="ReplyPlaceholderText" xml:space="preserve">
+    <value>寫下你的留言吧~</value>
+  </data>
+  <data name="RequestTimeLineFailed" xml:space="preserve">
+    <value>請求時間軸內容失敗</value>
+  </data>
+  <data name="RequestVideoFailed" xml:space="preserve">
+    <value>影片播放資訊請求失敗</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>已儲存</value>
+  </data>
+  <data name="SaveTo" xml:space="preserve">
+    <value>另存新檔</value>
+  </data>
+  <data name="Screenshot" xml:space="preserve">
+    <value>螢幕截圖</value>
+  </data>
+  <data name="ScrollDanmaku" xml:space="preserve">
+    <value>滾動彈幕</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="OnlineSearchTip" xml:space="preserve">
+    <value>搜尋短劇、影片或使用者</value>
+  </data>
+  <data name="SpaceSearchTip" xml:space="preserve">
+    <value>搜尋目前使用者空間內容</value>
+  </data>
+  <data name="SendFeedback" xml:space="preserve">
+    <value>傳送意見回饋</value>
+  </data>
+  <data name="SetFailed" xml:space="preserve">
+    <value>設定失敗</value>
+  </data>
+  <data name="SetSucceed" xml:space="preserve">
+    <value>已成功設定</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SettingTo" xml:space="preserve">
+    <value>設為</value>
+  </data>
+  <data name="SettingToBackground" xml:space="preserve">
+    <value>設為桌面背景</value>
+  </data>
+  <data name="SettingToLockScreen" xml:space="preserve">
+    <value>設為鎖定畫面</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>分享</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>顯示</value>
+  </data>
+  <data name="ShowSubtitle" xml:space="preserve">
+    <value>顯示字幕</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>登入</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>登出帳號</value>
+  </data>
+  <data name="SingleFastForwardAndRewindSpan" xml:space="preserve">
+    <value>單次快轉/倒轉秒數</value>
+  </data>
+  <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
+    <value>單次按下鍵盤左右方向鍵時的快轉/倒轉跳躍秒數（秒）</value>
+  </data>
+  <data name="SortByDanmaku" xml:space="preserve">
+    <value>最多彈幕</value>
+  </data>
+  <data name="SortByDefault" xml:space="preserve">
+    <value>預設排序</value>
+  </data>
+  <data name="SortByNewest" xml:space="preserve">
+    <value>最新發佈</value>
+  </data>
+  <data name="SortByPlay" xml:space="preserve">
+    <value>最多播放</value>
+  </data>
+  <data name="SourceNotSupported" xml:space="preserve">
+    <value>不支援此片源</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>字幕</value>
+  </data>
+  <data name="SystemDefault" xml:space="preserve">
+    <value>使用系統設定</value>
+  </data>
+  <data name="TenThousands" xml:space="preserve">
+    <value>萬</value>
+  </data>
+  <data name="LeaderboardActor" xml:space="preserve">
+    <value>演員榜</value>
+  </data>
+  <data name="BoardRecommend" xml:space="preserve">
+    <value>推薦榜</value>
+  </data>
+  <data name="BoardHotPlay" xml:space="preserve">
+    <value>熱播榜</value>
+  </data>
+  <data name="BoardNewRelease" xml:space="preserve">
+    <value>新劇榜</value>
+  </data>
+  <data name="BoardHotSearch" xml:space="preserve">
+    <value>熱搜榜</value>
+  </data>
+  <data name="ChannelAll" xml:space="preserve">
+    <value>總榜</value>
+  </data>
+  <data name="ChannelFemale" xml:space="preserve">
+    <value>女頻</value>
+  </data>
+  <data name="ChannelMale" xml:space="preserve">
+    <value>男頻</value>
+  </data>
+  <data name="TimelineHasNoVideo" xml:space="preserve">
+    <value>這一天沒有新上架的內容</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>置頂</value>
+  </data>
+  <data name="TopDanmaku" xml:space="preserve">
+    <value>置頂彈幕</value>
+  </data>
+  <data name="UnfixContent" xml:space="preserve">
+    <value>取消釘選</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>使用者</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>紀錄</value>
+  </data>
+  <data name="ViewLater" xml:space="preserve">
+    <value>稍後觀看</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="PlayNextPartTipFormat" xml:space="preserve">
+    <value>播放下一集：{0}</value>
+  </data>
+  <data name="PlayNextVideoTipFormat" xml:space="preserve">
+    <value>播放下一部影片：{0}</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>重新載入</value>
+  </data>
+  <data name="Unfollowed" xml:space="preserve">
+    <value>已取消追蹤</value>
+  </data>
+  <data name="FailedToFollowUser" xml:space="preserve">
+    <value>追蹤使用者失敗，請稍後再試</value>
+  </data>
+  <data name="DownloadSetting" xml:space="preserve">
+    <value>下載設定</value>
+  </data>
+  <data name="DownloadSettingDescription" xml:space="preserve">
+    <value>控制影片下載的預設行為</value>
+  </data>
+  <data name="DefaultDownloadFolder" xml:space="preserve">
+    <value>預設下載資料夾</value>
+  </data>
+  <data name="DownloadWithDanmaku" xml:space="preserve">
+    <value>下載影片時同時下載彈幕</value>
+  </data>
+  <data name="DownloadAllParts" xml:space="preserve">
+    <value>下載所有分集</value>
+  </data>
+  <data name="SelectPartsDownload" xml:space="preserve">
+    <value>指定分集下載</value>
+  </data>
+  <data name="DownloadSelectPartTip" xml:space="preserve">
+    <value>選擇指定分集或範圍，範例：
+- 下載第 2 集，輸入 2
+- 下載第 1 集和第 4 集，輸入 1,4 （半形逗號分隔）
+- 下載第 1 集到第 4 集，輸入 1-4
+- 下載全部分集，輸入 ALL
+- 下載最後一集，輸入 LAST</value>
+  </data>
+  <data name="FailedToPlay" xml:space="preserve">
+    <value>播放失敗</value>
+  </data>
+  <data name="FailedToPlayDescription" xml:space="preserve">
+    <value>由於某種原因播放失敗，請點擊下方的重新載入按鈕再試一次</value>
+  </data>
+  <data name="OpenInNewWindow" xml:space="preserve">
+    <value>在新視窗中開啟</value>
+  </data>
+  <data name="AlreadyPinned" xml:space="preserve">
+    <value>該項目已經釘選過，請在釘選列表中查看</value>
+  </data>
+  <data name="UserSpace" xml:space="preserve">
+    <value>使用者空間</value>
+  </data>
+  <data name="NewWindow" xml:space="preserve">
+    <value>新視窗</value>
+  </data>
+  <data name="SingleLoop" xml:space="preserve">
+    <value>單集循環</value>
+  </data>
+  <data name="ListLoop" xml:space="preserve">
+    <value>清單循環</value>
+  </data>
+  <data name="NoLoop" xml:space="preserve">
+    <value>不循環</value>
+  </data>
+  <data name="AdvancedVisualEffects" xml:space="preserve">
+    <value>進階視覺效果</value>
+  </data>
+  <data name="AdvancedVisualEffectsDescription" xml:space="preserve">
+    <value>進階動畫與光影錯層效果，若裝置效能較低請關閉</value>
+  </data>
+  <data name="TopNavVisibility" xml:space="preserve">
+    <value>頂部導覽列顯示</value>
+  </data>
+  <data name="TopNavVisibilityDescription" xml:space="preserve">
+    <value>是否顯示頂部導覽列（包括收藏／稍後觀看／觀看紀錄）</value>
+  </data>
+  <data name="CanNotSeek" xml:space="preserve">
+    <value>目前狀態不支援跳轉進度</value>
+  </data>
+  <data name="MTCBehavior" xml:space="preserve">
+    <value>播放控制器顯示方式</value>
+  </data>
+  <data name="MTCBehaviorDescription" xml:space="preserve">
+    <value>選擇自動彈出（滑鼠移動即顯示）或手動喚出（點擊播放器才顯示）</value>
+  </data>
+  <data name="FFmpegPlayer" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="ShowSearchRecommend" xml:space="preserve">
+    <value>顯示搜尋建議</value>
+  </data>
+  <data name="ShowSearchRecommendDescription" xml:space="preserve">
+    <value>在頂部搜尋框取得焦點時提供搜尋建議</value>
+  </data>
+  <data name="CopyTitle" xml:space="preserve">
+    <value>複製標題</value>
+  </data>
+  <data name="SideNavigationSetting" xml:space="preserve">
+    <value>側邊導覽列設定</value>
+  </data>
+  <data name="Drama" xml:space="preserve">
+    <value>短劇</value>
+  </data>
+  <data name="Reserve" xml:space="preserve">
+    <value>預約</value>
+  </data>
+  <data name="Reserved" xml:space="preserve">
+    <value>已預約</value>
+  </data>
+  <data name="ReserveSucceed" xml:space="preserve">
+    <value>預約成功</value>
+  </data>
+  <data name="CancelReserveSucceed" xml:space="preserve">
+    <value>已取消預約</value>
+  </data>
+  <data name="ReserveFailed" xml:space="preserve">
+    <value>預約操作失敗</value>
+  </data>
+  <data name="PlayNow" xml:space="preserve">
+    <value>立即觀看</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>已上架</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>待播</value>
+  </data>
+  <data name="AddFavoriteSucceed" xml:space="preserve">
+    <value>收藏成功</value>
+  </data>
+  <data name="CancelFavoriteSucceed" xml:space="preserve">
+    <value>已取消收藏</value>
+  </data>
+  <data name="FavoriteFailed" xml:space="preserve">
+    <value>收藏失敗</value>
+  </data>
+  <data name="PersonalSpace" xml:space="preserve">
+    <value>個人首頁</value>
+  </data>
+  <data name="UserWorks" xml:space="preserve">
+    <value>作品</value>
+  </data>
+  <data name="UserCollections" xml:space="preserve">
+    <value>合輯</value>
+  </data>
+  <data name="UserReviews" xml:space="preserve">
+    <value>劇評</value>
+  </data>
+  <data name="CircleFeed" xml:space="preserve">
+    <value>紅果圈</value>
+  </data>
+  <data name="Article" xml:space="preserve">
+    <value>圖文</value>
+  </data>
+  <data name="ShortVideo" xml:space="preserve">
+    <value>短影片</value>
+  </data>
+  <data name="PrivacyProtectedTip" xml:space="preserve">
+    <value>該使用者已設定隱私保護，暫時無法查看</value>
+  </data>
+  <data name="UserLikes" xml:space="preserve">
+    <value>按讚</value>
+  </data>
+  <data name="NewArrival" xml:space="preserve">
+    <value>最新上架</value>
+  </data>
+  <data name="NewDramaRecommend" xml:space="preserve">
+    <value>新劇推薦</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>重設</value>
+  </data>
+  <data name="WindowMaterial" xml:space="preserve">
+    <value>視窗材質</value>
+  </data>
+  <data name="MaterialPure" xml:space="preserve">
+    <value>純色</value>
+  </data>
+  <data name="MaterialMica" xml:space="preserve">
+    <value>雲母</value>
+  </data>
+  <data name="MaterialMicaAlt" xml:space="preserve">
+    <value>雲母 Alt</value>
+  </data>
+  <data name="MaterialDesktopAcrylic" xml:space="preserve">
+    <value>桌面壓克力</value>
+  </data>
+  <data name="MaterialAcrylicBase" xml:space="preserve">
+    <value>基礎壓克力</value>
+  </data>
+  <data name="MaterialAcrylicThin" xml:space="preserve">
+    <value>薄壓克力</value>
+  </data>
+  <data name="MaterialBlur" xml:space="preserve">
+    <value>模糊</value>
+  </data>
+  <data name="MaterialTransparent" xml:space="preserve">
+    <value>透明</value>
+  </data>
+  <data name="MaterialAnimated" xml:space="preserve">
+    <value>動態流光</value>
+  </data>
+  <data name="BackdropFallback" xml:space="preserve">
+    <value>視窗失去焦點後停止背景更新</value>
+  </data>
+  <data name="BackdropFallbackDescription" xml:space="preserve">
+    <value>關閉後，視窗失去焦點時仍保持雲母或壓克力材質算圖</value>
+  </data>
+  <data name="BackdropLuminosityOpacity" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="BackdropTintColor" xml:space="preserve">
+    <value>視窗背景顏色</value>
+  </data>
+  <data name="RelatedWorks" xml:space="preserve">
+    <value>關聯作品</value>
+  </data>
+  <data name="GuessYouLike" xml:space="preserve">
+    <value>猜你喜歡</value>
+  </data>
+  <data name="EpisodeComments" xml:space="preserve">
+    <value>分集留言</value>
+  </data>
+  <data name="VideoAlbum" xml:space="preserve">
+    <value>合輯</value>
+  </data>
+  <data name="Post" xml:space="preserve">
+    <value>圖文</value>
+  </data>
+  <data name="Novel" xml:space="preserve">
+    <value>小說</value>
+  </data>
+  <data name="Audiobook" xml:space="preserve">
+    <value>有聲書</value>
+  </data>
+  <data name="VideoAndAlbum" xml:space="preserve">
+    <value>影片</value>
+  </data>
+  <data name="Discussion" xml:space="preserve">
+    <value>討論</value>
+  </data>
+  <data name="DramaReviews" xml:space="preserve">
+    <value>劇評</value>
+  </data>
+  <data name="Collections" xml:space="preserve">
+    <value>合輯</value>
+  </data>
+  <data name="UnsupportedContentTip" xml:space="preserve">
+    <value>暫不支援開啟小說、漫畫或有聲書內容</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="NoFavorite" xml:space="preserve">
+    <value>收藏夾內還沒有此類內容</value>
+  </data>
+  <data name="DramaCredit" xml:space="preserve">
+    <value>演職人員</value>
+  </data>
+  <data name="DeveloperSetting" xml:space="preserve">
+    <value>開發人員選項</value>
+  </data>
+  <data name="Personalization" xml:space="preserve">
+    <value>個人化</value>
+  </data>
+  <data name="Playback" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="Library" xml:space="preserve">
+    <value>媒體庫</value>
+  </data>
+  <data name="ResetApplicationTitle" xml:space="preserve">
+    <value>確定要重設此軟體嗎？</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDialogTitle" xml:space="preserve">
+    <value>確定要清除認證憑證嗎？</value>
+  </data>
+  <data name="ResetApplicationContent" xml:space="preserve">
+    <value>將會清空此軟體的所有資料，包括設定、本機紀錄等，請謹慎操作。</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDialogContent" xml:space="preserve">
+    <value>將會清空此軟體的認證憑證，包括訪客或登入帳號的連線工作階段等，請謹慎操作。</value>
+  </data>
+  <data name="ResetAndRestart" xml:space="preserve">
+    <value>重設並重新啟動</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UpdateFoundTitleFormat" xml:space="preserve">
+    <value>發現新版本 {0}</value>
+  </data>
+  <data name="UpdateContentHeader" xml:space="preserve">
+    <value>更新內容：</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="IgnoreThisVersion" xml:space="preserve">
+    <value>略過此版本</value>
+  </data>
+  <data name="UpdateDownloadingFormat" xml:space="preserve">
+    <value>正在下載版本 {0}</value>
+  </data>
+  <data name="UpdateDownloadCompletedFormat" xml:space="preserve">
+    <value>版本 {0} 下載完成</value>
+  </data>
+  <data name="RestartAndUpdate" xml:space="preserve">
+    <value>重新啟動並更新</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="CheckUpdate" xml:space="preserve">
+    <value>檢查更新</value>
+  </data>
+  <data name="CheckingUpdate" xml:space="preserve">
+    <value>正在檢查...</value>
+  </data>
+  <data name="AlreadyUpToDate" xml:space="preserve">
+    <value>目前已是最新版本</value>
+  </data>
+  <data name="CheckUpdateFailed" xml:space="preserve">
+    <value>檢查更新失敗，請稍後重試</value>
+  </data>
+  <data name="UpdatePreparingMirror" xml:space="preserve">
+    <value>正在測速並選擇最快下載節點...</value>
+  </data>
+  <data name="UpdateFailedFormat" xml:space="preserve">
+    <value>更新失敗: {0}</value>
+  </data>
+  <data name="ResetApplication" xml:space="preserve">
+    <value>重設此應用程式</value>
+  </data>
+  <data name="ClearAuthenticationCredential" xml:space="preserve">
+    <value>清除認證憑證</value>
+  </data>
+  <data name="ClearAuthenticationCredentialDescription" xml:space="preserve">
+    <value>清除已儲存的認證憑證（匿名或登入帳號的憑證）</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="ClearAndRestart" xml:space="preserve">
+    <value>清除並重新啟動</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>變更</value>
+  </data>
+  <data name="UpdateWindowName" xml:space="preserve">
+    <value>紅果助理 更新程式</value>
+  </data>
+  <data name="CancelUpdateConfirmTitle" xml:space="preserve">
+    <value>確認取消更新</value>
+  </data>
+  <data name="CancelUpdateConfirmContent" xml:space="preserve">
+    <value>關閉此視窗將會停止更新，確定要取消嗎？</value>
+  </data>
+  <data name="ExpandFullText" xml:space="preserve">
+    <value>展開全文</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>收合</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>書籍</value>
+  </data>
+  <data name="EpisodeCount" xml:space="preserve">
+    <value>集</value>
+  </data>
+  <data name="MyRatingLabel" xml:space="preserve">
+    <value>我的評分:</value>
+  </data>
+  <data name="LocalBadge" xml:space="preserve">
+    <value>本機</value>
+  </data>
+  <data name="ToggleSelectAll" xml:space="preserve">
+    <value>全選／取消全選</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="ClearSearch" xml:space="preserve">
+    <value>清除搜尋</value>
+  </data>
+  <data name="ScreenshotDescription" xml:space="preserve">
+    <value>設定播放器截圖儲存路徑及截圖後行為</value>
+  </data>
+  <data name="DefaultScreenshotFolder" xml:space="preserve">
+    <value>預設截圖資料夾</value>
+  </data>
+  <data name="CopyToClipboardAfterScreenshot" xml:space="preserve">
+    <value>截圖後複製到剪貼簿</value>
+  </data>
+  <data name="OpenFileAfterScreenshot" xml:space="preserve">
+    <value>截圖後開啟檔案</value>
+  </data>
+  <data name="DefaultDownloadQuality" xml:space="preserve">
+    <value>預設下載畫質</value>
+  </data>
+  <data name="QrCodeLoginTitle" xml:space="preserve">
+    <value>掃碼登入</value>
+  </data>
+  <data name="QrCodeLoginSubtitle" xml:space="preserve">
+    <value>請使用紅果短劇 App 掃碼登入</value>
+  </data>
+  <data name="SmsLoginTitle" xml:space="preserve">
+    <value>簡訊登入</value>
+  </data>
+  <data name="SmsLoginSubtitle" xml:space="preserve">
+    <value>未註冊手機號碼驗證後將自動建立帳號</value>
+  </data>
+  <data name="PhoneNumberPlaceholder" xml:space="preserve">
+    <value>請輸入手機號碼</value>
+  </data>
+  <data name="SmsCodePlaceholder" xml:space="preserve">
+    <value>簡訊驗證碼</value>
+  </data>
+  <data name="LoginButtonContent" xml:space="preserve">
+    <value>登 入</value>
+  </data>
+  <data name="SkipLogin" xml:space="preserve">
+    <value>略過登入</value>
+  </data>
+  <data name="LoginRequiredToComment" xml:space="preserve">
+    <value>請先登入後再發表留言</value>
+  </data>
+  <data name="ReplyToUserFormat" xml:space="preserve">
+    <value>回覆 @{0} : {1}</value>
+  </data>
+  <data name="LoginRequiredToSendDanmaku" xml:space="preserve">
+    <value>請先登入後再發送彈幕</value>
+  </data>
+  <data name="DownloadCurrentVideo" xml:space="preserve">
+    <value>下載目前影片</value>
+  </data>
+  <data name="DownloadCurrentEpisode" xml:space="preserve">
+    <value>下載目前分集</value>
+  </data>
+  <data name="DownloadCurrentVideoDanmaku" xml:space="preserve">
+    <value>下載目前影片彈幕</value>
+  </data>
+  <data name="DownloadCurrentEpisodeDanmaku" xml:space="preserve">
+    <value>下載目前分集彈幕</value>
+  </data>
+  <data name="DownloadAllVideos" xml:space="preserve">
+    <value>下載全部影片</value>
+  </data>
+  <data name="BatchDownloadDanmaku" xml:space="preserve">
+    <value>批次下載彈幕</value>
+  </data>
+  <data name="DownloadCurrentDramaCover" xml:space="preserve">
+    <value>下載目前短劇封面</value>
+  </data>
+  <data name="DownloadCurrentAlbumCover" xml:space="preserve">
+    <value>下載目前合輯封面</value>
+  </data>
+  <data name="DownloadCurrentVideoCover" xml:space="preserve">
+    <value>下載目前影片封面</value>
+  </data>
+  <data name="DownloadTipFormat" xml:space="preserve">
+    <value>下載提示 {0}</value>
+  </data>
+  <data name="FetchCurrentVideoInfoFailed" xml:space="preserve">
+    <value>未能取得目前影片資訊</value>
+  </data>
+  <data name="InvalidEpisodeSelectionFormatTip" xml:space="preserve">
+    <value>分集選擇格式不正確，例如: 1-5 或 1,3,5</value>
+  </data>
+  <data name="NoMatchingEpisodesFound" xml:space="preserve">
+    <value>找不到符合的指定分集序號</value>
+  </data>
+  <data name="DanmakuDownloadTipFormat" xml:space="preserve">
+    <value>彈幕下載提示 {0}</value>
+  </data>
+  <data name="CancelDownload" xml:space="preserve">
+    <value>取消下載</value>
+  </data>
+  <data name="DefaultUserNickname" xml:space="preserve">
+    <value>紅果短劇使用者</value>
+  </data>
+  <data name="VipMemberBadge" xml:space="preserve">
+    <value>紅果 VIP 會員</value>
+  </data>
+  <data name="LoginRequiredBeforeComment" xml:space="preserve">
+    <value>請先登入後再發表留言</value>
+  </data>
+  <data name="CommentPublishedSucceed" xml:space="preserve">
+    <value>留言已發表</value>
+  </data>
+  <data name="SendCommentFailedFormat" xml:space="preserve">
+    <value>傳送留言失敗: {0}</value>
+  </data>
+  <data name="LoginRequiredBeforeReply" xml:space="preserve">
+    <value>請先登入後再發表回覆</value>
+  </data>
+  <data name="ReplySentSucceed" xml:space="preserve">
+    <value>回覆已傳送</value>
+  </data>
+  <data name="SendReplyFailedFormat" xml:space="preserve">
+    <value>傳送回覆失敗: {0}</value>
+  </data>
+  <data name="AnonymousViewer" xml:space="preserve">
+    <value>匿名觀眾</value>
+  </data>
+  <data name="JustNow" xml:space="preserve">
+    <value>剛剛</value>
+  </data>
+  <data name="LoginRequiredBeforeLike" xml:space="preserve">
+    <value>請先登入後再按讚</value>
+  </data>
+  <data name="LikeFailed" xml:space="preserve">
+    <value>按讚失敗</value>
+  </data>
+  <data name="DramaReviewPlaceholder" xml:space="preserve">
+    <value>發表你對本劇的評價...</value>
+  </data>
+  <data name="LoginRequiredToReview" xml:space="preserve">
+    <value>請先登入後再發表劇評</value>
+  </data>
+  <data name="LoginRequiredBeforeReview" xml:space="preserve">
+    <value>請先登入後再發表劇評</value>
+  </data>
+  <data name="DramaReviewPublishedSucceed" xml:space="preserve">
+    <value>劇評發表成功</value>
+  </data>
+  <data name="SendDramaReviewFailedFormat" xml:space="preserve">
+    <value>傳送劇評失敗: {0}</value>
+  </data>
+  <data name="RatingCountFormat" xml:space="preserve">
+    <value>{0} 人評分</value>
+  </data>
+  <data name="CastRoleActed" xml:space="preserve">
+    <value>參演</value>
+  </data>
+  <data name="FollowSucceed" xml:space="preserve">
+    <value>追蹤成功</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>操作失敗</value>
+  </data>
+  <data name="FollowFailed" xml:space="preserve">
+    <value>追蹤操作失敗</value>
+  </data>
+  <data name="Quality1080P" xml:space="preserve">
+    <value>1080P 超高畫質</value>
+  </data>
+  <data name="Quality720P" xml:space="preserve">
+    <value>720P 高畫質</value>
+  </data>
+  <data name="Quality540P" xml:space="preserve">
+    <value>540P 準高畫質</value>
+  </data>
+  <data name="Quality480P" xml:space="preserve">
+    <value>480P 標準畫質</value>
+  </data>
+  <data name="Quality360P" xml:space="preserve">
+    <value>360P 流暢</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="ChapterCountFormat" xml:space="preserve">
+    <value>{0}章</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>漫畫</value>
+  </data>
+  <data name="ComicEpisodeCountFormat" xml:space="preserve">
+    <value>{0}話</value>
+  </data>
+  <data name="EpisodeCountCompactFormat" xml:space="preserve">
+    <value>{0}集</value>
+  </data>
+  <data name="AlbumEpisodeCountFormat" xml:space="preserve">
+    <value>合輯 • {0}集</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="ChapterUnit" xml:space="preserve">
+    <value>章</value>
+  </data>
+  <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
+    <value>請先登入後再收藏</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="GalleryImageTitleFormat" xml:space="preserve">
+    <value>{0} 圖片</value>
+  </data>
+  <data name="GetVerificationCode" xml:space="preserve">
+    <value>取得驗證碼</value>
+  </data>
+  <data name="QrCodeExpired" xml:space="preserve">
+    <value>QR Code 已過期，請重新整理</value>
+  </data>
+  <data name="InvalidPhoneNumberTip" xml:space="preserve">
+    <value>請輸入正確的 11 位手機號碼</value>
+  </data>
+  <data name="SmsCodeRequiredTip" xml:space="preserve">
+    <value>請輸入收到的簡訊驗證碼</value>
+  </data>
+  <data name="EpisodeNumberFormat" xml:space="preserve">
+    <value>第 {0} 集</value>
+  </data>
+  <data name="TitleWithEpisodeFormat" xml:space="preserve">
+    <value>{0} • 第 {1} 集</value>
+  </data>
+  <data name="LikeOperationFailed" xml:space="preserve">
+    <value>按讚操作失敗</value>
+  </data>
+  <data name="AlreadyLastEpisode" xml:space="preserve">
+    <value>已經是最後一集了</value>
+  </data>
+  <data name="AlreadyFirstEpisode" xml:space="preserve">
+    <value>已經是第一集了</value>
+  </data>
+  <data name="ConfirmDeleteLocalDownloadTitle" xml:space="preserve">
+    <value>確認刪除本機下載</value>
+  </data>
+  <data name="ConfirmBatchDeleteTitle" xml:space="preserve">
+    <value>確認批次刪除</value>
+  </data>
+  <data name="ConfirmBatchDeleteLocalDownloadFormat" xml:space="preserve">
+    <value>確定要刪除選取的 {0} 個本機下載作品及其全部影片檔案嗎？此操作無法復原。</value>
+  </data>
+  <data name="ConfirmDeleteSingleLocalDownloadContent" xml:space="preserve">
+    <value>確定要刪除該本機下載作品及其全部影片檔案嗎？此操作無法復原。</value>
+  </data>
+  <data name="ConfirmBatchDeleteItemsFormat" xml:space="preserve">
+    <value>確定要刪除選取的 {0} 個項目嗎？</value>
+  </data>
+  <data name="NoDownloadedContent" xml:space="preserve">
+    <value>尚無已下載內容</value>
+  </data>
+  <data name="DownloadedEpisodeCountFormat" xml:space="preserve">
+    <value>已下載 {0} 集</value>
+  </data>
+  <data name="SelectedItemsCountFormat" xml:space="preserve">
+    <value>已選取 {0} 個項目</value>
+  </data>
+  <data name="RemoveFromHistory" xml:space="preserve">
+    <value>從觀看紀錄刪除</value>
+  </data>
+  <data name="Unfavorite" xml:space="preserve">
+    <value>取消收藏</value>
+  </data>
+  <data name="RemoveFromViewLater" xml:space="preserve">
+    <value>從稍後觀看移除</value>
+  </data>
+  <data name="Unlike" xml:space="preserve">
+    <value>取消按讚</value>
+  </data>
+  <data name="CancelReserve" xml:space="preserve">
+    <value>取消預約</value>
+  </data>
+  <data name="Unfollow" xml:space="preserve">
+    <value>取消追蹤</value>
+  </data>
+  <data name="DeleteLocalFiles" xml:space="preserve">
+    <value>刪除本機檔案</value>
+  </data>
+  <data name="GuestUser" xml:space="preserve">
+    <value>未登入使用者</value>
+  </data>
+  <data name="ClickToLoginSyncTip" xml:space="preserve">
+    <value>點擊登入可同步雲端資料</value>
+  </data>
+  <data name="LoginSyncBenefitsTip" xml:space="preserve">
+    <value>登入後可同步觀看紀錄、短劇收藏與追劇預約</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>下載</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>未知錯誤</value>
+  </data>
+  <data name="StartUpdaterProcessFailed" xml:space="preserve">
+    <value>無法啟動更新替換處理程序。</value>
+  </data>
+  <data name="DownloadingItemFormat" xml:space="preserve">
+    <value>正在下載 {0}</value>
+  </data>
+  <data name="ResolvingPlaybackSource" xml:space="preserve">
+    <value>正在解析播放來源...</value>
+  </data>
+  <data name="DownloadItemFailedFormat" xml:space="preserve">
+    <value>下載失敗 {0}</value>
+  </data>
+  <data name="NoPlaybackSourceForItemFormat" xml:space="preserve">
+    <value>{0} 找不到可用的播放來源</value>
+  </data>
+  <data name="DownloadingVideo" xml:space="preserve">
+    <value>正在下載影片...</value>
+  </data>
+  <data name="DownloadItemCompletedFormat" xml:space="preserve">
+    <value>下載完成 {0}</value>
+  </data>
+  <data name="ItemDownloadCompletedExclaimFormat" xml:space="preserve">
+    <value>{0} 下載完成！</value>
+  </data>
+  <data name="DownloadItemCancelledFormat" xml:space="preserve">
+    <value>已取消下載 {0}</value>
+  </data>
+  <data name="ItemDownloadCancelledCleanedFormat" xml:space="preserve">
+    <value>{0} 下載已取消，未完成檔案已清理。</value>
+  </data>
+  <data name="ItemDownloadFailedWithReasonFormat" xml:space="preserve">
+    <value>{0} 下載失敗: {1}</value>
+  </data>
+  <data name="PreparingEpisodeDownloadFormat" xml:space="preserve">
+    <value>準備下載共 {0} 集...</value>
+  </data>
+  <data name="FetchPlaybackSourceFailed" xml:space="preserve">
+    <value>無法取得影片播放來源</value>
+  </data>
+  <data name="DownloadedEpisodesProgressFormat" xml:space="preserve">
+    <value>已下載 {0}/{1} 集</value>
+  </data>
+  <data name="WriteVideoFileFailed" xml:space="preserve">
+    <value>無法寫入影片檔案</value>
+  </data>
+  <data name="AllEpisodesDownloadedFormat" xml:space="preserve">
+    <value>全部 {0} 集已下載完成！</value>
+  </data>
+  <data name="PartialEpisodesDownloadFailedFormat" xml:space="preserve">
+    <value>成功 {0}/{1} 集，第 {2} 集下載失敗。</value>
+  </data>
+  <data name="KeptCompletedEpisodesCleanedFormat" xml:space="preserve">
+    <value>已保留已完成的 {0} 集，未完成檔案已清理。</value>
+  </data>
+  <data name="CoverDownloadFailedFormat" xml:space="preserve">
+    <value>封面下載失敗 {0}</value>
+  </data>
+  <data name="CoverImageUrlNotFound" xml:space="preserve">
+    <value>找不到封面圖片網址</value>
+  </data>
+  <data name="CoverDownloadCompletedFormat" xml:space="preserve">
+    <value>封面下載完成 {0}</value>
+  </data>
+  <data name="CoverSavedToLocalSucceed" xml:space="preserve">
+    <value>封面已成功儲存至本機！</value>
+  </data>
+  <data name="DownloadCoverFailedWithReasonFormat" xml:space="preserve">
+    <value>下載封面失敗: {0}</value>
+  </data>
+  <data name="NoDanmakuDataForItemFormat" xml:space="preserve">
+    <value>{0} 無可用彈幕資料</value>
+  </data>
+  <data name="NoDanmakuYetForItemFormat" xml:space="preserve">
+    <value>{0} 暫無彈幕資料</value>
+  </data>
+  <data name="DanmakuDownloadCompletedFormat" xml:space="preserve">
+    <value>彈幕下載完成 {0}</value>
+  </data>
+  <data name="ItemDanmakuDownloadedFormat" xml:space="preserve">
+    <value>{0} 彈幕已下載完成！</value>
+  </data>
+  <data name="DanmakuDownloadFailedFormat" xml:space="preserve">
+    <value>彈幕下載失敗 {0}</value>
+  </data>
+  <data name="DownloadItemDanmakuFailedWithReasonFormat" xml:space="preserve">
+    <value>下載 {0} 彈幕失敗: {1}</value>
+  </data>
+  <data name="DownloadingDanmakuForItemFormat" xml:space="preserve">
+    <value>正在下載彈幕 {0}</value>
+  </data>
+  <data name="PreparingDanmakuDownloadFormat" xml:space="preserve">
+    <value>準備下載共 {0} 集彈幕...</value>
+  </data>
+  <data name="ProcessedEpisodesProgressFormat" xml:space="preserve">
+    <value>已處理 {0}/{1} 集</value>
+  </data>
+  <data name="SavedDanmakuEpisodesFormat" xml:space="preserve">
+    <value>共儲存 {0}/{1} 集彈幕。</value>
+  </data>
+  <data name="DanmakuDownloadCancelledFormat" xml:space="preserve">
+    <value>已取消彈幕下載 {0}</value>
+  </data>
+  <data name="KeptDownloadedDanmakuCleanedFormat" xml:space="preserve">
+    <value>已保留已下載的 {0} 集彈幕，未完成檔案已清理。</value>
+  </data>
+  <data name="CurrentVideo" xml:space="preserve">
+    <value>目前影片</value>
+  </data>
+  <data name="LikeSucceed" xml:space="preserve">
+    <value>按讚成功</value>
+  </data>
+  <data name="UnlikeSucceed" xml:space="preserve">
+    <value>已取消按讚</value>
+  </data>
+  <data name="FetchUserWorksFailedLog" xml:space="preserve">
+    <value>取得使用者作品列表失敗: {UserId}, SubTab={SubTab}</value>
+  </data>
+  <data name="MoreReplyDisplaySingular" xml:space="preserve">
+    <value>共 {0} 則回覆 ⪢</value>
+  </data>
+  <data name="EpisodeCountFormat" xml:space="preserve">
+    <value>{0}集</value>
+  </data>
+  <data name="EpisodeCountSingularFormat" xml:space="preserve">
+    <value>{0}集</value>
+  </data>
+  <data name="RatingCountSingularFormat" xml:space="preserve">
+    <value>{0} 人評分</value>
+  </data>
+  <data name="ChapterCountSingularFormat" xml:space="preserve">
+    <value>{0}章</value>
+  </data>
+  <data name="ComicEpisodeCountSingularFormat" xml:space="preserve">
+    <value>{0}話</value>
+  </data>
+  <data name="EpisodeCountCompactSingularFormat" xml:space="preserve">
+    <value>{0}集</value>
+  </data>
+  <data name="AlbumEpisodeCountSingularFormat" xml:space="preserve">
+    <value>合輯 • {0}集</value>
+  </data>
+  <data name="EpisodeProgressWithTotalFormat" xml:space="preserve">
+    <value>{0}集/{1}集</value>
+  </data>
+  <data name="EpisodeProgressFormat" xml:space="preserve">
+    <value>{0}集</value>
+  </data>
+  <data name="ChapterProgressWithTotalFormat" xml:space="preserve">
+    <value>{0}章/{1}章</value>
+  </data>
+  <data name="ChapterProgressFormat" xml:space="preserve">
+    <value>{0}章</value>
+  </data>
+  <data name="DownloadedEpisodeCountSingularFormat" xml:space="preserve">
+    <value>已下載 {0} 集</value>
+  </data>
+  <data name="SelectedItemsCountSingularFormat" xml:space="preserve">
+    <value>已選取 {0} 個項目</value>
+  </data>
+  <data name="ConfirmBatchDeleteItemsSingularFormat" xml:space="preserve">
+    <value>確定要刪除選取的 {0} 個項目嗎？</value>
+  </data>
+  <data name="PreparingEpisodeDownloadSingularFormat" xml:space="preserve">
+    <value>準備下載共 {0} 集...</value>
+  </data>
+  <data name="DownloadedEpisodesProgressSingularFormat" xml:space="preserve">
+    <value>已下載 {0}/{1} 集</value>
+  </data>
+  <data name="AllEpisodesDownloadedSingularFormat" xml:space="preserve">
+    <value>全部 {0} 集已下載完成！</value>
+  </data>
+  <data name="PartialEpisodesDownloadFailedSingularFormat" xml:space="preserve">
+    <value>成功 {0}/{1} 集，第 {2} 集下載失敗。</value>
+  </data>
+  <data name="KeptCompletedEpisodesCleanedSingularFormat" xml:space="preserve">
+    <value>已保留已完成的 {0} 集，未完成檔案已清理。</value>
+  </data>
+  <data name="PreparingDanmakuDownloadSingularFormat" xml:space="preserve">
+    <value>準備下載共 {0} 集彈幕...</value>
+  </data>
+  <data name="ProcessedEpisodesProgressSingularFormat" xml:space="preserve">
+    <value>已處理 {0}/{1} 集</value>
+  </data>
+  <data name="SavedDanmakuEpisodesSingularFormat" xml:space="preserve">
+    <value>共儲存 {0}/{1} 集彈幕。</value>
+  </data>
+  <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
+    <value>已保留已下載的 {0} 集彈幕，未完成檔案已清理。</value>
+  </data>
+</root>

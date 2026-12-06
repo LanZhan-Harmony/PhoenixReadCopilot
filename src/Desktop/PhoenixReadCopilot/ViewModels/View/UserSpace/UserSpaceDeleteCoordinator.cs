@@ -1,6 +1,7 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
@@ -49,7 +50,11 @@ internal sealed class UserSpaceDeleteCoordinator(
                             )
                             : Resources.ConfirmDeleteSingleLocalDownloadContent
                     )
-                    : string.Format(Resources.ConfirmBatchDeleteItemsFormat, items.Count);
+                    : FormatHelper.FormatPlural(
+                        items.Count,
+                        Resources.ConfirmBatchDeleteItemsSingularFormat,
+                        Resources.ConfirmBatchDeleteItemsFormat
+                    );
 
             bool confirmed = await dialogService.ShowDeleteConfirmDialogAsync(title, message);
             if (!confirmed)

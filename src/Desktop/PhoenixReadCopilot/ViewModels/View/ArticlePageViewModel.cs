@@ -98,7 +98,7 @@ internal sealed partial class ArticlePageViewModel(
     [NotifyPropertyChangedFor(nameof(FollowText))]
     public partial bool IsFollowed { get; set; }
 
-    public string FollowText => IsFollowed ? Resources.Followed : Resources.Follow;
+    public string FollowText => IsFollowed ? Resources.Following : Resources.Follow;
 
     [ObservableProperty]
     public partial bool IsLiked { get; set; }
@@ -184,7 +184,7 @@ internal sealed partial class ArticlePageViewModel(
         AuthorAvatarUrl = post.Author.AvatarUrl;
         AuthorId = post.Author.Id;
         LikeCount = post.LikeCount;
-        FavoriteCount = post.CollectCount;
+        FavoriteCount = post.FavoriteCount;
         CommentCount = post.CommentCount;
         IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
         IsFavorited =
@@ -344,7 +344,7 @@ internal sealed partial class ArticlePageViewModel(
             {
                 IsFollowed = next;
                 _notificationService.ShowInAppNotification(
-                    next ? Resources.Followed : Resources.Unfollowed,
+                    next ? Resources.Following : Resources.Unfollowed,
                     NotificationType.Success
                 );
             }

@@ -221,7 +221,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             tag: tag,
             headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
             progressBarTitle: work.Title,
-            status: "PreparingEpisodeDownloadFormat".GetLocalized(total),
+            status: "PreparingEpisodeDownloadFormat".GetLocalizedPlural(
+                total,
+                "PreparingEpisodeDownloadSingularFormat",
+                total
+            ),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -297,7 +301,12 @@ public sealed class DownloadService : IDownloadService, IDisposable
                             tag: tag,
                             headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
                             progressBarTitle: work.Title,
-                            status: "DownloadedEpisodesProgressFormat".GetLocalized(done, total),
+                            status: "DownloadedEpisodesProgressFormat".GetLocalizedPlural(
+                                total,
+                                "DownloadedEpisodesProgressSingularFormat",
+                                done,
+                                total
+                            ),
                             progress: (double)done / total,
                             isCompleted: false,
                             showCancelButton: true
@@ -325,7 +334,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             {
                 _notificationService.ShowSystemNotification(
                     title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
-                    message: "AllEpisodesDownloadedFormat".GetLocalized(total),
+                    message: "AllEpisodesDownloadedFormat".GetLocalizedPlural(
+                        total,
+                        "AllEpisodesDownloadedSingularFormat",
+                        total
+                    ),
                     folderPath: targetDir
                 );
                 OpenFolderIfConfigured(targetDir);
@@ -338,7 +351,13 @@ public sealed class DownloadService : IDownloadService, IDisposable
                 );
                 _notificationService.ShowSystemNotification(
                     title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
-                    message: "PartialEpisodesDownloadFailedFormat".GetLocalized(completedCount, total, failedNums),
+                    message: "PartialEpisodesDownloadFailedFormat".GetLocalizedPlural(
+                        total,
+                        "PartialEpisodesDownloadFailedSingularFormat",
+                        completedCount,
+                        total,
+                        failedNums
+                    ),
                     folderPath: targetDir
                 );
                 if (completedCount > 0)
@@ -352,7 +371,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemCancelledFormat".GetLocalized(work.Title),
-                message: "KeptCompletedEpisodesCleanedFormat".GetLocalized(completedCount),
+                message: "KeptCompletedEpisodesCleanedFormat".GetLocalizedPlural(
+                    completedCount,
+                    "KeptCompletedEpisodesCleanedSingularFormat",
+                    completedCount
+                ),
                 folderPath: completedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
         }
@@ -505,7 +528,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             tag: tag,
             headerTitle: "DownloadingDanmakuForItemFormat".GetLocalized(work.Title),
             progressBarTitle: work.Title,
-            status: "PreparingDanmakuDownloadFormat".GetLocalized(total),
+            status: "PreparingDanmakuDownloadFormat".GetLocalizedPlural(
+                total,
+                "PreparingDanmakuDownloadSingularFormat",
+                total
+            ),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -553,7 +580,12 @@ public sealed class DownloadService : IDownloadService, IDisposable
                         tag: tag,
                         headerTitle: "DownloadingDanmakuForItemFormat".GetLocalized(work.Title),
                         progressBarTitle: work.Title,
-                        status: "ProcessedEpisodesProgressFormat".GetLocalized(done, total),
+                        status: "ProcessedEpisodesProgressFormat".GetLocalizedPlural(
+                            total,
+                            "ProcessedEpisodesProgressSingularFormat",
+                            done,
+                            total
+                        ),
                         progress: (double)done / total,
                         isCompleted: false,
                         showCancelButton: true
@@ -564,7 +596,12 @@ public sealed class DownloadService : IDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DanmakuDownloadCompletedFormat".GetLocalized(work.Title),
-                message: "SavedDanmakuEpisodesFormat".GetLocalized(savedCount, total),
+                message: "SavedDanmakuEpisodesFormat".GetLocalizedPlural(
+                    total,
+                    "SavedDanmakuEpisodesSingularFormat",
+                    savedCount,
+                    total
+                ),
                 folderPath: savedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
             if (savedCount > 0)
@@ -577,7 +614,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DanmakuDownloadCancelledFormat".GetLocalized(work.Title),
-                message: "KeptDownloadedDanmakuCleanedFormat".GetLocalized(savedCount),
+                message: "KeptDownloadedDanmakuCleanedFormat".GetLocalizedPlural(
+                    savedCount,
+                    "KeptDownloadedDanmakuCleanedSingularFormat",
+                    savedCount
+                ),
                 folderPath: savedCount > 0 && Directory.Exists(targetDir) ? targetDir : null
             );
         }

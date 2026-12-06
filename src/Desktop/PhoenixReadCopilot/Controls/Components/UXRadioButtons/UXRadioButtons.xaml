@@ -59,9 +59,7 @@
         <Setter Property="local:UXRadioButtons.LayoutTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <primitives:ColumnMajorUniformToLargestGridLayout ColumnSpacing="{Binding Path=(local:UXRadioButtons.ColumnSpacing), RelativeSource={RelativeSource TemplatedParent}}"
-                                                                      MaxColumns="{Binding MaxColumns, RelativeSource={RelativeSource Mode=TemplatedParent}}"
-                                                                      RowSpacing="{Binding Path=(local:UXRadioButtons.ColumnSpacing), RelativeSource={RelativeSource TemplatedParent}}"/>
+                    <primitives:ColumnMajorUniformToLargestGridLayout/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>

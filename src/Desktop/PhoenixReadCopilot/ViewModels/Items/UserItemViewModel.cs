@@ -146,7 +146,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
             await ItemServices.Follow.SetFollowAsync(Id, next, UserData);
             IsFollowed = next;
             ItemServices.Notification.ShowInAppNotification(
-                IsFollowed ? Resources.Followed : Resources.Unfollowed,
+                IsFollowed ? Resources.Following : Resources.Unfollowed,
                 NotificationType.Success
             );
         }

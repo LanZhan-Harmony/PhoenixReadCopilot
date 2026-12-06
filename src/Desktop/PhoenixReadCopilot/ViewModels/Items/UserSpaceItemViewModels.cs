@@ -4,6 +4,7 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 
@@ -26,10 +27,17 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(album.CoverUrl);
-    public string BadgeText => Data.VideoCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.VideoCount) : Resources.VideoAlbum;
+    public string BadgeText =>
+        Data.VideoCount > 0
+            ? FormatHelper.FormatPlural(
+                Data.VideoCount,
+                Resources.EpisodeCountCompactSingularFormat,
+                Resources.EpisodeCountCompactFormat
+            )
+            : Resources.VideoAlbum;
     public string SecondaryText =>
         episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.VideoCount, Resources.EpisodeCount)!
+            ? HistoryProgressFormatter.FormatEpisode(episodeNumber.Value, Data.VideoCount)!
             : (
                 !string.IsNullOrWhiteSpace(Data.Description)
                     ? Data.Description
@@ -161,11 +169,19 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Author = novel.Author;
         BadgeText = Resources.Novel;
         StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, novel.SerialCount, Resources.ChapterUnit)!
+            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, novel.SerialCount)!
             : (
                 !string.IsNullOrWhiteSpace(novel.StatusText)
                     ? novel.StatusText
-                    : (novel.SerialCount > 0 ? string.Format(Resources.ChapterCountFormat, novel.SerialCount) : Resources.Novel)
+                    : (
+                        novel.SerialCount > 0
+                            ? FormatHelper.FormatPlural(
+                                novel.SerialCount,
+                                Resources.ChapterCountSingularFormat,
+                                Resources.ChapterCountFormat
+                            )
+                            : Resources.Novel
+                    )
             );
     }
 
@@ -178,11 +194,19 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Author = comic.Author;
         BadgeText = Resources.Comic;
         StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, comic.SerialCount, Resources.ChapterUnit)!
+            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, comic.SerialCount)!
             : (
                 !string.IsNullOrWhiteSpace(comic.StatusText)
                     ? comic.StatusText
-                    : (comic.SerialCount > 0 ? string.Format(Resources.ComicEpisodeCountFormat, comic.SerialCount) : Resources.Comic)
+                    : (
+                        comic.SerialCount > 0
+                            ? FormatHelper.FormatPlural(
+                                comic.SerialCount,
+                                Resources.ComicEpisodeCountSingularFormat,
+                                Resources.ComicEpisodeCountFormat
+                            )
+                            : Resources.Comic
+                    )
             );
     }
 
@@ -216,11 +240,19 @@ internal sealed partial class UserAudiobookItemViewModel(
     public string Author => Data.Author;
     public string CategoryOrCount =>
         episodeNumber is > 0
-            ? HistoryProgressFormatter.Format(episodeNumber.Value, Data.SerialCount, Resources.ChapterUnit)!
+            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, Data.SerialCount)!
             : (
                 !string.IsNullOrWhiteSpace(Data.Category)
                     ? Data.Category
-                    : (Data.SerialCount > 0 ? string.Format(Resources.EpisodeCountCompactFormat, Data.SerialCount) : Resources.Audiobook)
+                    : (
+                        Data.SerialCount > 0
+                            ? FormatHelper.FormatPlural(
+                                Data.SerialCount,
+                                Resources.EpisodeCountCompactSingularFormat,
+                                Resources.EpisodeCountCompactFormat
+                            )
+                            : Resources.Audiobook
+                    )
             );
 
     [RelayCommand]
@@ -240,12 +272,21 @@ internal sealed partial class UserAudiobookItemViewModel(
 
 internal static class HistoryProgressFormatter
 {
-    public static string? Format(int episodeNumber, int totalCount, string unit) =>
+    public static string? FormatEpisode(int episodeNumber, int totalCount) =>
         episodeNumber > 0
             ? (
                 totalCount > 0
-                    ? $"{episodeNumber}{unit}/{totalCount}{unit}"
-                    : $"{episodeNumber}{unit}"
+                    ? string.Format(Resources.EpisodeProgressWithTotalFormat, episodeNumber, totalCount)
+                    : string.Format(Resources.EpisodeProgressFormat, episodeNumber)
+            )
+            : null;
+
+    public static string? FormatChapter(int chapterNumber, int totalCount) =>
+        chapterNumber > 0
+            ? (
+                totalCount > 0
+                    ? string.Format(Resources.ChapterProgressWithTotalFormat, chapterNumber, totalCount)
+                    : string.Format(Resources.ChapterProgressFormat, chapterNumber)
             )
             : null;
 }

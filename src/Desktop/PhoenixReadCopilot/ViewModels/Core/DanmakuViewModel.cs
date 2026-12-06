@@ -69,6 +69,9 @@ internal sealed partial class DanmakuViewModel(
     public partial double DanmakuSpeed { get; set; }
 
     [ObservableProperty]
+    public partial double DanmakuOutlineSize { get; set; }
+
+    [ObservableProperty]
     public partial double ExtraSpeed { get; set; } = 1;
 
     [ObservableProperty]
@@ -498,11 +501,12 @@ internal sealed partial class DanmakuViewModel(
         DanmakuFontSize = _settings.DanmakuFontSize;
         DanmakuArea = _settings.DanmakuArea;
         DanmakuSpeed = _settings.DanmakuSpeed;
+        DanmakuOutlineSize = _settings.DanmakuOutlineSize;
         DanmakuFontFamily = _settings.DanmakuFontFamily;
         IsDanmakuBold = _settings.IsDanmakuBold;
         IsDanmakuLimit = true;
         Location = _settings.DanmakuLocation;
-        Color = Helpers.ColorHelper.HexToColor(
+        Color = ColorHelper.HexToColor(
             string.IsNullOrEmpty(_settings.DanmakuColor)
                 ? Microsoft.UI.Colors.White.ToString()
                 : _settings.DanmakuColor
@@ -549,6 +553,8 @@ internal sealed partial class DanmakuViewModel(
     partial void OnDanmakuAreaChanged(double value) => _settings.DanmakuArea = value;
 
     partial void OnDanmakuSpeedChanged(double value) => _settings.DanmakuSpeed = value;
+
+    partial void OnDanmakuOutlineSizeChanged(double value) => _settings.DanmakuOutlineSize = value;
 
     partial void OnDanmakuFontFamilyChanged(string value) => _settings.DanmakuFontFamily = value;
 

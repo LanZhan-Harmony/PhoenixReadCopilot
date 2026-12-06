@@ -19,25 +19,25 @@
                 </Grid.ColumnDefinitions>
                 <PersonPicture Width="40"
                                Height="40"
-                               DisplayName="{x:Bind Name, Mode=OneWay}"
-                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40), Mode=OneWay}"/>
+                               DisplayName="{x:Bind Name}"
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40)}"/>
                 <StackPanel Grid.Column="1"
                             VerticalAlignment="Center"
                             Spacing="2">
                     <TextBlock FontSize="14"
                                FontWeight="SemiBold"
-                               Text="{x:Bind Name, Mode=OneWay}"
+                               Text="{x:Bind Name}"
                                TextTrimming="CharacterEllipsis"/>
                     <TextBlock FontSize="12"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="{x:Bind RoleText, Mode=OneWay}"
+                               Text="{x:Bind RoleText}"
                                TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <Button Grid.Column="2"
                         Padding="16,4"
                         VerticalAlignment="Center"
-                        Command="{x:Bind ToggleFollowCommand, Mode=OneWay}"
-                        Content="{x:Bind FollowButtonText, Mode=OneWay}"/>
+                        Command="{x:Bind ToggleFollowCommand}"
+                        Content="{x:Bind FollowButtonText}"/>
             </Grid>
         </Button>
     </DataTemplate>

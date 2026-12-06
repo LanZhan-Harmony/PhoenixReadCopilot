@@ -32,59 +32,67 @@
                        Text="{x:Bind ViewModel.SelectedSection.Title, Mode=OneWay}"/>
         </StackPanel>
 
-        <!--  中间子分类 SelectorBar  -->
-        <SelectorBar x:Name="SubTabSelector"
-                     Grid.Column="1"
-                     Margin="24,0"
-                     HorizontalAlignment="Center"
-                     VerticalAlignment="Center"
-                     SelectionChanged="OnSubTabSelectionChanged"
-                     Visibility="{x:Bind ViewModel.ShowSubTabsBar, Mode=OneWay}"/>
+        <ScrollViewer Grid.Column="1"
+                      Margin="4,0"
+                      HorizontalScrollBarVisibility="Hidden"
+                      HorizontalScrollMode="Enabled"
+                      VerticalScrollBarVisibility="Hidden"
+                      VerticalScrollMode="Disabled">
+            <Grid>
+                <!--  中间子分类 SelectorBar  -->
+                <SelectorBar x:Name="SubTabSelector"
+                             Margin="24,0"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             SelectionChanged="OnSubTabSelectionChanged"
+                             Visibility="{x:Bind ViewModel.ShowSubTabsBar, Mode=OneWay}"/>
 
-        <!--  批量选择覆盖操作栏  -->
-        <Border Grid.Column="1"
-                Margin="16,0"
-                Padding="12,4"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Center"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Visibility="{x:Bind ViewModel.IsSelectionMode, Mode=OneWay}">
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal"
-                            Spacing="8">
-                    <CheckBox MinWidth="0"
-                              Padding="0"
-                              Command="{x:Bind ViewModel.ToggleSelectAllCommand}"
-                              IsChecked="{x:Bind ViewModel.IsAllSelected, Mode=OneWay}"
-                              ToolTipService.ToolTip="{x:Bind strings:Resources.ToggleSelectAll}"/>
-                    <TextBlock VerticalAlignment="Center">
-                        <Run Text="{x:Bind ViewModel.SelectedCountText, Mode=OneWay}"/>
-                        <Run Text=" • "/>
-                        <Hyperlink Click="OnClearSelectionClick" UnderlineStyle="None">清除</Hyperlink>
-                    </TextBlock>
-                </StackPanel>
-                <Button Grid.Column="2"
-                        Padding="12,5"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.DeleteSelectedCommand}"
-                        IsEnabled="{x:Bind ViewModel.HasSelectedItems, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ic:SymbolIcon FontSize="13" Symbol="Dismiss"/>
-                        <TextBlock VerticalAlignment="Center" Text="{x:Bind strings:Resources.Delete}"/>
+                <!--  批量选择覆盖操作栏  -->
+                <Grid Margin="16,0"
+                      Padding="12,4"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                      BorderThickness="1"
+                      ColumnSpacing="12"
+                      CornerRadius="8"
+                      Visibility="{x:Bind ViewModel.IsSelectionMode, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                        <CheckBox MinWidth="0"
+                                  Padding="0"
+                                  Command="{x:Bind ViewModel.ToggleSelectAllCommand}"
+                                  IsChecked="{x:Bind ViewModel.IsAllSelected, Mode=OneWay}"
+                                  ToolTipService.ToolTip="{x:Bind strings:Resources.ToggleSelectAll}"/>
+                        <TextBlock VerticalAlignment="Center">
+                            <Run Text="{x:Bind ViewModel.SelectedCountText, Mode=OneWay}"/>
+                            <Run Text=" • "/>
+                            <Hyperlink Click="OnClearSelectionClick" UnderlineStyle="None">
+                                <Run Text="{x:Bind strings:Resources.Clear}"/>
+                            </Hyperlink>
+                        </TextBlock>
                     </StackPanel>
-                </Button>
+                    <Button Grid.Column="2"
+                            Padding="12,5"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.DeleteSelectedCommand}"
+                            IsEnabled="{x:Bind ViewModel.HasSelectedItems, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon FontSize="13" Symbol="Dismiss"/>
+                            <TextBlock VerticalAlignment="Center" Text="{x:Bind strings:Resources.Delete}"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
             </Grid>
-        </Border>
+        </ScrollViewer>
 
         <!--  右侧操作区: 清除搜索与刷新按钮  -->
         <StackPanel Grid.Column="2"

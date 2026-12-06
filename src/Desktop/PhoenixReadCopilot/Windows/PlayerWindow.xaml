@@ -16,7 +16,7 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <TitleBar x:Name="TitleBar"
                   Title="{x:Bind strings:Resources.AppName}"

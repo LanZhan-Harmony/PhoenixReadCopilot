@@ -127,25 +127,18 @@
                     </Grid>
 
                     <!--  未上线剧集：立即预约按钮  -->
-                    <Grid Grid.Row="1" Visibility="{x:Bind IsUpcoming}">
-                        <Button Padding="0,3"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Visibility="{x:Bind cvt:Converter.InvertVisibility(IsReserved), Mode=OneWay}">
-                            <components:IconTextBlock Symbol="CalendarClock" Text="{x:Bind strings:Resources.Reserve}"/>
-                        </Button>
-                        <Button Padding="0,3"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ToggleReservationCommand}"
-                                IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
-                                Visibility="{x:Bind IsReserved, Mode=OneWay}">
-                            <components:IconTextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                      Symbol="CheckmarkCircle"
-                                                      Text="{x:Bind strings:Resources.Reserved}"/>
-                        </Button>
-                    </Grid>
+                    <Button Grid.Row="1"
+                            Padding="0,3"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ToggleReservationCommand}"
+                            IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}"
+                            Visibility="{x:Bind IsUpcoming}">
+                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"
+                                                  Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(IsReserved), Mode=OneWay}"
+                                                  Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"
+                                                  TextBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"/>
+                    </Button>
                 </Grid>
             </Grid>
         </Button>

@@ -115,6 +115,9 @@ public sealed partial class AppSettings : ObservableObject
     public partial double DanmakuSpeed { get; set; } = 1.0;
 
     [ObservableProperty]
+    public partial double DanmakuOutlineSize { get; set; } = 1.0;
+
+    [ObservableProperty]
     public partial string DanmakuFontFamily { get; set; } = string.Empty;
 
     [ObservableProperty]

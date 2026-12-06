@@ -230,7 +230,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
         config.RollingAreaRatio = (float)ViewModel.DanmakuArea;
         config.FontFamilyName = ViewModel.DanmakuFontFamily ?? "Segoe UI";
         config.IsTextBold = ViewModel.IsDanmakuBold;
-        config.OutlineSize = 1;
+        config.OutlineSize = ViewModel.DanmakuOutlineSize;
         config.RollingSpeedBase = (float)finalSpeed;
 
         _danmakuRenderer.SetDanmakuEnabledType(

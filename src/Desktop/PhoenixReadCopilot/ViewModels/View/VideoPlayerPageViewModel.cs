@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Humanizer;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
@@ -14,7 +15,6 @@ using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
-using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
@@ -150,7 +150,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public partial List<PlayerFavoriteFolderViewModel>? FavoriteFolders { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCredits))]
     public partial List<DramaCreditItemViewModel>? Credits { get; set; }
+
+    public bool HasCredits => Credits is { Count: > 0 };
 
     [ObservableProperty]
     public partial List<IPlayerSectionDetailViewModel>? Sections { get; set; }
@@ -167,7 +170,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public partial bool IsAuthorFollowed { get; set; }
 
     public bool HasAuthor => !IsLocalMode && !string.IsNullOrEmpty(AuthorName);
-    public string AuthorFollowText => IsAuthorFollowed ? Resources.Followed : Resources.Follow;
+    public string AuthorFollowText =>
+        IsAuthorFollowed ? Strings.Resources.Following : Strings.Resources.Follow;
 
     /// <summary>
     /// 视图初始化完毕.
@@ -439,7 +443,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             .. details.Episodes.Select(ep => new PlayerPartItem(
                 ep.VideoId,
                 ep.Number,
-                string.IsNullOrWhiteSpace(ep.Title) ? string.Format(Resources.EpisodeNumberFormat, ep.Number) : ep.Title,
+                string.IsNullOrWhiteSpace(ep.Title)
+                    ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.Number)
+                    : ep.Title,
                 ep.Duration,
                 ep.IsVertical,
                 Episode: ep
@@ -460,7 +466,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             ApplyDramaEpisodeStats(initialPart.Episode!);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUri, string.Format(Resources.TitleWithEpisodeFormat, Title, initialPart.Number));
+            Player.InitializeSmtc(
+                CoverUri,
+                string.Format(Strings.Resources.TitleWithEpisodeFormat, Title, initialPart.Number)
+            );
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -512,7 +521,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                     return new PlayerPartItem(
                         vid,
                         i + 1,
-                        string.IsNullOrWhiteSpace(v.Title) ? string.Format(Resources.EpisodeNumberFormat, i + 1) : v.Title,
+                        string.IsNullOrWhiteSpace(v.Title)
+                            ? string.Format(Strings.Resources.EpisodeNumberFormat, i + 1)
+                            : v.Title,
                         TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
                         IsVertical: true,
                         ShortVideo: v
@@ -534,7 +545,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _ = RefreshShortVideoDetailsAsync(initialPart.VideoId, pageToken);
             InitializeNextVideo();
             UpdateSelectedPartInSection(initialPart);
-            Player.InitializeSmtc(CoverUri, string.Format(Resources.TitleWithEpisodeFormat, Title, initialPart.Number));
+            Player.InitializeSmtc(
+                CoverUri,
+                string.Format(Strings.Resources.TitleWithEpisodeFormat, Title, initialPart.Number)
+            );
             if (_currentMediaList is { Count: > 0 })
             {
                 PreloadNextEpisodeMedia();
@@ -569,7 +583,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _comments.Initialize(
             CommentTarget.FromShortVideo(videoId),
             CommentSortOrder.Hot,
-            Resources.Comments
+            Strings.Resources.Comments
         );
         _ = InitializeMediaByVideoIdAsync(videoId, videoId, forceRefresh: false);
 
@@ -814,7 +828,11 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         string smtcTitle =
             _currentPart is not null && _parts is { Count: > 1 }
-                ? string.Format(Resources.TitleWithEpisodeFormat, Title, _currentPart.Number)
+                ? string.Format(
+                    Strings.Resources.TitleWithEpisodeFormat,
+                    Title,
+                    _currentPart.Number
+                )
                 : Title;
         Player.InitializeSmtc(CoverUri, smtcTitle);
 
@@ -1029,7 +1047,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? Resources.LikeOperationFailed,
+                    res.Message ?? Strings.Resources.LikeOperationFailed,
                     NotificationType.Warning
                 );
             }
@@ -1059,14 +1077,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 IsFavorited = targetState;
                 FavoriteCount = Math.Max(0, FavoriteCount + (targetState ? 1 : -1));
                 string tip = targetState
-                    ? Resources.AddFavoriteSucceed
-                    : Resources.CancelFavoriteSucceed;
+                    ? Strings.Resources.AddFavoriteSucceed
+                    : Strings.Resources.CancelFavoriteSucceed;
                 _notificationService.ShowInAppNotification(tip, NotificationType.Success);
             }
             else
             {
                 _notificationService.ShowInAppNotification(
-                    Resources.FavoriteFailed,
+                    Strings.Resources.FavoriteFailed,
                     NotificationType.Warning
                 );
             }
@@ -1075,7 +1093,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         {
             _logger.ZLogError(ex, $"尝试收藏/取消收藏失败.");
             _notificationService.ShowInAppNotification(
-                Resources.FavoriteFailed,
+                Strings.Resources.FavoriteFailed,
                 NotificationType.Error
             );
         }
@@ -1145,14 +1163,14 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             {
                 IsAuthorFollowed = next;
                 _notificationService.ShowInAppNotification(
-                    next ? Resources.FollowSucceed : Resources.Unfollowed,
+                    next ? Strings.Resources.FollowSucceed : Strings.Resources.Unfollowed,
                     NotificationType.Success
                 );
             }
             else
             {
                 _notificationService.ShowInAppNotification(
-                    res.Message ?? Resources.OperationFailed,
+                    res.Message ?? Strings.Resources.OperationFailed,
                     NotificationType.Warning
                 );
             }
@@ -1188,7 +1206,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 textPkg.SetText(Title);
                 Clipboard.SetContent(textPkg);
                 _notificationService.ShowInAppNotification(
-                    Resources.Copied,
+                    Strings.Resources.Copied,
                     NotificationType.Success
                 );
                 return;
@@ -1205,7 +1223,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 package.SetWebLink(shareUri);
             }
             Clipboard.SetContent(package);
-            _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.Copied,
+                NotificationType.Success
+            );
         }
         catch (Exception ex)
         {
@@ -1229,7 +1250,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             {
                 IsFavorited = true;
                 _notificationService.ShowInAppNotification(
-                    Resources.AddFavoriteSucceed,
+                    Strings.Resources.AddFavoriteSucceed,
                     NotificationType.Success
                 );
             }
@@ -1238,7 +1259,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         {
             _logger.ZLogError(ex, $"加入收藏列表失败");
             _notificationService.ShowInAppNotification(
-                Resources.FavoriteFailed,
+                Strings.Resources.FavoriteFailed,
                 NotificationType.Error
             );
         }
@@ -1256,7 +1277,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (nextPart is null)
         {
             _notificationService.ShowInAppNotification(
-                Resources.AlreadyLastEpisode,
+                Strings.Resources.AlreadyLastEpisode,
                 NotificationType.Information
             );
             Player.BackToDefaultMode();
@@ -1298,7 +1319,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (prevPart is null)
         {
             _notificationService.ShowInAppNotification(
-                Resources.AlreadyFirstEpisode,
+                Strings.Resources.AlreadyFirstEpisode,
                 NotificationType.Information
             );
             return;
@@ -1350,7 +1371,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         DataPackage dp = new();
         dp.SetText(Title);
         Clipboard.SetContent(dp);
-        _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
+        _notificationService.ShowInAppNotification(
+            Strings.Resources.Copied,
+            NotificationType.Success
+        );
     }
 
     private void ChangePart(PlayerPartItem part)
@@ -1403,7 +1427,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _comments.Initialize(
                 CommentTarget.FromEpisode(_mediaId, ep.VideoId),
                 CommentSortOrder.Hot,
-                Resources.EpisodeComments
+                Strings.Resources.EpisodeComments
             );
             _ = Subtitle?.InitializeAsync();
         }
@@ -1416,7 +1440,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _comments.Initialize(
                 CommentTarget.FromShortVideo(part.VideoId),
                 CommentSortOrder.Hot,
-                _mediaType == MediaType.VideoAlbum ? Resources.EpisodeComments : Resources.Comments
+                _mediaType == MediaType.VideoAlbum
+                    ? Strings.Resources.EpisodeComments
+                    : Strings.Resources.Comments
             );
             if (_pageLoadCancellationTokenSource is { } pageCts)
             {
@@ -1629,12 +1655,13 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
         PlayCount = drama.PlayCount;
         // 短剧整体无 LikeCount，单集赞数在分集加载/切换时从 Episode.LikeCount 填入
-        FavoriteCount = drama.FollowCount;
+        FavoriteCount = drama.FavoriteCount;
         HeatCountText = FormatHelper.FormatCount(drama.Heat);
 
-        PublishRelativeTime = !string.IsNullOrEmpty(drama.OnlineDate)
-            ? drama.OnlineDate
-            : Resources.ExclusiveBadge;
+        PublishRelativeTime = DateTimeOffset
+            .FromUnixTimeSeconds(drama.CreatedAtUnixSeconds)
+            .ToLocalTime()
+            .Humanize();
 
         Credits = drama
             .Credits?.Select(c => new DramaCreditItemViewModel(c, _notificationService))
@@ -1653,6 +1680,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Description = album.Description;
         CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
         HeatCountText = FormatHelper.FormatCount(album.Heat);
+        PublishRelativeTime = DateTimeOffset
+            .FromUnixTimeSeconds(album.CreatedAtUnixSeconds)
+            .ToLocalTime()
+            .Humanize();
         Player.Title = Title;
         CalcPlayerHeight();
     }
@@ -1663,6 +1694,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Description = video.Description;
         CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
         HeatCountText = string.Empty;
+        PublishRelativeTime = DateTimeOffset
+            .FromUnixTimeSeconds(video.CreatedAtUnixSeconds)
+            .ToLocalTime()
+            .Humanize();
         if (video.Author is { Name.Length: > 0 } author)
         {
             SetAuthorInfo(author);
@@ -1695,7 +1730,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         if (_mediaType == MediaType.ShortVideo)
         {
-            FavoriteCount = video.CollectCount;
+            FavoriteCount = video.FavoriteCount;
             IsFavorited =
                 _favoriteService.IsFavorited(video.VideoId, HistoryContentType.ShortVideo)
                 || video.IsCollected;
@@ -1778,7 +1813,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 _comments.Initialize(
                     CommentTarget.FromEpisode(_mediaId, initialEpisodeId),
                     CommentSortOrder.Hot,
-                    Resources.EpisodeComments
+                    Strings.Resources.EpisodeComments
                 );
             }
 
@@ -1806,7 +1841,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
                 _comments.Initialize(
                     CommentTarget.FromShortVideo(initialEpisodeId),
                     CommentSortOrder.Hot,
-                    Resources.EpisodeComments
+                    Strings.Resources.EpisodeComments
                 );
             }
 
@@ -1818,7 +1853,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             _comments.Initialize(
                 CommentTarget.FromShortVideo(vid),
                 CommentSortOrder.Hot,
-                Resources.Comments
+                Strings.Resources.Comments
             );
             sections.Add(_comments);
         }
@@ -2206,18 +2241,21 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             );
         if (next is PlayerPartItem part)
         {
-            NextVideoTip = string.Format(Resources.PlayNextPartTipFormat, string.Format(Resources.EpisodeNumberFormat, part.Number));
+            NextVideoTip = string.Format(
+                Strings.Resources.PlayNextPartTipFormat,
+                string.Format(Strings.Resources.EpisodeNumberFormat, part.Number)
+            );
         }
         else if (next is Drama rec)
         {
-            NextVideoTip = string.Format(Resources.PlayNextVideoTipFormat, rec.Title);
+            NextVideoTip = string.Format(Strings.Resources.PlayNextVideoTipFormat, rec.Title);
         }
         else if (
             _mediaType is MediaType.Drama or MediaType.VideoAlbum
             && _settings.AutoPlayNextRecommendDrama
         )
         {
-            NextVideoTip = Resources.GuessYouLike;
+            NextVideoTip = Strings.Resources.GuessYouLike;
         }
         else
         {
@@ -2272,7 +2310,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             .. entry.AvailableEpisodes.Select(ep => new PlayerPartItem(
                 VideoId: !string.IsNullOrEmpty(ep.VideoId) ? ep.VideoId : ep.Index.ToString(),
                 Number: ep.Index,
-                Title: string.IsNullOrWhiteSpace(ep.Title) ? string.Format(Resources.EpisodeNumberFormat, ep.Index) : ep.Title,
+                Title: string.IsNullOrWhiteSpace(ep.Title)
+                    ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.Index)
+                    : ep.Title,
                 Duration: TimeSpan.FromMilliseconds(Math.Max(0, ep.DurationMs)),
                 IsVertical: true
             )),

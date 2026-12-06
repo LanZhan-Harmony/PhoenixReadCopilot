@@ -17,11 +17,9 @@
     <WebView2EnableCsWinRTProjectionExcludeCoreRef>true</WebView2EnableCsWinRTProjectionExcludeCoreRef>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefaultLanguage>zh-CN</DefaultLanguage>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
     <MvvmToolkitEnableINotifyPropertyChangingSupport>false</MvvmToolkitEnableINotifyPropertyChangingSupport>
-    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <NoWarn>$(NoWarn);CsWinRT1032</NoWarn>
   </PropertyGroup>
@@ -58,13 +56,14 @@
     <PackageReference Include="CommunityToolkit.WinUI.Media" />
     <PackageReference Include="FFmpegInteropX" />
     <PackageReference Include="FluentIcons.WinUI" />
+    <PackageReference Include="Humanizer.Core.zh-Hans" />
+    <PackageReference Include="Humanizer.Core.zh-Hant" />
     <PackageReference Include="Microsoft.Windows.CsWin32">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" />
-    <PackageReference Include="Humanizer.Core.zh-Hans" />
     <PackageReference Include="Microsoft.WindowsAppSDK">
       <!--<ExcludeAssets>all</ExcludeAssets>-->
     </PackageReference>
