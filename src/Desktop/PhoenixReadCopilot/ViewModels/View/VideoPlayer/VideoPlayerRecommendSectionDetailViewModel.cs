@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
@@ -9,7 +9,7 @@ using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
 
-namespace PhoenixReadCopilot.ViewModels.Components;
+namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
 /// 播放器侧栏推荐短剧列表基类（供"关联作品"与"猜你喜欢"共同复用）.

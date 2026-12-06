@@ -1,0 +1,458 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
+using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Download;
+using PhoenixReadCopilot.ViewModels.Core;
+using PhoenixReadCopilot.ViewModels.Items;
+using ZLogger;
+
+namespace PhoenixReadCopilot.ViewModels.View;
+
+/// <summary>
+/// 播放器媒体流解析、清晰度切换与预加载视图模型.
+/// </summary>
+internal sealed partial class VideoPlayerMediaViewModel(
+    VideoPlayerMetadataViewModel metadata,
+    VideoPlayerPlaylistViewModel playlist,
+    IPlaybackMediaService playbackMediaService,
+    ISettingsService settingsService,
+    ILogger<VideoPlayerMediaViewModel> logger
+) : ViewModelBase
+{
+    private readonly VideoPlayerMetadataViewModel _metadata = metadata;
+    private readonly VideoPlayerPlaylistViewModel _playlist = playlist;
+    private readonly IPlaybackMediaService _playbackMediaService = playbackMediaService;
+    private readonly ISettingsService _settingsService = settingsService;
+    private readonly ILogger<VideoPlayerMediaViewModel> _logger = logger;
+
+    private IReadOnlyList<PlaybackMedia>? _currentMediaList;
+    private CancellationTokenSource? _dashLoadCancellationTokenSource;
+    private CancellationTokenSource? _preloadCancellationTokenSource;
+    private string? _preloadedEpisodeVideoId;
+    private IReadOnlyList<PlaybackMedia>? _preloadedMediaList;
+
+    /// <summary>
+    /// 关联的底层播放器实例（由页面协调器注入）.
+    /// </summary>
+    public PlayerViewModelBase? Player { get; set; }
+
+    /// <summary>
+    /// 初始播放进度（秒），小于 0 表示从头开始或未指定.
+    /// </summary>
+    public int InitialProgress { get; set; }
+
+    /// <summary>
+    /// 是否正在切换清晰度.
+    /// </summary>
+    public bool IsFormatChanging { get; private set; }
+
+    /// <summary>
+    /// 当前是否已有已解析的媒体列表.
+    /// </summary>
+    public bool HasCurrentMediaList => _currentMediaList is { Count: > 0 };
+
+    [ObservableProperty]
+    public partial bool IsMediaLoading { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsMediaLoadFailed { get; set; }
+
+    [ObservableProperty]
+    public partial PlayerFormatItemViewModel? SelectedFormat { get; set; }
+
+    [ObservableProperty]
+    public partial List<PlayerFormatItemViewModel>? Formats { get; set; }
+
+    /// <summary>
+    /// 根据视频 ID 解析并初始化媒体播放列表.
+    /// </summary>
+    public async Task InitializeMediaByVideoIdAsync(
+        string mediaId,
+        string videoId,
+        CancellationToken pageToken,
+        bool forceRefresh = false
+    )
+    {
+        if (Player is null)
+        {
+            return;
+        }
+
+        if (
+            string.IsNullOrEmpty(videoId)
+            || (_metadata.CurrentMediaType == MediaType.Drama && string.IsNullOrEmpty(mediaId))
+        )
+        {
+            Player.IsPlayerDataLoading = false;
+            return;
+        }
+
+        if (IsMediaLoading)
+        {
+            CancelDashLoad();
+        }
+
+        bool isPreloadHit =
+            !forceRefresh
+            && _preloadedEpisodeVideoId == videoId
+            && _preloadedMediaList is { Count: > 0 };
+        if (!isPreloadHit)
+        {
+            IsMediaLoading = true;
+        }
+
+        try
+        {
+            _dashLoadCancellationTokenSource = new CancellationTokenSource();
+            CancellationToken token = _dashLoadCancellationTokenSource.Token;
+            _metadata.CurrentVideoId = videoId;
+
+            IReadOnlyList<PlaybackMedia>? mediaList;
+            if (isPreloadHit)
+            {
+                mediaList = _preloadedMediaList;
+                _preloadedEpisodeVideoId = null;
+                _preloadedMediaList = null;
+            }
+            else if (_metadata.CurrentMediaType == MediaType.Drama)
+            {
+                mediaList = await _playbackMediaService.ResolveDramaMediaAsync(
+                    mediaId,
+                    videoId,
+                    forceRefresh: forceRefresh,
+                    token
+                );
+            }
+            else
+            {
+                mediaList = await _playbackMediaService.ResolveShortVideoMediaAsync(
+                    videoId,
+                    forceRefresh: forceRefresh,
+                    token
+                );
+            }
+
+            if (
+                token.IsCancellationRequested
+                || _metadata.DramaId != mediaId
+                || _metadata.CurrentVideoId != videoId
+            )
+            {
+                return;
+            }
+
+            if (mediaList is null || mediaList.Count == 0)
+            {
+                IsMediaLoading = false;
+                Player.IsPlayerDataLoading = false;
+                return;
+            }
+
+            _currentMediaList = mediaList;
+            InitializePlaybackMedias(mediaList, pageToken);
+            IsMediaLoading = false;
+        }
+        catch (Exception ex)
+            when (ex is not TaskCanceledException and not OperationCanceledException)
+        {
+            IsMediaLoadFailed = true;
+            Player.IsPlayerDataLoading = false;
+            _logger.ZLogError(ex, $"尝试解析视频 {mediaId} | {videoId} 媒体源失败.");
+        }
+        finally
+        {
+            IsMediaLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// 加载本地剧集文件.
+    /// </summary>
+    public void LoadLocalEpisodeMedia(LocalLibraryEntry entry, LocalEpisodeMetadata ep)
+    {
+        if (Player is null)
+        {
+            return;
+        }
+
+        string filePath = Path.Combine(entry.FolderPath, ep.FileName);
+        if (!File.Exists(filePath))
+        {
+            IsMediaLoadFailed = true;
+            Player.IsPlayerDataLoading = false;
+            return;
+        }
+
+        PlaybackMedia localMedia = new()
+        {
+            Url = new Uri(Path.GetFullPath(filePath)).AbsoluteUri,
+            Quality = ep.Quality,
+            Height = ep.Quality,
+            Width = ep.Quality,
+        };
+
+        _currentMediaList = [localMedia];
+        InitializePlaybackMedias([localMedia], CancellationToken.None);
+    }
+
+    /// <summary>
+    /// 切换清晰度并启动播放.
+    /// </summary>
+    public async Task ChangeFormatAsync(
+        PlayerFormatItemViewModel vm,
+        CancellationToken pageToken = default
+    )
+    {
+        if (
+            Player is null
+            || vm is null
+            || Equals(vm, SelectedFormat)
+            || (
+                SelectedFormat is not null
+                && vm.Data.Quality == SelectedFormat.Data.Quality
+                && vm.PlaybackMedia?.Url == SelectedFormat.PlaybackMedia?.Url
+            )
+        )
+        {
+            return;
+        }
+
+        IsFormatChanging = true;
+        bool isFirstSet = SelectedFormat is null;
+        SelectedFormat = vm;
+        PlaybackMedia? media = vm.PlaybackMedia ?? _currentMediaList?.FirstOrDefault();
+        if (media is null)
+        {
+            IsFormatChanging = false;
+            return;
+        }
+
+        string videoUrl = media.Url;
+        bool isAutoPlay = !isFirstSet || _settingsService.Settings.ShouldAutoPlay;
+
+        if (InitialProgress == 0 && Player.Position != 0)
+        {
+            InitialProgress = Player.Position;
+        }
+
+        Player.DecryptionKey = media.DecryptionKey;
+        Player.CustomReferer = !string.IsNullOrEmpty(media.Referer)
+            ? media.Referer
+            : "https://novel.snssdk.com";
+
+        await Player.SetPlayDataAsync(
+            videoUrl,
+            null,
+            isAutoPlay,
+            InitialProgress < 0 ? 0 : InitialProgress,
+            extraOptions: _playlist.CurrentPart?.VideoId ?? _metadata.CurrentVideoId
+        );
+
+        string smtcTitle =
+            _playlist.CurrentPart is not null && _playlist.Parts is { Count: > 1 }
+                ? string.Format(
+                    Strings.Resources.TitleWithEpisodeFormat,
+                    _metadata.Title,
+                    _playlist.CurrentPart.Number
+                )
+                : _metadata.Title;
+        Player.InitializeSmtc(_metadata.CoverUri, smtcTitle);
+
+        InitialProgress = 0;
+        IsFormatChanging = false;
+
+        PreloadNextEpisodeMedia(pageToken);
+    }
+
+    /// <summary>
+    /// 后台预加载下一集媒体元数据（并在最后一集且允许连播时预取播完推荐短剧）.
+    /// </summary>
+    public void PreloadNextEpisodeMedia(CancellationToken pageToken)
+    {
+        if (
+            _metadata.IsLocalMode
+            || _metadata.CurrentMediaType == MediaType.ShortVideo
+            || string.IsNullOrEmpty(_metadata.DramaId)
+        )
+        {
+            return;
+        }
+
+        PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
+        if (nextEpisode is null)
+        {
+            if (!_metadata.IsLocalMode && _settingsService.Settings.AutoPlayNextRecommendDrama)
+            {
+                _ = _playlist.GetOrFetchEndRecommendationAsync(pageToken);
+            }
+            return;
+        }
+
+        if (
+            string.IsNullOrEmpty(nextEpisode.VideoId)
+            || (
+                _preloadedEpisodeVideoId == nextEpisode.VideoId
+                && _preloadedMediaList is { Count: > 0 }
+            )
+        )
+        {
+            return;
+        }
+
+        CancelPreload();
+        _preloadCancellationTokenSource = new CancellationTokenSource();
+        CancellationToken token = _preloadCancellationTokenSource.Token;
+        MediaType mediaType = _metadata.CurrentMediaType;
+        string mediaId = _metadata.DramaId;
+        string nextVideoId = nextEpisode.VideoId;
+
+        _ = Task.Run(
+            async () =>
+            {
+                try
+                {
+                    await Task.Delay(1000, token);
+                    if (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    IReadOnlyList<PlaybackMedia> mediaList =
+                        mediaType == MediaType.Drama
+                            ? await _playbackMediaService.ResolveDramaMediaAsync(
+                                mediaId,
+                                nextVideoId,
+                                forceRefresh: false,
+                                token
+                            )
+                            : await _playbackMediaService.ResolveShortVideoMediaAsync(
+                                nextVideoId,
+                                forceRefresh: false,
+                                token
+                            );
+
+                    if (mediaList is { Count: > 0 } && !token.IsCancellationRequested)
+                    {
+                        _preloadedEpisodeVideoId = nextVideoId;
+                        _preloadedMediaList = mediaList;
+
+                        PlaybackMedia? matchedMedia = MediaQualityHelper.SelectBestMedia(
+                            mediaList,
+                            _settingsService.Settings.PlaybackPreferQuality
+                        );
+
+                        if (
+                            matchedMedia is not null
+                            && !string.IsNullOrEmpty(matchedMedia.Url)
+                            && Player is FFmpegPlayerViewModel ffmpegVm
+                        )
+                        {
+                            await ffmpegVm.PreloadSourceAsync(
+                                matchedMedia.Url,
+                                matchedMedia.DecryptionKey,
+                                matchedMedia.Referer
+                            );
+                        }
+                    }
+                }
+                catch { }
+            },
+            token
+        );
+    }
+
+    /// <summary>
+    /// 播放失败时失效当前媒体缓存.
+    /// </summary>
+    public Task InvalidateCurrentCacheAsync()
+    {
+        if (string.IsNullOrEmpty(_metadata.CurrentVideoId))
+        {
+            return Task.CompletedTask;
+        }
+
+        return _metadata.CurrentMediaType == MediaType.Drama
+            ? _playbackMediaService.InvalidateDramaCacheAsync(
+                _metadata.DramaId,
+                _metadata.CurrentVideoId
+            )
+            : _playbackMediaService.InvalidateShortVideoCacheAsync(_metadata.CurrentVideoId);
+    }
+
+    /// <summary>
+    /// 取消当前媒体流解析.
+    /// </summary>
+    public void CancelDashLoad()
+    {
+        if (_dashLoadCancellationTokenSource is not null)
+        {
+            _dashLoadCancellationTokenSource.Cancel();
+            _dashLoadCancellationTokenSource.Dispose();
+            _dashLoadCancellationTokenSource = null;
+            IsMediaLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// 取消下一集预加载.
+    /// </summary>
+    public void CancelPreload()
+    {
+        if (_preloadCancellationTokenSource is not null)
+        {
+            _preloadCancellationTokenSource.Cancel();
+            _preloadCancellationTokenSource.Dispose();
+            _preloadCancellationTokenSource = null;
+        }
+    }
+
+    /// <summary>
+    /// 重置媒体流与清晰度状态.
+    /// </summary>
+    public void Reset()
+    {
+        _currentMediaList = null;
+        _preloadedEpisodeVideoId = null;
+        _preloadedMediaList = null;
+        InitialProgress = -1;
+        IsMediaLoadFailed = false;
+        SelectedFormat = null;
+        Formats = null;
+    }
+
+    private void InitializePlaybackMedias(
+        IReadOnlyList<PlaybackMedia> mediaList,
+        CancellationToken pageToken
+    )
+    {
+        List<PlaybackMedia> distinctMedias =
+        [
+            .. mediaList
+                .GroupBy(PlayerFormatItemViewModel.GetFormatKey)
+                .Select(g =>
+                    g.OrderByDescending(m => !string.IsNullOrEmpty(m.DecryptionKey))
+                        .ThenByDescending(m => m.Bitrate)
+                        .First()
+                )
+                .OrderByDescending(PlayerFormatItemViewModel.GetQualityScore),
+        ];
+
+        Formats = [.. distinctMedias.Select(m => new PlayerFormatItemViewModel(m))];
+
+        PlaybackMedia? preferred = MediaQualityHelper.SelectBestMedia(
+            distinctMedias,
+            _settingsService.Settings.PlaybackPreferQuality
+        );
+        PlayerFormatItemViewModel? selectedFormat = (
+            preferred is not null ? Formats.Find(p => p.PlaybackMedia?.Url == preferred.Url) : null
+        ) ?? Formats.FirstOrDefault();
+
+        if (selectedFormat is not null)
+        {
+            _ = ChangeFormatAsync(selectedFormat, pageToken);
+        }
+    }
+}

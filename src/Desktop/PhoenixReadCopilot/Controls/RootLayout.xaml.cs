@@ -71,7 +71,7 @@ internal sealed partial class RootLayout : UserControl
 
         if (OverlayFrame.Content is VideoPlayerPage vPage)
         {
-            SecondaryTitleBar.Title = vPage.ViewModel.Title;
+            SecondaryTitleBar.Title = vPage.ViewModel.Metadata.Title;
             vPage.EnterPlayerHostMode();
         }
     }

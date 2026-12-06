@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Components;
+using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Helpers.Selectors;
 

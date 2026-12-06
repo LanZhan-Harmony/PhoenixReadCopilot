@@ -10,20 +10,20 @@ namespace PhoenixReadCopilot.Controls.Player;
 /// </summary>
 internal sealed partial class VideoPlayerSideHeader : UserControl
 {
-    public VideoPlayerPageViewModel? ViewModel
+    public VideoPlayerSectionsViewModel? ViewModel
     {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerSectionsViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerSectionsViewModel),
         typeof(VideoPlayerSideHeader),
         new PropertyMetadata(null, (d, e) =>
             ((VideoPlayerSideHeader)d).OnViewModelChanged(
-                (VideoPlayerPageViewModel?)e.OldValue,
-                (VideoPlayerPageViewModel?)e.NewValue
+                (VideoPlayerSectionsViewModel?)e.OldValue,
+                (VideoPlayerSectionsViewModel?)e.NewValue
             )
         )
     );
@@ -49,8 +49,8 @@ internal sealed partial class VideoPlayerSideHeader : UserControl
     }
 
     private void OnViewModelChanged(
-        VideoPlayerPageViewModel? oldValue,
-        VideoPlayerPageViewModel? newValue
+        VideoPlayerSectionsViewModel? oldValue,
+        VideoPlayerSectionsViewModel? newValue
     )
     {
         oldValue?.SectionInitialized -= OnViewModelSectionInitialized;

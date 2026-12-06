@@ -8,13 +8,14 @@
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:danmaku="using:PhoenixReadCopilot.Controls.Danmaku"
+      xmlns:helpers="using:PhoenixReadCopilot.Helpers"
       xmlns:local="using:PhoenixReadCopilot.Pages.Overlay"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:player="using:PhoenixReadCopilot.Controls.Player"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       mc:Ignorable="d">
 
-    <Grid>
+    <Grid helpers:LayoutAdaptiveHelper.ViewModel="{x:Bind ViewModel}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="DefaultState"/>
@@ -55,7 +56,7 @@
 
             <player:VideoPlayerMainHeader x:Name="MainHeader"
                                           Grid.Row="0"
-                                          ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+                                          ViewModel="{x:Bind ViewModel.Header, Mode=OneWay}"/>
 
             <Grid x:Name="VerticalHolderContainer"
                   Grid.Row="2"
@@ -81,14 +82,14 @@
             <player:VideoPlayerSideHeader Grid.Row="0"
                                           Grid.Column="2"
                                           Margin="-6,0,0,0"
-                                          ViewModel="{x:Bind ViewModel, Mode=OneWay}"
-                                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
+                                          ViewModel="{x:Bind ViewModel.SectionsVm, Mode=OneWay}"
+                                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
 
             <player:VideoPlayerSideBody Grid.Row="2"
                                         Grid.Column="2"
                                         Margin="-6,0,0,0"
-                                        ViewModel="{x:Bind ViewModel, Mode=OneWay}"
-                                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnManualHide), Mode=OneWay}"/>
+                                        ViewModel="{x:Bind ViewModel.SectionsVm, Mode=OneWay}"
+                                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
 
             <!--  右侧分栏大小控制器  -->
             <components:ColumnSplitter x:Name="SideSplitter"
@@ -96,7 +97,7 @@
                                        Grid.Column="1"
                                        ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
                                        HideTip="{x:Bind strings:Resources.Show}"
-                                       IsHide="{x:Bind ViewModel.IsNavColumnManualHide, Mode=OneWay}"
+                                       IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=OneWay}"
                                        IsHideButtonEnabled="False"
                                        IsInvertDirection="True"
                                        MaxColumnWidth="500"

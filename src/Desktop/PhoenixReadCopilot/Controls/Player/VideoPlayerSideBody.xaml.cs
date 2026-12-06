@@ -9,18 +9,18 @@ namespace PhoenixReadCopilot.Controls.Player;
 /// </summary>
 internal sealed partial class VideoPlayerSideBody : UserControl
 {
+    public VideoPlayerSectionsViewModel? ViewModel
+    {
+        get => (VideoPlayerSectionsViewModel?)GetValue(ViewModelProperty);
+        set => SetValue(ViewModelProperty, value);
+    }
+
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerSectionsViewModel),
         typeof(VideoPlayerSideBody),
         new PropertyMetadata(null)
     );
-
-    public VideoPlayerPageViewModel? ViewModel
-    {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
-        set => SetValue(ViewModelProperty, value);
-    }
 
     public VideoPlayerSideBody()
     {

@@ -30,34 +30,34 @@
                 <Button MinWidth="0"
                         MinHeight="0"
                         Padding="0"
-                        AutomationProperties.Name="{x:Bind ViewModel.Title, Mode=OneWay}"
+                        AutomationProperties.Name="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="OnCoverClick"
                         CornerRadius="6"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.Title, Mode=OneWay}">
+                        ToolTipService.ToolTip="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}">
                     <components:CoverImage Width="120"
                                            MinHeight="150"
                                            CornerRadius="6"
                                            DecodePixelWidth="120"
-                                           Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"/>
+                                           Source="{x:Bind ViewModel.Metadata.CoverUri, Mode=OneWay}"/>
                 </Button>
                 <StackPanel Grid.Column="1" Spacing="8">
                     <TextBlock FontSize="16"
                                FontWeight="SemiBold"
                                IsTextSelectionEnabled="True"
-                               Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                               Text="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"
-                               ToolTipService.ToolTip="{x:Bind ViewModel.Title, Mode=OneWay}"/>
-                    <local:VideoStatControl ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}"/>
+                               ToolTipService.ToolTip="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}"/>
+                    <local:VideoStatControl ViewModel="{x:Bind ViewModel.Metadata, Mode=OneWay}" Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}"/>
                 </StackPanel>
             </Grid>
 
             <!--  Tag  -->
             <ItemsRepeater x:Name="TagRepeater"
-                           ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}"
-                           Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                           ItemsSource="{x:Bind ViewModel.Metadata.Tags, Mode=OneWay}"
+                           Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}">
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
                         <Button Padding="6,4"
@@ -78,25 +78,25 @@
             <TextBlock Margin="4,6,4,0"
                        IsTextSelectionEnabled="True"
                        LineHeight="28"
-                       Text="{x:Bind ViewModel.Description, Mode=OneWay}"
+                       Text="{x:Bind ViewModel.Metadata.Description, Mode=OneWay}"
                        TextWrapping="Wrap"
-                       Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Description), Mode=OneWay}"/>
+                       Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Metadata.Description), Mode=OneWay}"/>
 
             <!--  操作按钮  -->
             <StackPanel Orientation="Horizontal"
                         Spacing="16"
-                        Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
-                <local:LikeButton Command="{x:Bind ViewModel.ToggleLikeCommand}"
-                                  IsLiked="{x:Bind ViewModel.IsLiked, Mode=OneWay}"
-                                  Tip="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
-                <local:FavoriteButton Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
-                                      IsFavorited="{x:Bind ViewModel.IsFavorited, Mode=OneWay}"
-                                      Tip="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
-                <local:ShareButton Command="{x:Bind ViewModel.ShareCommand}"/>
+                        Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}">
+                <local:LikeButton Command="{x:Bind ViewModel.Interaction.ToggleLikeCommand}"
+                                  IsLiked="{x:Bind ViewModel.Interaction.IsLiked, Mode=OneWay}"
+                                  Tip="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.Metadata.LikeCount), Mode=OneWay}"/>
+                <local:FavoriteButton Command="{x:Bind ViewModel.Interaction.ToggleFavoriteCommand}"
+                                      IsFavorited="{x:Bind ViewModel.Interaction.IsFavorited, Mode=OneWay}"
+                                      Tip="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.Metadata.FavoriteCount), Mode=OneWay}"/>
+                <local:ShareButton Command="{x:Bind ViewModel.Interaction.ShareCommand}"/>
             </StackPanel>
 
             <!--  下载按钮  -->
-            <local:DownloadButton ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}"/>
+            <local:DownloadButton ViewModel="{x:Bind ViewModel.Download, Mode=OneWay}" Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}"/>
 
             <!--  作者（视频合集 / 短视频，与演职人员同样式）  -->
             <TextBlock Margin="0,10,0,0"
@@ -104,15 +104,15 @@
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.Author}"
-                       Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}"/>
+                       Visibility="{x:Bind ViewModel.Metadata.HasAuthor, Mode=OneWay}"/>
             <Button Padding="12,6"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
                     Background="Transparent"
                     BorderThickness="0"
-                    Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.Interaction.OpenAuthorSpaceCommand, Mode=OneWay}"
                     CornerRadius="4"
-                    Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
+                    Visibility="{x:Bind ViewModel.Metadata.HasAuthor, Mode=OneWay}">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -121,14 +121,14 @@
                     </Grid.ColumnDefinitions>
                     <PersonPicture Width="40"
                                    Height="40"
-                                   DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatar, 40), Mode=OneWay}"/>
+                                   DisplayName="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
+                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Metadata.AuthorAvatar, 40), Mode=OneWay}"/>
                     <StackPanel Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Spacing="2">
                         <TextBlock FontSize="14"
                                    FontWeight="SemiBold"
-                                   Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                                   Text="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -138,8 +138,8 @@
                     <Button Grid.Column="2"
                             Padding="16,4"
                             VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.ToggleAuthorFollowCommand, Mode=OneWay}"
-                            Content="{x:Bind ViewModel.AuthorFollowText, Mode=OneWay}"/>
+                            Command="{x:Bind ViewModel.Interaction.ToggleAuthorFollowCommand, Mode=OneWay}"
+                            Content="{x:Bind ViewModel.Metadata.AuthorFollowText, Mode=OneWay}"/>
                 </Grid>
             </Button>
 
@@ -149,13 +149,13 @@
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
-                       Visibility="{x:Bind ViewModel.HasCredits, Mode=OneWay}"/>
+                       Visibility="{x:Bind ViewModel.Metadata.HasCredits, Mode=OneWay}"/>
             <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
                                ElementClearing="DramaCreditRepeater_ElementClearing"
                                ElementPrepared="DramaCreditRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource DramaCreditItemTemplate}"
-                               ItemsSource="{x:Bind ViewModel.Credits, Mode=OneWay}">
+                               ItemsSource="{x:Bind ViewModel.Metadata.Credits, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <StackLayout Spacing="2"/>
                     </ItemsRepeater.Layout>

@@ -60,6 +60,7 @@ internal static class ServiceHelper
             .AddSingleton<LoginWindowViewModel>()
             .AddTransient<UserSpacePageViewModel>()
             .AddTransient<ArticlePageViewModel>()
+            .AddTransient<VideoPlayerSession>()
             .AddTransient<VideoPlayerPageViewModel>()
             // Components
             .AddTransient<CommentMainViewModel>();

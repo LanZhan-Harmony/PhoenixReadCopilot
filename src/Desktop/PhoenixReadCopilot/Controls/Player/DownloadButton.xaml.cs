@@ -19,15 +19,15 @@ internal sealed partial class DownloadButton : UserControl
     private readonly INotificationService _notificationService =
         Ioc.Default.GetRequiredService<INotificationService>();
 
-    public VideoPlayerPageViewModel? ViewModel
+    public VideoPlayerDownloadViewModel? ViewModel
     {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerDownloadViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerDownloadViewModel),
         typeof(DownloadButton),
         new PropertyMetadata(null)
     );

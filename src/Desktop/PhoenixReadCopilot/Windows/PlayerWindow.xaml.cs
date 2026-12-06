@@ -71,7 +71,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
             mode == PlayerDisplayMode.FullWindow || mode == PlayerDisplayMode.CompactOverlay;
         if (MainFrame.Content is VideoPlayerPage vPage)
         {
-            TitleBar.Title = vPage.ViewModel.Title;
+            TitleBar.Title = vPage.ViewModel.Metadata.Title;
             vPage.EnterPlayerHostMode();
         }
     }

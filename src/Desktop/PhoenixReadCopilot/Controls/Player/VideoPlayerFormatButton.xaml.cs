@@ -12,15 +12,15 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
 {
     private bool _isUpdatingSelection;
 
-    public VideoPlayerPageViewModel? ViewModel
+    public VideoPlayerMediaViewModel? ViewModel
     {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerMediaViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerMediaViewModel),
         typeof(VideoPlayerFormatButton),
         new PropertyMetadata(null)
     );

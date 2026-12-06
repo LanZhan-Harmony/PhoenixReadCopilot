@@ -23,7 +23,7 @@
                    FontWeight="Bold"
                    IsTextSelectionEnabled="True"
                    MaxLines="1"
-                   Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                   Text="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}"
                    TextTrimming="CharacterEllipsis"/>
         <StackPanel Grid.Column="2"
                     VerticalAlignment="Center"
@@ -34,7 +34,7 @@
                 <Button.Flyout>
                     <MenuFlyout Placement="Bottom">
                         <MenuFlyoutItem MinWidth="200"
-                                        Command="{x:Bind ViewModel.AddToViewLaterCommand, Mode=OneWay}"
+                                        Command="{x:Bind ViewModel.Interaction.AddToViewLaterCommand, Mode=OneWay}"
                                         Text="{x:Bind strings:Resources.AddToViewLater}"/>
                         <MenuFlyoutItem MinWidth="200"
                                         Command="{x:Bind ViewModel.PinCommand, Mode=OneWay}"
@@ -47,7 +47,7 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <components:SideSplitButton IsHide="{x:Bind ViewModel.IsNavColumnManualHide, Mode=TwoWay}" IsInvertDirection="True"/>
+            <components:SideSplitButton IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=TwoWay}" IsInvertDirection="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

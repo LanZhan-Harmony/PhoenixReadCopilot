@@ -9,15 +9,15 @@ namespace PhoenixReadCopilot.Controls.Player;
 /// </summary>
 internal sealed partial class VideoStatControl : UserControl
 {
-    public VideoPlayerPageViewModel? ViewModel
+    public VideoPlayerMetadataViewModel? ViewModel
     {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerMetadataViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerMetadataViewModel),
         typeof(VideoStatControl),
         new PropertyMetadata(null)
     );

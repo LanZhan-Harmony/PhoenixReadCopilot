@@ -8,13 +8,14 @@
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
+             xmlns:view="using:PhoenixReadCopilot.ViewModels.View"
              mc:Ignorable="d">
 
     <UserControl.Resources>
-        <DataTemplate x:Key="InfoTemplate" x:DataType="components:VideoPlayerInfoSectionDetailViewModel">
-            <local:VideoInfoSection ViewModel="{x:Bind Page}"/>
+        <DataTemplate x:Key="InfoTemplate" x:DataType="view:VideoPlayerInfoSectionDetailViewModel">
+            <local:VideoInfoSection ViewModel="{x:Bind}"/>
         </DataTemplate>
-        <DataTemplate x:Key="PartTemplate" x:DataType="components:VideoPlayerPartSectionDetailViewModel">
+        <DataTemplate x:Key="PartTemplate" x:DataType="view:VideoPlayerPartSectionDetailViewModel">
             <local:VideoPartsSection ViewModel="{x:Bind}"/>
         </DataTemplate>
         <DataTemplate x:Key="DramaReviewTemplate" x:DataType="components:DramaReviewSectionDetailViewModel">
@@ -23,7 +24,7 @@
         <DataTemplate x:Key="CommentTemplate" x:DataType="components:CommentMainViewModel">
             <comment:CommentMainPanel ViewModel="{x:Bind}"/>
         </DataTemplate>
-        <DataTemplate x:Key="RecommendTemplate" x:DataType="components:VideoPlayerRecommendSectionViewModelBase">
+        <DataTemplate x:Key="RecommendTemplate" x:DataType="view:VideoPlayerRecommendSectionViewModelBase">
             <local:VideoRecommendSection ViewModel="{x:Bind}"/>
         </DataTemplate>
         <selector:PlayerSectionTemplateSelector x:Key="Selector"

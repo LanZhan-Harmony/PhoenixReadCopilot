@@ -43,6 +43,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                     )
                     : Resources.VideoAlbum;
             Author = album.Author;
+            LikeCount = album.LikeCount;
         }
         else if (item.Value is ShortVideo sv)
         {

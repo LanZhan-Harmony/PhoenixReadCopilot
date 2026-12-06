@@ -1,11 +1,11 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 
-namespace PhoenixReadCopilot.ViewModels.Components;
+namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
 /// 播放器选集区域详情视图模型（统一支持短剧与视频合集）.

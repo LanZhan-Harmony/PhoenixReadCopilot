@@ -106,10 +106,10 @@ internal sealed partial class VideoPlayerPage : Page
 
     private FrameworkElement CreateTransportControl()
     {
-        VideoPlayerTransportLeftPanel leftPanel = new() { ViewModel = ViewModel };
+        VideoPlayerTransportLeftPanel leftPanel = new() { ViewModel = ViewModel.Playlist };
         DanmakuBox danmakuBox = new() { ViewModel = ViewModel.Danmaku };
         StackPanel rightPanel = new() { Orientation = Orientation.Horizontal };
-        VideoPlayerFormatButton formatButton = new() { ViewModel = ViewModel };
+        VideoPlayerFormatButton formatButton = new() { ViewModel = ViewModel.Media };
         SubtitleButton subtitleButton = new() { ViewModel = ViewModel.Subtitle };
         rightPanel.Children.Add(formatButton);
         rightPanel.Children.Add(subtitleButton);

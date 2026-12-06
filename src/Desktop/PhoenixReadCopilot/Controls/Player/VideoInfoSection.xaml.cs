@@ -17,15 +17,15 @@ internal sealed partial class VideoInfoSection : UserControl
     private readonly SearchBoxViewModel _searchBoxViewModel =
         Ioc.Default.GetRequiredService<SearchBoxViewModel>();
 
-    public VideoPlayerPageViewModel? ViewModel
+    public VideoPlayerInfoSectionDetailViewModel? ViewModel
     {
-        get => (VideoPlayerPageViewModel?)GetValue(ViewModelProperty);
+        get => (VideoPlayerInfoSectionDetailViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerPageViewModel),
+        typeof(VideoPlayerInfoSectionDetailViewModel),
         typeof(VideoInfoSection),
         new PropertyMetadata(null)
     );
@@ -37,7 +37,7 @@ internal sealed partial class VideoInfoSection : UserControl
 
     private void OnCoverClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel?.CoverUri is { } coverUri)
+        if (ViewModel?.Metadata.CoverUri is { } coverUri)
         {
             new GalleryWindow(coverUri, [coverUri]).Activate();
         }

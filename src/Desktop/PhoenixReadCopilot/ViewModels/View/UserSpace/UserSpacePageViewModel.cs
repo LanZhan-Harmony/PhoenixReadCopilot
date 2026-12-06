@@ -275,25 +275,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
     protected override double GetDefaultNavColumnWidth() => 260d;
 
-    protected override bool CanPersistNavColumnState() => IsMe;
-
-    private void ApplyNavColumnState()
-    {
-        if (IsMe)
-        {
-            bool isManualHide = _settings.GetNavColumnManualHide(GetPageKey(), false);
-            IsNavColumnManualHide = isManualHide;
-            NavColumnWidth = isManualHide
-                ? 0
-                : _settings.GetNavColumnWidth(GetPageKey(), GetDefaultNavColumnWidth());
-        }
-        else
-        {
-            IsNavColumnManualHide = false;
-            NavColumnWidth = GetDefaultNavColumnWidth();
-        }
-    }
-
     public async Task InitializeAsync(object? parameter)
     {
         _isUninitializing = false;
@@ -314,7 +295,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             ) = ParseNavigationParameter(parameter);
 
             _userId = targetUserId;
-            ApplyNavColumnState();
 
             if (!string.IsNullOrEmpty(targetUserId))
             {
