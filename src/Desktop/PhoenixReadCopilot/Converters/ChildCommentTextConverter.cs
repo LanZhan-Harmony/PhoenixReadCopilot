@@ -6,9 +6,9 @@ namespace PhoenixReadCopilot.Converters;
 internal static partial class Converter
 {
     /// <summary>
-    /// 子评论数转换为展开提示文本.
+    /// 回复数转换为展开提示文本.
     /// </summary>
-    public static string ChildCommentText(long count) =>
+    public static string ReplyCommentText(long count) =>
         FormatHelper.FormatPlural(
             count,
             Resources.MoreReplyDisplaySingular,

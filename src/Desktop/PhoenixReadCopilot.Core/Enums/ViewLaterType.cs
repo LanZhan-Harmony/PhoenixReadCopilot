@@ -26,17 +26,12 @@ public enum ViewLaterType
     Post = 3,
 
     /// <summary>
-    /// 小说.
+    /// 书籍（小说与漫画统一，当前预留）.
     /// </summary>
-    Novel = 4,
+    Book = 4,
 
     /// <summary>
-    /// 漫画.
+    /// 有声听书（当前预留）.
     /// </summary>
-    Comic = 5,
-
-    /// <summary>
-    /// 有声听书.
-    /// </summary>
-    Audiobook = 6,
+    Audiobook = 5,
 }

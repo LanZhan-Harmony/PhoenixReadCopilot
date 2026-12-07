@@ -1,10 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
@@ -18,6 +19,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     VideoPlayerMetadataViewModel metadata,
     VideoPlayerPlaylistViewModel playlist,
     IPlaybackMediaService playbackMediaService,
+    IDramaService dramaService,
     ISettingsService settingsService,
     ILogger<VideoPlayerMediaViewModel> logger
 ) : ViewModelBase
@@ -25,6 +27,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     private readonly VideoPlayerMetadataViewModel _metadata = metadata;
     private readonly VideoPlayerPlaylistViewModel _playlist = playlist;
     private readonly IPlaybackMediaService _playbackMediaService = playbackMediaService;
+    private readonly IDramaService _dramaService = dramaService;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<VideoPlayerMediaViewModel> _logger = logger;
 
@@ -362,6 +365,178 @@ internal sealed partial class VideoPlayerMediaViewModel(
             },
             token
         );
+    }
+
+    /// <summary>
+    /// 探测当前本地播放内容是否可在线播放，若可播放则返回对应的在线播放参数.
+    /// </summary>
+    public async Task<PlayableMedia?> TryResolveOnlinePlayableAsync(
+        long? currentPositionMs,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!_metadata.IsLocalMode || string.IsNullOrWhiteSpace(_metadata.DramaId))
+        {
+            return null;
+        }
+
+        try
+        {
+            string mediaId = _metadata.DramaId;
+            PlayerPartItem? currentPart = _playlist.CurrentPart;
+
+            switch (_metadata.CurrentMediaType)
+            {
+                case MediaType.Drama:
+                {
+                    DramaDetails details = await _dramaService.GetDramaDetailsAsync(
+                        mediaId,
+                        cancellationToken: cancellationToken
+                    );
+                    Episode? targetEp = null;
+                    if (!string.IsNullOrEmpty(currentPart?.VideoId))
+                    {
+                        targetEp = details.Episodes.FirstOrDefault(e =>
+                            e.VideoId == currentPart.VideoId
+                        );
+                    }
+                    targetEp ??= currentPart is not null
+                        ? details.Episodes.FirstOrDefault(e => e.Number == currentPart.Number)
+                        : null;
+                    targetEp ??= details.Episodes.FirstOrDefault();
+
+                    if (targetEp is null || string.IsNullOrEmpty(targetEp.VideoId))
+                    {
+                        return null;
+                    }
+
+                    IReadOnlyList<PlaybackMedia> media =
+                        await _playbackMediaService.ResolveDramaMediaAsync(
+                            mediaId,
+                            targetEp.VideoId,
+                            forceRefresh: false,
+                            cancellationToken
+                        );
+                    if (media.Count == 0)
+                    {
+                        return null;
+                    }
+
+                    return new PlayableMedia(
+                        details.Drama.Id,
+                        details.Drama.Title,
+                        UriHelper.TryCreateAbsolute(details.Drama.CoverUrl),
+                        MediaType.Drama,
+                        InitialEpisodeId: targetEp.VideoId,
+                        InitialPositionMs: currentPositionMs,
+                        Drama: details.Drama
+                    );
+                }
+
+                case MediaType.VideoAlbum:
+                {
+                    VideoAlbumDetails details = await _dramaService.GetVideoAlbumDetailsAsync(
+                        mediaId,
+                        cancellationToken: cancellationToken
+                    );
+                    ShortVideo? targetVideo = null;
+                    if (!string.IsNullOrEmpty(currentPart?.VideoId))
+                    {
+                        targetVideo = details.Videos.FirstOrDefault(v =>
+                            v.VideoId == currentPart.VideoId || v.Id == currentPart.VideoId
+                        );
+                    }
+                    if (
+                        targetVideo is null
+                        && currentPart is not null
+                        && currentPart.Number >= 1
+                        && currentPart.Number <= details.Videos.Count
+                    )
+                    {
+                        targetVideo = details.Videos[currentPart.Number - 1];
+                    }
+                    targetVideo ??= details.Videos.FirstOrDefault();
+
+                    if (targetVideo is null)
+                    {
+                        return null;
+                    }
+
+                    string targetVid = !string.IsNullOrEmpty(targetVideo.VideoId)
+                        ? targetVideo.VideoId
+                        : targetVideo.Id;
+                    if (string.IsNullOrEmpty(targetVid))
+                    {
+                        return null;
+                    }
+
+                    IReadOnlyList<PlaybackMedia> media =
+                        await _playbackMediaService.ResolveShortVideoMediaAsync(
+                            targetVid,
+                            forceRefresh: false,
+                            cancellationToken
+                        );
+                    if (media.Count == 0)
+                    {
+                        return null;
+                    }
+
+                    return new PlayableMedia(
+                        details.Album.Id,
+                        details.Album.Title,
+                        UriHelper.TryCreateAbsolute(details.Album.CoverUrl),
+                        MediaType.VideoAlbum,
+                        InitialEpisodeId: targetVid,
+                        InitialPositionMs: currentPositionMs,
+                        VideoAlbum: details.Album
+                    );
+                }
+
+                case MediaType.ShortVideo:
+                {
+                    string targetVid = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
+                        ? _metadata.CurrentVideoId
+                        : mediaId;
+                    IReadOnlyList<PlaybackMedia> media =
+                        await _playbackMediaService.ResolveShortVideoMediaAsync(
+                            targetVid,
+                            forceRefresh: false,
+                            cancellationToken
+                        );
+                    if (media.Count == 0)
+                    {
+                        return null;
+                    }
+
+                    ShortVideo details = await _dramaService.GetShortVideoDetailsAsync(
+                        targetVid,
+                        forceRefresh: false,
+                        cancellationToken: cancellationToken
+                    );
+                    return new PlayableMedia(
+                        targetVid,
+                        details.Title,
+                        UriHelper.TryCreateAbsolute(details.CoverUrl) ?? _metadata.CoverUri,
+                        MediaType.ShortVideo,
+                        InitialEpisodeId: targetVid,
+                        InitialPositionMs: currentPositionMs,
+                        ShortVideo: details
+                    );
+                }
+
+                default:
+                    return null;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"探测在线播放源失败: {_metadata.DramaId}");
+            return null;
+        }
     }
 
     /// <summary>

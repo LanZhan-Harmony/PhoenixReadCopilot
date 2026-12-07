@@ -12,9 +12,11 @@ internal static partial class Converter
     {
         PinType.User => Symbol.Person,
         PinType.Drama => Symbol.VideoClip,
-        PinType.Video => Symbol.Video,
+        PinType.VideoAlbum => Symbol.Folder,
+        PinType.ShortVideo => Symbol.Video,
         PinType.Post => Symbol.Document,
-        PinType.Novel => Symbol.Book,
+        PinType.Book => Symbol.Book,
+        PinType.Audiobook => Symbol.Headphones,
         _ => Symbol.DocumentBulletList,
     };
 }

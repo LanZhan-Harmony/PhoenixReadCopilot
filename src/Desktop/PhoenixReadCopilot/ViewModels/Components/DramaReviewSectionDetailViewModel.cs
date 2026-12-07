@@ -240,7 +240,13 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial CommentSortOrder SortType { get; set; } = CommentSortOrder.Hot;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     public partial CommentReplyViewModel? SelectedItem { get; set; }
+
+    /// <summary>
+    /// 是否处于二级回复视图.
+    /// </summary>
+    public bool HasSelectedItem => SelectedItem is not null;
 
     /// <summary>
     /// 是否有更多剧评可加载.

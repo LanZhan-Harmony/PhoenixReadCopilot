@@ -123,12 +123,20 @@ internal sealed partial class UserShortVideoItemViewModel(
 /// <summary>
 /// 用户空间：图文帖子卡片视图模型.
 /// </summary>
-internal sealed partial class UserPostItemViewModel(Post post) : UserSpaceManageableItemViewModel
+internal sealed partial class UserPostItemViewModel(
+    Post post,
+    LocalLibraryEntry? localEntry = null
+) : UserSpaceManageableItemViewModel
 {
     public Post Data { get; } = post;
+    public LocalLibraryEntry? LocalEntry { get; } = localEntry;
+    public bool IsLocal => LocalEntry is not null;
     public string Id => Data.Id;
     public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
-    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
+    public Uri? CoverUri { get; } =
+        localEntry is not null
+            ? UriHelper.TryCreateAbsolute(localEntry.CoverPath)
+            : UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
     public long LikeCount => Data.LikeCount;
 
@@ -137,6 +145,12 @@ internal sealed partial class UserPostItemViewModel(Post post) : UserSpaceManage
     {
         if (TryToggleSelection())
         {
+            return;
+        }
+
+        if (LocalEntry is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), LocalEntry);
             return;
         }
 

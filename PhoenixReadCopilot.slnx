@@ -32,5 +32,6 @@
     <File Path="nuget.config" />
     <File Path="LICENSE" />
     <File Path="README.md" />
+    <File Path="AGENTS.md" />
   </Folder>
 </Solution>

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 using User = PhoenixReadApi.User;
 
@@ -14,8 +15,8 @@ public sealed class FollowService : IFollowService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<FollowService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly HashSet<string> _followingIds = [with(StringComparer.OrdinalIgnoreCase)];
@@ -34,10 +35,8 @@ public sealed class FollowService : IFollowService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.FollowFolderPath;
-
-        EnsureDirectory();
 
         _authService.StateChanged += OnAuthStateChanged;
 
@@ -58,18 +57,6 @@ public sealed class FollowService : IFollowService
                 _lock.Release();
             }
         });
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建关注数据主目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -96,10 +83,7 @@ public sealed class FollowService : IFollowService
 
     private string GetStorageFilePath(string fileName)
     {
-        string userFolder = GetCurrentUserKey();
-        string targetDir = Path.Combine(_folderPath, userFolder);
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "Follow");
         return Path.Combine(targetDir, fileName);
     }
 
@@ -505,7 +489,9 @@ public sealed class FollowService : IFollowService
                 return [];
             }
 
-            return JsonAotSerializer.Deserialize<List<UserRelationItem>>(json) ?? [];
+            List<StoredUserRelationItem>? stored =
+                JsonAotSerializer.Deserialize<List<StoredUserRelationItem>>(json);
+            return stored is not null ? [.. stored.Select(x => x.ToApi())] : [];
         }
         catch (Exception ex)
         {
@@ -523,7 +509,8 @@ public sealed class FollowService : IFollowService
         string dir = Path.GetDirectoryName(filePath)!;
         Directory.CreateDirectory(dir);
 
-        string json = JsonAotSerializer.Serialize(items);
+        List<StoredUserRelationItem> stored = [.. items.Select(x => x.ToStored())];
+        string json = JsonAotSerializer.Serialize(stored);
         string tempPath = filePath + ".tmp";
         await File.WriteAllTextAsync(tempPath, json, cancellationToken);
         File.Move(tempPath, filePath, overwrite: true);

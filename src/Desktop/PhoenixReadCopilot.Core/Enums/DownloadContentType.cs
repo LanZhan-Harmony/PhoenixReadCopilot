@@ -8,6 +8,7 @@ public enum DownloadContentType
     Drama,
     VideoAlbum,
     ShortVideo,
+    Post,
     Novel,
     Comic,
     Audiobook,

@@ -14,8 +14,8 @@ public sealed class SearchService : ISearchService
     private const int MaxHistoryCount = 50;
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<SearchService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private List<string>? _historyCache;
@@ -33,23 +33,10 @@ public sealed class SearchService : ISearchService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.SearchFolderPath;
 
-        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建搜索数据目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -70,13 +57,7 @@ public sealed class SearchService : ISearchService
 
     private string GetStorageFilePath()
     {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-        string targetDir = Path.Combine(_folderPath, userFolder);
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "Search");
         return Path.Combine(targetDir, "history.json");
     }
 

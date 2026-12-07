@@ -1,3 +1,4 @@
+using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
 
@@ -59,6 +60,14 @@ public interface IDownloadService
     Task BatchDownloadDanmakuAsync(
         DownloadWorkInfo work,
         IReadOnlyList<DownloadEpisodeItem> episodes,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 下载图文帖子（保存图片、article.md 与 metadata.json）.
+    /// </summary>
+    Task<string?> DownloadPostAsync(
+        Post post,
         CancellationToken cancellationToken = default
     );
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -13,18 +14,25 @@ public sealed class FavoriteService : IFavoriteService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<FavoriteService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<HistoryContentType, object> _buckets = [];
     private string? _cachedUserKey;
 
-    private sealed class FavoriteBucket<T>(Func<T, string> idSelector, string fileName)
+    private sealed class FavoriteBucket<T>(
+        Func<T, string> idSelector,
+        string fileName,
+        Func<List<T>, string> serializer,
+        Func<string, List<T>> deserializer
+    )
         where T : class
     {
         public Func<T, string> IdSelector { get; } = idSelector;
         public string FileName { get; } = fileName;
+        public Func<List<T>, string> Serializer { get; } = serializer;
+        public Func<string, List<T>> Deserializer { get; } = deserializer;
         public List<T>? Items { get; set; }
         public HashSet<string> Ids { get; } = [with(StringComparer.OrdinalIgnoreCase)];
     }
@@ -41,26 +49,58 @@ public sealed class FavoriteService : IFavoriteService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.FavoriteFolderPath;
 
-        _buckets[HistoryContentType.Drama] = new FavoriteBucket<Drama>(d => d.Id, "drama.json");
+        _buckets[HistoryContentType.Drama] = new FavoriteBucket<Drama>(
+            d => d.Id,
+            "drama.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredDrama, Drama>(json, x => x.ToApi())
+        );
         _buckets[HistoryContentType.VideoAlbum] = new FavoriteBucket<VideoAlbum>(
             a => a.Id,
-            "video_album.json"
+            "video_album.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(
+                    json,
+                    x => x.ToApi()
+                )
         );
         _buckets[HistoryContentType.ShortVideo] = new FavoriteBucket<ShortVideo>(
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
-            "short_video.json"
+            "short_video.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(
+                    json,
+                    x => x.ToApi()
+                )
         );
-        _buckets[HistoryContentType.Post] = new FavoriteBucket<Post>(p => p.Id, "post.json");
-        _buckets[HistoryContentType.Novel] = new FavoriteBucket<Novel>(n => n.Id, "novel.json");
+        _buckets[HistoryContentType.Post] = new FavoriteBucket<Post>(
+            p => p.Id,
+            "post.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredPost, Post>(json, x => x.ToApi())
+        );
+        _buckets[HistoryContentType.Novel] = new FavoriteBucket<Novel>(
+            n => n.Id,
+            "book.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredBook, Novel>(json, x => x.ToNovel())
+        );
         _buckets[HistoryContentType.Audiobook] = new FavoriteBucket<Audiobook>(
             a => a.Id,
-            "audiobook.json"
+            "audiobook.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(
+                    json,
+                    x => x.ToApi()
+                )
         );
 
-        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
 
         _ = Task.Run(async () =>
@@ -82,18 +122,6 @@ public sealed class FavoriteService : IFavoriteService
                 _lock.Release();
             }
         });
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建收藏数据目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -154,8 +182,7 @@ public sealed class FavoriteService : IFavoriteService
 
     private string GetStorageFilePath(string fileName)
     {
-        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        Directory.CreateDirectory(targetDir);
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "Favorite");
         return Path.Combine(targetDir, fileName);
     }
 
@@ -188,8 +215,7 @@ public sealed class FavoriteService : IFavoriteService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                List<T>? items = JsonAotSerializer.Deserialize<List<T>>(json);
-                bucket.Items = items ?? [];
+                bucket.Items = bucket.Deserializer(json);
                 foreach (T item in bucket.Items)
                 {
                     string id = bucket.IdSelector(item);
@@ -222,7 +248,7 @@ public sealed class FavoriteService : IFavoriteService
         try
         {
             string filePath = GetStorageFilePath(bucket.FileName);
-            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
+            string json = bucket.Serializer(bucket.Items ?? []);
             await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)

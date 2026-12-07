@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -22,6 +23,7 @@ internal sealed partial class ArticlePageViewModel(
     ILikeService likeService,
     IFavoriteService favoriteService,
     IHistoryService historyService,
+    IDownloadService downloadService,
     IAuthenticationService authService,
     INavigationService navigationService,
     ILogger<ArticlePageViewModel> logger,
@@ -34,6 +36,7 @@ internal sealed partial class ArticlePageViewModel(
     private readonly ILikeService _likeService = likeService;
     private readonly IFavoriteService _favoriteService = favoriteService;
     private readonly IHistoryService _historyService = historyService;
+    private readonly IDownloadService _downloadService = downloadService;
     private readonly IAuthenticationService _authService = authService;
     private readonly INavigationService _navigationService = navigationService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
@@ -121,8 +124,41 @@ internal sealed partial class ArticlePageViewModel(
     [ObservableProperty]
     public partial ObservableCollection<Drama> RelatedDramas { get; set; } = [];
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOnlineMode))]
+    [NotifyPropertyChangedFor(nameof(CanSwitchToOnlineReading))]
+    [NotifyCanExecuteChangedFor(nameof(SwitchToOnlineReadingCommand))]
+    public partial bool IsLocalMode { get; set; }
+
+    public bool IsOnlineMode => !IsLocalMode;
+
+    public bool CanSwitchToOnlineReading => IsLocalMode && !string.IsNullOrWhiteSpace(_postId);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DownloadButtonText))]
+    public partial bool IsDownloaded { get; set; }
+
+    public string DownloadButtonText => IsDownloaded ? Resources.Downloaded : Resources.Download;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DownloadPostCommand))]
+    public partial bool IsDownloading { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SwitchToOnlineReadingCommand))]
+    public partial bool IsCheckingOnlineReading { get; set; }
+
     public async Task InitializeAsync(object parameter)
     {
+        if (parameter is LocalLibraryEntry localEntry)
+        {
+            InitializeLocalPost(localEntry);
+            return;
+        }
+
+        IsLocalMode = false;
+        IsDownloaded = false;
+
         Post? initialPost = parameter switch
         {
             Post p => p,
@@ -144,6 +180,7 @@ internal sealed partial class ArticlePageViewModel(
         }
 
         _postId = postId;
+        OnPropertyChanged(nameof(CanSwitchToOnlineReading));
         CommentMainViewModel.Initialize(CommentTarget.FromPost(postId));
         _ = CommentMainViewModel.TryFirstLoadAsync();
 
@@ -160,6 +197,7 @@ internal sealed partial class ArticlePageViewModel(
                 detailedPost
             );
             _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
+            _ = RefreshDownloadedStateAsync(postId);
         }
         catch (Exception ex)
         {
@@ -173,6 +211,56 @@ internal sealed partial class ArticlePageViewModel(
         {
             IsLoading = false;
         }
+    }
+
+    private void InitializeLocalPost(LocalLibraryEntry localEntry)
+    {
+        _postId = localEntry.Metadata.MediaId;
+        IsLocalMode = true;
+        IsDownloaded = true;
+        IsLoading = false;
+        OnPropertyChanged(nameof(CanSwitchToOnlineReading));
+        SwitchToOnlineReadingCommand.NotifyCanExecuteChanged();
+
+        List<CircleImage> localImages =
+        [
+            .. localEntry.AvailableEpisodes.Select(ep => new CircleImage
+            {
+                Url = Path.Combine(localEntry.FolderPath, ep.FileName),
+            }),
+        ];
+
+        Post localPost = new()
+        {
+            Id = localEntry.Metadata.MediaId,
+            Title = localEntry.Metadata.Title,
+            PureText = localEntry.Metadata.Description,
+            Author = new PhoenixReadApi.User { Name = localEntry.Metadata.Author },
+            Images = localImages,
+        };
+
+        ApplyPost(localPost);
+        CommentMainViewModel.Clear();
+        if (!string.IsNullOrEmpty(_postId))
+        {
+            _ = _historyService.ReportPostHistoryAsync(_postId, localPost, reportOnline: false);
+        }
+    }
+
+    private async Task RefreshDownloadedStateAsync(string postId)
+    {
+        try
+        {
+            IReadOnlyList<LocalLibraryEntry> downloaded =
+                await _downloadService.GetDownloadedLibraryAsync(MediaType.Post);
+            if (_postId == postId)
+            {
+                IsDownloaded = downloaded.Any(e =>
+                    string.Equals(e.Metadata.MediaId, postId, StringComparison.Ordinal)
+                );
+            }
+        }
+        catch { }
     }
 
     private void ApplyPost(Post post)
@@ -363,6 +451,82 @@ internal sealed partial class ArticlePageViewModel(
                 Resources.FailedToFollowUser,
                 NotificationType.Error
             );
+        }
+    }
+
+    private bool CanDownloadPost() => !IsDownloading && !string.IsNullOrEmpty(_postId);
+
+    [RelayCommand(CanExecute = nameof(CanDownloadPost))]
+    private async Task DownloadPostAsync()
+    {
+        if (IsDownloading || string.IsNullOrEmpty(_postId))
+        {
+            return;
+        }
+
+        Post target =
+            Post
+            ?? new Post
+            {
+                Id = _postId,
+                Title = Title,
+                PureText = Content,
+                Author = new PhoenixReadApi.User { Id = AuthorId, Name = AuthorName },
+                Images = [.. Images],
+            };
+
+        IsDownloading = true;
+        try
+        {
+            string? dir = await _downloadService.DownloadPostAsync(target);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                IsDownloaded = true;
+            }
+        }
+        finally
+        {
+            IsDownloading = false;
+        }
+    }
+
+    private bool CanExecuteSwitchToOnlineReading() =>
+        !IsCheckingOnlineReading && CanSwitchToOnlineReading;
+
+    [RelayCommand(CanExecute = nameof(CanExecuteSwitchToOnlineReading))]
+    private async Task SwitchToOnlineReadingAsync()
+    {
+        if (!IsLocalMode || string.IsNullOrWhiteSpace(_postId) || IsCheckingOnlineReading)
+        {
+            return;
+        }
+
+        IsCheckingOnlineReading = true;
+        try
+        {
+            Post onlinePost = await _dramaService.GetPostDetailsAsync(_postId);
+            if (string.IsNullOrEmpty(onlinePost.Id))
+            {
+                _notificationService.ShowInAppNotification(
+                    Resources.OnlineReadingUnavailable,
+                    NotificationType.Warning
+                );
+                return;
+            }
+
+            await InitializeAsync(onlinePost);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "切换图文在线阅读失败: {PostId}", _postId);
+            _notificationService.ShowInAppNotification(
+                Resources.OnlineReadingUnavailable,
+                NotificationType.Warning
+            );
+        }
+        finally
+        {
+            IsCheckingOnlineReading = false;
         }
     }
 

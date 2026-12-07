@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -14,17 +14,24 @@ public sealed class ViewLaterService : IViewLaterService
 {
     private readonly ILogger<ViewLaterService> _logger;
     private readonly IAuthenticationService _authService;
-    private readonly string _folderPath;
+    private readonly IPathService _pathService;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<ViewLaterType, object> _buckets = [];
     private string? _cachedUserKey;
 
-    private sealed class ViewLaterBucket<T>(Func<T, string> idSelector, string fileName)
-        where T : class
+    private sealed class ViewLaterBucket<T>(
+        Func<T, string> idSelector,
+        string fileName,
+        Func<List<T>, string> serializer,
+        Func<string, List<T>> deserializer
+    )
+        where T : notnull
     {
         public Func<T, string> IdSelector { get; } = idSelector;
         public string FileName { get; } = fileName;
+        public Func<List<T>, string> Serializer { get; } = serializer;
+        public Func<string, List<T>> Deserializer { get; } = deserializer;
         public List<T>? Items { get; set; }
         public HashSet<string> Ids { get; } = [with(StringComparer.OrdinalIgnoreCase)];
     }
@@ -40,39 +47,62 @@ public sealed class ViewLaterService : IViewLaterService
     {
         _logger = logger;
         _authService = authService;
-        _folderPath = pathService.ViewLaterFolderPath;
+        _pathService = pathService;
 
-        _buckets[ViewLaterType.Drama] = new ViewLaterBucket<Drama>(d => d.Id, "drama.json");
+        _buckets[ViewLaterType.Drama] = new ViewLaterBucket<Drama>(
+            d => d.Id,
+            "drama.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredDrama, Drama>(json, x => x.ToApi())
+        );
         _buckets[ViewLaterType.VideoAlbum] = new ViewLaterBucket<VideoAlbum>(
             a => a.Id,
-            "video_album.json"
+            "video_album.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x =>
+                    x.ToApi()
+                )
         );
         _buckets[ViewLaterType.ShortVideo] = new ViewLaterBucket<ShortVideo>(
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
-            "short_video.json"
+            "short_video.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x =>
+                    x.ToApi()
+                )
         );
-        _buckets[ViewLaterType.Post] = new ViewLaterBucket<Post>(p => p.Id, "post.json");
-        _buckets[ViewLaterType.Novel] = new ViewLaterBucket<Novel>(n => n.Id, "novel.json");
-        _buckets[ViewLaterType.Comic] = new ViewLaterBucket<Comic>(c => c.Id, "comic.json");
+        _buckets[ViewLaterType.Post] = new ViewLaterBucket<Post>(
+            p => p.Id,
+            "post.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredPost, Post>(json, x => x.ToApi())
+        );
+        _buckets[ViewLaterType.Book] = new ViewLaterBucket<BookHistoryItem>(
+            b =>
+                b.Value switch
+                {
+                    Novel n => n.Id,
+                    Comic c => c.Id,
+                    _ => string.Empty,
+                },
+            "book.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredBook, BookHistoryItem>(json, x =>
+                    x.ToBookHistoryItem()
+                )
+        );
         _buckets[ViewLaterType.Audiobook] = new ViewLaterBucket<Audiobook>(
             a => a.Id,
-            "audiobook.json"
+            "audiobook.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json =>
+                StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(json, x => x.ToApi())
         );
 
-        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建稍后再看数据目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -112,11 +142,7 @@ public sealed class ViewLaterService : IViewLaterService
                     b.Items = null;
                     b.Ids.Clear();
                     break;
-                case ViewLaterBucket<Novel> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case ViewLaterBucket<Comic> b:
+                case ViewLaterBucket<BookHistoryItem> b:
                     b.Items = null;
                     b.Ids.Clear();
                     break;
@@ -137,20 +163,18 @@ public sealed class ViewLaterService : IViewLaterService
 
     private string GetStorageFilePath(string fileName)
     {
-        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "ViewLater");
         return Path.Combine(targetDir, fileName);
     }
 
     private ViewLaterBucket<T> GetBucket<T>(ViewLaterType type)
-        where T : class => (ViewLaterBucket<T>)_buckets[type];
+        where T : notnull => (ViewLaterBucket<T>)_buckets[type];
 
     private async Task<ViewLaterBucket<T>> EnsureLoadedLockedAsync<T>(
         ViewLaterType type,
         CancellationToken cancellationToken
     )
-        where T : class
+        where T : notnull
     {
         string userKey = GetCurrentUserKey();
         if (_cachedUserKey != userKey)
@@ -172,8 +196,7 @@ public sealed class ViewLaterService : IViewLaterService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                List<T>? items = JsonAotSerializer.Deserialize<List<T>>(json);
-                bucket.Items = items ?? [];
+                bucket.Items = bucket.Deserializer(json);
                 foreach (T item in bucket.Items)
                 {
                     string id = bucket.IdSelector(item);
@@ -201,12 +224,12 @@ public sealed class ViewLaterService : IViewLaterService
         ViewLaterBucket<T> bucket,
         CancellationToken cancellationToken
     )
-        where T : class
+        where T : notnull
     {
         try
         {
             string filePath = GetStorageFilePath(bucket.FileName);
-            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
+            string json = bucket.Serializer(bucket.Items ?? []);
             await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)
@@ -280,11 +303,8 @@ public sealed class ViewLaterService : IViewLaterService
             ViewLaterType.Post => (
                 await EnsureLoadedLockedAsync<Post>(type, cancellationToken)
             ).Ids,
-            ViewLaterType.Novel => (
-                await EnsureLoadedLockedAsync<Novel>(type, cancellationToken)
-            ).Ids,
-            ViewLaterType.Comic => (
-                await EnsureLoadedLockedAsync<Comic>(type, cancellationToken)
+            ViewLaterType.Book => (
+                await EnsureLoadedLockedAsync<BookHistoryItem>(type, cancellationToken)
             ).Ids,
             ViewLaterType.Audiobook => (
                 await EnsureLoadedLockedAsync<Audiobook>(type, cancellationToken)
@@ -305,7 +325,7 @@ public sealed class ViewLaterService : IViewLaterService
         ViewLaterType type,
         CancellationToken cancellationToken = default
     )
-        where T : class
+        where T : notnull
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -363,11 +383,8 @@ public sealed class ViewLaterService : IViewLaterService
                 case ViewLaterType.Post:
                     await RemoveCoreLockedAsync<Post>(type, id, cancellationToken);
                     break;
-                case ViewLaterType.Novel:
-                    await RemoveCoreLockedAsync<Novel>(type, id, cancellationToken);
-                    break;
-                case ViewLaterType.Comic:
-                    await RemoveCoreLockedAsync<Comic>(type, id, cancellationToken);
+                case ViewLaterType.Book:
+                    await RemoveCoreLockedAsync<BookHistoryItem>(type, id, cancellationToken);
                     break;
                 case ViewLaterType.Audiobook:
                     await RemoveCoreLockedAsync<Audiobook>(type, id, cancellationToken);
@@ -387,7 +404,7 @@ public sealed class ViewLaterService : IViewLaterService
         string id,
         CancellationToken cancellationToken
     )
-        where T : class
+        where T : notnull
     {
         ViewLaterBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
         bucket.Ids.Remove(id);
@@ -423,11 +440,8 @@ public sealed class ViewLaterService : IViewLaterService
                 case ViewLaterType.Post:
                     await ClearCoreLockedAsync<Post>(type, cancellationToken);
                     break;
-                case ViewLaterType.Novel:
-                    await ClearCoreLockedAsync<Novel>(type, cancellationToken);
-                    break;
-                case ViewLaterType.Comic:
-                    await ClearCoreLockedAsync<Comic>(type, cancellationToken);
+                case ViewLaterType.Book:
+                    await ClearCoreLockedAsync<BookHistoryItem>(type, cancellationToken);
                     break;
                 case ViewLaterType.Audiobook:
                     await ClearCoreLockedAsync<Audiobook>(type, cancellationToken);
@@ -446,7 +460,7 @@ public sealed class ViewLaterService : IViewLaterService
         ViewLaterType type,
         CancellationToken cancellationToken
     )
-        where T : class
+        where T : notnull
     {
         ViewLaterBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
         bucket.Items = [];
@@ -469,7 +483,7 @@ public sealed class ViewLaterService : IViewLaterService
         ViewLaterType type,
         CancellationToken cancellationToken = default
     )
-        where T : class
+        where T : notnull
     {
         await _lock.WaitAsync(cancellationToken);
         try

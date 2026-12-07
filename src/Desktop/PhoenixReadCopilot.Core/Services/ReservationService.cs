@@ -13,8 +13,8 @@ public sealed class ReservationService : IReservationService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<ReservationService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private List<ReservationItem>? _cache;
@@ -33,24 +33,10 @@ public sealed class ReservationService : IReservationService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.ReservationFolderPath;
-
-        EnsureDirectory();
 
         _authService.StateChanged += OnAuthStateChanged;
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建预约数据目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -76,9 +62,7 @@ public sealed class ReservationService : IReservationService
             _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
                 ? _authService.CurrentUser.Id
                 : "anonymous";
-        string targetDir = Path.Combine(_folderPath, userFolder);
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(userFolder, "Reservation");
         return Path.Combine(targetDir, "drama.json");
     }
 
@@ -448,7 +432,6 @@ public sealed class ReservationService : IReservationService
         string currentFile = GetStorageFilePath();
         try
         {
-            EnsureDirectory();
             string json = JsonAotSerializer.Serialize(_cache ?? []);
             await File.WriteAllTextAsync(currentFile, json);
         }

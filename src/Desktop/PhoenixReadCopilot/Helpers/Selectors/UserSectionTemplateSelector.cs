@@ -63,7 +63,7 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                     ViewLaterType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
                     ViewLaterType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
                     ViewLaterType.Post => PostTemplate ?? DramaTemplate,
-                    ViewLaterType.Novel or ViewLaterType.Comic => BookTemplate ?? DramaTemplate,
+                    ViewLaterType.Book => BookTemplate ?? DramaTemplate,
                     ViewLaterType.Audiobook => AudiobookTemplate ?? DramaTemplate,
                     _ => DramaTemplate,
                 };
@@ -75,6 +75,7 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 {
                     DownloadContentType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
                     DownloadContentType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    DownloadContentType.Post => PostTemplate ?? DramaTemplate,
                     DownloadContentType.Novel or DownloadContentType.Comic => BookTemplate
                         ?? DramaTemplate,
                     DownloadContentType.Audiobook => AudiobookTemplate ?? DramaTemplate,

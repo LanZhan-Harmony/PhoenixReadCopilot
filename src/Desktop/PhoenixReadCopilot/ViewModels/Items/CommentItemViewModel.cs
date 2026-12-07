@@ -41,9 +41,9 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public string Text { get; init; } = string.Empty;
 
     /// <summary>
-    /// 子评论/回复条数.
+    /// 回复条数.
     /// </summary>
-    public long ChildCount { get; init; }
+    public long ReplyCount { get; init; }
 
     /// <summary>
     /// 发布的相对时间.
@@ -117,7 +117,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         IsTop = false;
         IsLiked = false;
         LikeCount = comment.LikeCount;
-        ChildCount = comment.ReplyCount;
+        ReplyCount = comment.ReplyCount;
 
         UserName = comment.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = comment.Author?.Id ?? string.Empty;
@@ -149,7 +149,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         IsTop = false;
         IsLiked = false;
         LikeCount = reply.LikeCount;
-        ChildCount = 0;
+        ReplyCount = 0;
 
         UserName = reply.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = reply.Author?.Id ?? string.Empty;

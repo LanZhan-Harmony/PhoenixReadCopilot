@@ -9,11 +9,12 @@ using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.Playback;
 using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Core.Models.Storage;
 
 namespace PhoenixReadCopilot.Core.Helpers;
 
 [JsonSourceGenerationOptions(
-    WriteIndented = true,
+    WriteIndented = false,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     PropertyNameCaseInsensitive = true,
     UseStringEnumConverter = true
@@ -95,6 +96,34 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(LocalMediaMetadata))]
 [JsonSerializable(typeof(LocalEpisodeMetadata))]
 [JsonSerializable(typeof(List<LocalEpisodeMetadata>))]
+[JsonSerializable(typeof(StoredDrama))]
+[JsonSerializable(typeof(List<StoredDrama>))]
+[JsonSerializable(typeof(StoredVideoAlbum))]
+[JsonSerializable(typeof(List<StoredVideoAlbum>))]
+[JsonSerializable(typeof(StoredShortVideo))]
+[JsonSerializable(typeof(List<StoredShortVideo>))]
+[JsonSerializable(typeof(StoredPost))]
+[JsonSerializable(typeof(List<StoredPost>))]
+[JsonSerializable(typeof(StoredBook))]
+[JsonSerializable(typeof(List<StoredBook>))]
+[JsonSerializable(typeof(StoredAudiobook))]
+[JsonSerializable(typeof(List<StoredAudiobook>))]
+[JsonSerializable(typeof(StoredUser))]
+[JsonSerializable(typeof(List<StoredUser>))]
+[JsonSerializable(typeof(StoredUserRelationItem))]
+[JsonSerializable(typeof(List<StoredUserRelationItem>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredDrama>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredDrama>>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredVideoAlbum>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredVideoAlbum>>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredShortVideo>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredShortVideo>>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredPost>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredPost>>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredBook>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredBook>>))]
+[JsonSerializable(typeof(StoredHistoryItem<StoredAudiobook>))]
+[JsonSerializable(typeof(List<StoredHistoryItem<StoredAudiobook>>))]
 public sealed partial class SourceGenerationContext : JsonSerializerContext;
 
 public static class JsonAotSerializer

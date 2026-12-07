@@ -27,6 +27,10 @@ internal static class LocalDownloadStore
             MediaType.Drama => "Drama",
             MediaType.VideoAlbum => "VideoAlbum",
             MediaType.ShortVideo => "ShortVideo",
+            MediaType.Post => "Post",
+            MediaType.Novel => "Novel",
+            MediaType.Comic => "Comic",
+            MediaType.Audiobook => "Audiobook",
             _ => "Other",
         };
 
@@ -187,6 +191,45 @@ internal static class LocalDownloadStore
     }
 
     /// <summary>
+    /// 保存图文帖子离线元数据 (metadata.json).
+    /// </summary>
+    public static async Task SavePostMetadataAsync(
+        string folderPath,
+        DownloadWorkInfo work,
+        IReadOnlyList<LocalEpisodeMetadata> imageItems,
+        string? coverFileName,
+        CancellationToken cancellationToken = default
+    )
+    {
+        SemaphoreSlim gate = FolderLocks.GetOrAdd(folderPath, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Directory.CreateDirectory(folderPath);
+            string metaPath = Path.Combine(folderPath, MetadataFileName);
+            LocalMediaMetadata metadata = new()
+            {
+                MediaType = MediaType.Post,
+                MediaId = work.MediaId,
+                Title = work.Title,
+                Author = work.Author,
+                Description = work.Description,
+                CoverFileName = coverFileName ?? string.Empty,
+                TotalEpisodeCount = imageItems.Count,
+                UpdatedAt = DateTimeOffset.UtcNow,
+                Episodes = [.. imageItems],
+            };
+
+            string json = JsonAotSerializer.Serialize(metadata);
+            await WriteAtomicTextAsync(metaPath, json, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    /// <summary>
     /// 扫描指定媒体类型的本地已下载作品列表.
     /// </summary>
     public static async Task<IReadOnlyList<LocalLibraryEntry>> ScanEntriesAsync(
@@ -228,7 +271,13 @@ internal static class LocalDownloadStore
                     .OrderBy(ep => ep.Index),
             ];
 
-            if (available.Count == 0)
+            if (
+                available.Count == 0
+                && !(
+                    mediaType == MediaType.Post
+                    && File.Exists(Path.Combine(dir, "article.md"))
+                )
+            )
             {
                 continue;
             }
@@ -244,7 +293,11 @@ internal static class LocalDownloadStore
             }
             coverPath ??= File.Exists(Path.Combine(dir, "cover.jpg"))
                 ? Path.Combine(dir, "cover.jpg")
-                : null;
+                : (
+                    mediaType == MediaType.Post && available.Count > 0
+                        ? Path.Combine(dir, available[0].FileName)
+                        : null
+                );
 
             entries.Add(new LocalLibraryEntry(dir, coverPath, metadata, available));
         }
@@ -346,6 +399,10 @@ internal static class LocalDownloadStore
             MediaType.Drama => "Drama",
             MediaType.VideoAlbum => "VideoAlbum",
             MediaType.ShortVideo => "ShortVideo",
+            MediaType.Post => "Post",
+            MediaType.Novel => "Novel",
+            MediaType.Comic => "Comic",
+            MediaType.Audiobook => "Audiobook",
             _ => "Media",
         };
 

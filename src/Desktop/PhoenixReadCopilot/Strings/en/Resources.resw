@@ -349,7 +349,7 @@
     <value>Manual</value>
   </data>
   <data name="MoreReplyDisplay" xml:space="preserve">
-    <value>View {0} replies ⪢</value>
+    <value>View {0} replies</value>
   </data>
   <data name="MyFans" xml:space="preserve">
     <value>My followers</value>
@@ -1410,7 +1410,7 @@
     <value>Failed to fetch user works: {UserId}, SubTab={SubTab}</value>
   </data>
   <data name="MoreReplyDisplaySingular" xml:space="preserve">
-    <value>View {0} reply ⪢</value>
+    <value>View {0} reply</value>
   </data>
   <data name="EpisodeCountFormat" xml:space="preserve">
     <value>{0} episodes</value>
@@ -1480,5 +1480,32 @@
   </data>
   <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
     <value>Kept danmaku for {0} episode; incomplete files cleaned up.</value>
+  </data>
+  <data name="SwitchToOnlinePlayback" xml:space="preserve">
+    <value>Play Online</value>
+  </data>
+  <data name="SwitchToOnlinePlaybackDescription" xml:space="preserve">
+    <value>Switch to online source for comments &amp; danmaku</value>
+  </data>
+  <data name="OnlinePlaybackUnavailable" xml:space="preserve">
+    <value>Online playback is unavailable for this content</value>
+  </data>
+  <data name="DownloadPostSucceed" xml:space="preserve">
+    <value>Post saved locally</value>
+  </data>
+  <data name="DownloadPostFailed" xml:space="preserve">
+    <value>Failed to download post</value>
+  </data>
+  <data name="Downloaded" xml:space="preserve">
+    <value>Downloaded</value>
+  </data>
+  <data name="SwitchToOnlineReading" xml:space="preserve">
+    <value>Read Online</value>
+  </data>
+  <data name="SwitchToOnlineReadingDescription" xml:space="preserve">
+    <value>Switch to online source for comments &amp; interactions</value>
+  </data>
+  <data name="OnlineReadingUnavailable" xml:space="preserve">
+    <value>Online reading is unavailable for this post</value>
   </data>
 </root>

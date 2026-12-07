@@ -25,31 +25,10 @@ internal class PathService : IPathService
     public string AuthFolderPath { get; }
 
     /// <inheritdoc/>
-    public string FavoriteFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string FollowFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string HistoryFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string LikeFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string PinFolderPath { get; }
-
-    /// <inheritdoc/>
     public string MediaFolderPath { get; }
 
     /// <inheritdoc/>
-    public string ReservationFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string SearchFolderPath { get; }
-
-    /// <inheritdoc/>
-    public string ViewLaterFolderPath { get; }
+    public string UsersFolderPath { get; }
 
     public PathService()
     {
@@ -59,17 +38,19 @@ internal class PathService : IPathService
         TempFolderPath = Path.Combine(RootFolderPath, "Temp");
         CacheFolderPath = Path.Combine(RootFolderPath, "Cache");
         AuthFolderPath = Path.Combine(RootFolderPath, "Auth");
-        FavoriteFolderPath = Path.Combine(RootFolderPath, "Favorite");
-        FollowFolderPath = Path.Combine(RootFolderPath, "Follow");
-        HistoryFolderPath = Path.Combine(RootFolderPath, "History");
-        LikeFolderPath = Path.Combine(RootFolderPath, "Like");
-        PinFolderPath = Path.Combine(RootFolderPath, "Pin");
-        MediaFolderPath = Path.Combine(RootFolderPath, "Media");
-        ReservationFolderPath = Path.Combine(RootFolderPath, "Reservation");
-        SearchFolderPath = Path.Combine(RootFolderPath, "Search");
-        ViewLaterFolderPath = Path.Combine(RootFolderPath, "ViewLater");
+        MediaFolderPath = Path.Combine(CacheFolderPath, "Media");
+        UsersFolderPath = Path.Combine(RootFolderPath, "Users");
 
         EnsureDirectoryExists();
+    }
+
+    /// <inheritdoc/>
+    public string GetUserFolderPath(string userKey, string category)
+    {
+        string safeUser = string.IsNullOrWhiteSpace(userKey) ? "anonymous" : userKey;
+        string dir = Path.Combine(UsersFolderPath, safeUser, category);
+        Directory.CreateDirectory(dir);
+        return dir;
     }
 
     /// <inheritdoc/>
@@ -94,43 +75,20 @@ internal class PathService : IPathService
         Directory.CreateDirectory(TempFolderPath);
         Directory.CreateDirectory(CacheFolderPath);
         Directory.CreateDirectory(AuthFolderPath);
-        Directory.CreateDirectory(FavoriteFolderPath);
-        Directory.CreateDirectory(FollowFolderPath);
-        Directory.CreateDirectory(HistoryFolderPath);
-        Directory.CreateDirectory(LikeFolderPath);
-        Directory.CreateDirectory(PinFolderPath);
         Directory.CreateDirectory(MediaFolderPath);
-        Directory.CreateDirectory(ReservationFolderPath);
-        Directory.CreateDirectory(SearchFolderPath);
-        Directory.CreateDirectory(ViewLaterFolderPath);
+        Directory.CreateDirectory(UsersFolderPath);
     }
 
     private static string GetApplicationDataRoot()
     {
         if (RuntimeHelper.IsMSIX)
         {
-            return ApplicationData.GetDefault().LocalPath;
+            return ApplicationData.GetDefault().LocalFolder.Path;
         }
 
-        string portablePath = Path.Combine(AppContext.BaseDirectory, "AppData");
-        try
-        {
-            Directory.CreateDirectory(portablePath);
-            using FileStream fs = File.Create(
-                Path.Combine(portablePath, Path.GetRandomFileName()),
-                1,
-                FileOptions.DeleteOnClose
-            );
-            return portablePath;
-        }
-        catch
-        {
-            string appDataPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "PhoenixReadCopilot"
-            );
-            Directory.CreateDirectory(appDataPath);
-            return appDataPath;
-        }
+        string? localAppData = Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData
+        );
+        return Path.Combine(localAppData, "PhoenixReadCopilot");
     }
 }

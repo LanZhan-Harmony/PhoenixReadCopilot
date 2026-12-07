@@ -16,17 +16,27 @@ public enum PinType
     Drama = 1,
 
     /// <summary>
-    /// 单个视频.
+    /// 视频合集.
     /// </summary>
-    Video = 2,
+    VideoAlbum = 2,
+
+    /// <summary>
+    /// 独立短视频.
+    /// </summary>
+    ShortVideo = 3,
 
     /// <summary>
     /// 图文/动态.
     /// </summary>
-    Post = 3,
+    Post = 4,
 
     /// <summary>
-    /// 书籍/小说.
+    /// 书籍（小说与漫画统一，当前预留）.
     /// </summary>
-    Novel = 4,
+    Book = 5,
+
+    /// <summary>
+    /// 有声书（当前预留）.
+    /// </summary>
+    Audiobook = 6,
 }

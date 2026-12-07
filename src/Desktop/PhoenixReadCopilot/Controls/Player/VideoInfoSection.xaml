@@ -6,6 +6,7 @@
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -97,6 +98,48 @@
 
             <!--  下载按钮  -->
             <local:DownloadButton ViewModel="{x:Bind ViewModel.Download, Mode=OneWay}" Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}"/>
+
+            <!--  本地模式下切换在线播放  -->
+            <Button Padding="14,10"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SwitchToOnlinePlayback}"
+                    Command="{x:Bind ViewModel.SwitchToOnlinePlaybackCommand, Mode=OneWay}"
+                    CornerRadius="6"
+                    Visibility="{x:Bind ViewModel.CanSwitchToOnlinePlayback, Mode=OneWay}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ic:SymbolIcon VerticalAlignment="Center"
+                                   FontSize="18"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                   Symbol="Globe"/>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Text="{x:Bind strings:Resources.SwitchToOnlinePlayback}"/>
+                        <TextBlock FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="{x:Bind strings:Resources.SwitchToOnlinePlaybackDescription}"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <ProgressRing Grid.Column="2"
+                                  Width="16"
+                                  Height="16"
+                                  VerticalAlignment="Center"
+                                  IsActive="{x:Bind ViewModel.IsCheckingOnlinePlayback, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsCheckingOnlinePlayback, Mode=OneWay}"/>
+                    <ic:SymbolIcon Grid.Column="2"
+                                   VerticalAlignment="Center"
+                                   FontSize="14"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   Symbol="ChevronRight"
+                                   Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsCheckingOnlinePlayback), Mode=OneWay}"/>
+                </Grid>
+            </Button>
 
             <!--  作者（视频合集 / 短视频，与演职人员同样式）  -->
             <TextBlock Margin="0,10,0,0"

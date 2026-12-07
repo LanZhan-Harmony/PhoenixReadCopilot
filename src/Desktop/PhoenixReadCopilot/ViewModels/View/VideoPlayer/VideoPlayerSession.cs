@@ -74,6 +74,7 @@ internal sealed class VideoPlayerSession
             Metadata,
             Playlist,
             playbackMediaService,
+            dramaService,
             settingsService,
             loggerFactory.CreateLogger<VideoPlayerMediaViewModel>()
         );

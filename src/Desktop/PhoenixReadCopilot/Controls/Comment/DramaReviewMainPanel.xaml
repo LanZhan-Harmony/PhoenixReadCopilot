@@ -25,7 +25,7 @@
         </Grid.RowDefinitions>
 
         <!--  顶部剧评标题、评分与排序切换，与评论列表位置和样式完全一致  -->
-        <Grid Padding="12,0" Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}">
+        <Grid Padding="12,0" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -81,10 +81,10 @@
                          HorizontalAlignment="Left"
                          Command="{x:Bind ViewModel.BackToMainCommand, Mode=OneWay}"
                          Content="{x:Bind strings:Resources.BackToPrevious}"
-                         Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}"/>
+                         Visibility="{x:Bind ViewModel.HasSelectedItem, Mode=OneWay}"/>
 
         <!--  中间剧评列表，条目排版与 CommentItemControl 完全一致  -->
-        <Grid Grid.Row="1" Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}">
+        <Grid Grid.Row="1" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}">
             <ScrollViewer x:Name="ReviewScrollView"
                           Padding="0"
                           SizeChanged="OnScrollViewSizeChanged"
@@ -159,11 +159,13 @@
                                             <ToggleButton VerticalAlignment="Center"
                                                           Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
                                                           IsChecked="{x:Bind IsLiked, Mode=OneWay}">
-                                                <components:IconTextBlock IconSize="12"
+                                                <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(IsLiked), Mode=OneWay}"
+                                                                          IconSize="12"
                                                                           IconTextSpacing="8"
                                                                           IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
                                                                           Symbol="ThumbLike"
-                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
+                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"
+                                                                          TextBrush="{x:Bind cvt:Converter.BoolToBrush(IsLiked), Mode=OneWay}"/>
                                             </ToggleButton>
 
                                             <!--  回复条数链接  -->
@@ -171,7 +173,10 @@
                                                         HorizontalAlignment="Left"
                                                         Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ReplyCount), Mode=OneWay}">
                                                 <HyperlinkButton Command="{x:Bind ShowMoreCommand, Mode=OneWay}">
-                                                    <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.ChildCommentText(ReplyCount), Mode=OneWay}"/>
+                                                    <comp:IconTextBlock IconSize="12"
+                                                                        IsReversed="True"
+                                                                        Symbol="ChevronRight"
+                                                                        Text="{x:Bind cvt:Converter.ReplyCommentText(ReplyCount), Mode=OneWay}"/>
                                                 </HyperlinkButton>
                                             </StackPanel>
 
@@ -206,7 +211,7 @@
         <local:CommentReplyPanel Grid.Row="1"
                                  Grid.RowSpan="2"
                                  ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
-                                 Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}"/>
+                                 Visibility="{x:Bind ViewModel.HasSelectedItem, Mode=OneWay}"/>
 
         <!--  底部发送剧评区域（带评分星级与统一的 CommentTextBox）  -->
         <Border Grid.Row="2"
@@ -214,7 +219,7 @@
                 Padding="8"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 CornerRadius="{StaticResource ControlCornerRadius}"
-                Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.SelectedItem), Mode=OneWay}">
+                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}">
             <StackPanel Spacing="6">
                 <!--  评分星级  -->
                 <StackPanel Margin="4,2,0,2"

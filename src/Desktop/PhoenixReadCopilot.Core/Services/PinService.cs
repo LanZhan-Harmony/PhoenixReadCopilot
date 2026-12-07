@@ -13,8 +13,8 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class PinService : IPinService
 {
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<PinService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<PinType, List<PinItem>> _caches = [];
@@ -30,25 +30,11 @@ public sealed class PinService : IPinService
         ILogger<PinService> logger
     )
     {
+        _pathService = pathService;
         _authService = authService;
         _logger = logger;
-        _folderPath = pathService.PinFolderPath;
-
-        EnsureDirectory();
 
         _authService.StateChanged += OnAuthStateChanged;
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建固定条目数据目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -74,16 +60,17 @@ public sealed class PinService : IPinService
             _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
                 ? _authService.CurrentUser.Id
                 : "anonymous";
-        string targetDir = Path.Combine(_folderPath, userFolder);
-        Directory.CreateDirectory(targetDir);
+        string targetDir = _pathService.GetUserFolderPath(userFolder, "Pin");
 
         string fileName = type switch
         {
             PinType.User => "user.json",
             PinType.Drama => "drama.json",
-            PinType.Video => "video.json",
+            PinType.VideoAlbum => "video_album.json",
+            PinType.ShortVideo => "short_video.json",
             PinType.Post => "post.json",
-            PinType.Novel => "novel.json",
+            PinType.Book => "book.json",
+            PinType.Audiobook => "audiobook.json",
             _ => "drama.json",
         };
         return Path.Combine(targetDir, fileName);

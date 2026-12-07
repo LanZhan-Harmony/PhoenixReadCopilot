@@ -88,11 +88,14 @@
                 <comp:CommentLikeButton ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
                 <StackPanel Grid.Column="1"
                             HorizontalAlignment="Left"
-                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ChildCount), Mode=OneWay}">
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReplyCount), Mode=OneWay}">
                     <HyperlinkButton x:Name="MoreButton"
                                      Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
                                      Visibility="{x:Bind IsMoreEnabled}">
-                        <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.ChildCommentText(ViewModel.ChildCount), Mode=OneWay}"/>
+                        <comp:IconTextBlock IconSize="12"
+                                            IsReversed="True"
+                                            Symbol="ChevronRight"
+                                            Text="{x:Bind cvt:Converter.ReplyCommentText(ViewModel.ReplyCount), Mode=OneWay}"/>
                     </HyperlinkButton>
                 </StackPanel>
                 <Button x:Name="ReplyButton"

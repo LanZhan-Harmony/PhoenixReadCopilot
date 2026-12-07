@@ -93,7 +93,7 @@ internal sealed partial class UserMainHeader : UserControl
 
             if (ViewModel?.SelectedSection is { } section && section.SubTabs.Count > 1)
             {
-                SubTabSelector.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+                SubTabSelector.Visibility = Visibility.Visible;
                 SelectorBarItem? targetItem = null;
                 foreach (UserSpaceSubTabItemViewModel subTab in section.SubTabs)
                 {
@@ -110,7 +110,7 @@ internal sealed partial class UserMainHeader : UserControl
             }
             else
             {
-                SubTabSelector.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+                SubTabSelector.Visibility = Visibility.Collapsed;
             }
         }
         finally

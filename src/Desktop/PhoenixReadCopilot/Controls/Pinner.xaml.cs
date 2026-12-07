@@ -49,12 +49,19 @@ internal sealed partial class Pinner : UserControl
             };
             navService.NavigateToOver(typeof(UserSpacePage), user);
         }
-        else if (item.Type == PinType.Drama)
+        else if (item.Type is PinType.Drama or PinType.VideoAlbum or PinType.ShortVideo)
         {
+            PhoenixReadCopilot.Core.Enums.MediaType mediaType = item.Type switch
+            {
+                PinType.VideoAlbum => PhoenixReadCopilot.Core.Enums.MediaType.VideoAlbum,
+                PinType.ShortVideo => PhoenixReadCopilot.Core.Enums.MediaType.ShortVideo,
+                _ => PhoenixReadCopilot.Core.Enums.MediaType.Drama,
+            };
             PlayableMedia playable = new(
                 item.Id,
                 item.Title,
-                UriHelper.TryCreateAbsolute(item.CoverUrl)
+                UriHelper.TryCreateAbsolute(item.CoverUrl),
+                Type: mediaType
             );
             navService.NavigateToOver(typeof(VideoPlayerPage), playable);
         }

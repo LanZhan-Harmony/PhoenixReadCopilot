@@ -186,15 +186,24 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
         UpdateLoginState();
 
+        CommentTarget target = _target;
+        string targetId = Id;
+        CommentSortOrder sortType = SortType;
+
         try
         {
             IsLoading = true;
             CommentPage page = await _commentService.GetCommentsAsync(
-                _target,
+                target,
                 count: 20,
                 cursor: _cursor,
-                sort: SortType
+                sort: sortType
             );
+
+            if (_target != target || Id != targetId || SortType != sortType)
+            {
+                return;
+            }
 
             _cursor = page.Cursor;
             _preventLoadMore = !page.HasMore;
@@ -320,7 +329,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     private void ShowMore(CommentReplyViewModel vm) => SelectedItem = vm;
 
-    private void Clear()
+    public void Clear()
     {
         TopItem?.Clear();
         if (Comments is not null)
@@ -331,7 +340,14 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
             }
         }
 
-        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => Comments?.Clear());
+        if (_dispatcherQueue.HasThreadAccess)
+        {
+            Comments?.Clear();
+        }
+        else
+        {
+            _dispatcherQueue.TryEnqueue(() => Comments?.Clear());
+        }
         _cursor = string.Empty;
         _preventLoadMore = false;
         Id = string.Empty;

@@ -11,6 +11,19 @@ namespace PhoenixReadCopilot.Controls.Comment;
 /// </summary>
 internal sealed partial class CommentMainPanel : UserControl
 {
+    public bool IsExternalScrollHosted
+    {
+        get => (bool)GetValue(IsExternalScrollHostedProperty);
+        set => SetValue(IsExternalScrollHostedProperty, value);
+    }
+
+    public static readonly DependencyProperty IsExternalScrollHostedProperty = DependencyProperty.Register(
+        nameof(IsExternalScrollHosted),
+        typeof(bool),
+        typeof(CommentMainPanel),
+        new PropertyMetadata(false)
+    );
+
     public CommentMainViewModel? ViewModel
     {
         get => (CommentMainViewModel?)GetValue(ViewModelProperty);
@@ -79,6 +92,11 @@ internal sealed partial class CommentMainPanel : UserControl
 
     private void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
     {
+        if (IsExternalScrollHosted)
+        {
+            return;
+        }
+
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             if (
@@ -110,6 +128,11 @@ internal sealed partial class CommentMainPanel : UserControl
 
     private void CheckCommentCount()
     {
+        if (IsExternalScrollHosted)
+        {
+            return;
+        }
+
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             if (CommentScrollView.ScrollableHeight <= 240 && ViewModel is not null)

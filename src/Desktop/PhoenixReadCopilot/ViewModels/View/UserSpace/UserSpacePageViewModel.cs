@@ -640,7 +640,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private bool HasActiveSectionContent(UserSpaceSectionItemViewModel section) =>
         section.Id switch
         {
-            "History" or "Favorite" or "ViewLater" or "Likes" => Videos.Count > 0
+            "History" or "Favorite" or "ViewLater" or "Likes" or "Downloads" => Videos.Count > 0
                 || VideoAlbums.Count > 0
                 || ShortVideos.Count > 0
                 || Posts.Count > 0

@@ -58,6 +58,7 @@ public interface IHistoryService
     Task ReportPostHistoryAsync(
         string postId,
         Post? post = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     );
 
@@ -112,6 +113,34 @@ public interface IHistoryService
     Task<HistoryPage<Audiobook>> GetAudiobookHistoryAsync(
         int count = 20,
         int offset = 0,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地播放的短剧观看历史（与在线历史隔离存储）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<Drama>>> GetLocalDramaHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地播放的视频合集观看历史（与在线历史隔离存储）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<VideoAlbum>>> GetLocalVideoAlbumHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地播放的短视频观看历史（与在线历史隔离存储）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<ShortVideo>>> GetLocalShortVideoHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地浏览的图文帖子历史（与在线历史隔离存储）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<Post>>> GetLocalPostHistoryAsync(
         CancellationToken cancellationToken = default
     );
 

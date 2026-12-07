@@ -73,8 +73,12 @@ internal sealed partial class VideoPlayerHeaderViewModel : ViewModelBase
     [RelayCommand]
     private void Pin()
     {
-        PinType pinType =
-            Metadata.CurrentMediaType == MediaType.Drama ? PinType.Drama : PinType.Video;
+        PinType pinType = Metadata.CurrentMediaType switch
+        {
+            MediaType.VideoAlbum => PinType.VideoAlbum,
+            MediaType.ShortVideo => PinType.ShortVideo,
+            _ => PinType.Drama,
+        };
         PinItem pinItem = new(
             Metadata.DramaId,
             Metadata.Title,

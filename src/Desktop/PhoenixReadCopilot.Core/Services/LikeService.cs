@@ -4,6 +4,7 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Like;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -17,8 +18,8 @@ public sealed class LikeService : ILikeService
 
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<LikeService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private List<DramaLikeItem>? _dramaCache;
@@ -33,13 +34,17 @@ public sealed class LikeService : ILikeService
     private sealed class LikeBucket<T>(
         Func<T, string> idSelector,
         Func<string, T> stubFactory,
-        string fileName
+        string fileName,
+        Func<List<T>, string> serializer,
+        Func<string, List<T>> deserializer
     )
         where T : class
     {
         public Func<T, string> IdSelector { get; } = idSelector;
         public Func<string, T> StubFactory { get; } = stubFactory;
         public string FileName { get; } = fileName;
+        public Func<List<T>, string> Serializer { get; } = serializer;
+        public Func<string, List<T>> Deserializer { get; } = deserializer;
         public List<T>? Items { get; set; }
         public HashSet<string> Ids { get; } = [with(StringComparer.OrdinalIgnoreCase)];
     }
@@ -56,26 +61,31 @@ public sealed class LikeService : ILikeService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.LikeFolderPath;
 
         _buckets[LikeType.VideoAlbum] = new LikeBucket<VideoAlbum>(
             a => a.Id,
             id => new VideoAlbum { Id = id },
-            "video_album.json"
+            "video_album.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x => x.ToApi())
         );
         _buckets[LikeType.ShortVideo] = new LikeBucket<ShortVideo>(
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
             id => new ShortVideo { Id = id, VideoId = id },
-            "short_video.json"
+            "short_video.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x => x.ToApi())
         );
         _buckets[LikeType.Post] = new LikeBucket<Post>(
             p => p.Id,
             id => new Post { Id = id },
-            "post.json"
+            "post.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredPost, Post>(json, x => x.ToApi())
         );
 
-        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
 
         _ = Task.Run(async () =>
@@ -94,18 +104,6 @@ public sealed class LikeService : ILikeService
                 _lock.Release();
             }
         });
-    }
-
-    private void EnsureDirectory()
-    {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建点赞数据根目录失败: {_folderPath}");
-        }
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -169,9 +167,7 @@ public sealed class LikeService : ILikeService
 
     private string GetStorageFilePath(string fileName)
     {
-        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "Like");
         return Path.Combine(targetDir, fileName);
     }
 
@@ -253,8 +249,7 @@ public sealed class LikeService : ILikeService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                List<T>? items = JsonAotSerializer.Deserialize<List<T>>(json);
-                bucket.Items = items ?? [];
+                bucket.Items = bucket.Deserializer(json);
                 foreach (T item in bucket.Items)
                 {
                     string id = bucket.IdSelector(item);
@@ -301,7 +296,7 @@ public sealed class LikeService : ILikeService
         try
         {
             string filePath = GetStorageFilePath(bucket.FileName);
-            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
+            string json = bucket.Serializer(bucket.Items ?? []);
             await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)

@@ -44,7 +44,7 @@ public interface IViewLaterService
         ViewLaterType type,
         CancellationToken cancellationToken = default
     )
-        where T : class;
+        where T : notnull;
 
     /// <summary>
     /// 从稍后再看中移除指定内容.
@@ -78,5 +78,5 @@ public interface IViewLaterService
         ViewLaterType type,
         CancellationToken cancellationToken = default
     )
-        where T : class;
+        where T : notnull;
 }

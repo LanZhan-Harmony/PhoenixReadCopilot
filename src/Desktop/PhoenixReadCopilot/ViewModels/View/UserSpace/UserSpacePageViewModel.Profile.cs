@@ -398,8 +398,7 @@ internal sealed partial class UserSpacePageViewModel
                         ViewLaterType.VideoAlbum => Resources.VideoAlbum,
                         ViewLaterType.ShortVideo => Resources.ShortVideo,
                         ViewLaterType.Post => Resources.Post,
-                        ViewLaterType.Novel => Resources.Novel,
-                        ViewLaterType.Comic => Resources.Comic,
+                        ViewLaterType.Book => Resources.Book,
                         ViewLaterType.Audiobook => Resources.Audiobook,
                         _ => Resources.Drama,
                     },
@@ -407,8 +406,7 @@ internal sealed partial class UserSpacePageViewModel
                 ViewLaterType.VideoAlbum,
                 ViewLaterType.ShortVideo,
                 ViewLaterType.Post,
-                ViewLaterType.Novel,
-                ViewLaterType.Comic,
+                ViewLaterType.Book,
                 ViewLaterType.Audiobook
             );
             Sections.Add(viewLaterSection);
@@ -484,6 +482,7 @@ internal sealed partial class UserSpacePageViewModel
                         DownloadContentType.Drama => Resources.Drama,
                         DownloadContentType.VideoAlbum => Resources.VideoAlbum,
                         DownloadContentType.ShortVideo => Resources.ShortVideo,
+                        DownloadContentType.Post => Resources.Post,
                         DownloadContentType.Novel => Resources.Novel,
                         DownloadContentType.Comic => Resources.Comic,
                         DownloadContentType.Audiobook => Resources.Audiobook,
@@ -492,6 +491,7 @@ internal sealed partial class UserSpacePageViewModel
                 DownloadContentType.Drama,
                 DownloadContentType.VideoAlbum,
                 DownloadContentType.ShortVideo,
+                DownloadContentType.Post,
                 DownloadContentType.Novel,
                 DownloadContentType.Comic,
                 DownloadContentType.Audiobook
@@ -664,6 +664,7 @@ internal sealed partial class UserSpacePageViewModel
                                     DownloadContentType.Drama => Resources.Drama,
                                     DownloadContentType.VideoAlbum => Resources.VideoAlbum,
                                     DownloadContentType.ShortVideo => Resources.ShortVideo,
+                                    DownloadContentType.Post => Resources.Post,
                                     DownloadContentType.Novel => Resources.Novel,
                                     DownloadContentType.Comic => Resources.Comic,
                                     DownloadContentType.Audiobook => Resources.Audiobook,
@@ -672,6 +673,7 @@ internal sealed partial class UserSpacePageViewModel
                             DownloadContentType.Drama,
                             DownloadContentType.VideoAlbum,
                             DownloadContentType.ShortVideo,
+                            DownloadContentType.Post,
                             DownloadContentType.Novel,
                             DownloadContentType.Comic,
                             DownloadContentType.Audiobook

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -13,21 +13,26 @@ public sealed class HistoryService : IHistoryService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
+    private readonly IPathService _pathService;
     private readonly ILogger<HistoryService> _logger;
-    private readonly string _folderPath;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<HistoryContentType, object> _buckets = [];
+    private readonly Dictionary<HistoryContentType, object> _localBuckets = [];
     private string? _cachedUserKey;
 
     private sealed class HistoryBucket<T>(
         Func<T, string> idSelector,
         string fileName,
+        Func<List<HistoryItem<T>>, string> serializer,
+        Func<string, List<HistoryItem<T>>> deserializer,
         bool persistToDisk = true
     )
     {
         public Func<T, string> IdSelector { get; } = idSelector;
         public string FileName { get; } = fileName;
+        public Func<List<HistoryItem<T>>, string> Serializer { get; } = serializer;
+        public Func<string, List<HistoryItem<T>>> Deserializer { get; } = deserializer;
         public bool PersistToDisk { get; } = persistToDisk;
         public List<HistoryItem<T>>? Items { get; set; }
     }
@@ -44,20 +49,47 @@ public sealed class HistoryService : IHistoryService
     {
         _apiClient = apiClient;
         _authService = authService;
+        _pathService = pathService;
         _logger = logger;
-        _folderPath = pathService.HistoryFolderPath;
 
-        _buckets[HistoryContentType.Drama] = new HistoryBucket<Drama>(d => d.Id, "drama.json");
-        _buckets[HistoryContentType.VideoAlbum] = new HistoryBucket<VideoAlbum>(
+        RegisterBucketPair<Drama, StoredDrama>(
+            HistoryContentType.Drama,
+            d => d.Id,
+            "drama.json",
+            "local_drama.json",
+            d => d.ToStored(),
+            s => s.ToApi(),
+            s => s.Id
+        );
+        RegisterBucketPair<VideoAlbum, StoredVideoAlbum>(
+            HistoryContentType.VideoAlbum,
             a => a.Id,
-            "video_album.json"
+            "video_album.json",
+            "local_video_album.json",
+            a => a.ToStored(),
+            s => s.ToApi(),
+            s => s.Id
         );
-        _buckets[HistoryContentType.ShortVideo] = new HistoryBucket<ShortVideo>(
+        RegisterBucketPair<ShortVideo, StoredShortVideo>(
+            HistoryContentType.ShortVideo,
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
-            "short_video.json"
+            "short_video.json",
+            "local_short_video.json",
+            s => s.ToStored(),
+            s => s.ToApi(),
+            s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id
         );
-        _buckets[HistoryContentType.Post] = new HistoryBucket<Post>(p => p.Id, "post.json");
-        _buckets[HistoryContentType.Novel] = new HistoryBucket<BookHistoryItem>(
+        RegisterBucketPair<Post, StoredPost>(
+            HistoryContentType.Post,
+            p => p.Id,
+            "post.json",
+            "local_post.json",
+            p => p.ToStored(),
+            s => s.ToApi(),
+            s => s.Id
+        );
+        RegisterBucketPair<BookHistoryItem, StoredBook>(
+            HistoryContentType.Novel,
             b =>
                 b.Value switch
                 {
@@ -66,27 +98,55 @@ public sealed class HistoryService : IHistoryService
                     _ => string.Empty,
                 },
             "book.json",
-            persistToDisk: false
+            "local_book.json",
+            b => b.ToStored(),
+            s => s.ToBookHistoryItem(),
+            s => s.Id
         );
-        _buckets[HistoryContentType.Audiobook] = new HistoryBucket<Audiobook>(
+        RegisterBucketPair<Audiobook, StoredAudiobook>(
+            HistoryContentType.Audiobook,
             a => a.Id,
-            "audiobook.json"
+            "audiobook.json",
+            "local_audiobook.json",
+            a => a.ToStored(),
+            s => s.ToApi(),
+            s => s.Id
         );
 
-        EnsureDirectory();
         _authService.StateChanged += OnAuthStateChanged;
     }
 
-    private void EnsureDirectory()
+    private void RegisterBucketPair<TApi, TStored>(
+        HistoryContentType type,
+        Func<TApi, string> idSelector,
+        string onlineFileName,
+        string localFileName,
+        Func<TApi, TStored> toStored,
+        Func<TStored, TApi> toApi,
+        Func<TStored, string> storedIdSelector
+    )
     {
-        try
-        {
-            Directory.CreateDirectory(_folderPath);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"创建历史记录数据目录失败: {_folderPath}");
-        }
+        string Serialize(List<HistoryItem<TApi>> items) =>
+            StorageModelMapper.SerializeList(items, item => item.ToStored(toStored));
+
+        List<HistoryItem<TApi>> Deserialize(string json) =>
+            StorageModelMapper.DeserializeList<StoredHistoryItem<TStored>, HistoryItem<TApi>>(
+                json,
+                item => item.ToApi(toApi, storedIdSelector(item.Target))
+            );
+
+        _buckets[type] = new HistoryBucket<TApi>(
+            idSelector,
+            onlineFileName,
+            Serialize,
+            Deserialize
+        );
+        _localBuckets[type] = new HistoryBucket<TApi>(
+            idSelector,
+            localFileName,
+            Serialize,
+            Deserialize
+        );
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
@@ -106,7 +166,7 @@ public sealed class HistoryService : IHistoryService
 
     private void ResetCachesLocked()
     {
-        foreach (object bucketObj in _buckets.Values)
+        foreach (object bucketObj in _buckets.Values.Concat(_localBuckets.Values))
         {
             switch (bucketObj)
             {
@@ -141,18 +201,19 @@ public sealed class HistoryService : IHistoryService
 
     private string GetStorageFilePath(string fileName)
     {
-        string targetDir = Path.Combine(_folderPath, GetCurrentUserKey());
-        Directory.CreateDirectory(targetDir);
-
+        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "History");
         return Path.Combine(targetDir, fileName);
     }
 
-    private HistoryBucket<T> GetBucket<T>(HistoryContentType type) =>
-        (HistoryBucket<T>)_buckets[type];
+    private HistoryBucket<T> GetBucket<T>(HistoryContentType type, bool isLocal = false) =>
+        isLocal && _localBuckets.TryGetValue(type, out object? localBucket)
+            ? (HistoryBucket<T>)localBucket
+            : (HistoryBucket<T>)_buckets[type];
 
     private async Task<HistoryBucket<T>> EnsureLoadedLockedAsync<T>(
         HistoryContentType type,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool isLocal = false
     )
     {
         string userKey = GetCurrentUserKey();
@@ -162,7 +223,7 @@ public sealed class HistoryService : IHistoryService
             _cachedUserKey = userKey;
         }
 
-        HistoryBucket<T> bucket = GetBucket<T>(type);
+        HistoryBucket<T> bucket = GetBucket<T>(type, isLocal);
         if (bucket.Items is not null)
         {
             return bucket;
@@ -180,10 +241,7 @@ public sealed class HistoryService : IHistoryService
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                List<HistoryItem<T>>? items = JsonAotSerializer.Deserialize<List<HistoryItem<T>>>(
-                    json
-                );
-                bucket.Items = items ?? [];
+                bucket.Items = bucket.Deserializer(json);
             }
             catch (Exception ex)
             {
@@ -212,7 +270,7 @@ public sealed class HistoryService : IHistoryService
         try
         {
             string filePath = GetStorageFilePath(bucket.FileName);
-            string json = JsonAotSerializer.Serialize(bucket.Items ?? []);
+            string json = bucket.Serializer(bucket.Items ?? []);
             await File.WriteAllTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)
@@ -272,13 +330,18 @@ public sealed class HistoryService : IHistoryService
         HistoryContentType type,
         string targetId,
         HistoryItem<T> item,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool isLocal = false
     )
     {
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+            HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
+                type,
+                cancellationToken,
+                isLocal
+            );
             bucket.Items!.RemoveAll(x =>
                 string.Equals(
                     bucket.IdSelector(x.Target),
@@ -342,7 +405,13 @@ public sealed class HistoryService : IHistoryService
             UpdatedAtUnixMilliseconds = nowMs,
         };
 
-        await UpsertLocalHistoryAsync(HistoryContentType.Drama, dramaId, item, cancellationToken);
+        await UpsertLocalHistoryAsync(
+            HistoryContentType.Drama,
+            dramaId,
+            item,
+            cancellationToken,
+            isLocal: !reportOnline
+        );
     }
 
     /// <inheritdoc/>
@@ -394,7 +463,8 @@ public sealed class HistoryService : IHistoryService
             HistoryContentType.VideoAlbum,
             albumId,
             item,
-            cancellationToken
+            cancellationToken,
+            isLocal: !reportOnline
         );
     }
 
@@ -437,7 +507,8 @@ public sealed class HistoryService : IHistoryService
             HistoryContentType.ShortVideo,
             videoId,
             item,
-            cancellationToken
+            cancellationToken,
+            isLocal: !reportOnline
         );
     }
 
@@ -445,17 +516,21 @@ public sealed class HistoryService : IHistoryService
     public async Task ReportPostHistoryAsync(
         string postId,
         Post? post = null,
+        bool reportOnline = true,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(postId);
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-        await ReportOnlineAsync(
-            HistoryUpdate.FromPost(postId, nowMs),
-            progressUpdate: null,
-            cancellationToken
-        );
+        if (reportOnline)
+        {
+            await ReportOnlineAsync(
+                HistoryUpdate.FromPost(postId, nowMs),
+                progressUpdate: null,
+                cancellationToken
+            );
+        }
 
         HistoryItem<Post> item = new()
         {
@@ -464,7 +539,13 @@ public sealed class HistoryService : IHistoryService
             UpdatedAtUnixMilliseconds = nowMs,
         };
 
-        await UpsertLocalHistoryAsync(HistoryContentType.Post, postId, item, cancellationToken);
+        await UpsertLocalHistoryAsync(
+            HistoryContentType.Post,
+            postId,
+            item,
+            cancellationToken,
+            isLocal: !reportOnline
+        );
     }
 
     private async Task<HistoryPage<T>> GetHistoryCoreAsync<T>(
@@ -625,6 +706,55 @@ public sealed class HistoryService : IHistoryService
         );
 
     /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<Drama>>> GetLocalDramaHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) => GetLocalPlaybackHistoryCoreAsync<Drama>(HistoryContentType.Drama, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<VideoAlbum>>> GetLocalVideoAlbumHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        GetLocalPlaybackHistoryCoreAsync<VideoAlbum>(
+            HistoryContentType.VideoAlbum,
+            cancellationToken
+        );
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<ShortVideo>>> GetLocalShortVideoHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        GetLocalPlaybackHistoryCoreAsync<ShortVideo>(
+            HistoryContentType.ShortVideo,
+            cancellationToken
+        );
+
+    private async Task<IReadOnlyList<HistoryItem<T>>> GetLocalPlaybackHistoryCoreAsync<T>(
+        HistoryContentType type,
+        CancellationToken cancellationToken
+    )
+    {
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
+                type,
+                cancellationToken,
+                isLocal: true
+            );
+            return [.. (bucket.Items ?? [])];
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<Post>>> GetLocalPostHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) => GetLocalPlaybackHistoryCoreAsync<Post>(HistoryContentType.Post, cancellationToken);
+
+    /// <inheritdoc/>
     public async Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
         bool deleteOnline = true,
@@ -652,34 +782,39 @@ public sealed class HistoryService : IHistoryService
         await _lock.WaitAsync(cancellationToken);
         try
         {
+            bool isLocal = !deleteOnline;
             switch (entry.ContentType)
             {
                 case HistoryContentType.Drama:
                     await RemoveLocalEntryLockedAsync<Drama>(
                         entry.ContentType,
                         entry.TargetId,
-                        cancellationToken
+                        cancellationToken,
+                        isLocal
                     );
                     break;
                 case HistoryContentType.VideoAlbum:
                     await RemoveLocalEntryLockedAsync<VideoAlbum>(
                         entry.ContentType,
                         entry.TargetId,
-                        cancellationToken
+                        cancellationToken,
+                        isLocal
                     );
                     break;
                 case HistoryContentType.ShortVideo:
                     await RemoveLocalEntryLockedAsync<ShortVideo>(
                         entry.ContentType,
                         !string.IsNullOrWhiteSpace(entry.VideoId) ? entry.VideoId : entry.TargetId,
-                        cancellationToken
+                        cancellationToken,
+                        isLocal
                     );
                     break;
                 case HistoryContentType.Post:
                     await RemoveLocalEntryLockedAsync<Post>(
                         entry.ContentType,
                         entry.TargetId,
-                        cancellationToken
+                        cancellationToken,
+                        isLocal
                     );
                     break;
                 case HistoryContentType.Novel:
@@ -709,10 +844,15 @@ public sealed class HistoryService : IHistoryService
     private async Task RemoveLocalEntryLockedAsync<T>(
         HistoryContentType type,
         string targetId,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool isLocal = false
     )
     {
-        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
+            type,
+            cancellationToken,
+            isLocal
+        );
         int removed = bucket.Items!.RemoveAll(x =>
             string.Equals(bucket.IdSelector(x.Target), targetId, StringComparison.OrdinalIgnoreCase)
         );
@@ -739,11 +879,21 @@ public sealed class HistoryService : IHistoryService
                         contentType,
                         cancellationToken
                     );
+                    await ClearBucketLockedAsync<Drama>(
+                        contentType,
+                        cancellationToken,
+                        isLocal: true
+                    );
                     break;
                 case HistoryContentType.VideoAlbum:
                     remoteEntries = await ClearBucketLockedAsync<VideoAlbum>(
                         contentType,
                         cancellationToken
+                    );
+                    await ClearBucketLockedAsync<VideoAlbum>(
+                        contentType,
+                        cancellationToken,
+                        isLocal: true
                     );
                     break;
                 case HistoryContentType.ShortVideo:
@@ -751,11 +901,21 @@ public sealed class HistoryService : IHistoryService
                         contentType,
                         cancellationToken
                     );
+                    await ClearBucketLockedAsync<ShortVideo>(
+                        contentType,
+                        cancellationToken,
+                        isLocal: true
+                    );
                     break;
                 case HistoryContentType.Post:
                     remoteEntries = await ClearBucketLockedAsync<Post>(
                         contentType,
                         cancellationToken
+                    );
+                    await ClearBucketLockedAsync<Post>(
+                        contentType,
+                        cancellationToken,
+                        isLocal: true
                     );
                     break;
                 case HistoryContentType.Novel:
@@ -816,10 +976,15 @@ public sealed class HistoryService : IHistoryService
 
     private async Task<List<HistoryDeleteEntry>> ClearBucketLockedAsync<T>(
         HistoryContentType type,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool isLocal = false
     )
     {
-        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
+        HistoryBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
+            type,
+            cancellationToken,
+            isLocal
+        );
         List<HistoryDeleteEntry> entries =
         [
             .. (bucket.Items ?? []).Select(HistoryDeleteEntry.FromItem),

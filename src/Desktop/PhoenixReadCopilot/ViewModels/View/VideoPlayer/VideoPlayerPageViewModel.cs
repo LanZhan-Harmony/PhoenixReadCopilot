@@ -18,6 +18,7 @@ namespace PhoenixReadCopilot.ViewModels.View;
 internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 {
     private readonly VideoPlayerSession _session;
+    private readonly INotificationService _notificationService;
     private readonly ILogger<VideoPlayerPageViewModel> _logger;
     private readonly VideoPlaybackCoordinator _playbackCoordinator;
     private readonly VideoSourceLoadCoordinator _sourceLoader;
@@ -62,6 +63,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         : base(settingsService, windowService)
     {
         _session = session;
+        _notificationService = notificationService;
         _logger = loggerFactory.CreateLogger<VideoPlayerPageViewModel>();
 
         Header = _session.CreateHeader(this, BuildPlayableSnapshot, BeforeOpenInNewWindow);
@@ -148,7 +150,12 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Media.InitialProgress =
             playable.InitialPositionMs is > 0 ? (int)(playable.InitialPositionMs.Value / 1000L) : 0;
 
-        VideoPlayerInfoSectionDetailViewModel infoSection = new(Metadata, Interaction, Download);
+        VideoPlayerInfoSectionDetailViewModel infoSection = new(
+            Metadata,
+            Interaction,
+            Download,
+            SwitchToOnlinePlaybackAsync
+        );
         SectionsVm.InitializeBaseSections(infoSection, playable.InitialEpisodeId);
         _playbackCoordinator.InitializeLoops();
 
@@ -231,6 +238,38 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     }
 
     public void Clean() => _ = CleanAsync();
+
+    private async Task SwitchToOnlinePlaybackAsync()
+    {
+        if (!Metadata.IsLocalMode)
+        {
+            return;
+        }
+
+        CancellationToken pageToken =
+            _pageLoadCancellationTokenSource?.Token ?? CancellationToken.None;
+        long? currentPositionMs = Player.Position > 0 ? Player.Position * 1000L : null;
+        PlayableMedia? onlinePlayable = await Media.TryResolveOnlinePlayableAsync(
+            currentPositionMs,
+            pageToken
+        );
+
+        if (pageToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (onlinePlayable is null)
+        {
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.OnlinePlaybackUnavailable,
+                NotificationType.Warning
+            );
+            return;
+        }
+
+        await InitializePageAsync(onlinePlayable);
+    }
 
     private void SyncPlayerTitleAndHeight()
     {

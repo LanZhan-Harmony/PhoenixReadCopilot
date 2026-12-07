@@ -33,49 +33,19 @@ public interface IPathService
     string AuthFolderPath { get; }
 
     /// <summary>
-    /// 收藏文件夹路径.
-    /// </summary>
-    string FavoriteFolderPath { get; }
-
-    /// <summary>
-    /// 关注文件夹路径.
-    /// </summary>
-    string FollowFolderPath { get; }
-
-    /// <summary>
-    /// 历史文件夹路径.
-    /// </summary>
-    string HistoryFolderPath { get; }
-
-    /// <summary>
-    /// 点赞文件夹路径.
-    /// </summary>
-    string LikeFolderPath { get; }
-
-    /// <summary>
-    /// 固定文件夹路径.
-    /// </summary>
-    string PinFolderPath { get; }
-
-    /// <summary>
-    /// 媒体URL文件夹路径.
+    /// 媒体URL缓存文件夹路径 (Cache/Media).
     /// </summary>
     string MediaFolderPath { get; }
 
     /// <summary>
-    /// 预约文件夹路径.
+    /// 用户数据根目录 (Users).
     /// </summary>
-    string ReservationFolderPath { get; }
+    string UsersFolderPath { get; }
 
     /// <summary>
-    /// 搜索文件夹路径.
+    /// 获取指定用户与业务分类的存储目录路径 (Users/{userKey}/{category}).
     /// </summary>
-    string SearchFolderPath { get; }
-
-    /// <summary>
-    /// 稍后再看文件夹路径.
-    /// </summary>
-    string ViewLaterFolderPath { get; }
+    string GetUserFolderPath(string userKey, string category);
 
     /// <summary>
     /// 清除所有数据.

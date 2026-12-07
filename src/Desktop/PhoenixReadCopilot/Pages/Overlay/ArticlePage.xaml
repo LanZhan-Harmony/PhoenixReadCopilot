@@ -38,7 +38,9 @@
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <Image HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   Stretch="Uniform">
+                                   DataContext="{x:Bind Url}"
+                                   Stretch="Uniform"
+                                   Tapped="CircleImage_Tapped">
                                 <Image.Source>
                                     <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(Url)}"/>
                                 </Image.Source>
@@ -105,18 +107,23 @@
                               VerticalAlignment="Center"
                               Command="{x:Bind ViewModel.ToggleFollowCommand}"
                               CornerRadius="16"
-                              IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}">
-                    <components:IconTextBlock IconSize="12"
+                              IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}"
+                              Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                    <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"
+                                              IconSize="12"
                                               IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
                                               Symbol="Heart"
-                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
+                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"
+                                              TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"/>
                 </ToggleButton>
             </Grid>
 
             <!--  2. 正文与关联短剧  -->
-            <ScrollViewer Grid.Row="1"
+            <ScrollViewer x:Name="ContentScrollViewer"
+                          Grid.Row="1"
                           Padding="16,12"
-                          Style="{StaticResource PageScrollViewerStyle}">
+                          Style="{StaticResource PageScrollViewerStyle}"
+                          ViewChanged="OnContentScrollViewChanged">
                 <StackPanel Spacing="12">
                     <!--  标题  -->
                     <TextBlock FontWeight="Bold"
@@ -133,29 +140,92 @@
                                Text="{x:Bind ViewModel.Content, Mode=OneWay}"
                                TextWrapping="Wrap"/>
 
-                    <!--  点赞 / 收藏操作栏  -->
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <!--  点赞 / 收藏 / 下载操作栏  -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="4"
+                                Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
                         <ToggleButton Height="30"
                                       Padding="10,0"
                                       Command="{x:Bind ViewModel.ToggleLikeCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsLiked, Mode=OneWay}">
-                            <components:IconTextBlock IconSize="13"
+                            <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsLiked), Mode=OneWay}"
+                                                      IconSize="13"
                                                       IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
                                                       Symbol="ThumbLike"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"
+                                                      TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsLiked), Mode=OneWay}"/>
                         </ToggleButton>
                         <ToggleButton Height="30"
                                       Padding="10,0"
                                       Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsFavorited, Mode=OneWay}">
-                            <components:IconTextBlock IconSize="13"
+                            <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFavorited), Mode=OneWay}"
+                                                      IconSize="13"
                                                       IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
                                                       Symbol="Star"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"
+                                                      TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFavorited), Mode=OneWay}"/>
                         </ToggleButton>
+                        <Button Height="30"
+                                Padding="10,0"
+                                Command="{x:Bind ViewModel.DownloadPostCommand, Mode=OneWay}"
+                                CornerRadius="15">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ProgressRing Width="13"
+                                              Height="13"
+                                              IsActive="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"/>
+                                <components:IconTextBlock IconSize="13"
+                                                          Symbol="ArrowDownload"
+                                                          Text="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
+                                                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsDownloading), Mode=OneWay}"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
+
+                    <!--  离线模式下切换在线阅读  -->
+                    <Button Padding="14,10"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            AutomationProperties.Name="{x:Bind strings:Resources.SwitchToOnlineReading}"
+                            Command="{x:Bind ViewModel.SwitchToOnlineReadingCommand, Mode=OneWay}"
+                            CornerRadius="6"
+                            Visibility="{x:Bind ViewModel.CanSwitchToOnlineReading, Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ic:SymbolIcon VerticalAlignment="Center"
+                                           FontSize="18"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                           Symbol="Globe"/>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Text="{x:Bind strings:Resources.SwitchToOnlineReading}"/>
+                                <TextBlock FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="{x:Bind strings:Resources.SwitchToOnlineReadingDescription}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <ProgressRing Grid.Column="2"
+                                          Width="16"
+                                          Height="16"
+                                          VerticalAlignment="Center"
+                                          IsActive="{x:Bind ViewModel.IsCheckingOnlineReading, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.IsCheckingOnlineReading, Mode=OneWay}"/>
+                            <ic:SymbolIcon Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                           Symbol="ChevronRight"
+                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsCheckingOnlineReading), Mode=OneWay}"/>
+                        </Grid>
+                    </Button>
 
                     <!--  关联短剧胶囊卡片  -->
                     <ItemsControl ItemsSource="{x:Bind ViewModel.RelatedDramas, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.RelatedDramas.Count), Mode=OneWay}">
@@ -201,7 +271,10 @@
                     </ItemsControl>
 
                     <!--  3. 评论区：复用完整能力的 CommentMainPanel（支持最热/最新排序、点赞、楼中楼回复浮层与输入回复）  -->
-                    <comment:CommentMainPanel Margin="-12,0" ViewModel="{x:Bind ViewModel.CommentMainViewModel, Mode=OneWay}"/>
+                    <comment:CommentMainPanel Margin="-12,0"
+                                              IsExternalScrollHosted="True"
+                                              ViewModel="{x:Bind ViewModel.CommentMainViewModel, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

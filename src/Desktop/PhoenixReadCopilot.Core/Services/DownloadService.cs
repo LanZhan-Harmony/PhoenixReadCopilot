@@ -629,6 +629,138 @@ public sealed class DownloadService : IDownloadService, IDisposable
     }
 
     /// <inheritdoc/>
+    public async Task<string?> DownloadPostAsync(
+        Post post,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(post);
+        if (string.IsNullOrWhiteSpace(post.Id))
+        {
+            return null;
+        }
+
+        string title = !string.IsNullOrWhiteSpace(post.Title)
+            ? post.Title
+            : (!string.IsNullOrWhiteSpace(post.PureText) ? post.PureText[..Math.Min(24, post.PureText.Length)] : post.Id);
+        string targetDir = GetWorkFolderPath(MediaType.Post, title, post.Id);
+
+        try
+        {
+            Directory.CreateDirectory(targetDir);
+
+            List<LocalEpisodeMetadata> imageMetas = [];
+            for (int i = 0; i < post.Images.Count; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                CircleImage img = post.Images[i];
+                if (string.IsNullOrWhiteSpace(img.Url))
+                {
+                    continue;
+                }
+
+                string ext = ResolveImageExtension(img.Url);
+                string fileName = $"{i + 1:D3}{ext}";
+                string savePath = Path.Combine(targetDir, fileName);
+
+                byte[] bytes = await _httpClient.GetByteArrayAsync(img.Url, cancellationToken);
+                await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
+
+                imageMetas.Add(
+                    new LocalEpisodeMetadata
+                    {
+                        Index = i + 1,
+                        VideoId = fileName,
+                        Title = fileName,
+                        FileName = fileName,
+                    }
+                );
+            }
+
+            StringBuilder md = new();
+            if (!string.IsNullOrWhiteSpace(post.Title))
+            {
+                md.AppendLine($"# {post.Title}");
+                md.AppendLine();
+            }
+
+            if (!string.IsNullOrWhiteSpace(post.Author.Name))
+            {
+                string timePart = post.CreatedAtUnixSeconds > 0
+                    ? $" · {DateTimeOffset.FromUnixTimeSeconds(post.CreatedAtUnixSeconds).ToLocalTime():yyyy-MM-dd HH:mm}"
+                    : string.Empty;
+                md.AppendLine($"> {post.Author.Name}{timePart}");
+                md.AppendLine();
+            }
+
+            if (!string.IsNullOrWhiteSpace(post.PureText))
+            {
+                md.AppendLine(post.PureText);
+                md.AppendLine();
+            }
+
+            foreach (LocalEpisodeMetadata ep in imageMetas)
+            {
+                md.AppendLine($"![]({ep.FileName})");
+                md.AppendLine();
+            }
+
+            string mdPath = Path.Combine(targetDir, "article.md");
+            await File.WriteAllTextAsync(mdPath, md.ToString(), Encoding.UTF8, cancellationToken);
+
+            string? coverFileName = imageMetas.FirstOrDefault()?.FileName;
+            DownloadWorkInfo work = new(
+                MediaType.Post,
+                post.Id,
+                title,
+                post.Author.Name,
+                post.PureText,
+                CoverUri: null,
+                TotalEpisodeCount: imageMetas.Count
+            );
+            await LocalDownloadStore.SavePostMetadataAsync(
+                targetDir,
+                work,
+                imageMetas,
+                coverFileName,
+                cancellationToken
+            );
+
+            _notificationService.ShowInAppNotification(
+                "DownloadPostSucceed".GetLocalized(),
+                NotificationType.Success
+            );
+            return targetDir;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"下载图文失败: {post.Id}");
+            _notificationService.ShowInAppNotification(
+                "DownloadPostFailed".GetLocalized(),
+                NotificationType.Error
+            );
+            return null;
+        }
+    }
+
+    private static string ResolveImageExtension(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+        {
+            string ext = Path.GetExtension(uri.AbsolutePath).ToLowerInvariant();
+            if (ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".bmp")
+            {
+                return ext;
+            }
+        }
+        return ".jpg";
+    }
+
+    /// <inheritdoc/>
     public Task<IReadOnlyList<LocalLibraryEntry>> GetDownloadedLibraryAsync(
         MediaType mediaType,
         CancellationToken cancellationToken = default

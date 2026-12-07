@@ -36,6 +36,19 @@
                                        Margin="6"
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
+                <Border Grid.Row="0"
+                        Margin="10"
+                        Padding="6,2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Background="#B0000000"
+                        CornerRadius="4"
+                        Visibility="{x:Bind IsLocal, Mode=OneWay}">
+                    <TextBlock FontWeight="SemiBold"
+                               Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind strings:Resources.LocalBadge}"/>
+                </Border>
                 <CheckBox Grid.Row="0"
                           MinWidth="0"
                           Margin="10"

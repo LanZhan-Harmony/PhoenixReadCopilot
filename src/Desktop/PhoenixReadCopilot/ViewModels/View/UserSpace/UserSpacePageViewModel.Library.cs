@@ -26,6 +26,7 @@ internal sealed partial class UserSpacePageViewModel
         {
             case HistoryContentType.Drama:
             {
+                bool isFirstPage = _offset == 0;
                 HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(
                     30,
                     _offset,
@@ -36,22 +37,53 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                IReadOnlyList<LocalLibraryEntry> localEntries =
-                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Drama, ct);
-                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
-                    e => e.Metadata.MediaId,
-                    StringComparer.Ordinal
-                );
-
-                foreach (HistoryItem<Drama> item in page.Items)
+                List<(HistoryItem<Drama> Item, bool IsLocal)> combined =
+                [
+                    .. page.Items.Select(x => (x, false)),
+                ];
+                if (isFirstPage)
                 {
-                    bool hasLocalMatch = localMap.TryGetValue(
-                        item.Target.Id,
-                        out LocalLibraryEntry? localEntry
+                    IReadOnlyList<HistoryItem<Drama>> localHistory =
+                        await _historyService.GetLocalDramaHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(localHistory.Select(x => (x, true)));
+                    combined.Sort(
+                        (a, b) =>
+                            b.Item.UpdatedAtUnixMilliseconds.CompareTo(
+                                a.Item.UpdatedAtUnixMilliseconds
+                            )
                     );
+                }
+
+                Dictionary<string, LocalLibraryEntry> localMap = [];
+                if (combined.Any(x => x.IsLocal))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.Drama, ct);
+                    localMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<Drama> item, bool isLocal) in combined)
+                {
+                    LocalLibraryEntry? localEntry = null;
+                    if (isLocal)
+                    {
+                        localMap.TryGetValue(item.Target.Id, out localEntry);
+                    }
+
                     bool isLocalPath =
-                        !string.IsNullOrWhiteSpace(item.Target.CoverUrl)
-                        && Path.IsPathRooted(item.Target.CoverUrl);
+                        isLocal
+                        || (
+                            !string.IsNullOrWhiteSpace(item.Target.CoverUrl)
+                            && Path.IsPathRooted(item.Target.CoverUrl)
+                        );
                     string? progressText = HistoryProgressFormatter.FormatEpisode(
                         item.EpisodeNumber,
                         item.Target.EpisodeCount
@@ -60,8 +92,8 @@ internal sealed partial class UserSpacePageViewModel
                     Videos.Add(
                         new DramaItemViewModel(item.Target)
                         {
-                            LocalEntry = hasLocalMatch ? localEntry : null,
-                            IsLocalOverride = hasLocalMatch || isLocalPath,
+                            LocalEntry = localEntry,
+                            IsLocalOverride = isLocalPath,
                             InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
                                 ? null
                                 : item.VideoId,
@@ -78,6 +110,7 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.VideoAlbum:
             {
+                bool isFirstPage = _offset == 0;
                 HistoryPage<VideoAlbum> page = await _historyService.GetVideoAlbumHistoryAsync(
                     30,
                     _offset,
@@ -88,16 +121,47 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                IReadOnlyList<LocalLibraryEntry> localEntries =
-                    await _downloadService.GetDownloadedLibraryAsync(MediaType.VideoAlbum, ct);
-                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
-                    e => e.Metadata.MediaId,
-                    StringComparer.Ordinal
-                );
-
-                foreach (HistoryItem<VideoAlbum> item in page.Items)
+                List<(HistoryItem<VideoAlbum> Item, bool IsLocal)> combined =
+                [
+                    .. page.Items.Select(x => (x, false)),
+                ];
+                if (isFirstPage)
                 {
-                    localMap.TryGetValue(item.Target.Id, out LocalLibraryEntry? localEntry);
+                    IReadOnlyList<HistoryItem<VideoAlbum>> localHistory =
+                        await _historyService.GetLocalVideoAlbumHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(localHistory.Select(x => (x, true)));
+                    combined.Sort(
+                        (a, b) =>
+                            b.Item.UpdatedAtUnixMilliseconds.CompareTo(
+                                a.Item.UpdatedAtUnixMilliseconds
+                            )
+                    );
+                }
+
+                Dictionary<string, LocalLibraryEntry> localMap = [];
+                if (combined.Any(x => x.IsLocal))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.VideoAlbum, ct);
+                    localMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<VideoAlbum> item, bool isLocal) in combined)
+                {
+                    LocalLibraryEntry? localEntry = null;
+                    if (isLocal)
+                    {
+                        localMap.TryGetValue(item.Target.Id, out localEntry);
+                    }
+
                     VideoAlbums.Add(
                         new UserVideoAlbumItemViewModel(
                             item.Target,
@@ -115,6 +179,7 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.ShortVideo:
             {
+                bool isFirstPage = _offset == 0;
                 HistoryPage<ShortVideo> page = await _historyService.GetShortVideoHistoryAsync(
                     30,
                     _offset,
@@ -125,19 +190,50 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                IReadOnlyList<LocalLibraryEntry> localEntries =
-                    await _downloadService.GetDownloadedLibraryAsync(MediaType.ShortVideo, ct);
-                Dictionary<string, LocalLibraryEntry> localMap = localEntries.ToDictionary(
-                    e => e.Metadata.MediaId,
-                    StringComparer.Ordinal
-                );
-
-                foreach (HistoryItem<ShortVideo> item in page.Items)
+                List<(HistoryItem<ShortVideo> Item, bool IsLocal)> combined =
+                [
+                    .. page.Items.Select(x => (x, false)),
+                ];
+                if (isFirstPage)
                 {
-                    string svId = !string.IsNullOrEmpty(item.Target.VideoId)
-                        ? item.Target.VideoId
-                        : item.Target.Id;
-                    localMap.TryGetValue(svId, out LocalLibraryEntry? localEntry);
+                    IReadOnlyList<HistoryItem<ShortVideo>> localHistory =
+                        await _historyService.GetLocalShortVideoHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(localHistory.Select(x => (x, true)));
+                    combined.Sort(
+                        (a, b) =>
+                            b.Item.UpdatedAtUnixMilliseconds.CompareTo(
+                                a.Item.UpdatedAtUnixMilliseconds
+                            )
+                    );
+                }
+
+                Dictionary<string, LocalLibraryEntry> localMap = [];
+                if (combined.Any(x => x.IsLocal))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.ShortVideo, ct);
+                    localMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<ShortVideo> item, bool isLocal) in combined)
+                {
+                    LocalLibraryEntry? localEntry = null;
+                    if (isLocal)
+                    {
+                        string svId = !string.IsNullOrEmpty(item.Target.VideoId)
+                            ? item.Target.VideoId
+                            : item.Target.Id;
+                        localMap.TryGetValue(svId, out localEntry);
+                    }
+
                     ShortVideos.Add(
                         new UserShortVideoItemViewModel(
                             item.Target,
@@ -153,15 +249,55 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.Post:
             {
+                bool isFirstPage = _offset == 0;
                 HistoryPage<Post> page = await _historyService.GetPostHistoryAsync(30, _offset, ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                foreach (HistoryItem<Post> item in page.Items)
+                List<(HistoryItem<Post> Item, bool IsLocal)> combined =
+                [
+                    .. page.Items.Select(x => (x, false)),
+                ];
+                if (isFirstPage)
                 {
-                    Posts.Add(new UserPostItemViewModel(item.Target));
+                    IReadOnlyList<HistoryItem<Post>> localHistory =
+                        await _historyService.GetLocalPostHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(localHistory.Select(x => (x, true)));
+                    combined.Sort(
+                        (a, b) =>
+                            b.Item.UpdatedAtUnixMilliseconds.CompareTo(
+                                a.Item.UpdatedAtUnixMilliseconds
+                            )
+                    );
+                }
+
+                Dictionary<string, LocalLibraryEntry> localMap = [];
+                if (combined.Any(x => x.IsLocal))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.Post, ct);
+                    localMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<Post> item, bool isLocal) in combined)
+                {
+                    LocalLibraryEntry? localEntry = null;
+                    if (isLocal)
+                    {
+                        localMap.TryGetValue(item.Target.Id, out localEntry);
+                    }
+
+                    Posts.Add(new UserPostItemViewModel(item.Target, localEntry));
                 }
 
                 _offset = page.NextOffset;
@@ -441,31 +577,26 @@ internal sealed partial class UserSpacePageViewModel
                 }
                 break;
             }
-            case ViewLaterType.Novel:
+            case ViewLaterType.Book:
             {
-                IReadOnlyList<Novel> items = await _viewLaterService.GetItemsAsync<Novel>(type, ct);
+                IReadOnlyList<BookHistoryItem> items =
+                    await _viewLaterService.GetItemsAsync<BookHistoryItem>(type, ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                foreach (Novel item in items)
+                foreach (BookHistoryItem item in items)
                 {
-                    Books.Add(new UserBookItemViewModel(item));
-                }
-                break;
-            }
-            case ViewLaterType.Comic:
-            {
-                IReadOnlyList<Comic> items = await _viewLaterService.GetItemsAsync<Comic>(type, ct);
-                if (requestId != _currentRequestId || ct.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                foreach (Comic item in items)
-                {
-                    Books.Add(new UserBookItemViewModel(item));
+                    switch (item.Value)
+                    {
+                        case Novel n:
+                            Books.Add(new UserBookItemViewModel(n));
+                            break;
+                        case Comic c:
+                            Books.Add(new UserBookItemViewModel(c));
+                            break;
+                    }
                 }
                 break;
             }
@@ -748,6 +879,32 @@ internal sealed partial class UserSpacePageViewModel
                         Author = new PhoenixReadApi.User { Name = entry.Metadata.Author },
                     };
                     ShortVideos.Add(new UserShortVideoItemViewModel(sv, localEntry: entry));
+                }
+                HasMore = false;
+                break;
+            }
+            case DownloadContentType.Post:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Post, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    Post post = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        PureText = entry.Metadata.Description,
+                        Author = new User { Name = entry.Metadata.Author },
+                        Images = string.IsNullOrEmpty(entry.CoverPath)
+                            ? []
+                            : [new CircleImage { Url = entry.CoverPath }],
+                    };
+                    Posts.Add(new UserPostItemViewModel(post, localEntry: entry));
                 }
                 HasMore = false;
                 break;
