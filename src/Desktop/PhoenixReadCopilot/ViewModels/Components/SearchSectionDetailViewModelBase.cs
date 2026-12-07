@@ -154,7 +154,12 @@ internal sealed partial class ShortVideoSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
     ILogger<ShortVideoSearchSectionDetailViewModel> logger
-) : SearchSectionDetailViewModelBase<SearchVideoItemViewModel>(searchService, dispatcherQueue, logger)
+)
+    : SearchSectionDetailViewModelBase<SearchVideoItemViewModel>(
+        searchService,
+        dispatcherQueue,
+        logger
+    )
 {
     public override SearchSectionType SectionType => SearchSectionType.Video;
 
@@ -236,7 +241,12 @@ internal sealed partial class BookSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
     ILogger<BookSearchSectionDetailViewModel> logger
-) : SearchSectionDetailViewModelBase<SearchBookItemViewModel>(searchService, dispatcherQueue, logger)
+)
+    : SearchSectionDetailViewModelBase<SearchBookItemViewModel>(
+        searchService,
+        dispatcherQueue,
+        logger
+    )
 {
     public override SearchSectionType SectionType => SearchSectionType.Book;
 

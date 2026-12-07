@@ -13,7 +13,8 @@ internal sealed partial class UserSpacePage : Page
     /// <summary>
     /// 视图模型.
     /// </summary>
-    public UserSpacePageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<UserSpacePageViewModel>();
+    public UserSpacePageViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<UserSpacePageViewModel>();
 
     public UserSpacePage()
     {
@@ -24,7 +25,10 @@ internal sealed partial class UserSpacePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        if (e.NavigationMode == NavigationMode.Back && !ViewModel.NeedsReloadForParameter(e.Parameter))
+        if (
+            e.NavigationMode == NavigationMode.Back
+            && !ViewModel.NeedsReloadForParameter(e.Parameter)
+        )
         {
             ViewModel.ResumeAfterBack();
             return;

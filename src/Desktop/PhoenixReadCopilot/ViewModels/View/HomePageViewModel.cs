@@ -235,8 +235,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         _videosCts?.Dispose();
         _videosCts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
         CancellationToken ct = _videosCts.Token;
-        HomeSectionType targetSection =
-            SelectedSection?.SectionType ?? HomeSectionType.Recommend;
+        HomeSectionType targetSection = SelectedSection?.SectionType ?? HomeSectionType.Recommend;
 
         try
         {
@@ -253,16 +252,13 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         {
             if (requestId == _currentRequestId)
             {
-                _dispatcherQueue.TryEnqueue(
-                    DispatcherQueuePriority.Low,
-                    () =>
+                _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+                {
+                    if (requestId == _currentRequestId)
                     {
-                        if (requestId == _currentRequestId)
-                        {
-                            IsVideoLoading = false;
-                        }
+                        IsVideoLoading = false;
                     }
-                );
+                });
             }
         }
     }
@@ -358,7 +354,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
                     if (
                         _seenRecommendIds.Add(item.Id)
-                        && !RecommendVideos.Any(v => v.Drama.Id == item.Id)
+                        && RecommendVideos.All(v => v.Drama.Id != item.Id)
                     )
                     {
                         RecommendVideos.Add(new DramaItemViewModel(item, VideoCardStyle.Recommend));
@@ -449,10 +445,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 continue;
             }
 
-            if (
-                _seenNewArrivalIds.Add(item.Id)
-                && !NewArrivalVideos.Any(v => v.Drama.Id == item.Id)
-            )
+            if (_seenNewArrivalIds.Add(item.Id) && NewArrivalVideos.All(v => v.Drama.Id != item.Id))
             {
                 NewArrivalVideos.Add(new DramaItemViewModel(item, VideoCardStyle.NewArrival));
                 addedCount++;
@@ -462,9 +455,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         return addedCount;
     }
 
-    private static IReadOnlyList<DramaItemViewModel> CreateCarouselItems(
-        IReadOnlyList<Drama> items
-    )
+    private static IReadOnlyList<DramaItemViewModel> CreateCarouselItems(IReadOnlyList<Drama> items)
     {
         List<DramaItemViewModel> result = [];
         foreach (Drama item in items)

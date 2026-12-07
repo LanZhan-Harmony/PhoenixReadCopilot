@@ -101,7 +101,7 @@ internal abstract partial class LayoutPageViewModelBase : ViewModelBase
     /// </summary>
     public void UpdateAvailableWidth(double availableWidth)
     {
-        if (availableWidth <= 0 || double.IsNaN(availableWidth))
+        if (availableWidth is <= 0 or double.NaN)
         {
             return;
         }

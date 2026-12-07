@@ -12,7 +12,7 @@ public class DanmakuItem
     /// <summary>
     /// 默认基础字体大小.
     /// </summary>
-    public static float DefaultBaseFontSize = 22;
+    public const float DefaultBaseFontSize = 22;
 
     /// <summary>
     /// 弹幕唯一标识符，用于排序具有相同 StartMs 的弹幕.

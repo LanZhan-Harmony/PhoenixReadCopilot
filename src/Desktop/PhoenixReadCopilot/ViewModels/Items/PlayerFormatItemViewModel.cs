@@ -1,8 +1,8 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Player;
-
 using PhoenixReadCopilot.Strings;
+
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>

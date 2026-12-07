@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Security;
 using System.Text;
 using Microsoft.Extensions.Logging;
@@ -495,7 +496,10 @@ public sealed class DownloadService : IDownloadService, IDisposable
             _logger.ZLogError(ex, $"下载{itemLabel}弹幕失败.");
             _notificationService.ShowSystemNotification(
                 title: "DanmakuDownloadFailedFormat".GetLocalized(work.Title),
-                message: "DownloadItemDanmakuFailedWithReasonFormat".GetLocalized(itemLabel, ex.Message)
+                message: "DownloadItemDanmakuFailedWithReasonFormat".GetLocalized(
+                    itemLabel,
+                    ex.Message
+                )
             );
             return null;
         }
@@ -642,7 +646,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
         string title = !string.IsNullOrWhiteSpace(post.Title)
             ? post.Title
-            : (!string.IsNullOrWhiteSpace(post.PureText) ? post.PureText[..Math.Min(24, post.PureText.Length)] : post.Id);
+            : (
+                !string.IsNullOrWhiteSpace(post.PureText)
+                    ? post.PureText[..Math.Min(24, post.PureText.Length)]
+                    : post.Id
+            );
         string targetDir = GetWorkFolderPath(MediaType.Post, title, post.Id);
 
         try
@@ -686,9 +694,10 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
             if (!string.IsNullOrWhiteSpace(post.Author.Name))
             {
-                string timePart = post.CreatedAtUnixSeconds > 0
-                    ? $" · {DateTimeOffset.FromUnixTimeSeconds(post.CreatedAtUnixSeconds).ToLocalTime():yyyy-MM-dd HH:mm}"
-                    : string.Empty;
+                string timePart =
+                    post.CreatedAtUnixSeconds > 0
+                        ? $" · {DateTimeOffset.FromUnixTimeSeconds(post.CreatedAtUnixSeconds).ToLocalTime():yyyy-MM-dd HH:mm}"
+                        : string.Empty;
                 md.AppendLine($"> {post.Author.Name}{timePart}");
                 md.AppendLine();
             }
@@ -908,7 +917,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
             if (!string.IsNullOrWhiteSpace(targetMedia.DecryptionKey))
             {
                 byte[] keyBytes = Convert.FromHexString(targetMedia.DecryptionKey);
-                using FileStream encFs = new(
+                await using FileStream encFs = new(
                     tempPath,
                     FileMode.Open,
                     FileAccess.ReadWrite,
@@ -990,6 +999,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
             {
                 double timeSec = item.OffsetMs / 1000.0;
                 sb.AppendLine(
+                    CultureInfo.InvariantCulture,
                     $"<d p=\"{timeSec:F2},1,25,16777215,0,0,0,0\">{SecurityElement.Escape(item.Text)}</d>"
                 );
             }
@@ -1087,6 +1097,10 @@ public sealed class DownloadService : IDownloadService, IDisposable
 
     private static string FormatItemLabel(MediaType mediaType, DownloadEpisodeItem episode) =>
         mediaType == MediaType.ShortVideo
-            ? (string.IsNullOrWhiteSpace(episode.Title) ? "CurrentVideo".GetLocalized() : episode.Title)
+            ? (
+                string.IsNullOrWhiteSpace(episode.Title)
+                    ? "CurrentVideo".GetLocalized()
+                    : episode.Title
+            )
             : "EpisodeNumberFormat".GetLocalized(episode.Index);
 }

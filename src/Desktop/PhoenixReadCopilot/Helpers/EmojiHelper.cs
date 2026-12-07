@@ -235,6 +235,6 @@ internal static partial class EmojiHelper
         return result;
     }
 
-    [GeneratedRegex(@"<img[^>]*alt=[""']?([a-zA-Z0-9_\u4e00-\u9fa5]+)[""']?[^>]*>")]
+    [GeneratedRegex("""<img[^>]*alt=["']?([a-zA-Z0-9_\u4e00-\u9fa5]+)["']?[^>]*>""")]
     private static partial Regex HtmlImageRegex();
 }

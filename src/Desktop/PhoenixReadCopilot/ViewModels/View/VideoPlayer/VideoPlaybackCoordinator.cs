@@ -88,7 +88,7 @@ internal sealed class VideoPlaybackCoordinator(
         _session.Playlist.SetCurrentPart(part);
         _player.CancelNotification();
 
-        if (_session.Metadata.IsLocalMode && _session.Metadata.LocalEntry is { } localEntry)
+        if (_session.Metadata is { IsLocalMode: true, LocalEntry: { } localEntry })
         {
             LocalEpisodeMetadata? localEp = localEntry.AvailableEpisodes.FirstOrDefault(e =>
                 e.Index == part.Number
@@ -102,7 +102,7 @@ internal sealed class VideoPlaybackCoordinator(
             return;
         }
 
-        if (_session.Metadata.CurrentMediaType == MediaType.Drama && part.Episode is Episode ep)
+        if (_session.Metadata.CurrentMediaType == MediaType.Drama && part.Episode is { } ep)
         {
             _session.Interaction.SyncLikeState(ep.VideoId);
             _session.Metadata.ApplyDramaEpisodeStats(ep);
@@ -115,7 +115,7 @@ internal sealed class VideoPlaybackCoordinator(
             );
             _ = _session.Subtitle?.InitializeAsync();
         }
-        else if (part.ShortVideo is ShortVideo sv)
+        else if (part.ShortVideo is { } sv)
         {
             _session.Metadata.CurrentShortVideo = sv;
             _session.Metadata.ApplyShortVideoStats(sv);

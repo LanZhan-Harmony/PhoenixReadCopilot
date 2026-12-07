@@ -128,14 +128,14 @@ internal sealed partial class SearchPageViewModel(
             ISearchSectionDetailViewModel targetSection = dramaSection;
             if (
                 !string.IsNullOrEmpty(_settings.SearchPageLastSelectedSectionId)
-                && Enum.TryParse<SearchSectionType>(
+                && Enum.TryParse(
                     _settings.SearchPageLastSelectedSectionId,
                     out SearchSectionType lastSectionType
                 )
             )
             {
-                targetSection =
-                    Sections.FirstOrDefault(s => s.SectionType == lastSectionType) ?? dramaSection;
+                targetSection = Sections.FirstOrDefault(s => s.SectionType == lastSectionType)
+                    ?? dramaSection;
             }
 
             SelectSection(targetSection);

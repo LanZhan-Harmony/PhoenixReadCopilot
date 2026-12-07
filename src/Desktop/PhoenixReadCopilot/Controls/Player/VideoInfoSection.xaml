@@ -7,7 +7,6 @@
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
-             xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -51,14 +50,14 @@
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}"/>
-                    <local:VideoStatControl ViewModel="{x:Bind ViewModel.Metadata, Mode=OneWay}" Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}"/>
+                    <local:VideoStatControl ViewModel="{x:Bind ViewModel.Metadata, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.Metadata.IsLocalMode), Mode=OneWay}"/>
                 </StackPanel>
             </Grid>
 
             <!--  Tag  -->
             <ItemsRepeater x:Name="TagRepeater"
                            ItemsSource="{x:Bind ViewModel.Metadata.Tags, Mode=OneWay}"
-                           Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}">
+                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.Metadata.IsLocalMode), Mode=OneWay}">
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
                         <Button Padding="6,4"
@@ -86,7 +85,7 @@
             <!--  操作按钮  -->
             <StackPanel Orientation="Horizontal"
                         Spacing="16"
-                        Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}">
+                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.Metadata.IsLocalMode), Mode=OneWay}">
                 <local:LikeButton Command="{x:Bind ViewModel.Interaction.ToggleLikeCommand}"
                                   IsLiked="{x:Bind ViewModel.Interaction.IsLiked, Mode=OneWay}"
                                   Tip="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.Metadata.LikeCount), Mode=OneWay}"/>
@@ -97,7 +96,7 @@
             </StackPanel>
 
             <!--  下载按钮  -->
-            <local:DownloadButton ViewModel="{x:Bind ViewModel.Download, Mode=OneWay}" Visibility="{x:Bind ViewModel.Metadata.IsOnlineMode, Mode=OneWay}"/>
+            <local:DownloadButton ViewModel="{x:Bind ViewModel.Download, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.Metadata.IsLocalMode), Mode=OneWay}"/>
 
             <!--  本地模式下切换在线播放  -->
             <Button Padding="14,10"
@@ -192,7 +191,7 @@
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
-                       Visibility="{x:Bind ViewModel.Metadata.HasCredits, Mode=OneWay}"/>
+                       Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.Metadata.Credits.Count), Mode=OneWay}"/>
             <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
                                ElementClearing="DramaCreditRepeater_ElementClearing"

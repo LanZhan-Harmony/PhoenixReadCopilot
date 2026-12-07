@@ -123,10 +123,8 @@ internal sealed partial class UserShortVideoItemViewModel(
 /// <summary>
 /// 用户空间：图文帖子卡片视图模型.
 /// </summary>
-internal sealed partial class UserPostItemViewModel(
-    Post post,
-    LocalLibraryEntry? localEntry = null
-) : UserSpaceManageableItemViewModel
+internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry? localEntry = null)
+    : UserSpaceManageableItemViewModel
 {
     public Post Data { get; } = post;
     public LocalLibraryEntry? LocalEntry { get; } = localEntry;
@@ -290,7 +288,11 @@ internal static class HistoryProgressFormatter
         episodeNumber > 0
             ? (
                 totalCount > 0
-                    ? string.Format(Resources.EpisodeProgressWithTotalFormat, episodeNumber, totalCount)
+                    ? string.Format(
+                        Resources.EpisodeProgressWithTotalFormat,
+                        episodeNumber,
+                        totalCount
+                    )
                     : string.Format(Resources.EpisodeProgressFormat, episodeNumber)
             )
             : null;
@@ -299,7 +301,11 @@ internal static class HistoryProgressFormatter
         chapterNumber > 0
             ? (
                 totalCount > 0
-                    ? string.Format(Resources.ChapterProgressWithTotalFormat, chapterNumber, totalCount)
+                    ? string.Format(
+                        Resources.ChapterProgressWithTotalFormat,
+                        chapterNumber,
+                        totalCount
+                    )
                     : string.Format(Resources.ChapterProgressFormat, chapterNumber)
             )
             : null;

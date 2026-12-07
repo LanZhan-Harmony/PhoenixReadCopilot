@@ -46,8 +46,7 @@ internal sealed partial class SearchSideBody : UserControl
         ItemsViewSelectionChangedEventArgs args
     )
     {
-        ISearchSectionDetailViewModel? item = sender.SelectedItem as ISearchSectionDetailViewModel;
-        if (item is not null && ViewModel is not null)
+        if (sender.SelectedItem is ISearchSectionDetailViewModel item && ViewModel is not null)
         {
             ViewModel.SelectSection(item);
         }

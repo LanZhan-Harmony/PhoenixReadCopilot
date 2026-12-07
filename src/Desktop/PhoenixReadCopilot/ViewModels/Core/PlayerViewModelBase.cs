@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -195,7 +196,7 @@ internal abstract partial class PlayerViewModelBase(
     /// 设置播放数据.
     /// </summary>
     /// <returns><see cref="Task"/>.</returns>
-    public async virtual Task SetPlayDataAsync(
+    public virtual async Task SetPlayDataAsync(
         string? videoUrl,
         string? audioUrl,
         bool isAutoPlay,
@@ -715,7 +716,9 @@ internal abstract partial class PlayerViewModelBase(
         try
         {
             string screenshotFolder = GetScreenshotFolderPath();
-            string fileName = DateTimeOffset.Now.ToString("yyyy-MM-dd-HH-mm-ss") + ".png";
+            string fileName =
+                DateTimeOffset.Now.ToString("yyyy-MM-dd-HH-mm-ss", CultureInfo.InvariantCulture)
+                + ".png";
             string path = Path.Combine(screenshotFolder, fileName);
             if (!Directory.Exists(screenshotFolder))
             {
@@ -808,7 +811,7 @@ internal abstract partial class PlayerViewModelBase(
                 IsBuffering = false;
                 ActiveDisplay();
             }
-            else if (state == PlayerState.Paused || state == PlayerState.None)
+            else if (state is PlayerState.Paused or PlayerState.None)
             {
                 IsPaused = true;
                 IsBuffering = false;
@@ -849,10 +852,7 @@ internal abstract partial class PlayerViewModelBase(
         {
             case SystemMediaTransportControlsButton.Play:
             case SystemMediaTransportControlsButton.Pause:
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    TogglePlayPause();
-                });
+                _dispatcherQueue.TryEnqueue(TogglePlayPause);
                 break;
             default:
                 break;

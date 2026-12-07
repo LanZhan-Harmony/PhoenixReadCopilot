@@ -193,10 +193,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
         newValue.RequestCancelNotification += OnRequestCancelNotification;
         newValue.Initialized += OnViewModelInitialized;
 
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            ArrangeSubtitleSize();
-        });
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, ArrangeSubtitleSize);
     }
 
     private void HookRootPointerEvents(CursorGrid overlayContainer)
@@ -320,10 +317,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
 
     private void OnRequestCancelNotification(object? sender, EventArgs e)
     {
-        if (
-            _notificationContainer is not null
-            && _notificationContainer.Children.FirstOrDefault() is PlayerNotificationControl control
-        )
+        if (_notificationContainer?.Children.FirstOrDefault() is PlayerNotificationControl control)
         {
             control.ViewModel?.Cancel();
             _notificationContainer.Children.Clear();

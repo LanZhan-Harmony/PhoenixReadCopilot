@@ -92,7 +92,7 @@ internal sealed partial class DramaReviewMainPanel : UserControl
                 <= 240
             )
             {
-                if (ViewModel is not null && ViewModel is { HasMore: true, IsLoading: false })
+                if (ViewModel is { HasMore: true, IsLoading: false })
                 {
                     _ = ViewModel.LoadMoreAsync();
                 }
@@ -121,7 +121,6 @@ internal sealed partial class DramaReviewMainPanel : UserControl
         {
             if (
                 ReviewScrollView.ScrollableHeight <= 240
-                && ViewModel is not null
                 && ViewModel is { HasMore: true, IsLoading: false }
             )
             {

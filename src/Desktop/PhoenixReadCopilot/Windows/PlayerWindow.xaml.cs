@@ -66,9 +66,9 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         TitleBar.Visibility =
             mode == PlayerDisplayMode.FullScreen ? Visibility.Collapsed : Visibility.Visible;
         TitleBar.IsBackButtonVisible =
-            mode == PlayerDisplayMode.FullWindow || mode == PlayerDisplayMode.CompactOverlay;
+            mode is PlayerDisplayMode.FullWindow or PlayerDisplayMode.CompactOverlay;
         TitleBar.IsBackButtonEnabled =
-            mode == PlayerDisplayMode.FullWindow || mode == PlayerDisplayMode.CompactOverlay;
+            mode is PlayerDisplayMode.FullWindow or PlayerDisplayMode.CompactOverlay;
         if (MainFrame.Content is VideoPlayerPage vPage)
         {
             TitleBar.Title = vPage.ViewModel.Metadata.Title;
@@ -211,7 +211,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
 
     private void OnWindowKeyDown(object? sender, PlayerKeyboardEventArgs e)
     {
-        if (e.Key == VirtualKey.Space || e.Key == VirtualKey.Pause)
+        if (e.Key is VirtualKey.Space or VirtualKey.Pause)
         {
             if (e.Key == VirtualKey.Space)
             {

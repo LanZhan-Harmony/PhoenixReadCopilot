@@ -107,7 +107,7 @@ public sealed class AppUpdateService(
             Version currentVersion = GetCurrentVersion();
             UpdateCheckResult result = await _updater.CheckForUpdateDetailedAsync(currentVersion);
 
-            if (result.Status == UpdateCheckStatus.UpdateAvailable && result.Release is not null)
+            if (result is { Status: UpdateCheckStatus.UpdateAvailable, Release: not null })
             {
                 await ShowUpdateDialogAsync(result.Release);
             }

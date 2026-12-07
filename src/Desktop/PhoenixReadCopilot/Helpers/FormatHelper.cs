@@ -43,7 +43,7 @@ internal static class FormatHelper
                 return Math.Round(count / 100_000_000d, 2).ToString(CultureInfo.InvariantCulture)
                     + unit;
             }
-            else if (count >= 10_000)
+            if (count >= 10_000)
             {
                 string unit = Resources.TenThousands;
                 return Math.Round(count / 10_000d, 2).ToString(CultureInfo.InvariantCulture) + unit;
@@ -57,11 +57,11 @@ internal static class FormatHelper
             return Math.Round(count / 1_000_000_000d, 2).ToString(CultureInfo.InvariantCulture)
                 + "B";
         }
-        else if (count >= 1_000_000)
+        if (count >= 1_000_000)
         {
             return Math.Round(count / 1_000_000d, 2).ToString(CultureInfo.InvariantCulture) + "M";
         }
-        else if (count >= 1_000)
+        if (count >= 1_000)
         {
             return Math.Round(count / 1_000d, 2).ToString(CultureInfo.InvariantCulture) + "K";
         }

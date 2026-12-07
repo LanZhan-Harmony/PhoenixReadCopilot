@@ -67,7 +67,7 @@
                     <!--  底部行：题材分类 / 播放量（已上线）  -->
                     <Grid Grid.Row="1"
                           ColumnSpacing="10"
-                          Visibility="{x:Bind CanPlay}">
+                          Visibility="{x:Bind cvt:Converter.InvertVisibility(IsUpcoming)}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -86,10 +86,10 @@
                         <components:IconTextBlock Grid.Column="1"
                                                   IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                   Symbol="PlayCircle"
-                                                  Text="{x:Bind PlayCountText}"
+                                                  Text="{x:Bind cvt:Converter.LongCountToText(PlayCount)}"
                                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.PlayCount}"
-                                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(PlayCountText)}"/>
+                                                  Visibility="{x:Bind cvt:Converter.LongCountToVisibility(PlayCount)}"/>
                     </Grid>
 
                     <!--  未上线剧集：立即预约按钮  -->

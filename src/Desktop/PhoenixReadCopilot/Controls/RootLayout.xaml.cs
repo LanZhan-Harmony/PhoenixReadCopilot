@@ -18,13 +18,15 @@ namespace PhoenixReadCopilot.Controls;
 /// </summary>
 internal sealed partial class RootLayout : UserControl
 {
-    private readonly IWindowService _windowService = Ioc.Default.GetRequiredService<IWindowService>();
+    private readonly IWindowService _windowService =
+        Ioc.Default.GetRequiredService<IWindowService>();
     private readonly INavigationService _navigationService =
         Ioc.Default.GetRequiredService<INavigationService>();
     private readonly INavigationViewService _navigationViewService =
         Ioc.Default.GetRequiredService<INavigationViewService>();
 
-    public RootLayoutViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<RootLayoutViewModel>();
+    public RootLayoutViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<RootLayoutViewModel>();
 
     public RootLayout()
     {
@@ -55,7 +57,7 @@ internal sealed partial class RootLayout : UserControl
 
         MainTitleBar.Visibility = Visibility.Collapsed;
         bool isSecondaryTitleBarVisible =
-            mode == PlayerDisplayMode.FullWindow || mode == PlayerDisplayMode.CompactOverlay;
+            mode is PlayerDisplayMode.FullWindow or PlayerDisplayMode.CompactOverlay;
         SecondaryTitleBar.Visibility = isSecondaryTitleBarVisible
             ? Visibility.Visible
             : Visibility.Collapsed;

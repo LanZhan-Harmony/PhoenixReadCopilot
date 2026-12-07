@@ -52,7 +52,7 @@
                         VerticalAlignment="Top"
                         Background="{ThemeResource AccentFillColorDefaultBrush}"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind HasRank}">
+                        Visibility="{x:Bind cvt:Converter.IntCountToVisibility(Rank)}">
                     <TextBlock FontSize="11"
                                FontWeight="Bold"
                                Foreground="White"
@@ -67,7 +67,7 @@
                         VerticalAlignment="Top"
                         Background="#B0D32F2F"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind HasScore}">
+                        Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
                     <components:IconTextBlock Foreground="Gold"
                                               IconSize="{StaticResource CaptionTextBlockFontSize}"
                                               IconTextSpacing="3"
@@ -117,10 +117,10 @@
                         <components:IconTextBlock Grid.Column="1"
                                                   IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                   Symbol="PlayCircle"
-                                                  Text="{x:Bind PlayCountText}"
+                                                  Text="{x:Bind cvt:Converter.LongCountToText(PlayCount)}"
                                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.PlayCount}"
-                                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(PlayCountText)}"/>
+                                                  Visibility="{x:Bind cvt:Converter.LongCountToVisibility(PlayCount)}"/>
                     </Grid>
                 </Grid>
             </Grid>

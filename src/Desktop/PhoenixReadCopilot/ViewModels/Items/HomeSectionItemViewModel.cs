@@ -31,10 +31,12 @@ internal sealed class HomeSectionItemViewModel(
     /// <summary>
     /// 推荐短剧列表.
     /// </summary>
-    public ObservableCollection<DramaItemViewModel> RecommendVideos => PageViewModel.RecommendVideos;
+    public ObservableCollection<DramaItemViewModel> RecommendVideos =>
+        PageViewModel.RecommendVideos;
 
     /// <summary>
     /// 上新短剧列表.
     /// </summary>
-    public ObservableCollection<DramaItemViewModel> NewArrivalVideos => PageViewModel.NewArrivalVideos;
+    public ObservableCollection<DramaItemViewModel> NewArrivalVideos =>
+        PageViewModel.NewArrivalVideos;
 }

@@ -20,6 +20,7 @@ public sealed class CompositionFactory : DependencyObject
     public const int DEFAULT_STAGGER_MS = 83;
 
     #region Attached Properties
+
     public static double GetBounceDuration(DependencyObject obj) =>
         (double)obj.GetValue(BounceDurationProperty);
 
@@ -31,7 +32,7 @@ public sealed class CompositionFactory : DependencyObject
             "BounceDuration",
             typeof(double),
             typeof(CompositionFactory),
-            new PropertyMetadata(0.15, (d, e) => OnBounceDurationChanged(d, e))
+            new PropertyMetadata(0.15, OnBounceDurationChanged)
         );
 
     public static void OnBounceDurationChanged(
@@ -42,7 +43,7 @@ public sealed class CompositionFactory : DependencyObject
         if (d is FrameworkElement f)
         {
             Visual v = f.GetElementVisual()!;
-            if (e.NewValue is double w && w > 0)
+            if (e.NewValue is double w and > 0)
             {
                 EnableStandardTranslation(v, w);
             }
@@ -73,7 +74,7 @@ public sealed class CompositionFactory : DependencyObject
                 if (d is FrameworkElement f)
                 {
                     Visual v = f.GetElementVisual()!;
-                    if (e.NewValue is bool b && b)
+                    if (e.NewValue is bool and true)
                     {
                         EnableStandardTranslation(v, 0.15);
                     }
@@ -156,12 +157,11 @@ public sealed class CompositionFactory : DependencyObject
     public static ICompositionAnimationBase CreateScaleAnimation(Compositor c)
     {
         return c.GetCached("ScaleAni", () =>
-        {
-            return c.CreateVector3KeyFrameAnimation()
+            c.CreateVector3KeyFrameAnimation()
                 .AddKeyFrame(1f, FINAL_VALUE)
                 .SetDuration(DefaultOffsetDuration)
-                .SetTarget(nameof(Visual.Scale));
-        });
+                .SetTarget(nameof(Visual.Scale))
+        );
     }
 
     private static void SetOpacityTransition(FrameworkElement e, TimeSpan t)
@@ -236,10 +236,7 @@ public sealed class CompositionFactory : DependencyObject
 
     public static void SetStandardEntrance(FrameworkElement sender, object args)
     {
-        if (sender is FrameworkElement e)
-        {
-            e.SetShowAnimation(CreateEntranceAnimation(e, new Vector3(100, 0, 0), 200));
-        }
+        sender.SetShowAnimation(CreateEntranceAnimation(sender, new Vector3(100, 0, 0), 200));
     }
 
     public static void PlayStandardEntrance(object sender, RoutedEventArgs args)
@@ -258,7 +255,7 @@ public sealed class CompositionFactory : DependencyObject
         int durationMs = 700
     )
     {
-        var key = $"CEA{from.X}{from.Y}{delayMs}{durationMs}";
+        string key = $"CEA{from.X}{from.Y}{delayMs}{durationMs}";
         Compositor c = target.EnableTranslation(true).GetElementVisual()!.Compositor;
 
         return c.GetCached(key, () =>
@@ -297,7 +294,7 @@ public sealed class CompositionFactory : DependencyObject
         int staggerMs = 83
     )
     {
-        var start = delayMs;
+        int start = delayMs;
 
         foreach (UIElement? target in targets)
         {
@@ -325,13 +322,13 @@ public sealed class CompositionFactory : DependencyObject
         int delayMs = 0
     )
     {
-        var key = $"SFade{to}{from}{durationMs}{delayMs}";
+        string key = $"SFade{to}{from}{durationMs}{delayMs}";
         return c.GetCached(key, () =>
         {
             ScalarKeyFrameAnimation o = c.CreateScalarKeyFrameAnimation()
                 .SetTarget(nameof(Visual.Opacity));
 
-            if (from is not null && from.HasValue)
+            if (from.HasValue)
             {
                 o.AddKeyFrame(0, from.Value);
             }
@@ -438,7 +435,7 @@ public sealed class CompositionFactory : DependencyObject
             return;
         }
 
-        var delay = 0.15;
+        double delay = 0.15;
 
         Visual bv = background.EnableTranslation(true).GetElementVisual()!;
         CubicBezierEasingFunction ease = bv.Compositor.GetCachedFluentEntranceEase();
@@ -476,8 +473,7 @@ public sealed class CompositionFactory : DependencyObject
         }
 
         // Create hide animation
-        List<FrameworkElement> list = [background];
-        list.AddRange(children);
+        List<FrameworkElement> list = [background, .. children];
 
         Vector3KeyFrameAnimation ht = bv
             .Compositor.CreateVector3KeyFrameAnimation()
@@ -553,7 +549,7 @@ public sealed class CompositionFactory : DependencyObject
         Compositor c = barElements[0].GetElementVisual()!.Compositor;
         CubicBezierEasingFunction backOut = c.CreateEase(0.2f, 0.885f, 0.25f, 1.125f);
 
-        var delay = 0.1;
+        double delay = 0.1;
         foreach (FrameworkElement element in barElements)
         {
             Visual v = element.EnableTranslation(true).GetElementVisual()!;

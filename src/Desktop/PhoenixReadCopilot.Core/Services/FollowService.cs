@@ -249,10 +249,7 @@ public sealed class FollowService : IFollowService
             if (active)
             {
                 _followingIds.Add(userId);
-                if (
-                    _followingsCache is not null
-                    && !_followingsCache.Any(u => u.User?.Id == userId)
-                )
+                if (_followingsCache is not null && _followingsCache.All(u => u.User?.Id != userId))
                 {
                     User userModel = user ?? new User { Id = userId, Name = $"用户 {userId}" };
                     _followingsCache.Insert(
@@ -489,8 +486,9 @@ public sealed class FollowService : IFollowService
                 return [];
             }
 
-            List<StoredUserRelationItem>? stored =
-                JsonAotSerializer.Deserialize<List<StoredUserRelationItem>>(json);
+            List<StoredUserRelationItem>? stored = JsonAotSerializer.Deserialize<
+                List<StoredUserRelationItem>
+            >(json);
             return stored is not null ? [.. stored.Select(x => x.ToApi())] : [];
         }
         catch (Exception ex)

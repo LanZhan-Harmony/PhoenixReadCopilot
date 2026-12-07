@@ -308,7 +308,7 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public void Search(string keyword)
     {
-        if (_overFrame is not null && _overFrame.Content is SearchPage page)
+        if (_overFrame?.Content is SearchPage page)
         {
             _ = page.ViewModel.SearchAsync(keyword);
             return;
@@ -387,7 +387,7 @@ internal sealed class NavigationService : INavigationService
             return;
         }
 
-        if (_frame?.DispatcherQueue is { } dq && !dq.HasThreadAccess)
+        if (_frame?.DispatcherQueue is { HasThreadAccess: false } dq)
         {
             dq.TryEnqueue(() => RemoveHiddenPageFromBackStack(hiddenPageType));
         }
@@ -428,10 +428,7 @@ internal sealed class NavigationService : INavigationService
         }
 
         Type? currentPageType = _frame.Content?.GetType();
-        while (
-            _frame.BackStack.Count > 0
-            && _frame.BackStack[^1].SourcePageType == currentPageType
-        )
+        while (_frame.BackStack.Count > 0 && _frame.BackStack[^1].SourcePageType == currentPageType)
         {
             _frame.BackStack.RemoveAt(_frame.BackStack.Count - 1);
         }

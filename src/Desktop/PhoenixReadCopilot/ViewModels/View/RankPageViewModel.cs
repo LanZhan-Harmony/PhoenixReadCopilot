@@ -98,7 +98,7 @@ internal sealed partial class RankPageViewModel(
     /// <inheritdoc/>
     protected override string GetPageKey() => nameof(RankPage);
 
-    public async Task InitializeAsync()
+    public void Initialize()
     {
         if (Sections.Count > 0)
         {
@@ -164,10 +164,7 @@ internal sealed partial class RankPageViewModel(
         RankSectionItemViewModel? targetSection = null;
         if (
             !string.IsNullOrEmpty(lastSelectedSectionId)
-            && Enum.TryParse<RankSectionType>(
-                lastSelectedSectionId,
-                out RankSectionType sectionType
-            )
+            && Enum.TryParse(lastSelectedSectionId, out RankSectionType sectionType)
         )
         {
             targetSection = Sections.FirstOrDefault(p => p.Type == sectionType);
@@ -244,12 +241,7 @@ internal sealed partial class RankPageViewModel(
 
     public async Task ChangeChannelAsync(string channelName)
     {
-        if (
-            !Enum.TryParse<ShortDramaLeaderboardChannel>(
-                channelName,
-                out ShortDramaLeaderboardChannel channel
-            )
-        )
+        if (!Enum.TryParse(channelName, out ShortDramaLeaderboardChannel channel))
         {
             return;
         }
@@ -310,7 +302,7 @@ internal sealed partial class RankPageViewModel(
 
         try
         {
-            if (SelectedSection is RankSectionItemViewModel section)
+            if (SelectedSection is { } section)
             {
                 if (section.LeaderboardType.HasValue)
                 {
@@ -414,7 +406,11 @@ internal sealed partial class RankPageViewModel(
         {
             _navigationService.NavigateToOver(
                 typeof(VideoPlayerPage),
-                PlayableMedia.FromDrama(first.Drama, first.InitialEpisodeId, first.InitialPositionMs)
+                PlayableMedia.FromDrama(
+                    first.Drama,
+                    first.InitialEpisodeId,
+                    first.InitialPositionMs
+                )
             );
         }
     }

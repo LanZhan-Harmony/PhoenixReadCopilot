@@ -130,11 +130,8 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     public bool IsCheckUpdateVisible => !RuntimeHelper.IsMSIX;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCheckUpdateEnabled))]
     [NotifyPropertyChangedFor(nameof(CheckUpdateButtonText))]
     public partial bool IsCheckingUpdate { get; set; }
-
-    public bool IsCheckUpdateEnabled => !IsCheckingUpdate;
 
     public string CheckUpdateButtonText =>
         IsCheckingUpdate ? Resources.CheckingUpdate : Resources.CheckUpdate;

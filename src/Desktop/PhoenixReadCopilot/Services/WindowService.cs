@@ -23,8 +23,6 @@ internal sealed class WindowService : IWindowService
 
     public event EventHandler<Window>? WindowUnregistered;
 
-    public WindowService() { }
-
     public void RegisterWindow(Window window)
     {
         if (!Windows.Contains(window))

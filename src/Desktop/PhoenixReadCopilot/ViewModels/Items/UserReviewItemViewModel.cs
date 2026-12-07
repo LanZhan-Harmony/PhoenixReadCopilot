@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
@@ -62,16 +63,6 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     public long ReplyCount => Data.ReplyCount;
 
     /// <summary>
-    /// 配图列表.
-    /// </summary>
-    public IReadOnlyList<CommentImage> Images => Data.Images;
-
-    /// <summary>
-    /// 是否有配图.
-    /// </summary>
-    public bool HasImages => Data.Images.Count > 0;
-
-    /// <summary>
     /// 格式化时间.
     /// </summary>
     public string PublishTime
@@ -86,7 +77,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
             DateTimeOffset time = DateTimeOffset
                 .FromUnixTimeSeconds(Data.CreatedAtUnixSeconds)
                 .ToLocalTime();
-            return time.ToString("yyyy-MM-dd HH:mm");
+            return time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
     }
 
@@ -95,12 +86,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     {
         if (!string.IsNullOrEmpty(DramaId))
         {
-            PlayableMedia playable = new(
-                DramaId,
-                DramaTitle,
-                CoverUri,
-                Drama: Data.Drama
-            );
+            PlayableMedia playable = new(DramaId, DramaTitle, CoverUri, Drama: Data.Drama);
             ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
     }

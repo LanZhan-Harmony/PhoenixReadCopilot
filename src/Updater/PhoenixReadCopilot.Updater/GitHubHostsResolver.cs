@@ -50,13 +50,16 @@ internal static class GitHubHostsResolver
 
                 if (map.Count > 0)
                 {
-                    log?.WriteLine($"已从 {url} 获取到 {map.Count} 条 GitHub hosts 映射.");
+                    await log?.WriteLineAsync(
+                        $"已从 {url} 获取到 {map.Count} 条 GitHub hosts 映射.",
+                        cts.Token
+                    );
                     return map;
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log?.WriteLine($"获取 hosts ({url}) 失败: {ex.Message}");
+                await log?.WriteLineAsync($"获取 hosts ({url}) 失败: {ex.Message}", ct);
             }
         }
 
@@ -110,8 +113,7 @@ internal static class GitHubHostsResolver
     private static void ParseHostsContent(string content, Dictionary<string, IPAddress> map)
     {
         using StringReader reader = new(content);
-        string? line;
-        while ((line = reader.ReadLine()) is not null)
+        while (reader.ReadLine() is { } line)
         {
             line = line.Trim();
             if (line.Length == 0 || line.StartsWith('#'))

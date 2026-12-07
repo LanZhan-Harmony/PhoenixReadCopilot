@@ -22,7 +22,7 @@ internal sealed partial class ClearAuthenticationCredentialDialog : ContentDialo
         _authFolderPath = Ioc.Default.GetRequiredService<IPathService>().AuthFolderPath;
     }
 
-    private async void OnClearDataButtonClick(
+    private void OnClearDataButtonClick(
         ContentDialog sender,
         ContentDialogButtonClickEventArgs args
     )

@@ -7,7 +7,6 @@
       xmlns:home="using:PhoenixReadCopilot.Controls.Home"
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-      xmlns:local="using:PhoenixReadCopilot.Pages"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
       xmlns:strings="using:PhoenixReadCopilot.Strings"

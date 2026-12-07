@@ -29,7 +29,7 @@ public static class Composition
                 _objCache[c] = dic = [];
             }
 
-            if (!dic.TryGetValue(key, out var value) || value is null)
+            if (!dic.TryGetValue(key, out object? value) || value is null)
             {
                 dic[key] = value = create();
             }
@@ -53,7 +53,7 @@ public static class Composition
         public T GetCached<T>(string key, Func<T> create)
             where T : CompositionObject
         {
-            return GetCached(c.Compositor, key, create);
+            return c.Compositor.GetCached(key, create);
         }
     }
 
@@ -120,14 +120,14 @@ public static class Composition
     {
         return element switch
         {
-            TextBlock _ or Shape _ or Image _ => true,
+            TextBlock or Shape or Image => true,
             _ => false,
         };
     }
 
     public static InsetClip ClipToBounds(UIElement element)
     {
-        Visual? v = GetElementVisual(element);
+        Visual? v = element.GetElementVisual();
         InsetClip c = v!.Compositor.CreateInsetClip();
         v.Clip = c;
         return c;
@@ -158,17 +158,17 @@ public static class Composition
     {
         public UIElement EnableCompositionTranslation()
         {
-            return EnableCompositionTranslation(element, null);
+            return element.EnableCompositionTranslation(null);
         }
 
         public UIElement EnableCompositionTranslation(float x, float y, float z)
         {
-            return EnableCompositionTranslation(element, new Vector3(x, y, z));
+            return element.EnableCompositionTranslation(new Vector3(x, y, z));
         }
 
         public UIElement EnableCompositionTranslation(Vector3? defaultTranslation)
         {
-            Visual visual = GetElementVisual(element)!;
+            Visual visual = element.GetElementVisual()!;
             if (
                 visual.Properties.TryGetVector3(CompositionFactory.TRANSLATION, out _)
                 == CompositionGetValueStatus.NotFound
@@ -193,7 +193,8 @@ public static class Composition
 
         public bool IsTranslationEnabled()
         {
-            return GetElementVisual(element)!
+            return element
+                    .GetElementVisual()!
                     .Properties.TryGetVector3(CompositionFactory.TRANSLATION, out _)
                 != CompositionGetValueStatus.NotFound;
         }
@@ -212,7 +213,7 @@ public static class Composition
 
         public Visual SetTranslation(float x, float y, float z)
         {
-            return SetTranslation(visual, new Vector3(x, y, z));
+            return visual.SetTranslation(new Vector3(x, y, z));
         }
 
         public Visual SetTranslation(Vector3 translation)
@@ -249,7 +250,7 @@ public static class Composition
 
         public Visual SetCenterPoint(float x, float y, float z)
         {
-            return SetCenterPoint(visual, new Vector3(x, y, z));
+            return visual.SetCenterPoint(new Vector3(x, y, z));
         }
 
         public Visual SetCenterPoint(Vector3 vector)
@@ -265,7 +266,7 @@ public static class Composition
         /// <returns></returns>
         public Visual SetCenterPoint()
         {
-            return SetCenterPoint(visual, new Vector3(visual.Size / 2f, 0f));
+            return visual.SetCenterPoint(new Vector3(visual.Size / 2f, 0f));
         }
     }
 
@@ -373,12 +374,9 @@ public static class Composition
         {
             if (duration >= 0)
             {
-                return SetDuration(animation, TimeSpan.FromSeconds(duration));
+                return animation.SetDuration(TimeSpan.FromSeconds(duration));
             }
-            else
-            {
-                return animation;
-            }
+            return animation;
         }
 
         public T SetDuration(TimeSpan duration)
@@ -921,7 +919,7 @@ public static class Composition
         {
             if (parameter is not null)
             {
-                animation.SetReferenceParameter(key, GetElementVisual(parameter));
+                animation.SetReferenceParameter(key, parameter.GetElementVisual());
             }
 
             return animation;
@@ -1157,7 +1155,7 @@ public static class Composition
             ICompositionAnimationBase? animation = null
         )
         {
-            SetImplicitAnimation(GetElementVisual(element)!, path, animation);
+            element.GetElementVisual()!.SetImplicitAnimation(path, animation);
             return element;
         }
     }

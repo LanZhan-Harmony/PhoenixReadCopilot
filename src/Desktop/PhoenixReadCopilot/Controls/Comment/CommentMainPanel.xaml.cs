@@ -17,12 +17,13 @@ internal sealed partial class CommentMainPanel : UserControl
         set => SetValue(IsExternalScrollHostedProperty, value);
     }
 
-    public static readonly DependencyProperty IsExternalScrollHostedProperty = DependencyProperty.Register(
-        nameof(IsExternalScrollHosted),
-        typeof(bool),
-        typeof(CommentMainPanel),
-        new PropertyMetadata(false)
-    );
+    public static readonly DependencyProperty IsExternalScrollHostedProperty =
+        DependencyProperty.Register(
+            nameof(IsExternalScrollHosted),
+            typeof(bool),
+            typeof(CommentMainPanel),
+            new PropertyMetadata(false)
+        );
 
     public CommentMainViewModel? ViewModel
     {
@@ -104,7 +105,7 @@ internal sealed partial class CommentMainPanel : UserControl
                 && CommentScrollView.ExtentHeight
                     - CommentScrollView.ViewportHeight
                     - CommentScrollView.VerticalOffset
-                <= 240
+                    <= 240
             )
             {
                 _ = ViewModel.LoadItemsAsync();

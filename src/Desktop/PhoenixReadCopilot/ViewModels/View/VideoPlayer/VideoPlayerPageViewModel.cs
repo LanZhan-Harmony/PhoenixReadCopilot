@@ -123,8 +123,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             !string.IsNullOrEmpty(Metadata.DramaId)
             && (Metadata.DramaId != playable.MediaId || Metadata.CurrentMediaType != playable.Type)
             && !string.IsNullOrEmpty(Metadata.CurrentVideoId)
-            && Player.Position > 0
-            && !Player.IsPlayerDataLoading
+            && Player is { Position: > 0, IsPlayerDataLoading: false }
         )
         {
             _ = _session.ProgressReporter.ReportSnapshotAsync(
@@ -147,8 +146,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         Metadata.ApplyInitialPlayableData(playable);
         SyncPlayerTitleAndHeight();
-        Media.InitialProgress =
-            playable.InitialPositionMs is > 0 ? (int)(playable.InitialPositionMs.Value / 1000L) : 0;
+        Media.InitialProgress = playable.InitialPositionMs is > 0
+            ? (int)(playable.InitialPositionMs.Value / 1000L)
+            : 0;
 
         VideoPlayerInfoSectionDetailViewModel infoSection = new(
             Metadata,
@@ -160,7 +160,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _playbackCoordinator.InitializeLoops();
 
         string? initialEpisodeId = playable.InitialEpisodeId;
-        if (Metadata.CurrentMediaType == MediaType.ShortVideo && string.IsNullOrEmpty(initialEpisodeId))
+        if (
+            Metadata.CurrentMediaType == MediaType.ShortVideo
+            && string.IsNullOrEmpty(initialEpisodeId)
+        )
         {
             initialEpisodeId = playable.MediaId;
         }
@@ -217,8 +220,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         if (
             !string.IsNullOrEmpty(Metadata.DramaId)
             && !string.IsNullOrEmpty(Metadata.CurrentVideoId)
-            && Player.Position > 0
-            && !Player.IsPlayerDataLoading
+            && Player is { Position: > 0, IsPlayerDataLoading: false }
         )
         {
             _ = _session.ProgressReporter.ReportSnapshotAsync(
@@ -246,8 +248,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             return;
         }
 
-        CancellationToken pageToken =
-            _pageLoadCancellationTokenSource?.Token ?? CancellationToken.None;
+        CancellationToken pageToken = _pageLoadCancellationTokenSource?.Token
+            ?? CancellationToken.None;
         long? currentPositionMs = Player.Position > 0 ? Player.Position * 1000L : null;
         PlayableMedia? onlinePlayable = await Media.TryResolveOnlinePlayableAsync(
             currentPositionMs,

@@ -164,7 +164,7 @@ internal sealed partial class DownloadButton : UserControl
 
     private async Task BatchDownloadAllPartsAsync()
     {
-        if (ViewModel is null || ViewModel.Parts is not { Count: > 0 })
+        if (ViewModel?.Parts is not { Count: > 0 })
         {
             return;
         }
@@ -198,11 +198,7 @@ internal sealed partial class DownloadButton : UserControl
     )
     {
         string text = args.QueryText;
-        if (
-            string.IsNullOrEmpty(text)
-            || ViewModel is null
-            || ViewModel.Parts is not { Count: > 0 }
-        )
+        if (string.IsNullOrEmpty(text) || ViewModel?.Parts is not { Count: > 0 })
         {
             return;
         }
@@ -306,7 +302,7 @@ internal sealed partial class DownloadButton : UserControl
 
     private async Task BatchDownloadAllDanmakuAsync()
     {
-        if (ViewModel is null || ViewModel.Parts is not { Count: > 0 })
+        if (ViewModel?.Parts is not { Count: > 0 })
         {
             return;
         }

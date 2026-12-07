@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -33,7 +34,8 @@ internal sealed partial class GalleryPage : Page
                 image,
                 list,
                 Ioc.Default.GetRequiredService<IWindowService>(),
-                Ioc.Default.GetRequiredService<INotificationService>()
+                Ioc.Default.GetRequiredService<INotificationService>(),
+                Ioc.Default.GetRequiredService<IHttpClientFactory>()
             );
         }
     }
@@ -70,7 +72,10 @@ internal sealed partial class GalleryPage : Page
 
     private void OnScrollViewChanged(ScrollView sender, object args)
     {
-        FactoryBlock.Text = ImageScrollView.ZoomFactor.ToString("p00");
+        FactoryBlock.Text = ImageScrollView.ZoomFactor.ToString(
+            "p00",
+            CultureInfo.InvariantCulture
+        );
         CheckButtonStatus();
     }
 

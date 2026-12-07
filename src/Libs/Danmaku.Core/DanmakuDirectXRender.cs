@@ -52,7 +52,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         float bottomMarginPx = DanmakuBottomMargin * _scale;
         uint usableHeight = (uint)Math.Max(0, CanvasHeight - (topMarginPx + bottomMarginPx));
 
-        uint layerCount = DanmakuDefaultLayerDef.DefaultLayerCount;
+        const uint layerCount = DanmakuDefaultLayerDef.DefaultLayerCount;
         _renderLayerList = new RenderLayer[layerCount];
         for (uint i = 0; i < layerCount; i++)
         {
@@ -673,17 +673,14 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                     BitmapOptions.None
                 );
 
-                unsafe
+                fixed (byte* pData = pixels)
                 {
-                    fixed (byte* pData = pixels)
-                    {
-                        _frozenBitmap = _resourceManager.D2DContext.CreateBitmap(
-                            new Vortice.Mathematics.SizeI(width, height),
-                            (IntPtr)pData,
-                            (uint)(width * 4),
-                            properties
-                        );
-                    }
+                    _frozenBitmap = _resourceManager.D2DContext.CreateBitmap(
+                        new SizeI(width, height),
+                        (nint)pData,
+                        (uint)(width * 4),
+                        properties
+                    );
                 }
 
                 DrawFrozenFrameInternal();
@@ -729,8 +726,8 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
             float destX = (CanvasWidth - destW) / 2.0f;
             float destY = (CanvasHeight - destH) / 2.0f;
 
-            Vortice.Mathematics.Rect destRect = new(destX, destY, destW, destH);
-            Vortice.Mathematics.Rect srcRect = new(0, 0, bmpW, bmpH);
+            Rect destRect = new(destX, destY, destW, destH);
+            Rect srcRect = new(0, 0, bmpW, bmpH);
 
             for (int i = 0; i < 2; i++)
             {
@@ -914,7 +911,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         if (elapsedTime.TotalSeconds > 0)
         {
             // 计算当前帧率（使用指数移动平均平滑处理）
-            var currentFps = 1.0 / elapsedTime.TotalSeconds;
+            double currentFps = 1.0 / elapsedTime.TotalSeconds;
             _currentFrameRate = _currentFrameRate * 0.9 + currentFps * 0.1;
         }
     }

@@ -27,10 +27,6 @@ internal sealed class AppLifecycleService : IAppLifecycleService
 
     public event EventHandler<bool>? InitialLoadingChanged;
 
-    public AppLifecycleService()
-    {
-    }
-
     public void Launch()
     {
         ClearBadge();

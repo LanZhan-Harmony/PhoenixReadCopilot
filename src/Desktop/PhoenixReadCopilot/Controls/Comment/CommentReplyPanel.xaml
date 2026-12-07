@@ -34,14 +34,14 @@
                 </ItemsControl>
             </StackPanel>
         </ScrollViewer>
-        <components:EmptyHolder Description="{x:Bind strings:Resources.NoReply}"
+        <components:EmptyHolder Grid.Row="0" Description="{x:Bind strings:Resources.NoReply}"
                                 Symbol="CommentLink"
                                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
             <components:EmptyHolder.ActionElement>
                 <HyperlinkButton Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Refresh}"/>
             </components:EmptyHolder.ActionElement>
         </components:EmptyHolder>
-        <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
+        <components:LoadingWidget Grid.Row="0" Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
         <local:CommentTextBox Grid.Row="1"
                               Margin="12,0"
                               IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsReplying), Mode=OneWay}"

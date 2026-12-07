@@ -28,7 +28,7 @@
                 <Border Grid.Row="0"
                         Margin="12"
                         Padding="4"
-                        HorizontalAlignment="{x:Bind cvt:Converter.SearchVideoBadgeAlignment(IsAlbum)}"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Bottom"
                         Background="{x:Bind cvt:Converter.SearchVideoBadgeBackground(IsAlbum)}"
                         CornerRadius="4">

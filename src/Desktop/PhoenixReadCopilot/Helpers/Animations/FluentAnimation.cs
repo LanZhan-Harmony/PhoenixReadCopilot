@@ -13,7 +13,7 @@ public sealed class CommonStatesHelper : DependencyObject
     public event EventHandler<VisualStateChangedEventArgs>? StateChanging;
     public event EventHandler<VisualStateChangedEventArgs>? StateChanged;
 
-    private VisualStateGroup? _group = null;
+    private VisualStateGroup? _group;
 
     public void Attach(Control element)
     {
@@ -60,12 +60,12 @@ public sealed class CommonStatesHelper : DependencyObject
 public sealed class FluentAnimationHelper
 {
     private readonly VisualStateGroup _group;
-    private FrameworkElement? _pointerTarget = null;
-    private FrameworkElement? _pressedTarget = null;
-    private VisualState? _lastState = null;
+    private FrameworkElement? _pointerTarget;
+    private FrameworkElement? _pressedTarget;
+    private VisualState? _lastState;
 
-    private bool _invalidPointer = false;
-    private bool _invalidPressed = false;
+    private bool _invalidPointer;
+    private bool _invalidPressed;
 
     public FluentAnimationHelper(VisualStateGroup group)
     {
@@ -91,15 +91,14 @@ public sealed class FluentAnimationHelper
 
         // 1. Handle "PointerOver"
         if (
-            e.NewState is VisualState v
-            && e.OldState is not null
+            e is { NewState: { } v, OldState: not null }
             && v.Name?.Contains("PointerOver") == true
             && FluentAnimation.GetUsePointerOver(e.Control)
-            && GetPointerTarget(e.Control) is FrameworkElement target
+            && GetPointerTarget(e.Control) is { } target
         )
         {
             Visual visual = target.EnableCompositionTranslation().GetElementVisual()!;
-            var offset = (float)FluentAnimation.GetPointerOverOffset(e.Control);
+            float offset = (float)FluentAnimation.GetPointerOverOffset(e.Control);
             Orientation axis = FluentAnimation.GetPointerOverAxis(e.Control);
             PlayPointerOver(visual, offset, axis);
         }
@@ -108,7 +107,7 @@ public sealed class FluentAnimationHelper
             && e.NewState.Name is not ("SubMenuOpened" or "Pressed")
             && e.OldState is not null
             && FluentAnimation.GetUsePointerOver(e.Control)
-            && GetPointerTarget(e.Control) is FrameworkElement target2
+            && GetPointerTarget(e.Control) is { } target2
         )
         {
             Visual visual = target2.EnableCompositionTranslation().GetElementVisual()!;
@@ -117,24 +116,24 @@ public sealed class FluentAnimationHelper
 
         // 2. Handle "PressedDown"
         if (
-            e.NewState is VisualState vp
+            e.NewState is { } vp
             && vp.Name?.StartsWith("Pressed") == true
-            && e.OldState is VisualState ov
+            && e.OldState is { } ov
             && ov.Name?.StartsWith("Pressed") == false
-            && GetPressedTarget(e.Control) is FrameworkElement pressedTarget
+            && GetPressedTarget(e.Control) is { } pressedTarget
         )
         {
             Visual vs = pressedTarget.GetElementVisual()!;
-            var scale = (float)FluentAnimation.GetPointerDownScale(e.Control);
+            float scale = (float)FluentAnimation.GetPointerDownScale(e.Control);
             vs.StartAnimation(CreatePointerDown(vs, scale));
         }
         // 3. Handle "PressedReleased"
         else if (
-            e.OldState is VisualState oldP
+            e.OldState is { } oldP
             && oldP.Name?.StartsWith("Pressed") == true
-            && e.NewState is VisualState ns
+            && e.NewState is { } ns
             && ns.Name?.StartsWith("Pressed") == false
-            && GetPressedTarget(e.Control) is FrameworkElement f
+            && GetPressedTarget(e.Control) is { } f
         )
         {
             Visual vs = f.GetElementVisual()!;
@@ -146,23 +145,21 @@ public sealed class FluentAnimationHelper
 
     public static CompositionAnimation CreatePointerUp(Visual v)
     {
-        return v.Compositor.GetCached($"__FAPU", () =>
-        {
-            return v.CreateSpringVector3Animation(nameof(Visual.Scale))
+        return v.Compositor.GetCached("__FAPU", () =>
+            v.CreateSpringVector3Animation(nameof(Visual.Scale))
                 .SetFinalValue(new(1))
-                .SetDampingRatio(0.4f);
-        });
+                .SetDampingRatio(0.4f)
+        );
     }
 
     public static CompositionAnimation CreatePointerDown(Visual v, float scale)
     {
         CompositionFactory.StartCentering(v);
         return v.Compositor.GetCached($"__FAPD{scale}", () =>
-        {
-            return v.CreateVector3KeyFrameAnimation(nameof(Visual.Scale))
+            v.CreateVector3KeyFrameAnimation(nameof(Visual.Scale))
                 .AddScaleKeyFrame(1, scale, v.Compositor.GetLinearEase())
-                .SetDuration(0.1);
-        });
+                .SetDuration(0.1)
+        );
     }
 
     public static void PlayPointerOver(
@@ -171,25 +168,27 @@ public sealed class FluentAnimationHelper
         Orientation axis = Orientation.Vertical
     )
     {
-        var x = axis == Orientation.Vertical ? 0 : offset;
-        var y = axis == Orientation.Vertical ? offset : 0;
-        v.StartAnimation(v.Compositor.GetCached($"__FAPO{offset}-{axis}", () =>
-            {
-                return v.CreateVector3KeyFrameAnimation(CompositionFactory.TRANSLATION)
+        float x = axis == Orientation.Vertical ? 0 : offset;
+        float y = axis == Orientation.Vertical ? offset : 0;
+        v.StartAnimation(
+            v.Compositor.GetCached($"__FAPO{offset}-{axis}", () =>
+                v.CreateVector3KeyFrameAnimation(CompositionFactory.TRANSLATION)
                     .AddKeyFrame(1, x, y, 0, v.Compositor.GetLinearEase())
-                    .SetDuration(0.15);
-            }));
+                    .SetDuration(0.15)
+            )
+        );
     }
 
     public static void PlayPointerOverExit(Visual v)
     {
-        v.StartAnimation(v.Compositor.GetCached($"__FAPOE", () =>
-            {
-                return v.CreateSpringVector3Animation(CompositionFactory.TRANSLATION)
+        v.StartAnimation(
+            v.Compositor.GetCached("__FAPOE", () =>
+                v.CreateSpringVector3Animation(CompositionFactory.TRANSLATION)
                     .SetPeriod(0.04)
                     .SetFinalValue(new(0))
-                    .SetDampingRatio(0.30f);
-            }));
+                    .SetDampingRatio(0.30f)
+            )
+        );
     }
 
     #endregion
@@ -208,12 +207,12 @@ public sealed class FluentAnimationHelper
 
     internal void SetPointerTarget(object o)
     {
-        _pointerTarget = o is FrameworkElement target ? target : null;
+        _pointerTarget = o as FrameworkElement;
     }
 
     internal void SetPressedTarget(object o)
     {
-        _pressedTarget = o is FrameworkElement target ? target : null;
+        _pressedTarget = o as FrameworkElement;
     }
 
     private FrameworkElement? GetTarget(
@@ -233,21 +232,17 @@ public sealed class FluentAnimationHelper
             {
                 return store;
             }
-            else
+            // Little hax to allow targeting a ContentPresenter.Content
+            if (
+                name.Contains('.')
+                && name.Split(".") is [_, "Content"] parts
+                && c.FindDescendants()
+                    .OfType<ContentPresenter>()
+                    .FirstOrDefault(d => d.Name == parts[0])
+                    is { } pres
+            )
             {
-                // Little hax to allow targeting a ContentPresenter.Content
-                if (
-                    name.Contains('.')
-                    && name.Split(".") is { Length: 2 } parts
-                    && parts[1] == "Content"
-                    && c.FindDescendants()
-                        .OfType<ContentPresenter>()
-                        .FirstOrDefault(d => d.Name == parts[0])
-                        is ContentPresenter pres
-                )
-                {
-                    return pres.FindDescendant<FrameworkElement>();
-                }
+                return pres.FindDescendant<FrameworkElement>();
             }
             return c.FindDescendants()
                 .OfType<FrameworkElement>()
@@ -261,7 +256,7 @@ public sealed class FluentAnimationHelper
     {
         if (
             _invalidPointer
-            && FluentAnimation.GetPointerOver(c) is object o
+            && FluentAnimation.GetPointerOver(c) is { } o
             && o != FluentAnimation.GetPointerOver(_group)
         )
         {
@@ -280,7 +275,7 @@ public sealed class FluentAnimationHelper
     {
         if (
             _invalidPressed
-            && FluentAnimation.GetPressed(c) is object o
+            && FluentAnimation.GetPressed(c) is { } o
             && o != FluentAnimation.GetPressed(_group)
         )
         {
@@ -326,7 +321,7 @@ public sealed class FluentAnimation
     /// <param name="group"></param>
     private static FluentAnimationHelper EnsureHelper(VisualStateGroup group)
     {
-        if (GetHelper(group) is not FluentAnimationHelper helper)
+        if (GetHelper(group) is not { } helper)
         {
             helper = new(group);
             SetHelper(group, helper);
@@ -358,10 +353,11 @@ public sealed class FluentAnimation
                 }
             }
         }
+        return;
 
         static void Hook(Control control, Action<VisualStateGroup, object> p, object v)
         {
-            if (control.GetVisualStateGroup("CommonStates") is VisualStateGroup group)
+            if (control.GetVisualStateGroup("CommonStates") is { } group)
             {
                 p(group, v);
             }
@@ -422,7 +418,7 @@ public sealed class FluentAnimation
         {
             if (d is VisualStateGroup group)
             {
-                if (GetHelper(group) is FluentAnimationHelper helper)
+                if (GetHelper(group) is { } helper)
                 {
                     helper.SetPressedTarget(a.NewValue);
                 }
@@ -470,7 +466,7 @@ public sealed class FluentAnimation
                 // or name of a Template/VisualTree child
                 if (d is VisualStateGroup group)
                 {
-                    if (GetHelper(group) is FluentAnimationHelper helper)
+                    if (GetHelper(group) is { } helper)
                     {
                         helper.SetPointerTarget(a.NewValue);
                     }

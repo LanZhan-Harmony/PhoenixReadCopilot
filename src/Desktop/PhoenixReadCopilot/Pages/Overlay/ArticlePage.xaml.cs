@@ -56,10 +56,7 @@ internal sealed partial class ArticlePage : Page
 
     private void OnPlayDramaButtonClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
-        if (
-            sender is Microsoft.UI.Xaml.Controls.Button { Tag: Drama drama }
-            && !string.IsNullOrEmpty(drama.Id)
-        )
+        if (sender is Button { Tag: Drama drama } && !string.IsNullOrEmpty(drama.Id))
         {
             ViewModel.PlayDramaCommand.Execute(drama);
         }
@@ -78,8 +75,7 @@ internal sealed partial class ArticlePage : Page
         }
 
         if (
-            ViewModel.IsOnlineMode
-            && !ViewModel.CommentMainViewModel.HasSelectedItem
+            ViewModel is { IsOnlineMode: true, CommentMainViewModel.HasSelectedItem: false }
             && !_isRestoringScrollOffset
             && sv.ScrollableHeight > 0
             && sv.ScrollableHeight - sv.VerticalOffset <= 240

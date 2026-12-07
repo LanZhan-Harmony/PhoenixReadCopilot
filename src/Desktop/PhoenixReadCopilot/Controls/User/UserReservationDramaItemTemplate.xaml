@@ -88,7 +88,7 @@
                         VerticalAlignment="Bottom"
                         Background="#B0D32F2F"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind HasScore}">
+                        Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
                     <components:IconTextBlock Foreground="Gold"
                                               IconSize="{StaticResource CaptionTextBlockFontSize}"
                                               IconTextSpacing="3"

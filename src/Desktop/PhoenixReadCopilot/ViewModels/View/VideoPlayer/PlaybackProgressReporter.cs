@@ -50,45 +50,48 @@ internal sealed class PlaybackProgressReporter(
         bool reportOnline = !isLocal;
         LocalLibraryEntry? localEntry = metadata.LocalEntry;
 
-        Drama? drama = isLocal && localEntry is not null
-            ? new Drama
-            {
-                Id = mediaId,
-                Title = localEntry.Metadata.Title,
-                CoverUrl = localEntry.CoverPath ?? string.Empty,
-                EpisodeCount =
-                    localEntry.Metadata.TotalEpisodeCount > 0
-                        ? localEntry.Metadata.TotalEpisodeCount
-                        : localEntry.AvailableEpisodes.Count,
-                Remark = localEntry.Metadata.Description,
-            }
-            : metadata.DramaDetails?.Drama;
+        Drama? drama =
+            isLocal && localEntry is not null
+                ? new Drama
+                {
+                    Id = mediaId,
+                    Title = localEntry.Metadata.Title,
+                    CoverUrl = localEntry.CoverPath ?? string.Empty,
+                    EpisodeCount =
+                        localEntry.Metadata.TotalEpisodeCount > 0
+                            ? localEntry.Metadata.TotalEpisodeCount
+                            : localEntry.AvailableEpisodes.Count,
+                    Remark = localEntry.Metadata.Description,
+                }
+                : metadata.DramaDetails?.Drama;
 
-        VideoAlbum? album = isLocal && localEntry is not null
-            ? new VideoAlbum
-            {
-                Id = mediaId,
-                Title = localEntry.Metadata.Title,
-                CoverUrl = localEntry.CoverPath ?? string.Empty,
-                Description = localEntry.Metadata.Description,
-                VideoCount =
-                    localEntry.Metadata.TotalEpisodeCount > 0
-                        ? localEntry.Metadata.TotalEpisodeCount
-                        : localEntry.AvailableEpisodes.Count,
-            }
-            : metadata.AlbumDetails?.Album;
+        VideoAlbum? album =
+            isLocal && localEntry is not null
+                ? new VideoAlbum
+                {
+                    Id = mediaId,
+                    Title = localEntry.Metadata.Title,
+                    CoverUrl = localEntry.CoverPath ?? string.Empty,
+                    Description = localEntry.Metadata.Description,
+                    VideoCount =
+                        localEntry.Metadata.TotalEpisodeCount > 0
+                            ? localEntry.Metadata.TotalEpisodeCount
+                            : localEntry.AvailableEpisodes.Count,
+                }
+                : metadata.AlbumDetails?.Album;
 
-        ShortVideo? shortVideo = isLocal && localEntry is not null
-            ? new ShortVideo
-            {
-                Id = mediaId,
-                VideoId = videoId,
-                Title = localEntry.Metadata.Title,
-                CoverUrl = localEntry.CoverPath ?? string.Empty,
-                DurationSeconds = durMs > 0 ? (int)(durMs / 1000) : 0,
-                Author = new User { Name = localEntry.Metadata.Author },
-            }
-            : (metadata.CurrentShortVideo ?? currentPart?.ShortVideo);
+        ShortVideo? shortVideo =
+            isLocal && localEntry is not null
+                ? new ShortVideo
+                {
+                    Id = mediaId,
+                    VideoId = videoId,
+                    Title = localEntry.Metadata.Title,
+                    CoverUrl = localEntry.CoverPath ?? string.Empty,
+                    DurationSeconds = durMs > 0 ? (int)(durMs / 1000) : 0,
+                    Author = new User { Name = localEntry.Metadata.Author },
+                }
+                : (metadata.CurrentShortVideo ?? currentPart?.ShortVideo);
 
         try
         {

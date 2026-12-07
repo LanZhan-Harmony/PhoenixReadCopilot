@@ -41,9 +41,7 @@ public static class CompositionExtensions
         /// <returns></returns>
         public CompositionEasingFunction GetLinearEase()
         {
-            return compositor.GetCached("LINEAREASE", () =>
-                compositor.CreateLinearEasingFunction()
-            );
+            return compositor.GetCached("LINEAREASE", compositor.CreateLinearEasingFunction);
         }
     }
 
@@ -60,8 +58,7 @@ public static class CompositionExtensions
      * Useful for keeping shadows etc. in size sync with their target.
      */
 
-    private static string LINKED_SIZE_EXPRESSION { get; } =
-        $"{nameof(Visual)}.{nameof(Visual.Size)}";
+    private const string LINKED_SIZE_EXPRESSION = $"{nameof(Visual)}.{nameof(Visual.Size)}";
 
     extension(FrameworkElement sourceElement)
     {

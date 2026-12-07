@@ -3,9 +3,7 @@
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
-                    xmlns:cvt="using:PhoenixReadCopilot.Converters"
-                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-                    xmlns:strings="using:PhoenixReadCopilot.Strings">
+                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items">
 
     <DataTemplate x:Key="SearchAudiobookItemTemplate" x:DataType="items:SearchAudiobookItemViewModel">
         <Button Command="{x:Bind OpenCommand}"

@@ -15,7 +15,7 @@ internal sealed partial class PhoenixReadPlayer
 {
     private void MeasureTransportTriggerRect()
     {
-        if (_transportControl is FrameworkElement frameEle)
+        if (_transportControl is { } frameEle)
         {
             double width = frameEle.ActualWidth;
             double height = frameEle.ActualHeight;
@@ -41,37 +41,34 @@ internal sealed partial class PhoenixReadPlayer
             return;
         }
 
-        DispatcherQueue.TryEnqueue(
-            DispatcherQueuePriority.Low,
-            () =>
-            {
-                const int initialWidth = 1280;
-                const int initialFontSize = 28;
-                const int initialPaddingLeft = 16;
-                const int initialPaddingTop = 12;
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            const int initialWidth = 1280;
+            const int initialFontSize = 28;
+            const int initialPaddingLeft = 16;
+            const int initialPaddingTop = 12;
 
-                // 根据实际宽度调整字幕大小，线性增长，每增加100px，字体大小增加3，横向边距增加8，纵向边距增加6.
-                double width = ActualWidth;
-                _subtitlePresenter.FontSize = Math.Max(
-                    12,
-                    initialFontSize + ((width - initialWidth) / 100 * 1.5)
-                );
-                double horizontalPadding = Math.Max(
-                    8,
-                    initialPaddingLeft + ((width - initialWidth) / 100 * 2.5)
-                );
-                double verticalPadding = Math.Max(
-                    8,
-                    initialPaddingTop + ((width - initialWidth) / 100 * 1)
-                );
-                _subtitlePresenter.Padding = new Thickness(
-                    horizontalPadding,
-                    verticalPadding,
-                    horizontalPadding,
-                    verticalPadding
-                );
-            }
-        );
+            // 根据实际宽度调整字幕大小，线性增长，每增加100px，字体大小增加3，横向边距增加8，纵向边距增加6.
+            double width = ActualWidth;
+            _subtitlePresenter.FontSize = Math.Max(
+                12,
+                initialFontSize + ((width - initialWidth) / 100 * 1.5)
+            );
+            double horizontalPadding = Math.Max(
+                8,
+                initialPaddingLeft + ((width - initialWidth) / 100 * 2.5)
+            );
+            double verticalPadding = Math.Max(
+                8,
+                initialPaddingTop + ((width - initialWidth) / 100 * 1)
+            );
+            _subtitlePresenter.Padding = new Thickness(
+                horizontalPadding,
+                verticalPadding,
+                horizontalPadding,
+                verticalPadding
+            );
+        });
     }
 
     private void CheckTransportControlVisibility(PointerRoutedEventArgs? args = null)
@@ -112,12 +109,7 @@ internal sealed partial class PhoenixReadPlayer
             }
 
             bool isInStayArea =
-                _lastRelativeMTCPoint is not null
-                && _lastRelativeMTCPoint.Value is
-                {
-                    X: >= 0,
-                    Y: >= 0
-                }
+                _lastRelativeMTCPoint is { X: >= 0, Y: >= 0 }
                 && _lastRelativeMTCPoint.Value.X <= _transportControl.ActualWidth
                 && _lastRelativeMTCPoint.Value.Y <= _transportControl.ActualHeight;
 
@@ -129,11 +121,7 @@ internal sealed partial class PhoenixReadPlayer
                     // 原本已处于隐藏状态且鼠标未活动，保持隐藏，切集流转时不闪现弹出
                     shouldShow = false;
                 }
-                else if (ViewModel.IsPaused)
-                {
-                    shouldShow = true;
-                }
-                else if (_mtcStayTime < 2)
+                else if (ViewModel.IsPaused || _mtcStayTime < 2)
                 {
                     shouldShow = true;
                 }
@@ -191,11 +179,7 @@ internal sealed partial class PhoenixReadPlayer
             _cursorStayTime >= 2
             && _transportControl is not null
             && _transportControl.Visibility == Visibility.Collapsed
-            && ViewModel is
-            {
-                IsPaused: false,
-                IsPlayerDataLoading: false
-            }
+            && ViewModel is { IsPaused: false, IsPlayerDataLoading: false }
         )
         {
             if (!_isCursorDisposed)
@@ -384,10 +368,7 @@ internal sealed partial class PhoenixReadPlayer
         }
 
         _isPointerHasPressed = true;
-        if (
-            e.Pointer.PointerDeviceType == PointerDeviceType.Mouse
-            || e.Pointer.PointerDeviceType == PointerDeviceType.Touch
-        )
+        if (e.Pointer.PointerDeviceType is PointerDeviceType.Mouse or PointerDeviceType.Touch)
         {
             _lastPressedTime = DateTimeOffset.Now;
         }

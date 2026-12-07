@@ -876,7 +876,7 @@ internal sealed partial class UserSpacePageViewModel
                         DurationSeconds = firstEp is not null
                             ? (int)(firstEp.DurationMs / 1000)
                             : 0,
-                        Author = new PhoenixReadApi.User { Name = entry.Metadata.Author },
+                        Author = new User { Name = entry.Metadata.Author },
                     };
                     ShortVideos.Add(new UserShortVideoItemViewModel(sv, localEntry: entry));
                 }

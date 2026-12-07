@@ -30,8 +30,7 @@ internal sealed partial class IndexFilterItemControl : UserControl
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        Condition? condition = ConditionComboBox.SelectedItem as Condition;
-        if (condition is not null)
+        if (ConditionComboBox.SelectedItem is Condition condition)
         {
             ViewModel?.ChangeCondition(condition);
         }

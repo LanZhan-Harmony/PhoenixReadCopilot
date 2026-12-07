@@ -80,7 +80,6 @@
             </local:AnimatedImage>
         </ctrl:OpacityMaskView>
         <ScrollViewer x:Name="RecommendScrollViewer"
-                      Grid.Row="1"
                       HorizontalScrollBarVisibility="Hidden"
                       VerticalScrollBarVisibility="Disabled"
                       VerticalScrollMode="Disabled">

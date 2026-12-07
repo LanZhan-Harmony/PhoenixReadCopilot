@@ -43,9 +43,9 @@ internal sealed class DanmakuDirectXRenderItem : IDisposable
         NeedToReleaseYSlot = false;
         if (Segments is not null)
         {
-            for (int i = 0; i < Segments.Count; i++)
+            foreach (DanmakuSegment t in Segments)
             {
-                Segments[i]?.Dispose();
+                t?.Dispose();
             }
             Segments.Clear();
             Segments = null;
@@ -135,9 +135,9 @@ internal sealed class DanmakuDirectXRenderItem : IDisposable
 
         if (Segments is not null)
         {
-            for (int i = 0; i < Segments.Count; i++)
+            foreach (DanmakuSegment t in Segments)
             {
-                Segments[i]?.Dispose();
+                t?.Dispose();
             }
             Segments.Clear();
             Segments = null;

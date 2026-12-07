@@ -46,8 +46,7 @@ internal sealed partial class RankSideBody : UserControl
         ItemsViewSelectionChangedEventArgs args
     )
     {
-        RankSectionItemViewModel? item = sender.SelectedItem as RankSectionItemViewModel;
-        if (item is not null && ViewModel is not null)
+        if (sender.SelectedItem is RankSectionItemViewModel item && ViewModel is not null)
         {
             _ = ViewModel.SelectSectionAsync(item);
         }

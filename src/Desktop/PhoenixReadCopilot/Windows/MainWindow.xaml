@@ -5,7 +5,6 @@
                   xmlns:controls="using:PhoenixReadCopilot.Controls"
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                   xmlns:essential="using:WinUI3Package"
-                  xmlns:local="using:PhoenixReadCopilot"
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                   xmlns:winuiex="using:WinUIEx"
                   mc:Ignorable="d">

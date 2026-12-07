@@ -294,7 +294,9 @@ public static class StorageModelMapper
         };
 
     public static BookHistoryItem ToBookHistoryItem(this StoredBook source) =>
-        source.IsComic ? new BookHistoryItem(source.ToComic()) : new BookHistoryItem(source.ToNovel());
+        source.IsComic
+            ? new BookHistoryItem(source.ToComic())
+            : new BookHistoryItem(source.ToNovel());
 
     public static StoredAudiobook ToStored(this Audiobook source) =>
         new()
@@ -389,10 +391,8 @@ public static class StorageModelMapper
             UpdatedAtUnixMilliseconds = source.UpdatedAtUnixMilliseconds,
         };
 
-    public static List<TApi> DeserializeList<TStored, TApi>(
-        string json,
-        Func<TStored, TApi> map
-    ) => [.. (Helpers.JsonAotSerializer.Deserialize<List<TStored>>(json) ?? []).Select(map)];
+    public static List<TApi> DeserializeList<TStored, TApi>(string json, Func<TStored, TApi> map) =>
+        [.. (Helpers.JsonAotSerializer.Deserialize<List<TStored>>(json) ?? []).Select(map)];
 
     public static string SerializeList<TApi, TStored>(
         IReadOnlyList<TApi> items,

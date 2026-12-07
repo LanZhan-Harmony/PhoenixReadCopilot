@@ -69,14 +69,20 @@ public sealed class LikeService : ILikeService
             id => new VideoAlbum { Id = id },
             "video_album.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x => x.ToApi())
+            json =>
+                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x =>
+                    x.ToApi()
+                )
         );
         _buckets[LikeType.ShortVideo] = new LikeBucket<ShortVideo>(
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
             id => new ShortVideo { Id = id, VideoId = id },
             "short_video.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x => x.ToApi())
+            json =>
+                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x =>
+                    x.ToApi()
+                )
         );
         _buckets[LikeType.Post] = new LikeBucket<Post>(
             p => p.Id,
@@ -202,10 +208,11 @@ public sealed class LikeService : ILikeService
                 {
                     if (!string.IsNullOrEmpty(item.DramaId) && item.LikedVideoIds is { Count: > 0 })
                     {
-                        _likedVideoIdsByDrama[item.DramaId] = new HashSet<string>(
-                            item.LikedVideoIds,
-                            StringComparer.OrdinalIgnoreCase
-                        );
+                        _likedVideoIdsByDrama[item.DramaId] =
+                        [
+                            with(StringComparer.OrdinalIgnoreCase),
+                            .. item.LikedVideoIds,
+                        ];
                     }
                 }
             }
@@ -337,10 +344,11 @@ public sealed class LikeService : ILikeService
                 {
                     if (!string.IsNullOrEmpty(item.DramaId) && item.LikedVideoIds is { Count: > 0 })
                     {
-                        _likedVideoIdsByDrama[item.DramaId] = new HashSet<string>(
-                            item.LikedVideoIds,
-                            StringComparer.OrdinalIgnoreCase
-                        );
+                        _likedVideoIdsByDrama[item.DramaId] =
+                        [
+                            with(StringComparer.OrdinalIgnoreCase),
+                            .. item.LikedVideoIds,
+                        ];
                     }
                 }
 
@@ -854,7 +862,7 @@ public sealed class LikeService : ILikeService
                     )
                     .Select(d => new LikeItem
                     {
-                        Target = d.Drama!,
+                        Target = d.Drama,
                         VideoId = d.LikedVideoIds.FirstOrDefault() ?? string.Empty,
                         LikedAtUnixMilliseconds = d.UpdatedAtUnixSeconds * 1000,
                     })

@@ -16,8 +16,6 @@ internal sealed partial class EmoteModuleViewModel : ViewModelBase
     /// </summary>
     public IReadOnlyList<EmojiItem> Emojis => EmojiHelper.AllEmojis;
 
-    public EmoteModuleViewModel() { }
-
     public async Task InitializeAsync()
     {
         await Task.CompletedTask;

@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Controls.Rank;
@@ -59,7 +58,7 @@ internal sealed partial class RankMainHeader : UserControl
 
     private void UpdateBoardItems()
     {
-        if (ViewModel?.SelectedSection is not RankSectionItemViewModel { LeaderboardType: { } })
+        if (ViewModel?.SelectedSection is not { LeaderboardType: not null })
         {
             return;
         }

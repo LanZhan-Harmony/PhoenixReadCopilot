@@ -127,7 +127,7 @@ internal sealed class NavigationViewService : INavigationViewService
 
         if (action is not null)
         {
-            if (_navigationView?.DispatcherQueue is { } dq && !dq.HasThreadAccess)
+            if (_navigationView?.DispatcherQueue is { HasThreadAccess: false } dq)
             {
                 dq.TryEnqueue(() => action());
             }
@@ -169,9 +169,9 @@ internal sealed class NavigationViewService : INavigationViewService
         }
         else if (_navigationView?.SelectedItem is null)
         {
-            AppNavigationItemViewModel? item =
-                MenuItems.FirstOrDefault(p => p.PageKey == _settings.LastSelectedFeaturePage)
-                ?? FooterItems.FirstOrDefault(p => p.PageKey == _settings.LastSelectedFeaturePage);
+            AppNavigationItemViewModel? item = MenuItems.FirstOrDefault(p =>
+                p.PageKey == _settings.LastSelectedFeaturePage
+            ) ?? FooterItems.FirstOrDefault(p => p.PageKey == _settings.LastSelectedFeaturePage);
             if (item is not null)
             {
                 UpdateSelectedItem(item);

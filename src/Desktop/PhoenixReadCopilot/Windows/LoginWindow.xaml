@@ -7,7 +7,6 @@
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                   xmlns:essential="using:WinUI3Package"
                   xmlns:lab="using:CommunityToolkit.Labs.WinUI"
-                  xmlns:local="using:PhoenixReadCopilot.Windows"
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                   xmlns:strings="using:PhoenixReadCopilot.Strings"
                   xmlns:winuiex="using:WinUIEx"
@@ -74,7 +73,7 @@
                         </Image>
                     </Grid>
 
-                    <lab:Shimmer x:Name="QRLoadingShimmer"
+                    <lab:Shimmer Grid.Row="0" x:Name="QRLoadingShimmer"
                                  Width="190"
                                  Height="190"
                                  HorizontalAlignment="Center"

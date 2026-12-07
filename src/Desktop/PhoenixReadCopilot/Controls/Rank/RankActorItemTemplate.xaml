@@ -6,8 +6,7 @@
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-                    xmlns:lab="using:CommunityToolkit.Labs.WinUI.MarqueeTextRns"
-                    xmlns:strings="using:PhoenixReadCopilot.Strings">
+                    xmlns:lab="using:CommunityToolkit.Labs.WinUI.MarqueeTextRns">
 
     <DataTemplate x:Key="RankActorItemTemplate" x:DataType="items:ActorItemViewModel">
         <Button Padding="16,10"
@@ -33,7 +32,7 @@
                                FontSize="{x:Bind cvt:Converter.RankBadgeFontSize(Rank), Mode=OneWay}"
                                FontWeight="{x:Bind cvt:Converter.RankBadgeFontWeight(Rank), Mode=OneWay}"
                                Foreground="{x:Bind cvt:Converter.RankBadgeForeground(Rank), Mode=OneWay}"
-                               Text="{x:Bind RankDisplay, Mode=OneWay}"/>
+                               Text="{x:Bind cvt:Converter.RankToText(Rank), Mode=OneWay}"/>
                 </Border>
 
 
@@ -77,7 +76,7 @@
                               BorderThickness="1"
                               ColumnSpacing="4"
                               CornerRadius="4"
-                              Visibility="{x:Bind HasRepresentativeWork}">
+                              Visibility="{x:Bind cvt:Converter.StringToVisibility(RepresentativeWork)}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -102,7 +101,7 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Text="{x:Bind Subtitles}"
                                TextTrimming="CharacterEllipsis"
-                               Visibility="{x:Bind HasSubtitles}"/>
+                               Visibility="{x:Bind cvt:Converter.IntCountToVisibility(SubTitleList.Count)}"/>
                 </Grid>
 
                 <!--  3: 热度与箭头指示  -->

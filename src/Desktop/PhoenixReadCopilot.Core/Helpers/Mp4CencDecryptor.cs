@@ -113,7 +113,7 @@ public static class Mp4CencDecryptor
         }
 
         // 文件长度小于 2GB 时，使用 MemoryMappedFile 进行全内存零拷贝就地解密
-        if (stream.Length > 0 && stream.Length <= int.MaxValue)
+        if (stream.Length is > 0 and <= int.MaxValue)
         {
             DecryptFileStreamViaMmf(stream, key, cancellationToken);
             return;
@@ -211,9 +211,9 @@ public static class Mp4CencDecryptor
                         sample.SubsampleCount
                     );
                     int bufOffset = 0;
-                    for (int s = 0; s < subs.Length; s++)
+                    foreach (SubsampleInfo info in subs)
                     {
-                        ref readonly SubsampleInfo sub = ref subs[s];
+                        ref readonly SubsampleInfo sub = ref info;
                         bufOffset += sub.BytesOfClearData;
                         int encBytes = (int)sub.BytesOfEncryptedData;
                         if (encBytes > 0)
@@ -397,9 +397,9 @@ public static class Mp4CencDecryptor
                             sample.SubsampleCount
                         );
                         int bufOffset = 0;
-                        for (int s = 0; s < subs.Length; s++)
+                        foreach (SubsampleInfo info in subs)
                         {
-                            ref readonly SubsampleInfo sub = ref subs[s];
+                            ref readonly SubsampleInfo sub = ref info;
                             bufOffset += sub.BytesOfClearData;
                             int encBytes = (int)sub.BytesOfEncryptedData;
                             if (encBytes > 0)

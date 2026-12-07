@@ -76,7 +76,6 @@ internal sealed class NotificationActivationHandler(
                 if (App.GetMainWindow() is null)
                 {
                     Application.Current.Exit();
-                    return;
                 }
 
                 return;

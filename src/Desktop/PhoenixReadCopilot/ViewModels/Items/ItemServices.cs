@@ -1,7 +1,4 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
-using Microsoft.UI.Dispatching;
-using PhoenixReadApi;
-using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.ViewModels.Components;
@@ -14,64 +11,34 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// </summary>
 internal static class ItemServices
 {
-    public static INavigationService Navigation =
+    public static readonly INavigationService Navigation =
         Ioc.Default.GetRequiredService<INavigationService>();
 
-    public static INotificationService Notification =>
+    public static readonly INotificationService Notification =
         Ioc.Default.GetRequiredService<INotificationService>();
 
-    public static IWindowService Window =>
-        Ioc.Default.GetRequiredService<IWindowService>();
+    public static readonly PinnerViewModel Pinner =
+        Ioc.Default.GetRequiredService<PinnerViewModel>();
 
-    public static IAppLifecycleService Lifecycle =>
-        Ioc.Default.GetRequiredService<IAppLifecycleService>();
-
-    public static PinnerViewModel Pinner = Ioc.Default.GetRequiredService<PinnerViewModel>();
-
-    public static PhoenixReadApiClient PhoenixRead =>
-        Ioc.Default.GetRequiredService<PhoenixReadApiClient>();
-
-    public static AppSettings Settings = Ioc
+    public static readonly AppSettings Settings = Ioc
         .Default.GetRequiredService<ISettingsService>()
         .Settings;
 
-    public static IViewLaterService ViewLater = Ioc.Default.GetRequiredService<IViewLaterService>();
+    public static readonly IViewLaterService ViewLater =
+        Ioc.Default.GetRequiredService<IViewLaterService>();
 
-    public static IPinService Pin => Ioc.Default.GetRequiredService<IPinService>();
-
-    public static IReservationService Reservation =>
+    public static readonly IReservationService Reservation =
         Ioc.Default.GetRequiredService<IReservationService>();
 
-    public static IFavoriteService Favorite =>
+    public static readonly IFavoriteService Favorite =
         Ioc.Default.GetRequiredService<IFavoriteService>();
 
-    public static ILikeService Like =>
-        Ioc.Default.GetRequiredService<ILikeService>();
+    public static readonly IFollowService Follow = Ioc.Default.GetRequiredService<IFollowService>();
 
-    public static ISearchService Search => Ioc.Default.GetRequiredService<ISearchService>();
+    public static readonly ICommentService Comment =
+        Ioc.Default.GetRequiredService<ICommentService>();
 
-    public static IDanmakuService DanmakuService =>
-        Ioc.Default.GetRequiredService<IDanmakuService>();
-
-    public static IFollowService Follow => Ioc.Default.GetRequiredService<IFollowService>();
-
-    public static ICommentService Comment => Ioc.Default.GetRequiredService<ICommentService>();
-
-    public static IRankService Rank => Ioc.Default.GetRequiredService<IRankService>();
-
-    public static ICalendarService Calendar => Ioc.Default.GetRequiredService<ICalendarService>();
-
-    public static IFilterService Filter => Ioc.Default.GetRequiredService<IFilterService>();
-
-    public static IDramaService Drama => Ioc.Default.GetRequiredService<IDramaService>();
-
-    public static IPlaybackMediaService PlaybackMedia =>
-        Ioc.Default.GetRequiredService<IPlaybackMediaService>();
-
-    public static IRecommendService Recommend => Ioc.Default.GetRequiredService<IRecommendService>();
+    public static readonly IDramaService Drama = Ioc.Default.GetRequiredService<IDramaService>();
 
     public static AccountViewModel Account = Ioc.Default.GetRequiredService<AccountViewModel>();
-
-    public static DispatcherQueue DispatcherQueue =
-        Ioc.Default.GetRequiredService<DispatcherQueue>();
 }

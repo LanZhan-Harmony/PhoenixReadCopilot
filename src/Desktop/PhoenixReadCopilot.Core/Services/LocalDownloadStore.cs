@@ -273,10 +273,7 @@ internal static class LocalDownloadStore
 
             if (
                 available.Count == 0
-                && !(
-                    mediaType == MediaType.Post
-                    && File.Exists(Path.Combine(dir, "article.md"))
-                )
+                && !(mediaType == MediaType.Post && File.Exists(Path.Combine(dir, "article.md")))
             )
             {
                 continue;

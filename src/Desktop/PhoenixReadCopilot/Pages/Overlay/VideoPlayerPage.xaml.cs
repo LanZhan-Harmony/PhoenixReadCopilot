@@ -87,7 +87,7 @@ internal sealed partial class VideoPlayerPage : Page
     /// <inheritdoc/>
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (Frame.Tag is string and "PlayerWindow")
+        if (Frame.Tag is "PlayerWindow")
         {
             ViewModel.IsSeparatorWindowPlayer = true;
         }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Danmaku.Core.Enums;
@@ -508,7 +509,7 @@ internal sealed partial class DanmakuViewModel(
         Location = _settings.DanmakuLocation;
         Color = ColorHelper.HexToColor(
             string.IsNullOrEmpty(_settings.DanmakuColor)
-                ? Microsoft.UI.Colors.White.ToString()
+                ? Microsoft.UI.Colors.White.ToString(CultureInfo.InvariantCulture)
                 : _settings.DanmakuColor
         );
         IsStandardSize = _settings.IsDanmakuStandardSize;
@@ -562,7 +563,8 @@ internal sealed partial class DanmakuViewModel(
 
     partial void OnLocationChanged(DanmakuLocation value) => _settings.DanmakuLocation = value;
 
-    partial void OnColorChanged(Color value) => _settings.DanmakuColor = value.ToString();
+    partial void OnColorChanged(Color value) =>
+        _settings.DanmakuColor = value.ToString(CultureInfo.InvariantCulture);
 
     partial void OnExtraSpeedChanged(double value) =>
         ExtraSpeedChanged?.Invoke(this, EventArgs.Empty);

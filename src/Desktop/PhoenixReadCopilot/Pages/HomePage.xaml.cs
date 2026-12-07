@@ -123,7 +123,7 @@ internal sealed partial class HomePage : Page
 
         if (
             sender.SelectedItem?.Tag is string tag
-            && Enum.TryParse<HomeSectionType>(tag, out HomeSectionType sectionType)
+            && Enum.TryParse(tag, out HomeSectionType sectionType)
         )
         {
             _ = ViewModel.SelectSectionAsync(sectionType);

@@ -21,7 +21,6 @@ internal sealed partial class UserSpacePageViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCountText))]
-    [NotifyPropertyChangedFor(nameof(HasSelectedItems))]
     public partial int SelectedCount { get; set; }
 
     [ObservableProperty]
@@ -55,11 +54,6 @@ internal sealed partial class UserSpacePageViewModel
             Resources.SelectedItemsCountSingularFormat,
             Resources.SelectedItemsCountFormat
         );
-
-    /// <summary>
-    /// 是否有至少 1 个选中项目.
-    /// </summary>
-    public bool HasSelectedItems => SelectedCount > 0;
 
     private void InitializeManagementWatchers()
     {

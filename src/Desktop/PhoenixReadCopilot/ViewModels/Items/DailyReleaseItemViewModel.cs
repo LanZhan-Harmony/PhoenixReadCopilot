@@ -74,11 +74,6 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     public double Score => Drama.Score;
 
     /// <summary>
-    /// 是否有评分.
-    /// </summary>
-    public bool HasScore => Score > 0;
-
-    /// <summary>
     /// 是否已预约.
     /// </summary>
     [ObservableProperty]

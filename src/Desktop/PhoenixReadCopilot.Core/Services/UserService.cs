@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-
 using PhoenixReadCopilot.Core.Helpers;
+
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
@@ -61,12 +61,7 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "FetchUserWorksFailedLog".GetLocalized(),
-                userId,
-                query.SubTab
-            );
+            _logger.LogError(ex, "FetchUserWorksFailedLog".GetLocalized(), userId, query.SubTab);
             throw;
         }
     }

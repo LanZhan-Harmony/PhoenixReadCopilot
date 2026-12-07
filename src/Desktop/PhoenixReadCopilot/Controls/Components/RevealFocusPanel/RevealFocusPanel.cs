@@ -215,9 +215,9 @@ public sealed partial class RevealFocusPanel : Grid
 
         if (_isEffectsEnabled && _activeItems.Count > 0)
         {
-            for (int i = 0; i < _activeItems.Count; i++)
+            foreach (AttachedItem item in _activeItems)
             {
-                _activeItems[i].MarkBoundsDirty();
+                item.MarkBoundsDirty();
             }
 
             ScheduleBoundsRefresh();
@@ -245,14 +245,11 @@ public sealed partial class RevealFocusPanel : Grid
         CompositionRoundedRectangleGeometry overlayGeometry
     )
     {
-        long token = element.RegisterPropertyChangedCallback(
-            property,
-            (DependencyObject obj, DependencyProperty prop) =>
-            {
-                CornerRadius cornerRadius = (CornerRadius)obj.GetValue(prop);
-                ApplyCornerRadius(cornerRadius, borderGeometry, overlayGeometry);
-            }
-        );
+        long token = element.RegisterPropertyChangedCallback(property, (obj, prop) =>
+        {
+            CornerRadius cornerRadius = (CornerRadius)obj.GetValue(prop);
+            ApplyCornerRadius(cornerRadius, borderGeometry, overlayGeometry);
+        });
 
         return () => element.UnregisterPropertyChangedCallback(property, token);
     }
@@ -290,7 +287,7 @@ public sealed partial class RevealFocusPanel : Grid
             ApplyCornerRadius(grid.CornerRadius, borderGeometry, overlayGeometry);
             return RegisterCornerRadiusCallback(
                 grid,
-                Grid.CornerRadiusProperty,
+                CornerRadiusProperty,
                 borderGeometry,
                 overlayGeometry
             );
@@ -541,9 +538,9 @@ public sealed partial class RevealFocusPanel : Grid
         _lastMousePosition = InitialMousePosition;
         _globalPropertySet!.InsertVector2("MousePosition", InitialMousePosition);
 
-        for (int i = 0; i < _activeItems.Count; i++)
+        foreach (AttachedItem item in _activeItems)
         {
-            _activeItems[i].UpdateBorderVisibility(_lastMousePosition, false);
+            item.UpdateBorderVisibility(_lastMousePosition, false);
         }
     }
 
@@ -585,9 +582,8 @@ public sealed partial class RevealFocusPanel : Grid
 
     private void RefreshDirtyItemsAndVisibilities()
     {
-        for (int i = 0; i < _activeItems.Count; i++)
+        foreach (AttachedItem item in _activeItems)
         {
-            AttachedItem item = _activeItems[i];
             item.EnsureBoundsUpToDate();
             item.UpdateBorderVisibility(_lastMousePosition, _isPointerInside);
         }
@@ -685,7 +681,7 @@ public sealed partial class RevealFocusPanel : Grid
             _onPointerReleased = OnPointerReleased;
 
             _visibilityCallbackToken = child.RegisterPropertyChangedCallback(
-                UIElement.VisibilityProperty,
+                VisibilityProperty,
                 OnVisibilityChanged
             );
 
@@ -966,7 +962,7 @@ public sealed partial class RevealFocusPanel : Grid
             _overlayVisual.StartAnimation("Opacity", _panel._opacityBackwardAnimation!);
             batch.End();
 
-            batch.Completed += (object batchSender, CompositionBatchCompletedEventArgs batchArgs) =>
+            batch.Completed += (_, _) =>
             {
                 if (!_isDisposed && _fadeVersion == currentVersion)
                 {
@@ -1014,7 +1010,7 @@ public sealed partial class RevealFocusPanel : Grid
                 child.Lights.Remove(_ambLight);
                 child.Lights.Remove(_hoverLight);
                 child.UnregisterPropertyChangedCallback(
-                    UIElement.VisibilityProperty,
+                    VisibilityProperty,
                     _visibilityCallbackToken
                 );
                 child.Loaded -= _onLoaded;

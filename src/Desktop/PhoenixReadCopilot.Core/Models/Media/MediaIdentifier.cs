@@ -3,12 +3,7 @@ namespace PhoenixReadCopilot.Core.Models.Media;
 /// <summary>
 /// 媒体基础标识模型.
 /// </summary>
-public sealed class MediaIdentifier(
-    string id,
-    string title,
-    Uri? cover = null,
-    string? url = null
-)
+public sealed class MediaIdentifier(string id, string title, Uri? cover = null, string? url = null)
 {
     /// <summary>
     /// 唯一标识.

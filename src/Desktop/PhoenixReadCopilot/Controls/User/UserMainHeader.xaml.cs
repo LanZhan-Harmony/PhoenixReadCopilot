@@ -91,7 +91,7 @@ internal sealed partial class UserMainHeader : UserControl
             _isUpdating = true;
             SubTabSelector.Items.Clear();
 
-            if (ViewModel?.SelectedSection is { } section && section.SubTabs.Count > 1)
+            if (ViewModel?.SelectedSection is { SubTabs.Count: > 1 } section)
             {
                 SubTabSelector.Visibility = Visibility.Visible;
                 SelectorBarItem? targetItem = null;

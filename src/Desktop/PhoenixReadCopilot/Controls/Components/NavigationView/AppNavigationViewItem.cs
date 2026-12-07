@@ -51,19 +51,23 @@ public sealed partial class AppNavigationViewItem : NavigationViewItem
         private set => SetValue(UnreadVisibilityProperty, value);
     }
 
-    public static readonly DependencyProperty UnreadVisibilityProperty = DependencyProperty.Register(
-        nameof(UnreadVisibility),
-        typeof(Visibility),
-        typeof(AppNavigationViewItem),
-        new PropertyMetadata(Visibility.Collapsed)
-    );
+    public static readonly DependencyProperty UnreadVisibilityProperty =
+        DependencyProperty.Register(
+            nameof(UnreadVisibility),
+            typeof(Visibility),
+            typeof(AppNavigationViewItem),
+            new PropertyMetadata(Visibility.Collapsed)
+        );
 
     public AppNavigationViewItem()
     {
         DefaultStyleKey = typeof(AppNavigationViewItem);
     }
 
-    private static void OnShowUnreadChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnShowUnreadChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
     {
         if (d is AppNavigationViewItem item)
         {

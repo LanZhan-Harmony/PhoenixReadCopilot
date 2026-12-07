@@ -63,9 +63,8 @@ public sealed class FavoriteService : IFavoriteService
             "video_album.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json =>
-                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(
-                    json,
-                    x => x.ToApi()
+                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x =>
+                    x.ToApi()
                 )
         );
         _buckets[HistoryContentType.ShortVideo] = new FavoriteBucket<ShortVideo>(
@@ -73,9 +72,8 @@ public sealed class FavoriteService : IFavoriteService
             "short_video.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json =>
-                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(
-                    json,
-                    x => x.ToApi()
+                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x =>
+                    x.ToApi()
                 )
         );
         _buckets[HistoryContentType.Post] = new FavoriteBucket<Post>(
@@ -95,10 +93,7 @@ public sealed class FavoriteService : IFavoriteService
             "audiobook.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json =>
-                StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(
-                    json,
-                    x => x.ToApi()
-                )
+                StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(json, x => x.ToApi())
         );
 
         _authService.StateChanged += OnAuthStateChanged;

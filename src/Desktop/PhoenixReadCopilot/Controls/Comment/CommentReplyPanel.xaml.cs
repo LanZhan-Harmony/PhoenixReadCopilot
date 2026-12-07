@@ -78,7 +78,7 @@ internal sealed partial class CommentReplyPanel : UserControl
                 && CommentScrollView.ExtentHeight
                     - CommentScrollView.ViewportHeight
                     - CommentScrollView.VerticalOffset
-                <= 240
+                    <= 240
             )
             {
                 _ = ViewModel.LoadItemsAsync();

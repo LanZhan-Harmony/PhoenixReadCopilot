@@ -60,7 +60,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
     public void EnterPlayerHostMode(PlayerDisplayMode mode)
     {
         RootLayout.PrepareFullPlayerPresenter(mode);
-        if (mode == PlayerDisplayMode.FullWindow || mode == PlayerDisplayMode.CompactOverlay)
+        if (mode is PlayerDisplayMode.FullWindow or PlayerDisplayMode.CompactOverlay)
         {
             SetTitleBar(RootLayout.GetSecondaryTitleBar());
         }
@@ -198,12 +198,12 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
 
         _windowService.UnregisterWindow(this);
         GlobalHook.Stop();
-        App.Current?.Exit();
+        Application.Current?.Exit();
     }
 
     private void OnWindowKeyDown(object? sender, PlayerKeyboardEventArgs e)
     {
-        if (e.Key == VirtualKey.Space || e.Key == VirtualKey.Pause)
+        if (e.Key is VirtualKey.Space or VirtualKey.Pause)
         {
             if (e.Key == VirtualKey.Space)
             {

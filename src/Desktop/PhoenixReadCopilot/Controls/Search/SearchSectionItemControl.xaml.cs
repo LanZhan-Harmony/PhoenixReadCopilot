@@ -29,6 +29,4 @@ internal sealed partial class SearchSectionItemControl : UserControl
     {
         InitializeComponent();
     }
-
-    internal static int ToCount(int? count) => count ?? 0;
 }

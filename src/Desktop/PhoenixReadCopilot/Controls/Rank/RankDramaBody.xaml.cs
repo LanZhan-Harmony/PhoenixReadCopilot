@@ -76,10 +76,7 @@ internal sealed partial class RankDramaBody : UserControl
         System.ComponentModel.PropertyChangedEventArgs e
     )
     {
-        if (
-            e.PropertyName == nameof(ViewModel.SelectedSection)
-            || e.PropertyName == nameof(ViewModel.CurrentChannel)
-        )
+        if (e.PropertyName is nameof(ViewModel.SelectedSection) or nameof(ViewModel.CurrentChannel))
         {
             VideoScrollView.ChangeView(null, 0, null, true);
         }

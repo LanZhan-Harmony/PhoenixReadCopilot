@@ -6,7 +6,6 @@
              xmlns:essential="using:WinUI3Package"
              xmlns:ic="using:FluentIcons.WinUI"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-             xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">

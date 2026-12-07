@@ -34,7 +34,7 @@ internal sealed partial class UserSpacePageViewModel
         if (parameter is null)
         {
             IsMe = true;
-            if (_authService.IsAuthenticated && _authService.CurrentUser is { } myUser)
+            if (_authService is { IsAuthenticated: true, CurrentUser: { } myUser })
             {
                 targetUserId = myUser.Id;
                 fallbackName = myUser.Name;
@@ -48,7 +48,7 @@ internal sealed partial class UserSpacePageViewModel
             IsMe =
                 string.IsNullOrEmpty(targetUserId)
                 || (_authService.IsAuthenticated && _authService.CurrentUser?.Id == targetUserId);
-            if (IsMe && _authService.IsAuthenticated && _authService.CurrentUser is { } myUser)
+            if (IsMe && _authService is { IsAuthenticated: true, CurrentUser: { } myUser })
             {
                 targetUserId = myUser.Id;
                 fallbackName = myUser.Name;
@@ -73,7 +73,7 @@ internal sealed partial class UserSpacePageViewModel
             {
                 IsMe = true;
                 targetSection = str;
-                if (_authService.IsAuthenticated && _authService.CurrentUser is { } myUser)
+                if (_authService is { IsAuthenticated: true, CurrentUser: { } myUser })
                 {
                     targetUserId = myUser.Id;
                     fallbackName = myUser.Name;

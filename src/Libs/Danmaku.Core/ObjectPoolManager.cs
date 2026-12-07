@@ -287,8 +287,8 @@ internal sealed class ObjectPoolManager : IDisposable
     /// </summary>
     internal (int Total, int InUse) GetTextureStats()
     {
-        var total = _textureCache.Count;
-        var inUse = _textureCache.Values.Count(e => e.RefCount > 0);
+        int total = _textureCache.Count;
+        int inUse = _textureCache.Values.Count(e => e.RefCount > 0);
         return (total, inUse);
     }
 

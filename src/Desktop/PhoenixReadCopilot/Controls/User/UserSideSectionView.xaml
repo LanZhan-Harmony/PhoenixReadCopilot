@@ -7,7 +7,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-             xmlns:local="using:PhoenixReadCopilot.Controls.User"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              Loaded="OnLoaded"
              Unloaded="OnUnloaded"
@@ -49,7 +48,7 @@
                                     VerticalAlignment="Center"
                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                                     CornerRadius="8"
-                                    Visibility="{x:Bind HasCount, Mode=OneWay}">
+                                    Visibility="{x:Bind cvt:Converter.LongCountToVisibility(Count), Mode=OneWay}">
                                 <TextBlock FontSize="10"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            Text="{x:Bind cvt:Converter.LongCountToText(Count), Mode=OneWay}"/>

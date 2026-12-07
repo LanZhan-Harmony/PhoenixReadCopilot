@@ -51,8 +51,9 @@ internal sealed class RenderLayer
     internal void UpdateYSlotManagerLength(uint newLength, float rollingLayerAreaRatio)
     {
         if (
-            _layerId == DanmakuDefaultLayerDef.RollingLayerId
-            || _layerId == DanmakuDefaultLayerDef.ReverseRollingLayerId
+            _layerId
+            is DanmakuDefaultLayerDef.RollingLayerId
+                or DanmakuDefaultLayerDef.ReverseRollingLayerId
         )
         {
             YSlotManager.UpdateLength((uint)Math.Floor(newLength * rollingLayerAreaRatio));
@@ -84,17 +85,17 @@ internal sealed class RenderLayer
             if (objectPool is not null)
             {
                 // 🔧 修复：清理纹理缓存并归还所有对象到对象池
-                for (int i = 0; i < RenderList.Count; i++)
+                foreach (DanmakuDirectXRenderItem item in RenderList)
                 {
-                    objectPool.ReturnRenderItemAndClearTexture(RenderList[i]);
+                    objectPool.ReturnRenderItemAndClearTexture(item);
                 }
             }
             else
             {
                 // 回退方案：直接释放
-                for (int i = 0; i < RenderList.Count; i++)
+                foreach (DanmakuDirectXRenderItem item in RenderList)
                 {
-                    RenderList[i].Dispose();
+                    item.Dispose();
                 }
             }
 

@@ -36,7 +36,6 @@ internal sealed partial class Pinner : UserControl
             return;
         }
 
-        INavigationService navService = _navigationService;
         if (item.Type == PinType.User)
         {
             PhoenixReadCopilot.Core.Models.User.User user = new()
@@ -47,15 +46,15 @@ internal sealed partial class Pinner : UserControl
                     ? coverUri
                     : null,
             };
-            navService.NavigateToOver(typeof(UserSpacePage), user);
+            _navigationService.NavigateToOver(typeof(UserSpacePage), user);
         }
         else if (item.Type is PinType.Drama or PinType.VideoAlbum or PinType.ShortVideo)
         {
-            PhoenixReadCopilot.Core.Enums.MediaType mediaType = item.Type switch
+            MediaType mediaType = item.Type switch
             {
-                PinType.VideoAlbum => PhoenixReadCopilot.Core.Enums.MediaType.VideoAlbum,
-                PinType.ShortVideo => PhoenixReadCopilot.Core.Enums.MediaType.ShortVideo,
-                _ => PhoenixReadCopilot.Core.Enums.MediaType.Drama,
+                PinType.VideoAlbum => MediaType.VideoAlbum,
+                PinType.ShortVideo => MediaType.ShortVideo,
+                _ => MediaType.Drama,
             };
             PlayableMedia playable = new(
                 item.Id,
@@ -63,7 +62,7 @@ internal sealed partial class Pinner : UserControl
                 UriHelper.TryCreateAbsolute(item.CoverUrl),
                 Type: mediaType
             );
-            navService.NavigateToOver(typeof(VideoPlayerPage), playable);
+            _navigationService.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
 
         ItemsFlyout.Hide();

@@ -7,7 +7,6 @@
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:helpers="using:PhoenixReadCopilot.Helpers"
-      xmlns:local="using:PhoenixReadCopilot.Pages.Overlay"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:search="using:PhoenixReadCopilot.Controls.Search"
       xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
@@ -78,9 +77,9 @@
                 HorizontalAlignment="Stretch"
                 Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
 
-        <search:SearchHeader Grid.ColumnSpan="3" ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+        <search:SearchHeader Grid.Row="0" Grid.ColumnSpan="3" Grid.Column="0" ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
 
-        <search:SearchSideBody Grid.Row="2"
+        <search:SearchSideBody Grid.Row="2" Grid.Column="0"
                                Margin="0,0,-6,0"
                                ViewModel="{x:Bind ViewModel, Mode=OneWay}"
                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>

@@ -20,6 +20,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
     private readonly IWindowService _windowService;
     private readonly INotificationService _notificationService;
     private readonly IPathService _pathService = Ioc.Default.GetRequiredService<IPathService>();
+    private readonly HttpClient _httpClient;
 
     [ObservableProperty]
     public partial List<Uri> Images { get; set; }
@@ -37,7 +38,8 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         Uri image,
         List<Uri> images,
         IWindowService windowService,
-        INotificationService notificationService
+        INotificationService notificationService,
+        IHttpClientFactory httpClientFactory
     )
     {
         SelectedImage = image;
@@ -46,9 +48,10 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         IsMenuHide = false;
         _windowService = windowService;
         _notificationService = notificationService;
+        _httpClient = httpClientFactory.CreateClient("PhoenixReadCopilot");
     }
 
-    public void ChangeImage(Uri image)
+    public void ChangeImage(Uri? image)
     {
         if (image is null || SelectedImage == image)
         {
@@ -115,15 +118,20 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
             SuggestedFileName = fileName,
         };
 
-        savePicker.FileTypeChoices.Add(string.Format(Resources.GalleryImageTitleFormat, extension.TrimStart('.').ToUpper()), [extension]);
+        savePicker.FileTypeChoices.Add(
+            string.Format(
+                Resources.GalleryImageTitleFormat,
+                extension.TrimStart('.').ToUpperInvariant()
+            ),
+            [extension]
+        );
         PickFileResult? file = await savePicker.PickSaveFileAsync();
         if (file is null)
         {
             return;
         }
 
-        using HttpClient client = new();
-        using HttpResponseMessage response = await client.GetAsync(
+        using HttpResponseMessage response = await _httpClient.GetAsync(
             SelectedImage,
             HttpCompletionOption.ResponseHeadersRead
         );
@@ -152,8 +160,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
         string tempFolder = Path.Combine(_pathService.TempFolderPath, "TempImages");
         Directory.CreateDirectory(tempFolder);
         string filePath = Path.Combine(tempFolder, fileName);
-        using HttpClient client = new();
-        using HttpResponseMessage response = await client.GetAsync(
+        using HttpResponseMessage response = await _httpClient.GetAsync(
             SelectedImage,
             HttpCompletionOption.ResponseHeadersRead
         );

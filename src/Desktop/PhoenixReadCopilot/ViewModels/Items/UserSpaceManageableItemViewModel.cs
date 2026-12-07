@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-
 using PhoenixReadCopilot.Strings;
+
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>

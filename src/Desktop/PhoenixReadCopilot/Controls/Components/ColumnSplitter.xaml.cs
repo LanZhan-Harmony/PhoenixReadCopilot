@@ -103,7 +103,7 @@ internal sealed partial class ColumnSplitter : UserControl
             nameof(IsInvertDirection),
             typeof(bool),
             typeof(ColumnSplitter),
-            new PropertyMetadata(null, new PropertyChangedCallback(OnInvertDirectionChanged))
+            new PropertyMetadata(null, OnInvertDirectionChanged)
         );
 
     /// <summary>
@@ -176,9 +176,7 @@ internal sealed partial class ColumnSplitter : UserControl
         DependencyPropertyChangedEventArgs e
     )
     {
-        ColumnSplitter? instance = d as ColumnSplitter;
-
-        if (instance is not null && instance.IsInvertDirection)
+        if (d is ColumnSplitter { IsInvertDirection: true } instance)
         {
             instance.Sizer.IsDragInverted = true;
             instance.ToggleBtn.Direction = VisibilityToggleButtonDirection.RightToLeftVisible;

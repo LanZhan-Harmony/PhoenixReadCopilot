@@ -2,12 +2,9 @@
 <ResourceDictionary x:Class="PhoenixReadCopilot.Controls.User.UserReviewItemTemplate"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:community="using:CommunityToolkit.WinUI.Controls"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
-                    xmlns:ic="using:FluentIcons.WinUI"
-                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
-                    xmlns:strings="using:PhoenixReadCopilot.Strings">
+                    xmlns:items="using:PhoenixReadCopilot.ViewModels.Items">
 
     <DataTemplate x:Key="UserReviewItemTemplate" x:DataType="items:UserReviewItemViewModel">
         <Button Padding="10"

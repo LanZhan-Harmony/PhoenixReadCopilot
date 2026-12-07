@@ -6,7 +6,6 @@
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:helpers="using:PhoenixReadCopilot.Helpers"
-      xmlns:local="using:PhoenixReadCopilot.Pages"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       xmlns:user="using:PhoenixReadCopilot.Controls.User"
@@ -39,7 +38,7 @@
         </ScrollViewer>
 
         <!--  右侧顶部 Header (高度 56px): 当前 Section 标题、子 Tab SelectorBar 与刷新操作  -->
-        <user:UserMainHeader Grid.Column="2"
+        <user:UserMainHeader Grid.Row="0" Grid.Column="2"
                              Margin="-6,0,0,0"
                              ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
 
@@ -58,7 +57,7 @@
                            ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
 
         <!--  左侧分栏大小控制器 (支持拖拽缩放与折叠)  -->
-        <components:ColumnSplitter Grid.RowSpan="3"
+        <components:ColumnSplitter Grid.Row="0" Grid.RowSpan="3"
                                    Grid.Column="1"
                                    ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
                                    HideTip="{x:Bind strings:Resources.Show}"

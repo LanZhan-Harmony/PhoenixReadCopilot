@@ -180,10 +180,7 @@ public sealed class ReservationService : IReservationService
                 }
             }
 
-            List<ReservationItem> resultList =
-                (_authService.IsAuthenticated && _cache is { Count: > 0 })
-                    ? [.. _cache!.Skip(offset).Take(count)]
-                    : [.. _cache!.Skip(offset).Take(count)];
+            List<ReservationItem> resultList = [.. _cache!.Skip(offset).Take(count)];
 
             if (!_authService.IsAuthenticated && resultList.Count > 0)
             {
@@ -233,7 +230,6 @@ public sealed class ReservationService : IReservationService
                     _logger.ZLogWarning($"调用在线设置预约接口失败: {result.Message}");
                     return false;
                 }
-                succeeded = true;
             }
             else
             {
@@ -250,8 +246,8 @@ public sealed class ReservationService : IReservationService
                 {
                     // 匿名状态服务端可能报错，忽略网络错误直接存本地
                 }
-                succeeded = true;
             }
+            succeeded = true;
 
             if (isReserved)
             {

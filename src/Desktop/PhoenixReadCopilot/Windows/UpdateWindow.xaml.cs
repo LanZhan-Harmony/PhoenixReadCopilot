@@ -157,14 +157,14 @@ public sealed partial class UpdateWindow : WindowEx
 
         DispatcherQueue.TryEnqueue(() =>
         {
-            if (result.Outcome == UpdateOutcome.Staged && result.Staged is not null)
+            if (result is { Outcome: UpdateOutcome.Staged, Staged: not null })
             {
                 _stagedUpdate = result.Staged;
                 ShowCompletedState();
             }
             else
             {
-                ShowErrorState(result.ErrorMessage ?? Strings.Resources.UnknownError);
+                ShowErrorState(result.ErrorMessage ?? Resources.UnknownError);
             }
         });
     }
@@ -221,7 +221,7 @@ public sealed partial class UpdateWindow : WindowEx
             else
             {
                 _stagedUpdate = null;
-                ShowErrorState(Strings.Resources.StartUpdaterProcessFailed);
+                ShowErrorState(Resources.StartUpdaterProcessFailed);
             }
 
             return;

@@ -24,16 +24,14 @@ public static class Program
         }
 
         ComWrappersSupport.InitializeComWrappers();
-        Application.Start(
-            (p) =>
-            {
-                DispatcherQueueSynchronizationContext context = new(
-                    DispatcherQueue.GetForCurrentThread()
-                );
-                SynchronizationContext.SetSynchronizationContext(context);
-                _ = new App();
-            }
-        );
+        Application.Start(p =>
+        {
+            DispatcherQueueSynchronizationContext context = new(
+                DispatcherQueue.GetForCurrentThread()
+            );
+            SynchronizationContext.SetSynchronizationContext(context);
+            _ = new App();
+        });
     }
 
     private static void HandleUpdateSwap(string[] args)

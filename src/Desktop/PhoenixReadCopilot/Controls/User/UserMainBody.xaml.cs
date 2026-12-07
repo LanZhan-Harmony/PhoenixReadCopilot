@@ -140,7 +140,7 @@ internal sealed partial class UserMainBody : UserControl
                 return;
             }
 
-            if (_activeScrollViewer is { IsLoaded: true } sv && sv.ScrollableHeight <= 240)
+            if (_activeScrollViewer is { IsLoaded: true, ScrollableHeight: <= 240 })
             {
                 _ = ViewModel.LoadMoreAsync();
             }

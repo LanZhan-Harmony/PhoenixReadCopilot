@@ -148,7 +148,7 @@ internal sealed partial class LoginWindowViewModel(
                                 });
                                 break;
                             }
-                            else if (result.Status == QrCodeLoginStatus.Expired)
+                            if (result.Status == QrCodeLoginStatus.Expired)
                             {
                                 _dispatcherQueue.TryEnqueue(() =>
                                 {

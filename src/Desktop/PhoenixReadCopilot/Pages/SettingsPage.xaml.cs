@@ -42,7 +42,7 @@ internal sealed partial class SettingsPage : Page
 
         ContentPanel.Opacity = 1;
 
-        var totalAnimationMs = delayMs + durationMs;
+        int totalAnimationMs = delayMs + durationMs;
         if (targets.Count > 1)
         {
             totalAnimationMs += (targets.Count - 1) * staggerMs;

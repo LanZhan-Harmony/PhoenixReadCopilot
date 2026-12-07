@@ -261,7 +261,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             return;
         }
 
-        if (RootGrid is null || RootGrid.XamlRoot is null)
+        if (RootGrid?.XamlRoot is null)
         {
             return;
         }

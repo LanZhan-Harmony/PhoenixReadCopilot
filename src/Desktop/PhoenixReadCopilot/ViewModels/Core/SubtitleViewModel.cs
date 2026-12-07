@@ -152,12 +152,7 @@ internal sealed partial class SubtitleViewModel(
     private SubtitleMeta? GetInitialMeta()
     {
         SubtitleMeta? firstNonAIMeta = Metas?.FirstOrDefault(p => !p.IsAI);
-        if (firstNonAIMeta is not null)
-        {
-            return firstNonAIMeta;
-        }
-
-        return null;
+        return firstNonAIMeta;
     }
 
     partial void OnIsEnabledChanged(bool value)

@@ -13,7 +13,8 @@ internal sealed partial class CalendarPage : Page
     /// <summary>
     /// 视图模型.
     /// </summary>
-    public CalendarPageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<CalendarPageViewModel>();
+    public CalendarPageViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<CalendarPageViewModel>();
 
     public CalendarPage()
     {

@@ -12,8 +12,6 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// </summary>
 internal sealed partial class ActorItemViewModel : ViewModelBase
 {
-    private readonly Action<ActorItemViewModel>? _removeAction;
-
     /// <summary>
     /// 演员榜单数据实体.
     /// </summary>
@@ -57,25 +55,15 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
             : string.Empty;
 
     /// <summary>
-    /// 是否有代表作品.
-    /// </summary>
-    public bool HasRepresentativeWork => !string.IsNullOrWhiteSpace(RepresentativeWork);
-
-    /// <summary>
     /// 副标题标签列表 (如 ["10部作品", "双周追剧200万人"]).
     /// </summary>
-    public IReadOnlyList<string> SubTitleList { get; }
+    public List<string> SubTitleList { get; }
 
     /// <summary>
     /// 副标题拼接文本.
     /// </summary>
     public string Subtitles =>
         SubTitleList is { Count: > 0 } ? string.Join(" • ", SubTitleList) : string.Empty;
-
-    /// <summary>
-    /// 是否有副标题.
-    /// </summary>
-    public bool HasSubtitles => SubTitleList is { Count: > 0 };
 
     /// <summary>
     /// 排名变化类型 (0: 维持不变, 1: 上升, 2: 下降).
@@ -112,20 +100,8 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
     /// 榜单排名.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRank))]
-    [NotifyPropertyChangedFor(nameof(RankDisplay))]
     [NotifyPropertyChangedFor(nameof(IsTopRank))]
-    public partial int? Rank { get; set; }
-
-    /// <summary>
-    /// 是否有排名.
-    /// </summary>
-    public bool HasRank => Rank is > 0;
-
-    /// <summary>
-    /// 纯排名数字显示.
-    /// </summary>
-    public string RankDisplay => Rank.HasValue ? Rank.Value.ToString() : string.Empty;
+    public partial int Rank { get; set; }
 
     /// <summary>
     /// 是否为前三名.
@@ -133,17 +109,12 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
     public bool IsTopRank => Rank is >= 1 and <= 3;
 
     /// <param name="data">演员排行榜条目原始数据.</param>
-    /// <param name="removeAction">移除回调（可选）.</param>
-    public ActorItemViewModel(
-        ActorLeaderboardItem data,
-        Action<ActorItemViewModel>? removeAction = null
-    )
+    public ActorItemViewModel(ActorLeaderboardItem data)
     {
         Data = data;
-        _removeAction = removeAction;
         ActorId = !string.IsNullOrEmpty(data.UserId) ? data.UserId : data.ActorId;
         Name = data.Name;
-        Rank = data.Position > 0 ? data.Position : null;
+        Rank = data.Position;
 
         if (
             !string.IsNullOrEmpty(data.AvatarUrl)
@@ -155,7 +126,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
 
         Popularity = data.Popularity;
         RepresentativeWork = data.RepresentativeWork;
-        SubTitleList = data.SubTitles ?? [];
+        SubTitleList = data.SubTitles.ToList() ?? [];
         RankChangeType = data.RankChangeType;
         RankChangeValue = data.RankChangeValue;
     }

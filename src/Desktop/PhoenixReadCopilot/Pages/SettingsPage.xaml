@@ -8,7 +8,6 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:essential="using:WinUI3Package"
       xmlns:ic="using:FluentIcons.WinUI"
-      xmlns:local="using:PhoenixReadCopilot.Pages"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       Loaded="OnLoaded"
@@ -355,7 +354,7 @@
                                 Spacing="12">
                         <Button Command="{x:Bind ViewModel.CheckUpdateCommand}"
                                 Content="{x:Bind ViewModel.CheckUpdateButtonText, Mode=OneWay}"
-                                IsEnabled="{x:Bind ViewModel.IsCheckUpdateEnabled, Mode=OneWay}"
+                                IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsCheckingUpdate), Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsCheckUpdateVisible}"/>
                         <TextBlock VerticalAlignment="Center"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"

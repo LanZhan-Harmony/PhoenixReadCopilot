@@ -84,19 +84,9 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     public double Score => Drama.Score;
 
     /// <summary>
-    /// 是否有评分.
-    /// </summary>
-    public bool HasScore => Score > 0;
-
-    /// <summary>
     /// 总集数.
     /// </summary>
     public int EpisodeCount => Drama.EpisodeCount;
-
-    /// <summary>
-    /// 是否有集数.
-    /// </summary>
-    public bool HasEpisodeCount => EpisodeCount > 0;
 
     /// <summary>
     /// 集数格式化文本.
@@ -111,13 +101,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// <summary>
     /// 播放量.
     /// </summary>
-    public long? PlayCount { get; }
-
-    /// <summary>
-    /// 播放量文本.
-    /// </summary>
-    public string? PlayCountText =>
-        PlayCount.HasValue ? FormatHelper.FormatCount(Convert.ToInt64(PlayCount.Value)) : null;
+    public long PlayCount { get; }
 
     /// <summary>
     /// 卡片呈现样式.
@@ -145,11 +129,6 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// 是否为未上线剧集.
     /// </summary>
     public bool IsUpcoming => Drama.ReleaseStatus == DramaReleaseStatus.Upcoming;
-
-    /// <summary>
-    /// 是否允许点击跳转播放.
-    /// </summary>
-    public bool CanPlay => !IsUpcoming;
 
     /// <summary>
     /// 是否已预约（未上线剧集使用）.

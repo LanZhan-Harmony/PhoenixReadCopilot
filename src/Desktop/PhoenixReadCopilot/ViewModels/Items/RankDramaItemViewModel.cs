@@ -18,19 +18,9 @@ internal sealed partial class RankDramaItemViewModel(
     public int Rank { get; } = rank;
 
     /// <summary>
-    /// 是否有排名.
-    /// </summary>
-    public bool HasRank => Rank > 0;
-
-    /// <summary>
     /// 排名文案 (如 TOP 1).
     /// </summary>
-    public string? RankText => HasRank ? $"TOP {Rank}" : null;
-
-    /// <summary>
-    /// 纯排名数字文本.
-    /// </summary>
-    public string RankDisplay => Rank > 0 ? Rank.ToString() : string.Empty;
+    public string? RankText => Rank > 0 ? $"TOP {Rank}" : null;
 
     /// <summary>
     /// 是否为前三名.

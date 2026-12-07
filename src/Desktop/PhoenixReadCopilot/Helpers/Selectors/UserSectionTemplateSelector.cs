@@ -117,8 +117,6 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
             {
                 return ReservationTemplate ?? DramaTemplate;
             }
-
-            return DramaTemplate;
         }
 
         return DramaTemplate;

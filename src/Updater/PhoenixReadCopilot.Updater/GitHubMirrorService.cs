@@ -43,7 +43,7 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
     )
     {
         List<MirrorNode> nodes = await GetMirrorNodesAsync(ct);
-        _log.WriteLine($"获取到 {nodes.Count} 个镜像节点，开始测速...");
+        await _log.WriteLineAsync($"获取到 {nodes.Count} 个镜像节点，开始测速...", ct);
 
         // 使用 HEAD 请求测速
         nodes = await SpeedTestAsync(nodes, originalDownloadUrl, ct);
@@ -52,11 +52,11 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
         {
             if (node.Latency >= 0)
             {
-                _log.WriteLine($"  {node.Name} ({node.Url}): {node.Latency}ms");
+                await _log.WriteLineAsync($"  {node.Name} ({node.Url}): {node.Latency}ms", ct);
             }
             else
             {
-                _log.WriteLine($"  {node.Name} ({node.Url}): 不可用");
+                await _log.WriteLineAsync($"  {node.Name} ({node.Url}): 不可用", ct);
             }
         }
 
@@ -69,21 +69,24 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
             }
 
             string downloadUrl = BuildMirrorDownloadUrl(node.Url, originalDownloadUrl);
-            _log.WriteLine($"尝试从 {node.Name} 下载: {downloadUrl}");
+            await _log.WriteLineAsync($"尝试从 {node.Name} 下载: {downloadUrl}", ct);
 
             try
             {
                 await DownloadFileAsync(downloadUrl, destPath, progress, ct);
-                _log.WriteLine($"下载完成 (通过 {node.Name}).");
+                await _log.WriteLineAsync($"下载完成 (通过 {node.Name}).", ct);
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _log.WriteLine($"从 {node.Name} 下载失败: {ex.Message}，尝试下一个节点...");
+                await _log.WriteLineAsync(
+                    $"从 {node.Name} 下载失败: {ex.Message}，尝试下一个节点...",
+                    ct
+                );
             }
         }
 
-        _log.WriteLine("所有镜像节点均下载失败.");
+        await _log.WriteLineAsync("所有镜像节点均下载失败.", ct);
         return false;
     }
 
@@ -93,10 +96,11 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
     /// </summary>
     private async Task<List<MirrorNode>> GetMirrorNodesAsync(CancellationToken ct = default)
     {
-        List<MirrorNode> nodes = [];
-
-        // 始终加入官方 GitHub 源
-        nodes.Add(new MirrorNode { Name = "GitHub (官方)", Url = OfficialGitHub });
+        List<MirrorNode> nodes =
+        [
+            // 始终加入官方 GitHub 源
+            new() { Name = "GitHub (官方)", Url = OfficialGitHub },
+        ];
 
         try
         {
@@ -105,7 +109,10 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
         }
         catch (Exception ex)
         {
-            _log.WriteLine($"从镜像 API 获取节点失败: {ex.Message}，使用内置备用列表.");
+            await _log.WriteLineAsync(
+                $"从镜像 API 获取节点失败: {ex.Message}，使用内置备用列表.",
+                ct
+            );
             foreach (string url in FallbackMirrors)
             {
                 nodes.Add(new MirrorNode { Name = new Uri(url).Host, Url = url });
@@ -130,8 +137,7 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
         Task[] tasks = new Task[nodes.Count];
         for (int i = 0; i < nodes.Count; i++)
         {
-            int index = i;
-            tasks[i] = TestNodeLatencyAsync(nodes[index], testUrl, ct);
+            tasks[i] = TestNodeLatencyAsync(nodes[i], testUrl, ct);
         }
 
         await Task.WhenAll(tasks);

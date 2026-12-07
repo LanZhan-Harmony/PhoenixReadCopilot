@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
@@ -169,7 +170,10 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         DateTimeOffset time = DateTimeOffset
             .FromUnixTimeSeconds(createdAtUnixSeconds)
             .ToLocalTime();
-        return (time.Humanize(), time.ToString("yyyy-MM-dd HH:mm:ss"));
+        return (
+            time.Humanize(),
+            time.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+        );
     }
 
     private static Uri? TryCreateUri(string? url) =>

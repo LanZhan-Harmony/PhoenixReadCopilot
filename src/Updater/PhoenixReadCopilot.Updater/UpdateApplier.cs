@@ -55,7 +55,7 @@ public static class UpdateApplier
         string exePath = Environment.ProcessPath ?? string.Empty;
         if (string.IsNullOrEmpty(exePath))
         {
-            log.WriteLine("无法确定当前可执行文件路径.");
+            await log.WriteLineAsync("无法确定当前可执行文件路径.", ct);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
                 ErrorMessage: "无法确定当前可执行文件路径。"
@@ -66,7 +66,7 @@ public static class UpdateApplier
         string relExe = Path.GetRelativePath(targetDirectory, Path.GetFullPath(exePath));
         if (relExe.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relExe))
         {
-            log.WriteLine("当前可执行文件不在目标目录内.");
+            await log.WriteLineAsync("当前可执行文件不在目标目录内.", ct);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
                 ErrorMessage: "当前可执行文件不在目标目录内。"
@@ -81,7 +81,7 @@ public static class UpdateApplier
         Directory.CreateDirectory(stagingDir);
 
         string zipPath = Path.Combine(stagingDir, release.Asset.Name);
-        log.WriteLine($"下载更新包到 {zipPath}...");
+        await log.WriteLineAsync($"下载更新包到 {zipPath}...", ct);
 
         bool downloaded;
         try
@@ -109,12 +109,12 @@ public static class UpdateApplier
         string extractDir = Path.Combine(stagingDir, "extracted");
         try
         {
-            log.WriteLine("解压更新包...");
-            ZipFile.ExtractToDirectory(zipPath, extractDir);
+            await log.WriteLineAsync("解压更新包...", ct);
+            await ZipFile.ExtractToDirectoryAsync(zipPath, extractDir, ct);
         }
         catch (Exception ex)
         {
-            log.WriteLine($"解压失败: {ex.Message}");
+            await log.WriteLineAsync($"解压失败: {ex.Message}", ct);
             TryDeleteDirectory(stagingDir);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
@@ -136,7 +136,7 @@ public static class UpdateApplier
         string stagedExe = Path.Combine(sourceDir, relExe);
         if (!File.Exists(stagedExe))
         {
-            log.WriteLine($"新版本中未找到可执行文件: {relExe}");
+            await log.WriteLineAsync($"新版本中未找到可执行文件: {relExe}", ct);
             TryDeleteDirectory(stagingDir);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
@@ -174,49 +174,6 @@ public static class UpdateApplier
         };
 
         return Process.Start(psi) is not null;
-    }
-
-    /// <summary>
-    /// 下载并准备更新，然后立即启动新版本 exe 执行替换.
-    /// </summary>
-    internal static async Task<UpdateResult> DownloadAndStageAsync(
-        GitHubUpdater updater,
-        AppRelease release,
-        string targetDirectory,
-        IProgress<(long Downloaded, long Total)>? progress = null,
-        TextWriter? log = null,
-        CancellationToken ct = default
-    )
-    {
-        PrepareUpdateResult prepared = await DownloadAndPrepareAsync(
-                updater,
-                release,
-                targetDirectory,
-                progress,
-                log,
-                ct
-            )
-            .ConfigureAwait(false);
-
-        if (prepared.Outcome != UpdateOutcome.Staged || prepared.Staged is null)
-        {
-            return new UpdateResult(
-                UpdateOutcome.Failed,
-                release.Version,
-                prepared.ErrorMessage ?? "准备更新失败。"
-            );
-        }
-
-        if (!LaunchHandoff(prepared.Staged, log))
-        {
-            return new UpdateResult(
-                UpdateOutcome.Failed,
-                release.Version,
-                "无法启动更新替换进程。"
-            );
-        }
-
-        return new UpdateResult(UpdateOutcome.Staged, release.Version);
     }
 
     /// <summary>

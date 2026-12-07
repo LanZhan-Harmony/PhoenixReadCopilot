@@ -31,17 +31,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     private CommentItemViewModel? _replyItem;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasTopItem))]
     public partial CommentReplyViewModel? TopItem { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     public partial CommentReplyViewModel? SelectedItem { get; set; }
-
-    /// <summary>
-    /// 是否存在置顶评论.
-    /// </summary>
-    public bool HasTopItem => TopItem is not null;
 
     /// <summary>
     /// 是否正在查看某条评论的回复详情.
@@ -296,7 +290,10 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                 );
             }
 
-            _notificationService?.ShowInAppNotification(Resources.CommentPublishedSucceed, NotificationType.Success);
+            _notificationService?.ShowInAppNotification(
+                Resources.CommentPublishedSucceed,
+                NotificationType.Success
+            );
             ResetReplyTarget();
             await RefreshAsync();
         }

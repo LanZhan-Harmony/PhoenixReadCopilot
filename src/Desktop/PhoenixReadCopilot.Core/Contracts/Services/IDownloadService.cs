@@ -66,10 +66,7 @@ public interface IDownloadService
     /// <summary>
     /// 下载图文帖子（保存图片、article.md 与 metadata.json）.
     /// </summary>
-    Task<string?> DownloadPostAsync(
-        Post post,
-        CancellationToken cancellationToken = default
-    );
+    Task<string?> DownloadPostAsync(Post post, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 扫描指定媒体类型的本地已下载作品列表.

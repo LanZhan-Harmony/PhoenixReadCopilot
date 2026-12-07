@@ -204,7 +204,7 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
 
         // 表情大小：微调为 1.15 倍字体大小，确保高度尽量与汉字两边文字视觉协调一致
         float emojiSize = MathF.Round(fontSize * 1.15f);
-        float spacing = 2f; // 图文微小间距
+        const float spacing = 2f; // 图文微小间距
 
         foreach (Match match in matches)
         {

@@ -33,9 +33,7 @@ public sealed class DownloadFolderWatcher : IDisposable
             {
                 IncludeSubdirectories = true,
                 NotifyFilter =
-                    NotifyFilters.DirectoryName
-                    | NotifyFilters.FileName
-                    | NotifyFilters.LastWrite,
+                    NotifyFilters.DirectoryName | NotifyFilters.FileName | NotifyFilters.LastWrite,
                 EnableRaisingEvents = true,
             };
             watcher.Created += OnFsChanged;

@@ -153,7 +153,7 @@ internal partial class HoverLight : XamlLight
         spotLight.StartAnimation("OuterConeIntensity", _intensityBackwardAnimation);
         batch.End();
 
-        batch.Completed += (object batchSender, CompositionBatchCompletedEventArgs batchArgs) =>
+        batch.Completed += (_, _) =>
         {
             if (_fadeVersion == currentVersion && CompositionLight is SpotLight activeSpotLight)
             {

@@ -41,12 +41,7 @@ internal sealed partial class UserSpaceSectionItemViewModel : ViewModelBase, IUs
     /// 条目总数（若有）.
     /// </summary>
     [ObservableProperty]
-    public partial long? Count { get; set; }
-
-    /// <summary>
-    /// 是否显示数量徽标.
-    /// </summary>
-    public bool HasCount => Count.HasValue && Count.Value > 0;
+    public partial long Count { get; set; }
 
     /// <summary>
     /// 子分类列表（如全部、剧作、合集、剧评等）.
@@ -78,7 +73,7 @@ internal sealed partial class UserSpaceSectionItemViewModel : ViewModelBase, IUs
         string id,
         string title,
         Symbol symbol,
-        long? count = null,
+        long count = 0,
         View.UserSpacePageViewModel? pageViewModel = null
     )
     {

@@ -16,7 +16,7 @@ internal static partial class Converter
     /// <summary>
     /// 演员榜单排名徽章背景画刷.
     /// </summary>
-    public static Brush? RankBadgeBackground(int? rank) =>
+    public static Brush? RankBadgeBackground(int rank) =>
         rank switch
         {
             1 => ColorToBrush(_goldRankColor),
@@ -28,7 +28,7 @@ internal static partial class Converter
     /// <summary>
     /// 演员榜单排名徽章前景画刷.
     /// </summary>
-    public static Brush? RankBadgeForeground(int? rank) =>
+    public static Brush? RankBadgeForeground(int rank) =>
         rank is >= 1 and <= 3
             ? ColorToBrush(Colors.White)
             : Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush;
@@ -36,12 +36,16 @@ internal static partial class Converter
     /// <summary>
     /// 演员榜单排名数字字号.
     /// </summary>
-    public static double RankBadgeFontSize(int? rank) =>
-        rank is >= 1 and <= 3 ? 15d : 14d;
+    public static double RankBadgeFontSize(int rank) => rank is >= 1 and <= 3 ? 15d : 14d;
 
     /// <summary>
     /// 演员榜单排名数字字重.
     /// </summary>
-    public static FontWeight RankBadgeFontWeight(int? rank) =>
+    public static FontWeight RankBadgeFontWeight(int rank) =>
         rank is >= 1 and <= 3 ? FontWeights.Bold : FontWeights.SemiBold;
+
+    /// <summary>
+    /// 演员榜单排名数字文本.
+    /// </summary>
+    public static string RankToText(int rank) => rank > 0 ? rank.ToString() : string.Empty;
 }

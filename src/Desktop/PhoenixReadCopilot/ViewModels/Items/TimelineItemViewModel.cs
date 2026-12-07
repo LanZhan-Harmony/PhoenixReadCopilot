@@ -79,7 +79,7 @@ internal sealed partial class TimelineItemViewModel : ViewModelBase
         DayOfWeek = isToday
             ? Resources.Today
             : targetDate.ToDateTime(TimeOnly.MinValue).ToString("ddd", culture);
-        Date = targetDate.ToString("MM-dd");
+        Date = targetDate.ToString("MM-dd", CultureInfo.InvariantCulture);
 
         if (items is not null)
         {

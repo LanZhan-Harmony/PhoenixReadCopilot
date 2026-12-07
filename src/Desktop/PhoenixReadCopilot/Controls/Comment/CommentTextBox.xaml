@@ -7,7 +7,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:essential="using:WinUI3Package"
              xmlns:ic="using:FluentIcons.WinUI"
-             xmlns:local="using:PhoenixReadCopilot.Controls.Comment"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              Loaded="OnLoaded"
@@ -53,7 +52,7 @@
         </Grid>
         <AutoSuggestBox x:Name="ReplyBox"
                         Grid.Row="1"
-                        Grid.ColumnSpan="2"
+                        Grid.ColumnSpan="2" Grid.Column="0"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         AllowFocusOnInteraction="True"
@@ -74,7 +73,7 @@
                 <ic:SymbolIcon FontSize="14" Symbol="Send"/>
             </AutoSuggestBox.QueryIcon>
         </AutoSuggestBox>
-        <Button Grid.Row="1"
+        <Button Grid.Row="1" Grid.Column="0"
                 Margin="4,2,0,0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"

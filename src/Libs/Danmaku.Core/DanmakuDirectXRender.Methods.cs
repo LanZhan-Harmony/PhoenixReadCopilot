@@ -25,7 +25,7 @@ internal partial class DanmakuDirectXRender
     /// <returns>DirectWrite 文本格式.</returns>
     private IDWriteTextFormat GetOrCreateTextFormat(string fontFamily, float fontSize, bool isBold)
     {
-        var key = $"{fontFamily}_{fontSize:F1}_{isBold}";
+        string key = $"{fontFamily}_{fontSize:F1}_{isBold}";
 
         lock (_resourceManager.CacheLock)
         {
@@ -64,7 +64,7 @@ internal partial class DanmakuDirectXRender
     /// <returns>D2D1 纯色画刷.</returns>
     private ID2D1SolidColorBrush? GetOrCreateBrush(Color color)
     {
-        var colorKey = (uint)(color.A << 24 | color.R << 16 | color.G << 8 | color.B);
+        uint colorKey = (uint)(color.A << 24 | color.R << 16 | color.G << 8 | color.B);
 
         lock (_resourceManager.CacheLock)
         {
@@ -112,11 +112,11 @@ internal partial class DanmakuDirectXRender
             }
 
             // 计算位图尺寸，需要为描边预留额外空间
-            var outlinePadding = renderItem.Item.HasOutline
+            float outlinePadding = renderItem.Item.HasOutline
                 ? (float)_configState.OutlineSize * 2
                 : 0;
-            var width = (int)Math.Ceiling(renderItem.Width + outlinePadding);
-            var height = (int)Math.Ceiling(renderItem.Height + outlinePadding);
+            int width = (int)Math.Ceiling(renderItem.Width + outlinePadding);
+            int height = (int)Math.Ceiling(renderItem.Height + outlinePadding);
 
             if (width <= 0 || height <= 0 || width > 4096 || height > 4096)
             {
@@ -134,7 +134,7 @@ internal partial class DanmakuDirectXRender
             compatibleTarget.Clear(_clearColor); // 🚀 优化：使用预分配的 Color4
 
             // 计算描边偏移（让文本居中，避免边缘截断）
-            var offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
+            float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
 
             if (renderItem.Segments is { Count: > 0 } segments)
             {
@@ -209,10 +209,10 @@ internal partial class DanmakuDirectXRender
                 )
             );
 
-            var strokeWidth = (float)_configState.OutlineSize;
-            for (int i = 0; i < _outlineOffsets.Length; i++)
+            float strokeWidth = (float)_configState.OutlineSize;
+            foreach (Vector2 off in _outlineOffsets)
             {
-                Vector2 outlineOffset = _outlineOffsets[i] * strokeWidth;
+                Vector2 outlineOffset = off * strokeWidth;
                 _reusableVector2.X = offset + outlineOffset.X;
                 _reusableVector2.Y = offset + outlineOffset.Y;
                 target.DrawTextLayout(
@@ -292,9 +292,9 @@ internal partial class DanmakuDirectXRender
                 // 绘制文字描边
                 if (renderItem.Item.HasOutline && _configState.OutlineSize > 0)
                 {
-                    for (int i = 0; i < _outlineOffsets.Length; i++)
+                    foreach (Vector2 offset in _outlineOffsets)
                     {
-                        Vector2 outlineOffset = _outlineOffsets[i] * strokeWidth;
+                        Vector2 outlineOffset = offset * strokeWidth;
                         _reusableVector2.X = currentX + outlineOffset.X;
                         _reusableVector2.Y = textY + outlineOffset.Y;
                         target.DrawTextLayout(
@@ -470,9 +470,9 @@ internal partial class DanmakuDirectXRender
                         && outlineBrush is not null
                     )
                     {
-                        for (int i = 0; i < _outlineOffsets.Length; i++)
+                        foreach (Vector2 off in _outlineOffsets)
                         {
-                            Vector2 offset = _outlineOffsets[i] * strokeWidth;
+                            Vector2 offset = off * strokeWidth;
                             _reusableVector2.X = currentX + offset.X;
                             _reusableVector2.Y = textY + offset.Y;
                             _resourceManager.D2DContext.DrawTextLayout(
@@ -549,12 +549,12 @@ internal partial class DanmakuDirectXRender
                     : renderItem.Item.OutlineColor;
 
             ID2D1SolidColorBrush? outlineBrush = GetOrCreateBrush(outlineColor);
-            var strokeWidth = (float)_configState.OutlineSize;
+            float strokeWidth = (float)_configState.OutlineSize;
 
             // 使用预计算的偏移量（🚀 优化：重用 Vector2，避免每次分配）
-            for (int i = 0; i < _outlineOffsets.Length; i++)
+            foreach (Vector2 off in _outlineOffsets)
             {
-                Vector2 offset = _outlineOffsets[i] * strokeWidth;
+                Vector2 offset = off * strokeWidth;
                 _reusableVector2.X = x + offset.X;
                 _reusableVector2.Y = y + offset.Y;
                 _resourceManager.D2DContext.DrawTextLayout(
@@ -594,8 +594,8 @@ internal partial class DanmakuDirectXRender
             _resourceManager.ObjectPool.TryGetTexture(
                 cacheKey,
                 out ID2D1Bitmap1? cachedBitmap,
-                out var width,
-                out var height
+                out float width,
+                out float height
             )
         )
         {
@@ -608,7 +608,7 @@ internal partial class DanmakuDirectXRender
             Matrix3x2 prevTransform = _resourceManager.D2DContext.Transform;
 
             // 计算绘制位置（需要减去描边偏移）
-            var offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
+            float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
 
             // 设置到目标位置（🚀 优化：重用 Matrix3x2，避免分配）
             _reusableMatrix.M11 = 1;
@@ -652,8 +652,8 @@ internal partial class DanmakuDirectXRender
             _resourceManager.ObjectPool.TryGetTexture(
                 cacheKey,
                 out ID2D1Bitmap1? cachedBitmap,
-                out var width,
-                out var height
+                out float width,
+                out float height
             ) && cachedBitmap is not null
         )
         {
@@ -707,7 +707,7 @@ internal partial class DanmakuDirectXRender
         Matrix3x2 prevTransform = _resourceManager.D2DContext.Transform;
 
         // 计算绘制位置（需要减去描边偏移）
-        var offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
+        float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
 
         // 设置到目标位置（🚀 优化：重用 Matrix3x2）
         _reusableMatrix.M11 = 1;

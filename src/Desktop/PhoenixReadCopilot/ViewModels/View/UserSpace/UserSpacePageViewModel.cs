@@ -582,10 +582,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                     break;
             }
         }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             if (requestId == _currentRequestId)
@@ -809,55 +806,31 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         CaptureSearchSnapshotIfNeeded();
         IsSearchActive = true;
 
-        ApplyFilter(
-            Videos,
-            _snapshotVideos,
-            item => Matches(trimmed, item.Title, item.Tag, item.Drama.Remark)
+        ApplyFilter(Videos, _snapshotVideos, item =>
+            Matches(trimmed, item.Title, item.Tag, item.Drama.Remark)
         );
-        ApplyFilter(
-            VideoAlbums,
-            _snapshotVideoAlbums,
-            item => Matches(trimmed, item.Title, item.SecondaryText)
+        ApplyFilter(VideoAlbums, _snapshotVideoAlbums, item =>
+            Matches(trimmed, item.Title, item.SecondaryText)
         );
-        ApplyFilter(
-            ShortVideos,
-            _snapshotShortVideos,
-            item => Matches(trimmed, item.Title, item.AuthorName)
+        ApplyFilter(ShortVideos, _snapshotShortVideos, item =>
+            Matches(trimmed, item.Title, item.AuthorName)
         );
-        ApplyFilter(
-            Posts,
-            _snapshotPosts,
-            item => Matches(trimmed, item.Title, item.AuthorName)
+        ApplyFilter(Posts, _snapshotPosts, item => Matches(trimmed, item.Title, item.AuthorName));
+        ApplyFilter(Books, _snapshotBooks, item => Matches(trimmed, item.Title, item.Author));
+        ApplyFilter(Audiobooks, _snapshotAudiobooks, item =>
+            Matches(trimmed, item.Title, item.Author)
         );
-        ApplyFilter(
-            Books,
-            _snapshotBooks,
-            item => Matches(trimmed, item.Title, item.Author)
+        ApplyFilter(Reservations, _snapshotReservations, item =>
+            Matches(trimmed, item.Title, item.Category)
         );
-        ApplyFilter(
-            Audiobooks,
-            _snapshotAudiobooks,
-            item => Matches(trimmed, item.Title, item.Author)
+        ApplyFilter(Reviews, _snapshotReviews, item =>
+            Matches(trimmed, item.DramaTitle, item.Content)
         );
-        ApplyFilter(
-            Reservations,
-            _snapshotReservations,
-            item => Matches(trimmed, item.Title, item.Category)
+        ApplyFilter(CircleFeeds, _snapshotCircleFeeds, item =>
+            Matches(trimmed, item.Title, item.Text, item.AuthorName)
         );
-        ApplyFilter(
-            Reviews,
-            _snapshotReviews,
-            item => Matches(trimmed, item.DramaTitle, item.Content)
-        );
-        ApplyFilter(
-            CircleFeeds,
-            _snapshotCircleFeeds,
-            item => Matches(trimmed, item.Title, item.Text, item.AuthorName)
-        );
-        ApplyFilter(
-            Relations,
-            _snapshotRelations,
-            item => Matches(trimmed, item.Name, item.Description)
+        ApplyFilter(Relations, _snapshotRelations, item =>
+            Matches(trimmed, item.Name, item.Description)
         );
 
         if (SelectedSection is not null)
@@ -954,10 +927,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _snapshotRelations.Clear();
     }
 
-    private static void SnapshotCollection<T>(
-        ObservableCollection<T> source,
-        List<T> snapshot
-    )
+    private static void SnapshotCollection<T>(ObservableCollection<T> source, List<T> snapshot)
     {
         snapshot.Clear();
         snapshot.AddRange(source);
@@ -979,10 +949,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         }
     }
 
-    private static void RestoreCollection<T>(
-        ObservableCollection<T> target,
-        List<T> snapshot
-    )
+    private static void RestoreCollection<T>(ObservableCollection<T> target, List<T> snapshot)
     {
         target.Clear();
         foreach (T item in snapshot)
@@ -995,7 +962,10 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     {
         foreach (string? field in fields)
         {
-            if (!string.IsNullOrEmpty(field) && field.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            if (
+                !string.IsNullOrEmpty(field)
+                && field.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+            )
             {
                 return true;
             }

@@ -23,7 +23,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     ISettingsService settingsService,
     IWindowService windowService,
     INotificationService notificationService,
-    ILogger<PlayerViewModelBase> logger,
+    ILogger<FFmpegPlayerViewModel> logger,
     DispatcherQueue dispatcherQueue
 )
     : PlayerViewModelBase(
@@ -324,7 +324,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 
             if (duration > 0)
             {
-                UpdatePosition(Position, System.Convert.ToInt32(duration));
+                UpdatePosition(Position, Convert.ToInt32(duration));
             }
 
             if (Position > 0)
@@ -379,7 +379,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 
                 if (duration > 0)
                 {
-                    UpdatePosition(Position, System.Convert.ToInt32(duration));
+                    UpdatePosition(Position, Convert.ToInt32(duration));
                 }
             }
             catch { }
@@ -434,18 +434,15 @@ internal sealed partial class FFmpegPlayerViewModel(
                         catch { }
 
                         _hasEnded = true;
-                        UpdatePosition(
-                            System.Convert.ToInt32(duration),
-                            System.Convert.ToInt32(duration)
-                        );
+                        UpdatePosition(Convert.ToInt32(duration), Convert.ToInt32(duration));
                         ReachEnd();
                     }
                     return;
                 }
 
                 UpdatePosition(
-                    System.Convert.ToInt32(position),
-                    duration > 0 ? System.Convert.ToInt32(duration) : 0
+                    Convert.ToInt32(position),
+                    duration > 0 ? Convert.ToInt32(duration) : 0
                 );
             }
             catch { }
@@ -601,12 +598,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     /// <inheritdoc/>
     protected override void OnSetVolume(int value)
     {
-        if (Player is null)
-        {
-            return;
-        }
-
-        Player.Volume = value / 100.0;
+        Player?.Volume = value / 100.0;
     }
 
     /// <inheritdoc/>
@@ -622,7 +614,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     }
 
     /// <inheritdoc/>
-    protected async override Task OnTakeScreenshotAsync(string path)
+    protected override async Task OnTakeScreenshotAsync(string path)
     {
         if (Player?.PlaybackSession is null)
         {
@@ -682,7 +674,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     }
 
     /// <inheritdoc/>
-    protected async override Task OnLoadPlayDataAsync()
+    protected override async Task OnLoadPlayDataAsync()
     {
         // 1. 无缝秒切：若命中预载源且已有 Player，直接替换 Player.Source，不销毁 Player、不解绑 Element，0 延迟无缝瞬播
         if (
@@ -707,7 +699,7 @@ internal sealed partial class FFmpegPlayerViewModel(
                 _ffmpegSource = preloaded;
                 if (_ffmpegSource.Duration > TimeSpan.Zero)
                 {
-                    Duration = System.Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
+                    Duration = Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
                 }
 
                 MediaPlaybackItem playbackItem = _ffmpegSource.CreateMediaPlaybackItem();
@@ -787,12 +779,17 @@ internal sealed partial class FFmpegPlayerViewModel(
         string? referer = null
     )
     {
-        MediaSourceConfig config = new();
-        config.Video.VideoDecoderMode = VideoDecoderMode.Automatic;
-        config.General.FastSeek = true;
-        config.General.ReadAheadBufferEnabled = true;
-        config.General.ReadAheadBufferDuration = TimeSpan.FromSeconds(15);
-        config.General.ReadAheadBufferSize = 16 * 1024 * 1024;
+        MediaSourceConfig config = new()
+        {
+            Video = { VideoDecoderMode = VideoDecoderMode.Automatic },
+            General =
+            {
+                FastSeek = true,
+                ReadAheadBufferEnabled = true,
+                ReadAheadBufferDuration = TimeSpan.FromSeconds(15),
+                ReadAheadBufferSize = 16 * 1024 * 1024,
+            },
+        };
 
         string? refUrl = !string.IsNullOrEmpty(referer) ? referer : CustomReferer;
         StringBuilder headerSb = new();
@@ -817,12 +814,17 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     private static MediaSourceConfig CreateLocalMediaSourceConfig()
     {
-        MediaSourceConfig config = new();
-        config.Video.VideoDecoderMode = VideoDecoderMode.Automatic;
-        config.General.FastSeek = true;
-        config.General.ReadAheadBufferEnabled = true;
-        config.General.ReadAheadBufferDuration = TimeSpan.FromSeconds(15);
-        config.General.ReadAheadBufferSize = 16 * 1024 * 1024;
+        MediaSourceConfig config = new()
+        {
+            Video = { VideoDecoderMode = VideoDecoderMode.Automatic },
+            General =
+            {
+                FastSeek = true,
+                ReadAheadBufferEnabled = true,
+                ReadAheadBufferDuration = TimeSpan.FromSeconds(15),
+                ReadAheadBufferSize = 16 * 1024 * 1024,
+            },
+        };
         return config;
     }
 
@@ -869,7 +871,7 @@ internal sealed partial class FFmpegPlayerViewModel(
         {
             if (_ffmpegSource.Duration > TimeSpan.Zero)
             {
-                Duration = System.Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
+                Duration = Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
             }
 
             MediaPlaybackItem playbackItem = _ffmpegSource.CreateMediaPlaybackItem();

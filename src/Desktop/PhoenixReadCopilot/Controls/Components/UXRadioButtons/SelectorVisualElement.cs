@@ -66,7 +66,7 @@ public partial class SelectorVisualElement : FrameworkElement
         "Element",
         typeof(SelectorVisualElement),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(SelectorVisualElement), (d, e) => OnElementChanged(d, e))
+        new PropertyMetadata(null, OnElementChanged)
     );
 
     public static DataTemplate GetElementTemplate(DependencyObject obj) =>
@@ -80,7 +80,7 @@ public partial class SelectorVisualElement : FrameworkElement
             "ElementTemplate",
             typeof(DataTemplate),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(DataTemplate), (d, e) => OnElementTemplateChanged(d, e))
+            new PropertyMetadata(null, OnElementTemplateChanged)
         );
 
     public Point VisualCornerRadius
@@ -188,7 +188,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(SizeTransition),
         typeof(CompositionTransition),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(CompositionTransition))
+        new PropertyMetadata(null)
     );
 
     public CompositionTransition CornerTransition
@@ -202,7 +202,7 @@ public partial class SelectorVisualElement : FrameworkElement
             nameof(CornerTransition),
             typeof(CompositionTransition),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(CompositionTransition))
+            new PropertyMetadata(null)
         );
 
     public CompositionTransition OffsetTransition
@@ -216,7 +216,7 @@ public partial class SelectorVisualElement : FrameworkElement
             nameof(OffsetTransition),
             typeof(CompositionTransition),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(CompositionTransition))
+            new PropertyMetadata(null)
         );
 
     public SolidColorBrush Fill
@@ -229,7 +229,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(Fill),
         typeof(SolidColorBrush),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(SolidColorBrush), (d, e) =>
+        new PropertyMetadata(null, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
@@ -248,7 +248,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(Stroke),
         typeof(SolidColorBrush),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(SolidColorBrush), (d, e) =>
+        new PropertyMetadata(null, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
@@ -267,7 +267,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(BarFill),
         typeof(SolidColorBrush),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(SolidColorBrush), (d, e) =>
+        new PropertyMetadata(null, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
@@ -308,13 +308,13 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(StrokeThickness),
         typeof(double),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(double), (d, e) =>
+        new PropertyMetadata(0.0d, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
                 o.OnStrokeThicknessChanged(
-                    (double)(e.OldValue ?? (double)default),
-                    (double)(e.NewValue ?? (double)default)
+                    (double)(e.OldValue ?? (double)0),
+                    (double)(e.NewValue ?? (double)0)
                 );
             }
         })
@@ -330,7 +330,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(Target),
         typeof(FrameworkElement),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(FrameworkElement), (d, e) =>
+        new PropertyMetadata(null, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
@@ -349,7 +349,7 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(DisplayTarget),
         typeof(FrameworkElement),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(FrameworkElement), (d, e) =>
+        new PropertyMetadata(null, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
@@ -393,13 +393,13 @@ public partial class SelectorVisualElement : FrameworkElement
         nameof(BarPadding),
         typeof(double),
         typeof(SelectorVisualElement),
-        new PropertyMetadata(default(double), (d, e) =>
+        new PropertyMetadata(0.0d, (d, e) =>
         {
             if (d is SelectorVisualElement o)
             {
                 o.OnBarPaddingChanged(
-                    (double)(e.OldValue ?? (double)default),
-                    (double)(e.NewValue ?? (double)default)
+                    (double)(e.OldValue ?? (double)0),
+                    (double)(e.NewValue ?? (double)0)
                 );
             }
         })
@@ -416,7 +416,7 @@ public partial class SelectorVisualElement : FrameworkElement
             nameof(VisualSizeAdjustment),
             typeof(double),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(double))
+            new PropertyMetadata(0.0d)
         );
 
     public Point BarCornerRadius
@@ -452,7 +452,7 @@ public partial class SelectorVisualElement : FrameworkElement
             nameof(RightCornerRadiusOnly),
             typeof(bool),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(bool), (d, e) =>
+            new PropertyMetadata(false, (d, e) =>
             {
                 if (d is SelectorVisualElement o)
                 {
@@ -485,13 +485,13 @@ public partial class SelectorVisualElement : FrameworkElement
             nameof(UseMaterialCornerRadius),
             typeof(bool),
             typeof(SelectorVisualElement),
-            new PropertyMetadata(default(bool), (d, e) =>
+            new PropertyMetadata(false, (d, e) =>
             {
                 if (d is SelectorVisualElement o)
                 {
                     o.OnUseMaterialCornerRadiusChanged(
-                        (bool)(e.OldValue ?? (bool)default),
-                        (bool)(e.NewValue ?? (bool)default)
+                        (bool)(e.OldValue ?? (bool)false),
+                        (bool)(e.NewValue ?? (bool)false)
                     );
                 }
             })
@@ -499,7 +499,7 @@ public partial class SelectorVisualElement : FrameworkElement
 
     private void OnUseMaterialCornerRadiusChanged(bool o, bool n)
     {
-        if (n is false)
+        if (!n)
         {
             _rect?.StopAnimation(nameof(_rect.CornerRadius));
         }
@@ -516,7 +516,7 @@ public partial class SelectorVisualElement : FrameworkElement
             return;
         }
 
-        if (UseMaterialCornerRadius is false)
+        if (!UseMaterialCornerRadius)
         {
             _rect.CornerRadius = VisualCornerRadius.ToVector2();
         }
@@ -573,10 +573,7 @@ public partial class SelectorVisualElement : FrameworkElement
 
     private void OnStrokeThicknessChanged(double o, double n)
     {
-        if (
-            _containerShapes is not null
-            && _containerShapes.Shapes.FirstOrDefault() is CompositionSpriteShape s
-        )
+        if (_containerShapes?.Shapes.FirstOrDefault() is CompositionSpriteShape s)
         {
             s.StrokeThickness = (float)n;
         }
@@ -665,7 +662,7 @@ public partial class SelectorVisualElement : FrameworkElement
                 .SetDuration(0.3)
         );
 
-        var str = Orientation is Orientation.Horizontal ? barXY_horizontal : barXY_vertical;
+        string str = Orientation is Orientation.Horizontal ? barXY_horizontal : barXY_vertical;
 
         // Position bar
         _exp = bs.CreateExpressionAnimation("Offset.XY")
@@ -700,7 +697,7 @@ public partial class SelectorVisualElement : FrameworkElement
             return;
         }
 
-        var animate = true;
+        bool animate = true;
 
         CreateVisual();
 
@@ -883,6 +880,7 @@ public partial class SelectorVisualElement : FrameworkElement
         Do(HorizontalAlignmentProperty);
         Do(VerticalAlignmentProperty);
         Do(MarginProperty);
+        return;
 
         void Do(DependencyProperty p)
         {
@@ -912,25 +910,14 @@ public partial class SelectorVisualElement : FrameworkElement
     //
     //------------------------------------------------------
 
-    private void OnDisplayTargetChanged(FrameworkElement? o, FrameworkElement? n)
+    private void OnDisplayTargetChanged(FrameworkElement? oldVal, FrameworkElement? newVal)
     {
-        if (o is FrameworkElement old)
-        {
-            old.SetChildVisual(null!);
-        }
+        oldVal?.SetChildVisual(null!);
 
-        if (n is FrameworkElement newValue)
+        if (newVal is not null)
         {
             this.SetChildVisual(null!);
-
-            if (_container is not null)
-            {
-                newValue.SetChildVisual(_container);
-            }
-            else
-            {
-                newValue.SetChildVisual(null!);
-            }
+            newVal.SetChildVisual(_container ?? null!);
         }
         else
         {
@@ -1071,7 +1058,7 @@ public partial class SelectorVisualElement : FrameworkElement
 
         if (VisualTreeHelper.GetParent(this) is FrameworkElement parent)
         {
-            var max = parent.ActualWidth - rect.Size.X;
+            double max = parent.ActualWidth - rect.Size.X;
             if (target.X > max)
             {
                 target = target with { X = (float)max };
@@ -1098,7 +1085,7 @@ public partial class SelectorVisualElement : FrameworkElement
 
         if (VisualTreeHelper.GetParent(this) is FrameworkElement parent)
         {
-            var max = parent.ActualHeight - rect.Size.Y;
+            double max = parent.ActualHeight - rect.Size.Y;
             if (target.Y > max)
             {
                 target = target with { Y = (float)max };
@@ -1137,38 +1124,42 @@ public partial class SelectorVisualElement : FrameworkElement
 
 public partial class SelectorVisualElement // RADIOBUTTONS
 {
-    private void OnRadioButtonsTargetChanged(RadioButtons? o, RadioButtons? n)
+    private void OnRadioButtonsTargetChanged(
+        RadioButtons? oldRadioButtons,
+        RadioButtons? newRadioButtons
+    )
     {
-        if (o is RadioButtons old)
+        if (oldRadioButtons is not null)
         {
-            old.Loaded -= Radios_Loaded;
-            old.SelectionChanged -= Radios_Selection;
-            old.SizeChanged -= Radios_SizeChanged;
+            oldRadioButtons.Loaded -= Radios_Loaded;
+            oldRadioButtons.SelectionChanged -= Radios_Selection;
+            oldRadioButtons.SizeChanged -= Radios_SizeChanged;
         }
 
-        if (n is RadioButtons nrb)
+        if (newRadioButtons is not null)
         {
-            nrb.Loaded -= Radios_Loaded;
-            nrb.SizeChanged -= Radios_SizeChanged;
+            newRadioButtons.Loaded -= Radios_Loaded;
+            newRadioButtons.SizeChanged -= Radios_SizeChanged;
 
-            if (nrb.ActualSize.X <= 0)
+            if (newRadioButtons.ActualSize.X <= 0)
             {
-                nrb.Loaded += Radios_Loaded;
+                newRadioButtons.Loaded += Radios_Loaded;
             }
             else
             {
-                nrb.SizeChanged += Radios_SizeChanged;
-                RadioMoveTo(nrb, nrb.SelectedIndex);
+                newRadioButtons.SizeChanged += Radios_SizeChanged;
+                RadioMoveTo(newRadioButtons, newRadioButtons.SelectedIndex);
             }
 
-            if (nrb.GetFirstDescendantOfType<FrameworkElement>("BorderRoot") is { } b)
+            if (newRadioButtons.GetFirstDescendantOfType<FrameworkElement>("BorderRoot") is { } b)
             {
                 DisplayTarget = b;
             }
 
-            nrb.SelectionChanged -= Radios_Selection;
-            nrb.SelectionChanged += Radios_Selection;
+            newRadioButtons.SelectionChanged -= Radios_Selection;
+            newRadioButtons.SelectionChanged += Radios_Selection;
         }
+        return;
 
         void Radios_Selection(object sender, SelectionChangedEventArgs e)
         {
@@ -1238,33 +1229,34 @@ public partial class SelectorVisualElement // EXTENDEDLISTVIEW
 {
     private void OnListViewTargetChanged(ListViewBase? o, ListViewBase? n)
     {
-        if (o is ListViewBase old)
+        if (o != null)
         {
-            old.Loaded -= Lvb_Loaded;
-            old.SelectionChanged -= Lv_SelectionChanged;
+            o.Loaded -= Lvb_Loaded;
+            o.SelectionChanged -= Lv_SelectionChanged;
         }
 
-        if (n is ListViewBase lvb)
+        if (n != null)
         {
-            lvb.Loaded -= Lvb_Loaded;
+            n.Loaded -= Lvb_Loaded;
 
             if (Mode == SelectionVisualType.Selection)
             {
                 if (
-                    lvb.GetFirstDescendantOfType<ScrollContentPresenter>(s =>
+                    n.GetFirstDescendantOfType<ScrollContentPresenter>(s =>
                         s.Name == "ScrollContentPresenter"
                     ) is
                     { } s
                 )
                 {
-                    Attach(lvb, this, s);
+                    Attach(n, this, s);
                 }
                 else
                 {
-                    lvb.Loaded += Lvb_Loaded;
+                    n.Loaded += Lvb_Loaded;
                 }
             }
         }
+        return;
 
         void Lvb_Loaded(object sender, RoutedEventArgs e)
         {
@@ -1311,7 +1303,7 @@ public partial class SelectorVisualElement // EXTENDEDLISTVIEW
             {
                 if (l.ContainerFromItem(item) is FrameworkElement fe)
                 {
-                    if (sve.DisplayTarget is FrameworkElement target)
+                    if (sve.DisplayTarget is { } target)
                     {
                         sve.MoveTo(fe, target, true);
                     }

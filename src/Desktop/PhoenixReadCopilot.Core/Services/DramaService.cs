@@ -19,10 +19,10 @@ public sealed class DramaService(
     private readonly ILogger<DramaService> _logger = logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
-    private readonly Dictionary<string, (DramaDetails Details, DateTime ExpireAt)> _dramaDetailsCache =
-    [
-        with(StringComparer.OrdinalIgnoreCase),
-    ];
+    private readonly Dictionary<
+        string,
+        (DramaDetails Details, DateTime ExpireAt)
+    > _dramaDetailsCache = [with(StringComparer.OrdinalIgnoreCase)];
 
     private readonly Dictionary<
         string,
@@ -50,14 +50,20 @@ public sealed class DramaService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
 
-        if (!forceRefresh && await TryGetCacheAsync(_dramaDetailsCache, dramaId, cancellationToken) is { } cached)
+        if (
+            !forceRefresh
+            && await TryGetCacheAsync(_dramaDetailsCache, dramaId, cancellationToken) is { } cached
+        )
         {
             return cached;
         }
 
         try
         {
-            DramaDetails details = await _apiClient.GetDramaDetailsAsync(dramaId, cancellationToken);
+            DramaDetails details = await _apiClient.GetDramaDetailsAsync(
+                dramaId,
+                cancellationToken
+            );
             await SetCacheAsync(_dramaDetailsCache, dramaId, details, cancellationToken);
             return details;
         }
@@ -97,7 +103,10 @@ public sealed class DramaService(
 
         try
         {
-            return await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(dramaIds, cancellationToken);
+            return await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(
+                dramaIds,
+                cancellationToken
+            );
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -134,7 +143,10 @@ public sealed class DramaService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
 
-        if (!forceRefresh && await TryGetCacheAsync(_albumDetailsCache, albumId, cancellationToken) is { } cached)
+        if (
+            !forceRefresh
+            && await TryGetCacheAsync(_albumDetailsCache, albumId, cancellationToken) is { } cached
+        )
         {
             return cached;
         }
@@ -164,7 +176,10 @@ public sealed class DramaService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
 
-        if (!forceRefresh && await TryGetCacheAsync(_shortVideoCache, videoId, cancellationToken) is { } cached)
+        if (
+            !forceRefresh
+            && await TryGetCacheAsync(_shortVideoCache, videoId, cancellationToken) is { } cached
+        )
         {
             return cached;
         }
@@ -282,10 +297,7 @@ public sealed class DramaService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"获取播完推荐短剧失败: id={id}, isVideoAlbum={isVideoAlbum}"
-            );
+            _logger.ZLogError(ex, $"获取播完推荐短剧失败: id={id}, isVideoAlbum={isVideoAlbum}");
             throw;
         }
     }
@@ -343,7 +355,10 @@ public sealed class DramaService(
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            if (cache.TryGetValue(key, out (T Value, DateTime ExpireAt) entry) && entry.ExpireAt > DateTime.UtcNow)
+            if (
+                cache.TryGetValue(key, out (T Value, DateTime ExpireAt) entry)
+                && entry.ExpireAt > DateTime.UtcNow
+            )
             {
                 return entry.Value;
             }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
@@ -76,7 +77,7 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
                 ? DateTimeOffset
                     .FromUnixTimeSeconds(createdAt)
                     .ToLocalTime()
-                    .ToString("yyyy-MM-dd HH:mm")
+                    .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
                 : string.Empty;
     }
 

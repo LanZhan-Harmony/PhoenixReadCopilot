@@ -60,12 +60,7 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SendDramaReviewAsync(
-                dramaId,
-                rating,
-                text,
-                cancellationToken
-            );
+            return await _apiClient.SendDramaReviewAsync(dramaId, rating, text, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -129,10 +124,7 @@ public sealed class CommentService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"获取回复列表失败: kind={target.Kind}, commentId={commentId}"
-            );
+            _logger.ZLogError(ex, $"获取回复列表失败: kind={target.Kind}, commentId={commentId}");
             throw;
         }
     }
@@ -188,10 +180,7 @@ public sealed class CommentService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"发送评论回复失败: kind={target.Kind}, commentId={commentId}"
-            );
+            _logger.ZLogError(ex, $"发送评论回复失败: kind={target.Kind}, commentId={commentId}");
             throw;
         }
     }
@@ -249,12 +238,7 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SetReplyLikeAsync(
-                target,
-                replyId,
-                active,
-                cancellationToken
-            );
+            return await _apiClient.SetReplyLikeAsync(target, replyId, active, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -287,10 +271,7 @@ public sealed class CommentService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"删除评论失败: kind={target.Kind}, commentId={commentId}"
-            );
+            _logger.ZLogError(ex, $"删除评论失败: kind={target.Kind}, commentId={commentId}");
             throw;
         }
     }
@@ -316,10 +297,7 @@ public sealed class CommentService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"删除回复失败: kind={target.Kind}, replyId={replyId}"
-            );
+            _logger.ZLogError(ex, $"删除回复失败: kind={target.Kind}, replyId={replyId}");
             throw;
         }
     }

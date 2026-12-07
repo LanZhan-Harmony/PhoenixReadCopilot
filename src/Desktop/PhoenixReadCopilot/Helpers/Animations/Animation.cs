@@ -38,8 +38,7 @@ public static class Animation
             bool overwriteOtherTransforms = true
         )
         {
-            CompositeTransform? ct = element.RenderTransform as CompositeTransform;
-            if (ct is not null)
+            if (element.RenderTransform is CompositeTransform ct)
             {
                 return ct;
             }
@@ -65,7 +64,7 @@ public static class Animation
                 }
 
                 // 5. See if the existing item is a singular transform, and convert it to a CompositeTransform
-                if (element.RenderTransform is Transform transform)
+                if (element.RenderTransform is { } transform)
                 {
                     ApplyTransform(ref ct, transform);
                     element.RenderTransform = ct;
@@ -184,15 +183,15 @@ public static class Animation
             {
                 if (targetProperty.StartsWith(TargetProperty.CompositeTransform.Identifier))
                 {
-                    GetCompositeTransform(frameworkElement);
+                    frameworkElement.GetCompositeTransform();
                 }
                 else if (targetProperty.StartsWith(TargetProperty.PlaneProjection.Identifier))
                 {
-                    GetPlaneProjection(frameworkElement);
+                    frameworkElement.GetPlaneProjection();
                 }
                 else if (targetProperty.StartsWith(TargetProperty.CompositeTransform3D.Identifier))
                 {
-                    GetCompositeTransform3D(frameworkElement);
+                    frameworkElement.GetCompositeTransform3D();
                 }
             }
 
@@ -455,7 +454,7 @@ public static class Animation
         /// <returns></returns>
         public T SetBeginTime(double beginTime)
         {
-            return SetBeginTime(storyboard, TimeSpan.FromSeconds(beginTime));
+            return storyboard.SetBeginTime(TimeSpan.FromSeconds(beginTime));
         }
 
         public T SetBeginTime(TimeSpan beginTime)
@@ -473,7 +472,7 @@ public static class Animation
         /// <returns></returns>
         public T SetDuration(double duration)
         {
-            return SetDuration(storyboard, TimeSpan.FromSeconds(duration));
+            return storyboard.SetDuration(TimeSpan.FromSeconds(duration));
         }
 
         public T SetDuration(TimeSpan duration)
@@ -644,7 +643,7 @@ public static class TargetProperty
     //
     //------------------------------------------------------
 
-    public class CompositeTransform
+    public static class CompositeTransform
     {
         public const string Identifier = "(UIElement.RenderTransform).(CompositeTransform.";
 
@@ -678,7 +677,7 @@ public static class TargetProperty
     //
     //------------------------------------------------------
 
-    public class PlaneProjection
+    public static class PlaneProjection
     {
         public const string Identifier = "(UIElement.Projection).(PlaneProjection.";
 
@@ -716,7 +715,7 @@ public static class TargetProperty
     //
     //------------------------------------------------------
 
-    public class CompositeTransform3D
+    public static class CompositeTransform3D
     {
         public const string Identifier = "(UIElement.Transform3D).(CompositeTransform3D.";
 

@@ -46,7 +46,7 @@ internal sealed partial class EmoteTextBlock : UserControl
         nameof(Text),
         typeof(EmoteText),
         typeof(EmoteTextBlock),
-        new PropertyMetadata(null, new PropertyChangedCallback(OnTextChanged))
+        new PropertyMetadata(null, OnTextChanged)
     );
 
     public EmoteTextBlock()
@@ -57,7 +57,7 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private static void OnMaxLinesChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is EmoteTextBlock instance && !instance._isExpanded)
+        if (d is EmoteTextBlock { _isExpanded: false } instance)
         {
             instance.UpdateExpandedState();
         }
@@ -107,8 +107,7 @@ internal sealed partial class EmoteTextBlock : UserControl
 
         if (Text?.Pictures?.Count > 0)
         {
-            ItemsRepeater? gallery = FindName("Gallery") as ItemsRepeater;
-            if (gallery is not null)
+            if (FindName("Gallery") is ItemsRepeater gallery)
             {
                 gallery.ItemsSource = Text.Pictures;
                 gallery.Visibility = Visibility.Visible;
@@ -216,8 +215,7 @@ internal sealed partial class EmoteTextBlock : UserControl
 
     private void OnImageTapped(object sender, TappedRoutedEventArgs e)
     {
-        Uri? image = (sender as Image)?.DataContext as Uri;
-        if (image is not null && Text?.Pictures is not null)
+        if ((sender as Image)?.DataContext is Uri image && Text?.Pictures is not null)
         {
             new GalleryWindow(image, [.. Text.Pictures]).Activate();
         }

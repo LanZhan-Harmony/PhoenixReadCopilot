@@ -61,10 +61,7 @@ public interface IDramaService
     /// <summary>
     /// 获取指定图文帖子的完整详情.
     /// </summary>
-    Task<Post> GetPostDetailsAsync(
-        string postId,
-        CancellationToken cancellationToken = default
-    );
+    Task<Post> GetPostDetailsAsync(string postId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 获取指定短剧的“相关作品”列表.

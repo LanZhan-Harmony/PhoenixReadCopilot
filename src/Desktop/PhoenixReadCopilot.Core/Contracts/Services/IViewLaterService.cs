@@ -39,11 +39,7 @@ public interface IViewLaterService
     /// <summary>
     /// 添加指定类型实体到稍后再看.
     /// </summary>
-    Task AddItemAsync<T>(
-        T item,
-        ViewLaterType type,
-        CancellationToken cancellationToken = default
-    )
+    Task AddItemAsync<T>(T item, ViewLaterType type, CancellationToken cancellationToken = default)
         where T : notnull;
 
     /// <summary>

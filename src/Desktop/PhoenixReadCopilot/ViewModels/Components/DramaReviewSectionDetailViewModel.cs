@@ -99,7 +99,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
                 .FromUnixTimeSeconds(comment.CreatedAtUnixSeconds)
                 .ToLocalTime();
             RelativeTime = time.Humanize();
-            ActualTime = time.ToString("yyyy-MM-dd HH:mm:ss");
+            ActualTime = time.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         }
         else
         {
@@ -240,13 +240,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial CommentSortOrder SortType { get; set; } = CommentSortOrder.Hot;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     public partial CommentReplyViewModel? SelectedItem { get; set; }
-
-    /// <summary>
-    /// 是否处于二级回复视图.
-    /// </summary>
-    public bool HasSelectedItem => SelectedItem is not null;
 
     /// <summary>
     /// 是否有更多剧评可加载.
@@ -429,7 +423,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
 
             foreach (DramaReview item in page.Items)
             {
-                if (!Reviews.Any(r => r.Id == item.Id))
+                if (Reviews.All(r => r.Id != item.Id))
                 {
                     Reviews.Add(
                         new DramaReviewItemViewModel(

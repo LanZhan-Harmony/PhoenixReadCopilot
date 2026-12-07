@@ -46,8 +46,7 @@ internal sealed partial class EmotePanel : Control
     private void OnElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
         if (
-            args.Element is Button button
-            && args.Index >= 0
+            args is { Element: Button button, Index: >= 0 }
             && args.Index < EmojiHelper.AllEmojis.Count
         )
         {

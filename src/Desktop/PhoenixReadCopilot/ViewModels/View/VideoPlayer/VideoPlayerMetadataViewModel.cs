@@ -72,11 +72,8 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         ?? Title;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOnlineMode))]
     [NotifyPropertyChangedFor(nameof(HasAuthor))]
     public partial bool IsLocalMode { get; set; }
-
-    public bool IsOnlineMode => !IsLocalMode;
 
     [ObservableProperty]
     public partial Uri? CoverUri { get; set; }
@@ -109,10 +106,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public partial List<string>? Tags { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCredits))]
     public partial List<DramaCreditItemViewModel>? Credits { get; set; }
-
-    public bool HasCredits => Credits is { Count: > 0 };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAuthor))]
@@ -146,19 +140,19 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void ApplyInitialPlayableData(PlayableMedia playable)
     {
-        if (playable.Drama is Drama drama)
+        if (playable.Drama is { } drama)
         {
             ApplyDramaView(drama);
             return;
         }
 
-        if (playable.VideoAlbum is VideoAlbum album)
+        if (playable.VideoAlbum is { } album)
         {
             ApplyVideoAlbumView(album);
             return;
         }
 
-        if (playable.ShortVideo is ShortVideo sv)
+        if (playable.ShortVideo is { } sv)
         {
             CurrentShortVideo = sv;
             ApplyShortVideoView(sv);

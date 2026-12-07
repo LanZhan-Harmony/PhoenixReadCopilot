@@ -21,7 +21,10 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
     [ObservableProperty]
     public partial bool IsSeparatorWindowPlayer { get; set; }
 
-    protected PlayerPageViewModelBase(ISettingsService settingsService, IWindowService windowService)
+    protected PlayerPageViewModelBase(
+        ISettingsService settingsService,
+        IWindowService windowService
+    )
         : base(settingsService)
     {
         _settingsService = settingsService;

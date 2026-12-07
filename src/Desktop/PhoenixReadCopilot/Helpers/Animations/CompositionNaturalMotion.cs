@@ -80,7 +80,7 @@ public static class CompositionNaturalMotion
 
         public SpringVector3NaturalMotionAnimation SetPeriod(double duration)
         {
-            return duration >= 0 ? SetPeriod(animation, TimeSpan.FromSeconds(duration)) : animation;
+            return duration >= 0 ? animation.SetPeriod(TimeSpan.FromSeconds(duration)) : animation;
         }
 
         public SpringVector3NaturalMotionAnimation SetPeriod(TimeSpan duration)

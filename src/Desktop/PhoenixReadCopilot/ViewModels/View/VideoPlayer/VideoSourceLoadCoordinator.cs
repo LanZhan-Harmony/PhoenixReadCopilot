@@ -54,11 +54,7 @@ internal sealed class VideoSourceLoadCoordinator(
                 await InitializeDramaPageAsync(playable.MediaId, initialEpisodeId, pageToken);
                 break;
             case MediaType.VideoAlbum:
-                await InitializeVideoAlbumPageAsync(
-                    playable.MediaId,
-                    initialEpisodeId,
-                    pageToken
-                );
+                await InitializeVideoAlbumPageAsync(playable.MediaId, initialEpisodeId, pageToken);
                 break;
             case MediaType.ShortVideo:
                 await InitializeShortVideoPageAsync(initialEpisodeId!, pageToken);
@@ -121,7 +117,10 @@ internal sealed class VideoSourceLoadCoordinator(
 
         if (_session.Metadata.CurrentMediaType == MediaType.Drama)
         {
-            _session.Danmaku?.ResetData(_session.Metadata.DramaId, _session.Metadata.CurrentVideoId);
+            _session.Danmaku?.ResetData(
+                _session.Metadata.DramaId,
+                _session.Metadata.CurrentVideoId
+            );
         }
         else
         {
@@ -171,26 +170,23 @@ internal sealed class VideoSourceLoadCoordinator(
         }
 
         _session.Metadata.DramaDetails = details;
-        _session.Playlist.SetParts(
-            [
-                .. details.Episodes.Select(ep => new PlayerPartItem(
-                    ep.VideoId,
-                    ep.Number,
-                    string.IsNullOrWhiteSpace(ep.Title)
-                        ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.Number)
-                        : ep.Title,
-                    ep.Duration,
-                    ep.IsVertical,
-                    Episode: ep
-                )),
-            ]
-        );
+        _session.Playlist.SetParts([
+            .. details.Episodes.Select(ep => new PlayerPartItem(
+                ep.VideoId,
+                ep.Number,
+                string.IsNullOrWhiteSpace(ep.Title)
+                    ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.Number)
+                    : ep.Title,
+                ep.Duration,
+                ep.IsVertical,
+                Episode: ep
+            )),
+        ]);
 
         _session.Metadata.ApplyDramaView(details.Drama);
         _syncPlayerTitleAndHeight();
 
-        PlayerPartItem initialPart =
-            _session.Playlist.FindInitialPart(initialEpisodeId)
+        PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialEpisodeId)
             ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
         _session.Playlist.SetCurrentPart(initialPart);
 
@@ -241,29 +237,26 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.Metadata.ApplyVideoAlbumView(details.Album);
         _syncPlayerTitleAndHeight();
 
-        _session.Playlist.SetParts(
-            [
-                .. details.Videos.Select(
-                    (v, i) =>
-                    {
-                        string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
-                        return new PlayerPartItem(
-                            vid,
-                            i + 1,
-                            string.IsNullOrWhiteSpace(v.Title)
-                                ? string.Format(Strings.Resources.EpisodeNumberFormat, i + 1)
-                                : v.Title,
-                            TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
-                            IsVertical: true,
-                            ShortVideo: v
-                        );
-                    }
-                ),
-            ]
-        );
+        _session.Playlist.SetParts([
+            .. details.Videos.Select(
+                (v, i) =>
+                {
+                    string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
+                    return new PlayerPartItem(
+                        vid,
+                        i + 1,
+                        string.IsNullOrWhiteSpace(v.Title)
+                            ? string.Format(Strings.Resources.EpisodeNumberFormat, i + 1)
+                            : v.Title,
+                        TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
+                        IsVertical: true,
+                        ShortVideo: v
+                    );
+                }
+            ),
+        ]);
 
-        PlayerPartItem initialPart =
-            _session.Playlist.FindInitialPart(initialVideoId)
+        PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialVideoId)
             ?? throw new InvalidOperationException("该视频合集暂无可播放视频.");
         _session.Playlist.SetCurrentPart(initialPart);
 

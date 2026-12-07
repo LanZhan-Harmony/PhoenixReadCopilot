@@ -26,8 +26,8 @@ public static class VisualTreeHelperExtensions
         public VisualStateGroup? GetVisualStateGroup(string groupName)
         {
             if (
-                GetImplementationRoot(control) is FrameworkElement f
-                && VisualStateManager.GetVisualStateGroups(f) is IList<VisualStateGroup> groups
+                GetImplementationRoot(control) is { } f
+                && VisualStateManager.GetVisualStateGroups(f) is { } groups
             )
             {
                 return groups.FirstOrDefault(g => g.Name == groupName);
@@ -98,10 +98,7 @@ public static class VisualTreeHelperExtensions
             {
                 return start.FindDescendant<T>();
             }
-            else
-            {
-                return start.FindDescendants().OfType<T>().FirstOrDefault(predicate);
-            }
+            return start.FindDescendants().OfType<T>().FirstOrDefault(predicate);
         }
     }
 
@@ -111,16 +108,15 @@ public static class VisualTreeHelperExtensions
         public IEnumerable<T> GetFirstLevelDescendantsOfType(Predicate<T>? predicate = null)
         {
             Queue<FrameworkElement> queue = new();
-            var count = VisualTreeHelper.GetChildrenCount(start);
+            int count = VisualTreeHelper.GetChildrenCount(start);
 
-            for (var i = 0; i < count; i++)
+            for (int i = 0; i < count; i++)
             {
                 if (VisualTreeHelper.GetChild(start, i) is FrameworkElement child)
                 {
                     if (child is T c && (predicate is null || predicate(c)))
                     {
                         yield return c;
-                        continue;
                     }
                     else
                     {
@@ -132,16 +128,15 @@ public static class VisualTreeHelperExtensions
             while (queue.Count > 0)
             {
                 FrameworkElement parent = queue.Dequeue();
-                var count2 = VisualTreeHelper.GetChildrenCount(parent);
+                int count2 = VisualTreeHelper.GetChildrenCount(parent);
 
-                for (var i = 0; i < count2; i++)
+                for (int i = 0; i < count2; i++)
                 {
                     if (VisualTreeHelper.GetChild(parent, i) is FrameworkElement child)
                     {
                         if (child is T c && (predicate is null || predicate(c)))
                         {
                             yield return c;
-                            continue;
                         }
                         else
                         {

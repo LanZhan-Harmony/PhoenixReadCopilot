@@ -80,7 +80,7 @@ public sealed class ZoomHelper : DependencyObject, IAttached
             nameof(TriggerWhenFocused),
             typeof(bool),
             typeof(ZoomHelper),
-            new PropertyMetadata(default(bool))
+            new PropertyMetadata(false)
         );
 
     public void Attach(FrameworkElement element)
@@ -91,13 +91,8 @@ public sealed class ZoomHelper : DependencyObject, IAttached
         // 2. Set new target
         Target = element;
 
-        if (Target is null)
-        {
-            return;
-        }
-
         // 3. Hook events to target
-        Target.AddHandler(
+        Target?.AddHandler(
             UIElement.PointerWheelChangedEvent,
             new PointerEventHandler(Target_PointerWheelChanged),
             true
@@ -119,13 +114,13 @@ public sealed class ZoomHelper : DependencyObject, IAttached
     private void Target_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         // Check if the Ctrl key is pressed
-        var isCtrlPressed = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control);
+        bool isCtrlPressed = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control);
 
         if (isCtrlPressed || (TriggerWhenFocused && Target is Control c && c.ContainsFocus()))
         {
             // Get the delta of the scroll wheel
             PointerPoint pointerPoint = e.GetCurrentPoint(sender as FrameworkElement);
-            var delta = pointerPoint.Properties.MouseWheelDelta;
+            int delta = pointerPoint.Properties.MouseWheelDelta;
 
             if (Mode is ZoomTriggerMode.Threshold)
             {

@@ -339,7 +339,7 @@ internal sealed class DanmakuScheduler : IDisposable
 
                         if (!skip)
                         {
-                            var shouldShow = item.Mode switch
+                            bool shouldShow = item.Mode switch
                             {
                                 DanmakuMode.Bottom => _isBottomEnabled,
                                 DanmakuMode.Top => _isTopEnabled,

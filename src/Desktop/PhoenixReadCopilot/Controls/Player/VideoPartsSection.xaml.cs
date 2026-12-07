@@ -83,7 +83,7 @@ internal sealed partial class VideoPartsSection : UserControl
 
     private void UpdateSelection()
     {
-        if (ViewModel is { SelectedPart: PlayerPartItem part, Parts: not null })
+        if (ViewModel is { SelectedPart: { } part })
         {
             int index = ViewModel.Parts.IndexOf(part);
             if (index >= 0)
@@ -95,7 +95,7 @@ internal sealed partial class VideoPartsSection : UserControl
 
     private async void ScrollToCurrentAsync()
     {
-        if (ViewModel is { SelectedPart: PlayerPartItem part, Parts: not null })
+        if (ViewModel is { SelectedPart: { } part })
         {
             int index = ViewModel.Parts.IndexOf(part);
             if (index >= 0)
@@ -103,7 +103,10 @@ internal sealed partial class VideoPartsSection : UserControl
                 await Task.Delay(200);
                 try
                 {
-                    View.StartBringItemIntoView(index, new BringIntoViewOptions { AnimationDesired = true });
+                    View.StartBringItemIntoView(
+                        index,
+                        new BringIntoViewOptions { AnimationDesired = true }
+                    );
                 }
                 catch { }
             }

@@ -13,7 +13,8 @@ internal sealed partial class FilterPage : Page
     /// <summary>
     /// 视图模型.
     /// </summary>
-    public FilterPageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<FilterPageViewModel>();
+    public FilterPageViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<FilterPageViewModel>();
 
     public FilterPage()
     {

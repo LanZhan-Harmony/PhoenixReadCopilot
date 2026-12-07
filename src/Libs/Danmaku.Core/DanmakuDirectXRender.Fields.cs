@@ -104,7 +104,7 @@ internal partial class DanmakuDirectXRender
     /// <summary>
     /// 最大弹幕数量限制.
     /// </summary>
-    private readonly int _maxDanmakuSize = 16384;
+    private const int _maxDanmakuSize = 16384;
 
     #endregion
 

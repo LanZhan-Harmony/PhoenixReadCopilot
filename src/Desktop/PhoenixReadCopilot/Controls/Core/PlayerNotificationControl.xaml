@@ -6,7 +6,6 @@
     xmlns:animations="using:CommunityToolkit.WinUI.Animations"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:strings="using:PhoenixReadCopilot.Strings"
-    xmlns:local="using:PhoenixReadCopilot.Controls.Core"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Visibility="{x:Bind ViewModel.IsNotificationVisible, Mode=OneWay}"
     Loaded="OnLoaded"

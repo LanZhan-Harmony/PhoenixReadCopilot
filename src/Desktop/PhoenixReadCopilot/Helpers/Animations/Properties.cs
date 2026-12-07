@@ -22,7 +22,7 @@ public sealed class Properties : DependencyObject
             "StyleKey",
             typeof(string),
             typeof(Properties),
-            new PropertyMetadata(default(string))
+            new PropertyMetadata(null)
         );
 
     public static Color GetColor(DependencyObject obj) => (Color)obj.GetValue(ColorProperty);
@@ -62,7 +62,7 @@ public sealed class Properties : DependencyObject
             "PointerOverAnimation",
             typeof(string),
             typeof(Properties),
-            new PropertyMetadata(default(string), (d, e) => OnPointerOverAnimationChanged(d, e))
+            new PropertyMetadata(null, OnPointerOverAnimationChanged)
         );
 
     public static double GetPointerAnimationOffset(DependencyObject obj) =>
@@ -90,7 +90,7 @@ public sealed class Properties : DependencyObject
             "PointerPressedAnimation",
             typeof(string),
             typeof(Properties),
-            new PropertyMetadata(default(string), (d, e) => OnPointerPressedAnimationChanged(d, e))
+            new PropertyMetadata(null, OnPointerPressedAnimationChanged)
         );
 
     private static void OnPointerPressedAnimationChanged(
@@ -108,12 +108,12 @@ public sealed class Properties : DependencyObject
             if (e.NewValue is string s && !string.IsNullOrWhiteSpace(s))
             {
                 f.AddHandler(
-                    FrameworkElement.PointerPressedEvent,
+                    UIElement.PointerPressedEvent,
                     new PointerEventHandler(PointerPressed),
                     true
                 );
                 f.AddHandler(
-                    FrameworkElement.PointerExitedEvent,
+                    UIElement.PointerExitedEvent,
                     new PointerEventHandler(PointerExited),
                     true
                 );
@@ -123,7 +123,7 @@ public sealed class Properties : DependencyObject
             {
                 if (
                     sender is FrameworkElement e
-                    && GetPointerPressedAnimation(e) is string s
+                    && GetPointerPressedAnimation(e) is { } s
                     && !string.IsNullOrWhiteSpace(s)
                 )
                 {
@@ -135,7 +135,7 @@ public sealed class Properties : DependencyObject
             {
                 if (
                     sender is FrameworkElement e
-                    && GetPointerPressedAnimation(e) is string s
+                    && GetPointerPressedAnimation(e) is { } s
                     && !string.IsNullOrWhiteSpace(s)
                 )
                 {
@@ -145,16 +145,16 @@ public sealed class Properties : DependencyObject
 
             static void RestoreAnimate(FrameworkElement source, string key)
             {
-                var parts = key.Split("|");
+                string[] parts = key.Split("|");
                 if (
                     source
                         .FindDescendants()
                         .OfType<FrameworkElement>()
-                        .FirstOrDefault(fe => fe.Name == parts[0])
-                    is FrameworkElement target
+                        .FirstOrDefault(fe => fe.Name == parts[0]) is
+                    { } target
                 )
                 {
-                    var duration = 0.35;
+                    const double duration = 0.35;
 
                     if (parts.Length > 1 && parts[1] == "Scale")
                     {
@@ -179,13 +179,13 @@ public sealed class Properties : DependencyObject
 
             static void DoAnimate(FrameworkElement source, string key, double offset)
             {
-                var parts = key.Split("|");
+                string[] parts = key.Split("|");
                 if (
                     source
                         .FindDescendants()
                         .OfType<FrameworkElement>()
-                        .FirstOrDefault(fe => fe.Name == parts[0])
-                    is FrameworkElement target
+                        .FirstOrDefault(fe => fe.Name == parts[0]) is
+                    { } target
                 )
                 {
                     if (parts.Length > 1 && parts[1] == "Scale")
@@ -231,17 +231,17 @@ public sealed class Properties : DependencyObject
             if (e.NewValue is string s && !string.IsNullOrWhiteSpace(s))
             {
                 f.AddHandler(
-                    FrameworkElement.PointerEnteredEvent,
+                    UIElement.PointerEnteredEvent,
                     new PointerEventHandler(PointerOverEntered),
                     true
                 );
                 f.AddHandler(
-                    FrameworkElement.PointerExitedEvent,
+                    UIElement.PointerExitedEvent,
                     new PointerEventHandler(PointerOverExited),
                     true
                 );
                 f.AddHandler(
-                    FrameworkElement.PointerCaptureLostEvent,
+                    UIElement.PointerCaptureLostEvent,
                     new PointerEventHandler(PointerOverExited),
                     true
                 );
@@ -251,7 +251,7 @@ public sealed class Properties : DependencyObject
             {
                 if (
                     sender is FrameworkElement e
-                    && GetPointerOverAnimation(e) is string s
+                    && GetPointerOverAnimation(e) is { } s
                     && !string.IsNullOrWhiteSpace(s)
                 )
                 {
@@ -263,7 +263,7 @@ public sealed class Properties : DependencyObject
             {
                 if (
                     sender is FrameworkElement e
-                    && GetPointerOverAnimation(e) is string s
+                    && GetPointerOverAnimation(e) is { } s
                     && !string.IsNullOrWhiteSpace(s)
                 )
                 {
@@ -280,17 +280,17 @@ public sealed class Properties : DependencyObject
         bool over = false
     )
     {
-        var parts = key.Split("|");
-        var targets = parts[0].Split(",");
+        string[] parts = key.Split("|");
+        string[] targets = parts[0].Split(",");
 
-        foreach (var src in targets)
+        foreach (string src in targets)
         {
             if (
                 source
                     .FindDescendants()
                     .OfType<FrameworkElement>()
-                    .FirstOrDefault(fe => fe.Name == src)
-                is FrameworkElement target
+                    .FirstOrDefault(fe => fe.Name == src) is
+                { } target
             )
             {
                 if (parts.Length > 1 && parts[1] == "Scale")
@@ -308,19 +308,18 @@ public sealed class Properties : DependencyObject
                         EasingMode = EasingMode.EaseOut,
                     };
 
-                    var hasPressed =
-                        string.IsNullOrEmpty(GetPointerPressedAnimation(source)) is false;
-                    var duration = hasPressed ? 0.35 : 0.5;
+                    bool hasPressed = !string.IsNullOrEmpty(GetPointerPressedAnimation(source));
+                    double duration = hasPressed ? 0.35 : 0.5;
 
                     // Create translate animation
-                    var path =
+                    string path =
                         parts.Length > 1 && parts[1] == "X"
                             ? TargetProperty.CompositeTransform.TranslateX
                             : TargetProperty.CompositeTransform.TranslateY;
 
                     DoubleAnimationUsingKeyFrames t =
                         sb.CreateTimeline<DoubleAnimationUsingKeyFrames>(target, path);
-                    if (over || hasPressed is false)
+                    if (over || !hasPressed)
                     {
                         if (offset == 0)
                         {
@@ -348,7 +347,7 @@ public sealed class Properties : DependencyObject
             "ZoomHelper",
             typeof(ZoomHelper),
             typeof(Properties),
-            new PropertyMetadata(default(ZoomHelper))
+            new PropertyMetadata(null)
         );
 
     public static bool GetUseZoomHelper(DependencyObject obj) =>
@@ -362,7 +361,7 @@ public sealed class Properties : DependencyObject
             "UseZoomHelper",
             typeof(bool),
             typeof(Properties),
-            new PropertyMetadata(default(bool), (d, e) => OnUseZoomHelperChanged(d, e))
+            new PropertyMetadata(false, OnUseZoomHelperChanged)
         );
 
     private static void OnUseZoomHelperChanged(
@@ -392,7 +391,7 @@ public sealed class Properties : DependencyObject
             }
             else
             {
-                if (GetZoomHelper(element) is ZoomHelper old)
+                if (GetZoomHelper(element) is { } old)
                 {
                     old.ZoomInRequested -= ZoomIn;
                     old.ZoomOutRequested -= ZoomOut;
@@ -422,7 +421,7 @@ public sealed class Properties : DependencyObject
                     return;
                 }
 
-                if (z.Target is RadioButtons r && r.SelectedIndex > 0)
+                if (z.Target is RadioButtons { SelectedIndex: > 0 } r)
                 {
                     r.SelectedIndex--;
                 }

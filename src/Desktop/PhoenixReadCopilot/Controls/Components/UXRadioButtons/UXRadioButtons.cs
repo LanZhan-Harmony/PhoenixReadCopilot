@@ -16,7 +16,7 @@ public partial class UXRadioButtons : RadioButtons
         ItemsRepeaterElementPreparedEventArgs
     >? ElementPrepared;
 
-    private ItemsRepeater? _innerRepeater = null;
+    private ItemsRepeater? _innerRepeater;
 
     private Vector2 _prevPoint = Vector2.Zero;
 
@@ -31,7 +31,7 @@ public partial class UXRadioButtons : RadioButtons
             "ColumnSpacing",
             typeof(double),
             typeof(UXRadioButtons),
-            new PropertyMetadata(default(double), OnLayoutSpacingChanged)
+            new PropertyMetadata(0.0d, OnLayoutSpacingChanged)
         );
 
     public static double GetRowSpacing(DependencyObject obj) =>
@@ -45,7 +45,7 @@ public partial class UXRadioButtons : RadioButtons
             "RowSpacing",
             typeof(double),
             typeof(UXRadioButtons),
-            new PropertyMetadata(default(double), OnLayoutSpacingChanged)
+            new PropertyMetadata(0.0d, OnLayoutSpacingChanged)
         );
 
     public static DataTemplate GetLayoutTemplate(DependencyObject obj) =>
@@ -59,16 +59,15 @@ public partial class UXRadioButtons : RadioButtons
             "LayoutTemplate",
             typeof(DataTemplate),
             typeof(UXRadioButtons),
-            new PropertyMetadata(null, (d, e) => OnLayoutTemplateChanged(d, e))
+            new PropertyMetadata(null, OnLayoutTemplateChanged)
         );
 
     public UXRadioButtons()
     {
         DefaultStyleKey = typeof(RadioButtons);
         Loaded += UXRadioButtons_Loaded;
-        RegisterPropertyChangedCallback(
-            MaxColumnsProperty,
-            (_, _) => SyncLayoutProperties(_innerRepeater?.Layout)
+        RegisterPropertyChangedCallback(MaxColumnsProperty, (_, _) =>
+            SyncLayoutProperties(_innerRepeater?.Layout)
         );
     }
 
@@ -157,7 +156,7 @@ public partial class UXRadioButtons : RadioButtons
 
     private static UXRadioButtons? FindParentUXRadioButtons(DependencyObject child)
     {
-        var current = VisualTreeHelper.GetParent(child);
+        DependencyObject? current = VisualTreeHelper.GetParent(child);
         while (current is not null)
         {
             if (current is UXRadioButtons radioButtons)
@@ -254,8 +253,8 @@ public partial class UXRadioButtons : RadioButtons
         Rect bounds = selector.GetBounds();
 
         Rect match = Rect.Empty;
-        var i = 0;
-        var index = 0;
+        int i = 0;
+        int index = 0;
         RadioButton[] radios = [.. this.GetFirstLevelDescendantsOfType<RadioButton>()];
         Orientation orientation = selector.Orientation;
         foreach (RadioButton? rb in radios)
@@ -300,10 +299,10 @@ public partial class UXRadioButtons : RadioButtons
     /// <returns>A rectangle representing the intersection region, or an empty rectangle if there is no intersection</returns>
     public static Rect GetIntersection(Rect rect1, Rect rect2)
     {
-        var left = Math.Max(rect1.X, rect2.X);
-        var top = Math.Max(rect1.Y, rect2.Y);
-        var right = Math.Min(rect1.X + rect1.Width, rect2.X + rect2.Width);
-        var bottom = Math.Min(rect1.Y + rect1.Height, rect2.Y + rect2.Height);
+        double left = Math.Max(rect1.X, rect2.X);
+        double top = Math.Max(rect1.Y, rect2.Y);
+        double right = Math.Min(rect1.X + rect1.Width, rect2.X + rect2.Width);
+        double bottom = Math.Min(rect1.Y + rect1.Height, rect2.Y + rect2.Height);
 
         if (right >= left && bottom >= top)
         {

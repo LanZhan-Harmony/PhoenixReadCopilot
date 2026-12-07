@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -235,7 +236,7 @@ internal sealed partial class ArticlePageViewModel(
             Id = localEntry.Metadata.MediaId,
             Title = localEntry.Metadata.Title,
             PureText = localEntry.Metadata.Description,
-            Author = new PhoenixReadApi.User { Name = localEntry.Metadata.Author },
+            Author = new User { Name = localEntry.Metadata.Author },
             Images = localImages,
         };
 
@@ -285,7 +286,7 @@ internal sealed partial class ArticlePageViewModel(
             DateTimeOffset time = DateTimeOffset
                 .FromUnixTimeSeconds(post.CreatedAtUnixSeconds)
                 .ToLocalTime();
-            PublishTime = time.ToString("yyyy-MM-dd HH:mm");
+            PublishTime = time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
         else
         {
@@ -426,7 +427,7 @@ internal sealed partial class ArticlePageViewModel(
         try
         {
             bool next = !IsFollowed;
-            PhoenixReadApi.User? user = Post?.Author;
+            User? user = Post?.Author;
             PhoenixOperationResult res = await _followService.SetFollowAsync(AuthorId, next, user);
             if (res.Succeeded)
             {
@@ -464,14 +465,13 @@ internal sealed partial class ArticlePageViewModel(
             return;
         }
 
-        Post target =
-            Post
+        Post target = Post
             ?? new Post
             {
                 Id = _postId,
                 Title = Title,
                 PureText = Content,
-                Author = new PhoenixReadApi.User { Id = AuthorId, Name = AuthorName },
+                Author = new User { Id = AuthorId, Name = AuthorName },
                 Images = [.. Images],
             };
 

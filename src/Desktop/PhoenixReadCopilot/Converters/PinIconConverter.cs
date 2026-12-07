@@ -8,15 +8,16 @@ internal static partial class Converter
     /// <summary>
     /// 固定项类型转换为图标.
     /// </summary>
-    public static Symbol PinTypeToSymbol(PinType type) => type switch
-    {
-        PinType.User => Symbol.Person,
-        PinType.Drama => Symbol.VideoClip,
-        PinType.VideoAlbum => Symbol.Folder,
-        PinType.ShortVideo => Symbol.Video,
-        PinType.Post => Symbol.Document,
-        PinType.Book => Symbol.Book,
-        PinType.Audiobook => Symbol.Headphones,
-        _ => Symbol.DocumentBulletList,
-    };
+    public static Symbol PinTypeToSymbol(PinType type) =>
+        type switch
+        {
+            PinType.User => Symbol.Person,
+            PinType.Drama => Symbol.VideoClip,
+            PinType.VideoAlbum => Symbol.Folder,
+            PinType.ShortVideo => Symbol.Video,
+            PinType.Post => Symbol.Document,
+            PinType.Book => Symbol.Book,
+            PinType.Audiobook => Symbol.Headphones,
+            _ => Symbol.DocumentBulletList,
+        };
 }

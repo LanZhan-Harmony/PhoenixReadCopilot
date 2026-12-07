@@ -31,14 +31,13 @@ public class CompositionTransition : DependencyObject
         nameof(KeySpline),
         typeof(KeySpline),
         typeof(CompositionTransition),
-        new PropertyMetadata(default(KeySpline))
+        new PropertyMetadata(null)
     );
 
     public CompositionEasingFunction GetEase(Compositor c)
     {
-        return Composition.GetCached<CompositionEasingFunction>(c, $"__ctEa{KeySpline}", () =>
-        {
-            return c.CreateCubicBezierEasingFunction(KeySpline);
-        });
+        return c.GetCached<CompositionEasingFunction>($"__ctEa{KeySpline}", () =>
+            c.CreateCubicBezierEasingFunction(KeySpline)
+        );
     }
 }

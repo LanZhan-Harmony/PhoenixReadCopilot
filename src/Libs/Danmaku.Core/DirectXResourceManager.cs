@@ -232,8 +232,8 @@ internal sealed class DirectXResourceManager : IDisposable
         using IDXGIFactory2 dxgiFactory = dxgiAdapter.GetParent<IDXGIFactory2>();
 
         // 超采样模式：使用物理像素大小创建 SwapChain 以获得更清晰的渲染效果
-        var bufferWidth = (uint)Math.Max(1, (int)_canvasWidth);
-        var bufferHeight = (uint)Math.Max(1, (int)_canvasHeight);
+        uint bufferWidth = (uint)Math.Max(1, (int)_canvasWidth);
+        uint bufferHeight = (uint)Math.Max(1, (int)_canvasHeight);
 
         SwapChainDescription1 swapChainDesc = new()
         {
@@ -426,8 +426,8 @@ internal sealed class DirectXResourceManager : IDisposable
             RenderTargetView = null;
 
             // 超采样模式：SwapChain 使用物理像素大小
-            var physicalWidth = (uint)Math.Max(1, (int)_canvasWidth);
-            var physicalHeight = (uint)Math.Max(1, (int)_canvasHeight);
+            uint physicalWidth = (uint)Math.Max(1, (int)_canvasWidth);
+            uint physicalHeight = (uint)Math.Max(1, (int)_canvasHeight);
 
             SwapChain.ResizeBuffers(
                 2,
@@ -463,7 +463,7 @@ internal sealed class DirectXResourceManager : IDisposable
     /// </summary>
     private void OnCompositionScaleChanged(SwapChainPanel sender, object args)
     {
-        var newScale = (sender.CompositionScaleX + sender.CompositionScaleY) / 2f;
+        float newScale = (sender.CompositionScaleX + sender.CompositionScaleY) / 2f;
         if (Math.Abs(newScale - _scale) < 0.001f)
         {
             return;
@@ -490,8 +490,8 @@ internal sealed class DirectXResourceManager : IDisposable
     /// </summary>
     private void OnSizeChanged(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs e)
     {
-        var newWidth = (float)e.NewSize.Width * _scale;
-        var newHeight = (float)e.NewSize.Height * _scale;
+        float newWidth = (float)e.NewSize.Width * _scale;
+        float newHeight = (float)e.NewSize.Height * _scale;
         if (Math.Abs(newWidth - _canvasWidth) < 0.1f && Math.Abs(newHeight - _canvasHeight) < 0.1f)
         {
             return;
@@ -527,8 +527,8 @@ internal sealed class DirectXResourceManager : IDisposable
             _delayedResizeCts = new CancellationTokenSource();
 
             CancellationTokenSource cts = _delayedResizeCts;
-            var width = _logicalWidth;
-            var height = _logicalHeight;
+            double width = _logicalWidth;
+            double height = _logicalHeight;
 
             // 异步执行延迟 resize
             _ = Task.Run(
@@ -546,7 +546,7 @@ internal sealed class DirectXResourceManager : IDisposable
                                 if (!_isDisposed && !cts.IsCancellationRequested)
                                 {
                                     // 检查并更新 RasterizationScale
-                                    var rasterizationScale = _swapChainPanel
+                                    double? rasterizationScale = _swapChainPanel
                                         .XamlRoot
                                         ?.RasterizationScale;
                                     if (

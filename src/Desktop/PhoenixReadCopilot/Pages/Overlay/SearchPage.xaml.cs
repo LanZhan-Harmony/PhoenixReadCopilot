@@ -16,7 +16,8 @@ internal sealed partial class SearchPage : Page
     /// <summary>
     /// 视图模型.
     /// </summary>
-    public SearchPageViewModel ViewModel { get; } = Ioc.Default.GetRequiredService<SearchPageViewModel>();
+    public SearchPageViewModel ViewModel { get; } =
+        Ioc.Default.GetRequiredService<SearchPageViewModel>();
 
     public SearchPage()
     {
