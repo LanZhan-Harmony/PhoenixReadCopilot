@@ -105,12 +105,23 @@ public sealed class ViewLaterService : IViewLaterService
         _authService.StateChanged += OnAuthStateChanged;
     }
 
+    private int _authEpoch;
+
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            ResetCachesLocked();
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                ResetCachesLocked();
+            }
         }
         finally
         {
@@ -246,16 +257,39 @@ public sealed class ViewLaterService : IViewLaterService
             return false;
         }
 
-        _lock.Wait();
-        try
+        HashSet<string>? ids = TryGetLoadedIdsByType(type);
+        if (ids is null)
         {
-            return EnsureLoadedByTypeLocked(type, CancellationToken.None).Contains(id);
+            _ = IsInViewLaterAsync(id, type);
+            return false;
         }
-        finally
-        {
-            _lock.Release();
-        }
+
+        return ids.Contains(id);
     }
+
+    private HashSet<string>? TryGetLoadedIdsByType(ViewLaterType type) =>
+        type switch
+        {
+            ViewLaterType.Drama
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<Drama> { Items: not null } b => b.Ids,
+            ViewLaterType.VideoAlbum
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<VideoAlbum> { Items: not null } b => b.Ids,
+            ViewLaterType.ShortVideo
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<ShortVideo> { Items: not null } b => b.Ids,
+            ViewLaterType.Post
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<Post> { Items: not null } b => b.Ids,
+            ViewLaterType.Book
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<Novel> { Items: not null } b => b.Ids,
+            ViewLaterType.Audiobook
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is ViewLaterBucket<Audiobook> { Items: not null } b => b.Ids,
+            _ => null,
+        };
 
     /// <inheritdoc/>
     public async Task<bool> IsInViewLaterAsync(
@@ -279,11 +313,6 @@ public sealed class ViewLaterService : IViewLaterService
             _lock.Release();
         }
     }
-
-    private HashSet<string> EnsureLoadedByTypeLocked(
-        ViewLaterType type,
-        CancellationToken cancellationToken
-    ) => EnsureLoadedByTypeLockedAsync(type, cancellationToken).GetAwaiter().GetResult();
 
     private async Task<HashSet<string>> EnsureLoadedByTypeLockedAsync(
         ViewLaterType type,

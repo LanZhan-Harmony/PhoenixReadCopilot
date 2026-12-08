@@ -10,10 +10,10 @@ public sealed partial class AppSettings : ObservableObject
 {
     // ================= 播放与行为 =================
     [ObservableProperty]
-    public partial bool ShouldAutoPlay { get; set; } = false;
+    public partial bool ShouldAutoPlay { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool AutoPlayNextRecommendDrama { get; set; } = false;
+    public partial bool AutoPlayNextRecommend { get; set; } = true;
 
     [ObservableProperty]
     public partial bool AutoPlayNextEpisode { get; set; } = true;
@@ -109,7 +109,7 @@ public sealed partial class AppSettings : ObservableObject
     public partial double DanmakuArea { get; set; } = 1.0;
 
     [ObservableProperty]
-    public partial double DanmakuFontSize { get; set; } = 24.0;
+    public partial double DanmakuFontSize { get; set; } = 1.0;
 
     [ObservableProperty]
     public partial double DanmakuSpeed { get; set; } = 1.0;
@@ -121,13 +121,7 @@ public sealed partial class AppSettings : ObservableObject
     public partial string DanmakuFontFamily { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool IsDanmakuBold { get; set; } = false;
-
-    [ObservableProperty]
-    public partial DanmakuLocation DanmakuLocation { get; set; } = DanmakuLocation.Scroll;
-
-    [ObservableProperty]
-    public partial bool IsDanmakuStandardSize { get; set; } = true;
+    public partial bool IsDanmakuBold { get; set; } = true;
 
     [ObservableProperty]
     public partial string DanmakuColor { get; set; } = string.Empty;
@@ -156,6 +150,9 @@ public sealed partial class AppSettings : ObservableObject
     // ================= 交互 =================
     [ObservableProperty]
     public partial bool ShowSearchRecommend { get; set; } = false;
+
+    [ObservableProperty]
+    public partial bool HideAiGeneratedContent { get; set; } = true;
 
     [ObservableProperty]
     public partial bool HideWhenCloseWindow { get; set; } = false;

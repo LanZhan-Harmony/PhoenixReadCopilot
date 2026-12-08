@@ -42,7 +42,9 @@ internal sealed class VideoPlayerSession
         IPlaybackMediaService playbackMediaService,
         IFavoriteService favoriteService,
         ILikeService likeService,
-        IFollowService followService
+        IFollowService followService,
+        IShareService shareService,
+        IReservationService reservationService
     )
     {
         DramaService = dramaService;
@@ -57,7 +59,8 @@ internal sealed class VideoPlayerSession
             likeService,
             favoriteService,
             followService,
-            dramaService,
+            shareService,
+            reservationService,
             navigationService,
             notificationService,
             dispatcherQueue,

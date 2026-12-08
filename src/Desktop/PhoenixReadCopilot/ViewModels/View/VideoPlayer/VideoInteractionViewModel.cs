@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -21,7 +21,8 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     private readonly ILikeService _likeService;
     private readonly IFavoriteService _favoriteService;
     private readonly IFollowService _followService;
-    private readonly IDramaService _dramaService;
+    private readonly IShareService _shareService;
+    private readonly IReservationService _reservationService;
     private readonly INavigationService _navigationService;
     private readonly INotificationService _notificationService;
     private readonly DispatcherQueue _dispatcherQueue;
@@ -37,12 +38,19 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     [ObservableProperty]
     public partial List<PlayerFavoriteFolderViewModel>? FavoriteFolders { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsTrailerDramaReserved { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTrailerDramaReserving { get; set; }
+
     public VideoInteractionViewModel(
         VideoPlayerMetadataViewModel metadata,
         ILikeService likeService,
         IFavoriteService favoriteService,
         IFollowService followService,
-        IDramaService dramaService,
+        IShareService shareService,
+        IReservationService reservationService,
         INavigationService navigationService,
         INotificationService notificationService,
         DispatcherQueue dispatcherQueue,
@@ -53,7 +61,8 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         _likeService = likeService;
         _favoriteService = favoriteService;
         _followService = followService;
-        _dramaService = dramaService;
+        _shareService = shareService;
+        _reservationService = reservationService;
         _navigationService = navigationService;
         _notificationService = notificationService;
         _dispatcherQueue = dispatcherQueue;
@@ -61,6 +70,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
         _favoriteService.FavoriteChanged += OnFavoriteChanged;
         _likeService.LikeChanged += OnLikeChanged;
+        _reservationService.ReservationChanged += OnReservationServiceChanged;
     }
 
     /// <summary>
@@ -316,7 +326,8 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     {
         try
         {
-            if (_metadata.CurrentMediaType != MediaType.Drama)
+            ShareTarget? target = BuildShareTarget();
+            if (target is null)
             {
                 DataPackage textPkg = new();
                 textPkg.SetText(_metadata.Title);
@@ -328,11 +339,10 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                 return;
             }
 
-            ShareLink shareInfo = await _dramaService.CreateShareLinkAsync(
-                _metadata.DramaId,
-                _metadata.CurrentVideoId
-            );
-            string url = !string.IsNullOrEmpty(shareInfo.Url) ? shareInfo.Url : shareInfo.ShortUrl;
+            ShareLink shareInfo = await _shareService.CreateShareLinkAsync(target);
+            string url = !string.IsNullOrEmpty(shareInfo.ShortUrl)
+                ? shareInfo.ShortUrl
+                : shareInfo.Url;
 
             DataPackage package = new();
             package.SetText(url);
@@ -349,6 +359,74 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"分享链接失败.");
+        }
+    }
+
+    private ShareTarget? BuildShareTarget()
+    {
+        if (_metadata.IsLocalMode)
+        {
+            return null;
+        }
+
+        switch (_metadata.CurrentMediaType)
+        {
+            case MediaType.Drama:
+                if (string.IsNullOrWhiteSpace(_metadata.DramaId))
+                {
+                    return null;
+                }
+
+                return ShareTarget.FromDrama(
+                    _metadata.DramaId,
+                    videoId: _metadata.CurrentVideoId,
+                    title: _metadata.DramaTitle,
+                    description: _metadata.Description,
+                    coverUrl: _metadata.CoverUri?.ToString()
+                );
+
+            case MediaType.VideoAlbum:
+            {
+                string videoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
+                    ? _metadata.CurrentVideoId
+                    : (_metadata.CurrentShortVideo?.VideoId ?? string.Empty);
+                if (string.IsNullOrWhiteSpace(videoId))
+                {
+                    return null;
+                }
+
+                return ShareTarget.FromShortVideo(
+                    videoId,
+                    title: _metadata.CurrentShortVideo?.Title ?? _metadata.Title,
+                    description: _metadata.CurrentShortVideo?.Description ?? _metadata.Description,
+                    coverUrl: _metadata.CurrentShortVideo?.CoverUrl
+                        ?? _metadata.CoverUri?.ToString(),
+                    author: _metadata.AlbumAuthor?.Name ?? _metadata.CurrentShortVideo?.Author?.Name
+                );
+            }
+
+            case MediaType.ShortVideo:
+            {
+                string videoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
+                    ? _metadata.CurrentVideoId
+                    : (_metadata.CurrentShortVideo?.VideoId ?? _metadata.DramaId);
+                if (string.IsNullOrWhiteSpace(videoId))
+                {
+                    return null;
+                }
+
+                return ShareTarget.FromShortVideo(
+                    videoId,
+                    title: _metadata.CurrentShortVideo?.Title ?? _metadata.Title,
+                    description: _metadata.CurrentShortVideo?.Description ?? _metadata.Description,
+                    coverUrl: _metadata.CurrentShortVideo?.CoverUrl
+                        ?? _metadata.CoverUri?.ToString(),
+                    author: _metadata.CurrentShortVideo?.Author?.Name
+                );
+            }
+
+            default:
+                return null;
         }
     }
 
@@ -469,6 +547,77 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         });
     }
 
+    public void SyncTrailerDramaReservationState()
+    {
+        Drama? drama = _metadata.TrailerDrama;
+        IsTrailerDramaReserved =
+            drama is not null
+            && !string.IsNullOrEmpty(drama.Id)
+            && _reservationService.IsReserved(drama.Id);
+    }
+
+    [RelayCommand]
+    private async Task ToggleTrailerDramaReservationAsync()
+    {
+        Drama? drama = _metadata.TrailerDrama;
+        if (IsTrailerDramaReserving || drama is null || string.IsNullOrEmpty(drama.Id))
+        {
+            return;
+        }
+
+        IsTrailerDramaReserving = true;
+        try
+        {
+            bool targetActive = !IsTrailerDramaReserved;
+            bool success = await _reservationService.SetReservationAsync(
+                drama.Id,
+                targetActive,
+                title: drama.Title,
+                coverUri: _metadata.TrailerDramaCoverUri,
+                trailerVideoIds: drama.TrailerVideoIds
+            );
+
+            if (success)
+            {
+                IsTrailerDramaReserved = targetActive;
+                string msg = targetActive
+                    ? Strings.Resources.ReserveSucceed
+                    : Strings.Resources.CancelReserveSucceed;
+                _notificationService.ShowInAppNotification(msg, NotificationType.Success);
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    Strings.Resources.ReserveFailed,
+                    NotificationType.Error
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"预约预告关联短剧失败: dramaId={drama.Id}");
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.ReserveFailed,
+                NotificationType.Error
+            );
+        }
+        finally
+        {
+            IsTrailerDramaReserving = false;
+        }
+    }
+
+    private void OnReservationServiceChanged(object? sender, EventArgs e)
+    {
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_disposed)
+            {
+                SyncTrailerDramaReservationState();
+            }
+        });
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -479,5 +628,6 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         _disposed = true;
         _favoriteService.FavoriteChanged -= OnFavoriteChanged;
         _likeService.LikeChanged -= OnLikeChanged;
+        _reservationService.ReservationChanged -= OnReservationServiceChanged;
     }
 }

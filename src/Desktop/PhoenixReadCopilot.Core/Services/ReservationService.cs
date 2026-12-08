@@ -20,6 +20,7 @@ public sealed class ReservationService : IReservationService
     private List<ReservationItem>? _cache;
     private readonly HashSet<string> _reservedDramaIds = [with(StringComparer.OrdinalIgnoreCase)];
     private string? _cachedFilePath;
+    private int _authEpoch;
 
     /// <inheritdoc/>
     public event EventHandler? ReservationChanged;
@@ -41,12 +42,21 @@ public sealed class ReservationService : IReservationService
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            _cache = null;
-            _reservedDramaIds.Clear();
-            _cachedFilePath = null;
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                _cache = null;
+                _reservedDramaIds.Clear();
+                _cachedFilePath = null;
+            }
         }
         finally
         {
@@ -203,6 +213,7 @@ public sealed class ReservationService : IReservationService
         Uri? coverUri = null,
         string? videoId = null,
         long releaseAtUnixSeconds = 0,
+        IReadOnlyList<string>? trailerVideoIds = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -262,6 +273,7 @@ public sealed class ReservationService : IReservationService
                     ReservedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                     ReleaseAtUnixSeconds = releaseAtUnixSeconds,
                     IsAvailable = false,
+                    TrailerVideoIds = trailerVideoIds ?? [],
                 };
 
                 if (index >= 0)
@@ -355,6 +367,7 @@ public sealed class ReservationService : IReservationService
                             ReservedAtUnixSeconds = item.ReservedAtUnixSeconds,
                             ReleaseAtUnixSeconds = item.ReleaseAtUnixSeconds,
                             IsAvailable = online,
+                            TrailerVideoIds = item.TrailerVideoIds,
                         };
                         items[i] = updated;
                         int cacheIdx = _cache!.FindIndex(p => p.DramaId == item.DramaId);

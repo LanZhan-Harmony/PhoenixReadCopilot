@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -8,16 +9,20 @@ namespace PhoenixReadCopilot.Core.Services;
 /// <summary>
 /// 榜单服务实现，提供短剧排行榜与演职员排行榜拉取.
 /// </summary>
-public sealed class RankService(PhoenixReadApiClient apiClient, ILogger<RankService> logger)
-    : IRankService
+public sealed class RankService(
+    PhoenixReadApiClient apiClient,
+    ISettingsService settingsService,
+    ILogger<RankService> logger
+) : IRankService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<RankService> _logger = logger;
 
     /// <inheritdoc/>
     public async Task<ShortDramaLeaderboardPage> GetShortDramaLeaderboardAsync(
         ShortDramaLeaderboardType type,
-        ShortDramaLeaderboardChannel channel = ShortDramaLeaderboardChannel.All,
+        AudienceChannel channel = AudienceChannel.All,
         int offset = 0,
         string? sessionId = null,
         CancellationToken cancellationToken = default
@@ -25,13 +30,14 @@ public sealed class RankService(PhoenixReadApiClient apiClient, ILogger<RankServ
     {
         try
         {
-            return await _apiClient.GetShortDramaLeaderboardAsync(
+            ShortDramaLeaderboardPage page = await _apiClient.GetShortDramaLeaderboardAsync(
                 type: type,
                 channel: channel,
                 offset: offset,
                 sessionId: sessionId,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (OperationCanceledException)
         {

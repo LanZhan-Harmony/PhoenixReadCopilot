@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
@@ -156,17 +156,38 @@ internal sealed partial class VideoPlayerSectionsViewModel(
     public void InsertPartSectionIfNeeded(Action<PlayerPartItem> onPartSelected)
     {
         IReadOnlyList<PlayerPartItem>? parts = _playlist.Parts;
+        if (Sections is null || parts is null)
+        {
+            return;
+        }
+
+        if (_metadata.CurrentMediaType == MediaType.ShortVideo)
+        {
+            if (
+                _metadata.IsLocalMode
+                || parts.Count <= 1
+                || Sections.OfType<VideoPlayerPlaylistSectionViewModel>().Any()
+            )
+            {
+                return;
+            }
+
+            VideoPlayerPlaylistSectionViewModel playlistSection = new(
+                parts,
+                _playlist.CurrentPart?.VideoId ?? string.Empty,
+                onPartSelected
+            );
+            Sections.Insert(1, playlistSection);
+            SectionInitialized?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         bool hasParts = _metadata.IsLocalMode
             ? (_metadata.CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum)
-                && parts is { Count: > 0 }
-            : parts is { Count: > 1 };
+                && parts.Count > 0
+            : parts.Count > 1;
 
-        if (
-            Sections is null
-            || parts is null
-            || !hasParts
-            || Sections.OfType<VideoPlayerPartSectionDetailViewModel>().Any()
-        )
+        if (!hasParts || Sections.OfType<VideoPlayerPartSectionDetailViewModel>().Any())
         {
             return;
         }
@@ -202,6 +223,11 @@ internal sealed partial class VideoPlayerSectionsViewModel(
             ?.OfType<VideoPlayerPartSectionDetailViewModel>()
             .FirstOrDefault();
         partSection?.UpdateSelectedPart(part);
+
+        VideoPlayerPlaylistSectionViewModel? playlistSection = Sections
+            ?.OfType<VideoPlayerPlaylistSectionViewModel>()
+            .FirstOrDefault();
+        playlistSection?.UpdateSelectedPart(part);
     }
 
     /// <summary>

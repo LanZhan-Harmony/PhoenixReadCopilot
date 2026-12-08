@@ -14,6 +14,8 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// </summary>
 internal sealed partial class SearchVideoItemViewModel : ViewModelBase
 {
+    private readonly Func<SearchVideoItemViewModel, IReadOnlyList<ShortVideo>>? _getPlaylistVideos;
+
     public VideoAlbum? Album { get; }
     public ShortVideo? ShortVideo { get; }
 
@@ -25,8 +27,12 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     public User? Author { get; }
     public long LikeCount { get; }
 
-    public SearchVideoItemViewModel(VideoSearchItem item)
+    public SearchVideoItemViewModel(
+        VideoSearchItem item,
+        Func<SearchVideoItemViewModel, IReadOnlyList<ShortVideo>>? getPlaylistVideos = null
+    )
     {
+        _getPlaylistVideos = getPlaylistVideos;
         if (item.Value is VideoAlbum album)
         {
             IsAlbum = true;
@@ -53,8 +59,8 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
             Title = sv.Title;
             CoverUri = UriHelper.TryCreateAbsolute(sv.CoverUrl);
             BadgeText =
-                sv.DurationSeconds > 0
-                    ? TimeSpan.FromSeconds(sv.DurationSeconds).ToString(@"mm\:ss")
+                sv.Duration > TimeSpan.Zero
+                    ? sv.Duration.ToString(@"mm\:ss")
                     : Resources.ShortVideo;
             Author = sv.Author;
             LikeCount = sv.LikeCount;
@@ -80,7 +86,11 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                 ? PlayableMedia.FromVideoAlbum(Album)
                 : (
                     ShortVideo is not null
-                        ? PlayableMedia.FromShortVideo(ShortVideo)
+                        ? (
+                            _getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
+                                ? PlayableMedia.FromShortVideoPlaylist(ShortVideo, playlist)
+                                : PlayableMedia.FromShortVideo(ShortVideo)
+                        )
                         : new PlayableMedia(
                             Id,
                             Title,

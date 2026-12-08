@@ -15,6 +15,8 @@ internal sealed partial class PlayerSectionTemplateSelector : DataTemplateSelect
 
     public DataTemplate? PartTemplate { get; set; }
 
+    public DataTemplate? ShortVideoPlaylistTemplate { get; set; }
+
     public DataTemplate? InfoTemplate { get; set; }
 
     protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
@@ -25,6 +27,7 @@ internal sealed partial class PlayerSectionTemplateSelector : DataTemplateSelect
             CommentMainViewModel => CommentTemplate,
             VideoPlayerRecommendSectionViewModelBase => RecommendTemplate,
             VideoPlayerPartSectionDetailViewModel => PartTemplate,
+            VideoPlayerPlaylistSectionViewModel => ShortVideoPlaylistTemplate,
             VideoPlayerInfoSectionDetailViewModel => InfoTemplate,
             _ => null,
         };

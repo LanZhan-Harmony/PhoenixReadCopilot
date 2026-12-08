@@ -90,7 +90,7 @@ internal sealed partial class FilterPageViewModel(
             CancellationToken ct = _filterCts.Token;
 
             IReadOnlyList<ShortDramaFilterGroup> rows = await _filterService.GetFilterPanelAsync(
-                ShortDramaGenre.ShortPlay,
+                DramaType.LiveDrama,
                 ct
             );
             List<IndexFilterViewModel> filterList = [];
@@ -164,7 +164,7 @@ internal sealed partial class FilterPageViewModel(
 
             ShortDramaFilterQuery query = new()
             {
-                Genre = ShortDramaGenre.ShortPlay,
+                Type = DramaType.LiveDrama,
                 Selections = selections,
                 Offset = _offset,
                 SessionId = _sessionId,

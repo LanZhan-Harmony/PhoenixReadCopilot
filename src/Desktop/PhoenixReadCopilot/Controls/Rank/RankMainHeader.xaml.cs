@@ -73,7 +73,7 @@ internal sealed partial class RankMainHeader : UserControl
             foreach (
                 (
                     string? title,
-                    PhoenixReadApi.ShortDramaLeaderboardChannel channel
+                    PhoenixReadApi.AudienceChannel channel
                 ) in RankPageViewModel.Channels
             )
             {

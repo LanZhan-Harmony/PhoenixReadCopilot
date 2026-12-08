@@ -41,7 +41,7 @@ public sealed class StoredShortVideo
     public string VideoId { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
-    public int DurationSeconds { get; init; }
+    public TimeSpan Duration { get; init; }
     public string AuthorId { get; init; } = string.Empty;
     public string AuthorName { get; init; } = string.Empty;
     public long PlayCount { get; init; }
@@ -190,7 +190,7 @@ public static class StorageModelMapper
             VideoId = source.VideoId,
             Title = source.Title,
             CoverUrl = source.CoverUrl,
-            DurationSeconds = source.DurationSeconds,
+            Duration = source.Duration,
             AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             PlayCount = source.PlayCount,
@@ -204,7 +204,7 @@ public static class StorageModelMapper
             VideoId = source.VideoId,
             Title = source.Title,
             CoverUrl = source.CoverUrl,
-            DurationSeconds = source.DurationSeconds,
+            Duration = source.Duration,
             PlayCount = source.PlayCount,
             LikeCount = source.LikeCount,
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },

@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -161,18 +161,18 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
     /// </summary>
     public async Task<object?> ResolveNextPlayTargetAsync(CancellationToken pageToken)
     {
-        if (_metadata.CurrentMediaType == MediaType.ShortVideo)
-        {
-            return null;
-        }
-
         PlayerPartItem? nextPart = FindNextEpisodePart();
         if (nextPart is not null)
         {
             return nextPart;
         }
 
-        if (_settingsService.Settings.AutoPlayNextRecommendDrama)
+        if (_metadata.CurrentMediaType == MediaType.ShortVideo)
+        {
+            return null;
+        }
+
+        if (_settingsService.Settings.AutoPlayNextRecommend)
         {
             return await GetOrFetchEndRecommendationAsync(pageToken);
         }
@@ -219,15 +219,18 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
         object? next = FindCachedNextVideo();
         bool autoRecommend =
             _metadata.CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum
-            && _settingsService.Settings.AutoPlayNextRecommendDrama;
+            && _settingsService.Settings.AutoPlayNextRecommend;
 
         HasNextVideo = next is not null || autoRecommend;
         if (next is PlayerPartItem part)
         {
-            NextVideoTip = string.Format(
-                Strings.Resources.PlayNextPartTipFormat,
-                string.Format(Strings.Resources.EpisodeNumberFormat, part.Number)
-            );
+            NextVideoTip =
+                _metadata.CurrentMediaType == MediaType.ShortVideo
+                    ? string.Format(Strings.Resources.PlayNextVideoTipFormat, part.Title)
+                    : string.Format(
+                        Strings.Resources.PlayNextPartTipFormat,
+                        string.Format(Strings.Resources.EpisodeNumberFormat, part.Number)
+                    );
         }
         else if (next is Drama rec)
         {
@@ -295,18 +298,18 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
 
     private object? FindCachedNextVideo()
     {
-        if (_metadata.CurrentMediaType == MediaType.ShortVideo)
-        {
-            return null;
-        }
-
         PlayerPartItem? nextEpisode = FindNextEpisodePart();
         if (nextEpisode is not null)
         {
             return nextEpisode;
         }
 
-        return _settingsService.Settings.AutoPlayNextRecommendDrama ? _endRecommendedDrama : null;
+        if (_metadata.CurrentMediaType == MediaType.ShortVideo)
+        {
+            return null;
+        }
+
+        return _settingsService.Settings.AutoPlayNextRecommend ? _endRecommendedDrama : null;
     }
 
     private async Task<Drama?> FetchEndRecommendationCoreAsync(

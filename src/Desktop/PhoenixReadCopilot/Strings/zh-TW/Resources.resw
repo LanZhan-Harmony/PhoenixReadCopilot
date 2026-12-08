@@ -1508,4 +1508,28 @@
   <data name="OnlineReadingUnavailable" xml:space="preserve">
     <value>目前圖文暫不支援線上閱讀</value>
   </data>
+  <data name="HideAiGeneratedContent" xml:space="preserve">
+    <value>盡量不展示AI內容</value>
+  </data>
+  <data name="HideAiGeneratedContentDescription" xml:space="preserve">
+    <value>開啟後將過濾首頁、搜尋、榜單等列表中的 AI 生成短劇與影片</value>
+  </data>
+  <data name="Trailer" xml:space="preserve">
+    <value>預告</value>
+  </data>
+  <data name="RelatedVideos" xml:space="preserve">
+    <value>關聯影片</value>
+  </data>
+  <data name="AiGeneratedWarningTitle" xml:space="preserve">
+    <value>AI 生成內容提示</value>
+  </data>
+  <data name="AiGeneratedWarningMessage" xml:space="preserve">
+    <value>目前內容由 AI 生成，請注意甄別。</value>
+  </data>
+  <data name="PublishTime" xml:space="preserve">
+    <value>發佈時間</value>
+  </data>
+  <data name="TotalDuration" xml:space="preserve">
+    <value>總時長</value>
+  </data>
 </root>

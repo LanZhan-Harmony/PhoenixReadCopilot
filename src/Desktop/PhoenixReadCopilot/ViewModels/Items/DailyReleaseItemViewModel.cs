@@ -61,12 +61,21 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     public string? ReleaseNote => DailyRelease.Note;
 
     /// <summary>
+    /// 是否包含预告短视频.
+    /// </summary>
+    public bool HasTrailers => Drama.TrailerVideoIds is { Count: > 0 };
+
+    /// <summary>
     /// 上线状态展示文案.
     /// </summary>
     public string OnlineStatusText =>
-        IsOnline
-            ? Resources.Online
-            : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Resources.Upcoming);
+        HasTrailers
+            ? Resources.Trailer
+            : (
+                IsOnline
+                    ? Resources.Online
+                    : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Resources.Upcoming)
+            );
 
     /// <summary>
     /// 评分.
@@ -119,10 +128,17 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
             return;
         }
 
-        // 若尚未正式上线，点击卡片直接触发预约
+        // 若尚未正式上线：有预告则播放预告短视频，否则点击卡片触发预约
         if (!IsOnline)
         {
-            _ = ToggleReservationAsync();
+            if (HasTrailers)
+            {
+                PlayTrailers();
+            }
+            else
+            {
+                _ = ToggleReservationAsync();
+            }
             return;
         }
 
@@ -145,6 +161,24 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     }
 
     [RelayCommand]
+    public void PlayTrailers()
+    {
+        if (!HasTrailers)
+        {
+            return;
+        }
+
+        PlayableMedia playable = PlayableMedia.FromTrailers(Drama);
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
     public async Task ToggleReservationAsync()
     {
         if (IsReserving || string.IsNullOrEmpty(Drama.Id))
@@ -162,7 +196,8 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
                 targetActive,
                 title: Drama.Title,
                 coverUri: CoverUri,
-                releaseAtUnixSeconds: releaseTimeSeconds
+                releaseAtUnixSeconds: releaseTimeSeconds,
+                trailerVideoIds: Drama.TrailerVideoIds
             );
 
             if (success)

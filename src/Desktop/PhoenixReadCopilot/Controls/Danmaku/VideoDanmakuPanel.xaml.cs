@@ -174,9 +174,9 @@ internal sealed partial class VideoDanmakuPanel : UserControl
         DanmakuItem model = new()
         {
             StartMs = Convert.ToUInt32(_lastProgress * 1000),
-            Mode = (DanmakuMode)(int)ViewModel.Location,
+            Mode = DanmakuMode.Rolling,
             TextColor = ViewModel.Color,
-            BaseFontSize = ViewModel.IsStandardSize ? 20 : 24,
+            BaseFontSize = 20,
             Text = e,
             HasOutline = true,
         };
@@ -222,15 +222,17 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             _danmakuRenderer.Pause();
         }
 
-        double finalSpeed = ViewModel.DanmakuSpeed * 5 * ViewModel.ExtraSpeed;
+        double finalSpeed = ViewModel.Settings.DanmakuSpeed * 5 * ViewModel.ExtraSpeed;
 
         DanmakuConfiguration config = DanmakuConfiguration.CreateDefault();
-        config.TextOpacity = ViewModel.DanmakuOpacity;
-        config.FontSizeScale = ViewModel.DanmakuFontSize;
-        config.RollingAreaRatio = (float)ViewModel.DanmakuArea;
-        config.FontFamilyName = ViewModel.DanmakuFontFamily ?? "Segoe UI";
-        config.IsTextBold = ViewModel.IsDanmakuBold;
-        config.OutlineSize = ViewModel.DanmakuOutlineSize;
+        config.TextOpacity = ViewModel.Settings.DanmakuOpacity;
+        config.FontSizeScale = ViewModel.Settings.DanmakuFontSize;
+        config.RollingAreaRatio = (float)ViewModel.Settings.DanmakuArea;
+        config.FontFamilyName = string.IsNullOrEmpty(ViewModel.Settings.DanmakuFontFamily)
+            ? "Segoe UI"
+            : ViewModel.Settings.DanmakuFontFamily;
+        config.IsTextBold = ViewModel.Settings.IsDanmakuBold;
+        config.OutlineSize = ViewModel.Settings.DanmakuOutlineSize;
         config.RollingSpeedBase = (float)finalSpeed;
 
         _danmakuRenderer.SetDanmakuEnabledType(
@@ -248,7 +250,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             return;
         }
 
-        double finalSpeed = ViewModel.DanmakuSpeed * 5 * ViewModel.ExtraSpeed;
+        double finalSpeed = ViewModel.Settings.DanmakuSpeed * 5 * ViewModel.ExtraSpeed;
         _danmakuRenderer?.UpdateConfiguration(
             new DanmakuConfiguration { RollingSpeedBase = (float)finalSpeed }
         );

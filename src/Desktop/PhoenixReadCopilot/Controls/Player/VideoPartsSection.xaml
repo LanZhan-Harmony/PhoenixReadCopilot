@@ -11,7 +11,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Name="IndexTemplate" x:DataType="items:PlayerPartItem">
-            <ItemContainer Style="{StaticResource AppItemContainerStyle}" ToolTipService.ToolTip="{x:Bind Title}">
+            <ItemContainer Style="{StaticResource AppItemContainerStyle}">
                 <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"

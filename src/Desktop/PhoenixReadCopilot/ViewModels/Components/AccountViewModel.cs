@@ -72,40 +72,26 @@ internal sealed partial class AccountViewModel : ViewModelBase
             FansCount = 0;
             Introduce = string.Empty;
         }
-        else
+        else if (_authService.CurrentUser is { } info)
         {
-            _ = InitializeAsync();
+            ApplyAuthenticatedUser(info);
         }
     }
 
     public async Task InitializeAsync()
     {
+        if (IsInitializing)
+        {
+            return;
+        }
+
         IsInitializing = true;
         try
         {
             bool isValid = await _authService.InitializeAsync();
             if (isValid && _authService.CurrentUser is { } info)
             {
-                Uri? avatar = Uri.TryCreate(info.AvatarUrl, UriKind.Absolute, out Uri? uri)
-                    ? uri
-                    : null;
-
-                MyProfile = new UserDetailProfile
-                {
-                    User = new PhoenixReadCopilot.Core.Models.User.User
-                    {
-                        Id = info.Id,
-                        Name = string.IsNullOrEmpty(info.Name)
-                            ? Resources.DefaultUserNickname
-                            : info.Name,
-                        AvatarUri = avatar,
-                    },
-                    Introduce = !string.IsNullOrEmpty(info.Description)
-                        ? info.Description
-                        : (info.IsVip ? Resources.VipMemberBadge : Resources.DefaultUserNickname),
-                    IsVip = info.IsVip,
-                };
-                Introduce = MyProfile.Introduce;
+                ApplyAuthenticatedUser(info);
             }
             else
             {
@@ -122,6 +108,41 @@ internal sealed partial class AccountViewModel : ViewModelBase
             _lifecycleService.IsInitialLoading = false;
             IsInitializing = false;
         }
+    }
+
+    private void ApplyAuthenticatedUser(AuthenticatedUser info)
+    {
+        if (
+            MyProfile is not null
+            && string.Equals(MyProfile.User.Id, info.Id, StringComparison.Ordinal)
+            && string.Equals(MyProfile.User.Name, info.Name, StringComparison.Ordinal)
+            && string.Equals(
+                MyProfile.User.AvatarUri?.OriginalString,
+                info.AvatarUrl,
+                StringComparison.Ordinal
+            )
+            && MyProfile.IsVip == info.IsVip
+        )
+        {
+            return;
+        }
+
+        Uri? avatar = Uri.TryCreate(info.AvatarUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
+
+        MyProfile = new UserDetailProfile
+        {
+            User = new PhoenixReadCopilot.Core.Models.User.User
+            {
+                Id = info.Id,
+                Name = string.IsNullOrEmpty(info.Name) ? Resources.DefaultUserNickname : info.Name,
+                AvatarUri = avatar,
+            },
+            Introduce = !string.IsNullOrEmpty(info.Description)
+                ? info.Description
+                : (info.IsVip ? Resources.VipMemberBadge : Resources.DefaultUserNickname),
+            IsVip = info.IsVip,
+        };
+        Introduce = MyProfile.Introduce;
     }
 
     public async Task UpdateCommunityInformationAsync()

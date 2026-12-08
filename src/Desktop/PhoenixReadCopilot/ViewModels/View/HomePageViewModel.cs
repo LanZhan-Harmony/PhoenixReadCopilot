@@ -21,6 +21,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     private const int CarouselLimit = 10;
 
     private readonly IRecommendService _recommendService;
+    private readonly ISettingsService _settingsService;
     private readonly ILogger<HomePageViewModel> _logger;
     private readonly DispatcherQueue _dispatcherQueue;
 
@@ -29,6 +30,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
     private string? _discoverCursor;
     private bool _hasMoreDiscover = true;
+    private int _carouselSkippedCount;
     private readonly HashSet<string> _seenRecommendIds = [];
 
     private int _newArrivalOffset;
@@ -112,6 +114,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         : base(settingsService)
     {
         _recommendService = recommendService;
+        _settingsService = settingsService;
         _logger = logger;
         _dispatcherQueue = dispatcherQueue;
 
@@ -138,14 +141,18 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     {
         List<Task> tasks = [];
 
-        if (!_hasLoadedCarousel && CarouselDramas.Count == 0)
-        {
-            tasks.Add(LoadCarouselAsync());
-        }
-
         if (CurrentVideos.Count == 0 && HasMoreCurrentVideos)
         {
             tasks.Add(LoadVideosAsync());
+        }
+
+        if (
+            !_hasLoadedCarousel
+            && CarouselDramas.Count == 0
+            && SelectedSection?.SectionType != HomeSectionType.Recommend
+        )
+        {
+            tasks.Add(LoadCarouselAsync());
         }
 
         if (tasks.Count > 0)
@@ -205,8 +212,10 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         {
             RecommendVideos.Clear();
             _discoverCursor = null;
+            _carouselSkippedCount = 0;
             _seenRecommendIds.Clear();
             _hasMoreDiscover = true;
+            _hasLoadedCarousel = false;
         }
 
         await LoadVideosAsync();
@@ -263,6 +272,25 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         }
     }
 
+    private DiscoverChannel GetDiscoverChannel() =>
+        _settingsService.Settings.HideAiGeneratedContent
+            ? DiscoverChannel.LiveDrama
+            : DiscoverChannel.Comprehensive;
+
+    private static List<Drama> ExtractDiscoverDramas(DiscoverPage page)
+    {
+        List<Drama> dramas = [];
+        foreach (DiscoverItem item in page.Items)
+        {
+            if (item.Value is Drama drama && !string.IsNullOrWhiteSpace(drama.Id))
+            {
+                dramas.Add(drama);
+            }
+        }
+
+        return dramas;
+    }
+
     private async Task LoadCarouselAsync()
     {
         _carouselCts?.Cancel();
@@ -272,15 +300,36 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
         try
         {
-            NewDramaRecommendationPage page =
-                await _recommendService.GetNewDramaRecommendationsAsync(
-                    offset: 0,
+            List<Drama> collected = [];
+            HashSet<string> seenIds = [with(StringComparer.Ordinal)];
+            string? cursor = null;
+            bool hasMore = true;
+            int safetyPages = 0;
+
+            while (collected.Count < CarouselLimit && hasMore && safetyPages < 6)
+            {
+                safetyPages++;
+                DiscoverPage page = await _recommendService.GetDiscoverPageAsync(
+                    GetDiscoverChannel(),
+                    cursor: cursor,
                     cancellationToken: ct
                 );
 
-            if (ct.IsCancellationRequested)
-            {
-                return;
+                if (ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (Drama drama in ExtractDiscoverDramas(page))
+                {
+                    if (seenIds.Add(drama.Id))
+                    {
+                        collected.Add(drama);
+                    }
+                }
+
+                cursor = page.Cursor;
+                hasMore = page.HasMore && !string.IsNullOrWhiteSpace(page.Cursor);
             }
 
             _dispatcherQueue.TryEnqueue(() =>
@@ -290,14 +339,17 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                     return;
                 }
 
-                CarouselDramas = CreateCarouselItems(page.Items);
+                CarouselDramas = CreateCarouselItems(collected);
                 _hasLoadedCarousel = true;
 
-                // 若上新列表尚未自行加载，则复用首屏新剧推荐数据避免重复请求
-                if (NewArrivalVideos.Count == 0 && _newArrivalOffset == 0)
+                // 若推荐列表尚未加载，则复用发现页已拉取数据（跳过前 10 条轮播短剧）
+                if (RecommendVideos.Count == 0 && _discoverCursor is null)
                 {
-                    ApplyNewArrivalPage(page, requestOffset: 0);
-                    if (SelectedSection?.SectionType == HomeSectionType.NewArrival)
+                    _carouselSkippedCount = 0;
+                    _discoverCursor = cursor;
+                    _hasMoreDiscover = hasMore;
+                    int added = AppendDiscoverDramas(collected);
+                    if (added > 0 && SelectedSection?.SectionType == HomeSectionType.Recommend)
                     {
                         VideoListUpdated?.Invoke(this, EventArgs.Empty);
                     }
@@ -310,7 +362,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"尝试加载首页新剧轮播时出错.");
+            _logger.ZLogError(ex, $"尝试加载首页发现轮播时出错.");
         }
     }
 
@@ -323,50 +375,104 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
         try
         {
-            DiscoverPage page = await _recommendService.GetDiscoverPageAsync(
-                DiscoverChannel.Recommend,
-                cursor: _discoverCursor,
-                cancellationToken: ct
-            );
+            int totalAdded = 0;
+            int safetyPages = 0;
+            List<Drama> carouselBuffer = _discoverCursor is null
+                ? []
+                : [.. CarouselDramas.Select(x => x.Drama)];
+            HashSet<string> carouselSeen =
+            [
+                with(StringComparer.Ordinal),
+                .. carouselBuffer.Select(d => d.Id),
+            ];
 
-            if (requestId != _currentRequestId || ct.IsCancellationRequested)
+            while (_hasMoreDiscover && safetyPages < 6)
             {
-                return;
-            }
+                safetyPages++;
+                bool isInitialPage = _discoverCursor is null;
+                DiscoverPage page = await _recommendService.GetDiscoverPageAsync(
+                    GetDiscoverChannel(),
+                    cursor: _discoverCursor,
+                    cancellationToken: ct
+                );
 
-            _dispatcherQueue.TryEnqueue(() =>
-            {
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                _discoverCursor = page.Cursor;
-                _hasMoreDiscover = page.HasMore && !string.IsNullOrWhiteSpace(page.Cursor);
-
-                int addedCount = 0;
-                foreach (Drama item in page.Dramas)
+                List<Drama> dramas = ExtractDiscoverDramas(page);
+                TaskCompletionSource<(int Added, int CarouselCount)> tcs = new();
+                _dispatcherQueue.TryEnqueue(() =>
                 {
-                    if (string.IsNullOrWhiteSpace(item.Id))
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
                     {
-                        continue;
+                        tcs.TrySetResult((0, CarouselDramas.Count));
+                        return;
                     }
 
-                    if (
-                        _seenRecommendIds.Add(item.Id)
-                        && RecommendVideos.All(v => v.Drama.Id != item.Id)
-                    )
+                    if (isInitialPage)
                     {
-                        RecommendVideos.Add(new DramaItemViewModel(item, VideoCardStyle.Recommend));
-                        addedCount++;
+                        _carouselSkippedCount = 0;
+                        carouselBuffer.Clear();
+                        carouselSeen.Clear();
                     }
-                }
 
-                if (addedCount > 0)
+                    if (!_hasLoadedCarousel || carouselBuffer.Count < CarouselLimit)
+                    {
+                        foreach (Drama d in dramas)
+                        {
+                            if (carouselBuffer.Count >= CarouselLimit)
+                            {
+                                break;
+                            }
+
+                            if (carouselSeen.Add(d.Id))
+                            {
+                                carouselBuffer.Add(d);
+                            }
+                        }
+
+                        CarouselDramas = CreateCarouselItems(carouselBuffer);
+                        if (CarouselDramas.Count >= CarouselLimit)
+                        {
+                            _hasLoadedCarousel = true;
+                        }
+                    }
+
+                    _discoverCursor = page.Cursor;
+                    _hasMoreDiscover = page.HasMore && !string.IsNullOrWhiteSpace(page.Cursor);
+                    int addedCount = AppendDiscoverDramas(dramas);
+                    tcs.TrySetResult((addedCount, CarouselDramas.Count));
+                });
+
+                (int added, int carouselCount) = await tcs.Task;
+                totalAdded += added;
+                if (
+                    (carouselCount >= CarouselLimit && totalAdded >= CarouselLimit)
+                    || !_hasMoreDiscover
+                    || ct.IsCancellationRequested
+                )
                 {
-                    VideoListUpdated?.Invoke(this, EventArgs.Empty);
+                    break;
                 }
-            });
+            }
+
+            if (CarouselDramas.Count > 0 && !_hasLoadedCarousel)
+            {
+                _hasLoadedCarousel = true;
+            }
+
+            if (totalAdded > 0 && requestId == _currentRequestId && !ct.IsCancellationRequested)
+            {
+                _dispatcherQueue.TryEnqueue(() =>
+                {
+                    if (requestId == _currentRequestId && !ct.IsCancellationRequested)
+                    {
+                        VideoListUpdated?.Invoke(this, EventArgs.Empty);
+                    }
+                });
+            }
         }
         catch (OperationCanceledException)
         {
@@ -376,6 +482,27 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         {
             _logger.ZLogError(ex, $"尝试加载首页发现推荐短剧时出错.");
         }
+    }
+
+    private int AppendDiscoverDramas(List<Drama> dramas)
+    {
+        int addedCount = 0;
+        foreach (Drama item in dramas)
+        {
+            if (_carouselSkippedCount < CarouselLimit)
+            {
+                _carouselSkippedCount++;
+                continue;
+            }
+
+            if (_seenRecommendIds.Add(item.Id) && RecommendVideos.All(v => v.Drama.Id != item.Id))
+            {
+                RecommendVideos.Add(new DramaItemViewModel(item, VideoCardStyle.Recommend));
+                addedCount++;
+            }
+        }
+
+        return addedCount;
     }
 
     private async Task LoadNewArrivalVideosAsync(long requestId, CancellationToken ct)
@@ -405,12 +532,6 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
-                }
-
-                if (requestOffset == 0 && (!_hasLoadedCarousel || CarouselDramas.Count == 0))
-                {
-                    CarouselDramas = CreateCarouselItems(page.Items);
-                    _hasLoadedCarousel = true;
                 }
 
                 int addedCount = ApplyNewArrivalPage(page, requestOffset);

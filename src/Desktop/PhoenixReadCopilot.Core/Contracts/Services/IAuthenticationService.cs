@@ -37,6 +37,7 @@ public interface IAuthenticationService
     /// </summary>
     Task<VerificationCodeResult> SendVerificationCodeAsync(
         string phoneNumber,
+        LoginRegion? region = null,
         CancellationToken cancellationToken = default
     );
 
@@ -46,6 +47,7 @@ public interface IAuthenticationService
     Task<AuthenticatedUser> LoginWithSmsAsync(
         string phoneNumber,
         string code,
+        LoginRegion? region = null,
         CancellationToken cancellationToken = default
     );
 

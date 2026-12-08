@@ -20,6 +20,7 @@ public sealed class PinService : IPinService
     private readonly Dictionary<PinType, List<PinItem>> _caches = [];
     private readonly HashSet<string> _pinnedIds = [with(StringComparer.OrdinalIgnoreCase)];
     private string? _cachedUserKey;
+    private int _authEpoch;
 
     /// <inheritdoc/>
     public event EventHandler? PinChanged;
@@ -39,12 +40,21 @@ public sealed class PinService : IPinService
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            _caches.Clear();
-            _pinnedIds.Clear();
-            _cachedUserKey = null;
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                _caches.Clear();
+                _pinnedIds.Clear();
+                _cachedUserKey = null;
+            }
         }
         finally
         {

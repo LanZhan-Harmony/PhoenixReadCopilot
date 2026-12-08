@@ -6,7 +6,6 @@
       xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:essential="using:WinUI3Package"
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -46,7 +45,6 @@
                     <community:SettingsExpander.Items>
                         <community:SettingsCard Description="{x:Bind strings:Resources.MTCBehaviorDescription}" Header="{x:Bind strings:Resources.MTCBehavior}">
                             <ComboBox MinWidth="120"
-                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.MTCBehaviorCollection, Mode=OneWay}"
                                       SelectedItem="{x:Bind ViewModel.Settings.MTCBehavior, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -58,7 +56,6 @@
                         </community:SettingsCard>
                         <community:SettingsCard Description="{x:Bind strings:Resources.SingleFastForwardAndRewindSpanDescription}" Header="{x:Bind strings:Resources.SingleFastForwardAndRewindSpan}">
                             <NumberBox MinWidth="120"
-                                       essential:NumberBoxHelper.AcrylicWorkaround="True"
                                        LargeChange="50"
                                        Maximum="300"
                                        Minimum="3"
@@ -85,7 +82,6 @@
                     <community:SettingsExpander.Items>
                         <community:SettingsCard Header="{x:Bind strings:Resources.PlayerType}">
                             <ComboBox MinWidth="120"
-                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PlayerTypeCollection, Mode=OneWay}"
                                       SelectedItem="{x:Bind ViewModel.Settings.PlayerType, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -97,7 +93,6 @@
                         </community:SettingsCard>
                         <community:SettingsCard Header="{x:Bind strings:Resources.PreferQuality}">
                             <ComboBox MinWidth="120"
-                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
                                       SelectedItem="{x:Bind ViewModel.Settings.PlaybackPreferQuality, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -109,7 +104,6 @@
                         </community:SettingsCard>
                         <community:SettingsCard Header="{x:Bind strings:Resources.DefaultPlayerDisplayMode}">
                             <ComboBox MinWidth="120"
-                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PlayerDisplayModeCollection, Mode=OneWay}"
                                       SelectedItem="{x:Bind ViewModel.Settings.DefaultPlayerDisplayMode, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -126,7 +120,7 @@
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoLoadHistory, Mode=TwoWay}"/>
                         </community:SettingsCard>
                         <community:SettingsCard Description="{x:Bind strings:Resources.AutoNextRelatedVideoDescription}" Header="{x:Bind strings:Resources.AutoNextRelatedVideo}">
-                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextRecommendDrama, Mode=TwoWay}"/>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextRecommend, Mode=TwoWay}"/>
                         </community:SettingsCard>
                         <community:SettingsCard Description="{x:Bind strings:Resources.ContinuousPlayDescription}" Header="{x:Bind strings:Resources.ContinuousPlay}">
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextEpisode, Mode=TwoWay}"/>
@@ -170,7 +164,6 @@
                         </community:SettingsCard>
                         <community:SettingsCard Header="{x:Bind strings:Resources.DefaultDownloadQuality}">
                             <ComboBox MinWidth="120"
-                                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                                       ItemsSource="{x:Bind ViewModel.PreferQualityCollection, Mode=OneWay}"
                                       SelectedItem="{x:Bind ViewModel.Settings.DownloadPreferQuality, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -197,7 +190,6 @@
                         <ic:SymbolIcon Symbol="Color"/>
                     </community:SettingsCard.HeaderIcon>
                     <ComboBox x:Name="ThemePicker"
-                              essential:ComboBoxHelper.AcrylicWorkaround="True"
                               ItemsSource="{x:Bind ViewModel.AppThemeCollection, Mode=OneWay}"
                               SelectedItem="{x:Bind ViewModel.Settings.AppTheme, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
@@ -214,9 +206,7 @@
                     </community:SettingsExpander.HeaderIcon>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Command="{x:Bind ViewModel.ResetMaterialCommand}" Content="{x:Bind strings:Resources.Reset}"/>
-                        <ComboBox essential:ComboBoxHelper.AcrylicWorkaround="True"
-                                  ItemsSource="{x:Bind ViewModel.BackdropMaterialCollection, Mode=OneWay}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedBackdropMaterial, Mode=TwoWay}">
+                        <ComboBox ItemsSource="{x:Bind ViewModel.BackdropMaterialCollection, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedBackdropMaterial, Mode=TwoWay}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="constants:BackdropMaterialType">
                                     <TextBlock Text="{x:Bind cvt:Converter.BackdropMaterialToText((constants:BackdropMaterialType))}"/>
@@ -304,6 +294,13 @@
                         <ic:SymbolIcon Symbol="Search"/>
                     </community:SettingsCard.HeaderIcon>
                     <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.ShowSearchRecommend, Mode=TwoWay}"/>
+                </community:SettingsCard>
+
+                <community:SettingsCard Description="{x:Bind strings:Resources.HideAiGeneratedContentDescription}" Header="{x:Bind strings:Resources.HideAiGeneratedContent}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Filter"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.HideAiGeneratedContent, Mode=TwoWay}"/>
                 </community:SettingsCard>
 
                 <!--  开发者选项  -->

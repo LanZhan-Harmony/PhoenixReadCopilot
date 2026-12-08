@@ -45,6 +45,7 @@ internal sealed partial class UserSpacePageViewModel
                     Id = item.DramaId,
                     Title = item.Title,
                     CoverUrl = item.CoverUrl,
+                    TrailerVideoIds = item.TrailerVideoIds,
                 },
                 IsOnline = item.IsAvailable,
                 PublishTime =
@@ -101,7 +102,12 @@ internal sealed partial class UserSpacePageViewModel
                     VideoAlbums.Add(new UserVideoAlbumItemViewModel(album));
                     break;
                 case ShortVideo sv:
-                    ShortVideos.Add(new UserShortVideoItemViewModel(sv));
+                    ShortVideos.Add(
+                        new UserShortVideoItemViewModel(
+                            sv,
+                            getPlaylistVideos: BuildShortVideoPlaylist
+                        )
+                    );
                     break;
                 case Post post:
                     Posts.Add(new UserPostItemViewModel(post));
@@ -114,6 +120,31 @@ internal sealed partial class UserSpacePageViewModel
 
         _worksCursor = page.Cursor;
         HasMore = page.HasMore;
+    }
+
+    private IReadOnlyList<ShortVideo> BuildShortVideoPlaylist(UserShortVideoItemViewModel current)
+    {
+        if (current.IsLocal)
+        {
+            return [];
+        }
+
+        int index = ShortVideos.IndexOf(current);
+        if (index < 0)
+        {
+            return [current.Data];
+        }
+
+        List<ShortVideo> playlist = [current.Data];
+        for (int i = index + 1; i < ShortVideos.Count; i++)
+        {
+            if (!ShortVideos[i].IsLocal)
+            {
+                playlist.Add(ShortVideos[i].Data);
+            }
+        }
+
+        return playlist;
     }
 
     private async Task LoadCircleDataAsync(

@@ -11,19 +11,9 @@ public interface IRecommendService
     /// 获取首页指定频道的发现页内容列表及流式翻页游标.
     /// </summary>
     Task<DiscoverPage> GetDiscoverPageAsync(
-        DiscoverChannel channel = DiscoverChannel.Recommend,
+        DiscoverChannel channel = DiscoverChannel.Comprehensive,
+        DramaType? subType = null,
         string? cursor = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 获取个性化信息流推荐短剧的一页数据.
-    /// </summary>
-    Task<RecommendationPage> GetRecommendationsAsync(
-        RecommendationGenre genre = RecommendationGenre.ShortDrama,
-        int offset = 0,
-        string? sessionId = null,
-        IEnumerable<string>? seen = null,
         CancellationToken cancellationToken = default
     );
 

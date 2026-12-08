@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -10,56 +11,38 @@ namespace PhoenixReadCopilot.Core.Services;
 /// </summary>
 public sealed class RecommendService(
     PhoenixReadApiClient apiClient,
+    ISettingsService settingsService,
     ILogger<RecommendService> logger
 ) : IRecommendService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<RecommendService> _logger = logger;
 
     /// <inheritdoc/>
     public async Task<DiscoverPage> GetDiscoverPageAsync(
-        DiscoverChannel channel = DiscoverChannel.Recommend,
+        DiscoverChannel channel = DiscoverChannel.Comprehensive,
+        DramaType? subType = null,
         string? cursor = null,
         CancellationToken cancellationToken = default
     )
     {
         try
         {
-            return await _apiClient.GetDiscoverPageAsync(
+            DiscoverPage page = await _apiClient.GetDiscoverPageAsync(
                 channel: channel,
+                subType: subType,
                 cursor: cursor,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"获取发现页推荐失败: channel={channel}, cursor={cursor}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<RecommendationPage> GetRecommendationsAsync(
-        RecommendationGenre genre = RecommendationGenre.ShortDrama,
-        int offset = 0,
-        string? sessionId = null,
-        IEnumerable<string>? seen = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        try
-        {
-            return await _apiClient.GetRecommendationsAsync(
-                genre: genre,
-                offset: offset,
-                sessionId: sessionId,
-                seen: seen,
-                cancellationToken: cancellationToken
+            _logger.ZLogError(
+                ex,
+                $"获取发现页推荐失败: channel={channel}, subType={subType}, cursor={cursor}"
             );
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogError(ex, $"获取短剧推荐流失败: genre={genre}, offset={offset}");
             throw;
         }
     }
@@ -73,11 +56,67 @@ public sealed class RecommendService(
     {
         try
         {
-            return await _apiClient.GetNewDramaRecommendationsAsync(
+            NewDramaRecommendationPage page = await _apiClient.GetNewDramaRecommendationsAsync(
                 offset: offset,
                 sessionId: sessionId,
                 cancellationToken: cancellationToken
             );
+
+            if (_settingsService.Settings.HideAiGeneratedContent && page.Items.Count > 0)
+            {
+                List<string> ids =
+                [
+                    .. page
+                        .Items.Select(d => d.Id)
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Distinct(StringComparer.Ordinal),
+                ];
+
+                if (ids.Count > 0)
+                {
+                    try
+                    {
+                        IReadOnlyList<DramaDetails> details =
+                            await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(
+                                ids,
+                                cancellationToken
+                            );
+                        HashSet<string> aiDramaIds = [with(StringComparer.OrdinalIgnoreCase)];
+                        foreach (DramaDetails detail in details)
+                        {
+                            if (
+                                detail.Drama.IsAiGenerated
+                                && !string.IsNullOrWhiteSpace(detail.Drama.Id)
+                            )
+                            {
+                                aiDramaIds.Add(detail.Drama.Id);
+                            }
+                        }
+
+                        if (aiDramaIds.Count > 0)
+                        {
+                            page = new NewDramaRecommendationPage
+                            {
+                                Items =
+                                [
+                                    .. page.Items.Where(d =>
+                                        !d.IsAiGenerated && !aiDramaIds.Contains(d.Id)
+                                    ),
+                                ],
+                                HasMore = page.HasMore,
+                                NextOffset = page.NextOffset,
+                                SessionId = page.SessionId,
+                            };
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _logger.ZLogWarning(ex, $"批量校验新剧 AI 属性失败，回退基础过滤.");
+                    }
+                }
+            }
+
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

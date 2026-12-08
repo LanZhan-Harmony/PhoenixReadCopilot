@@ -35,9 +35,11 @@ public static class ServiceHelper
                 (handler, _) =>
                 {
                     handler.AutomaticDecompression = DecompressionMethods.All;
+                    handler.AllowAutoRedirect = false;
                     handler.PooledConnectionLifetime = TimeSpan.FromMinutes(15);
                     handler.PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2);
                     handler.EnableMultipleHttp2Connections = true;
+                    handler.UseCookies = false;
                 }
             )
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
@@ -53,18 +55,19 @@ public static class ServiceHelper
         services.AddSingleton<IFollowService, FollowService>();
         services.AddSingleton<IHistoryService, HistoryService>();
         services.AddSingleton<ILikeService, LikeService>();
-        services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IPinService, PinService>();
         services.AddSingleton<IPlaybackMediaService, PlaybackMediaService>();
         services.AddSingleton<IRankService, RankService>();
         services.AddSingleton<IRecommendService, RecommendService>();
         services.AddSingleton<IReservationService, ReservationService>();
         services.AddSingleton<ISearchService, SearchService>();
+        services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IShareService, ShareService>();
         services.AddSingleton<ISubtitleService, SubtitleService>();
         services.AddSingleton<IUserService, UserService>();
         services.AddSingleton<IViewLaterService, ViewLaterService>();
 
-        services.AddSingleton<PhoenixReadApiClient>(sp =>
+        services.AddSingleton(sp =>
         {
             IPathService pathService = sp.GetRequiredService<IPathService>();
             string sessionPath = Path.Combine(pathService.AuthFolderPath, "phoenix_session.json");

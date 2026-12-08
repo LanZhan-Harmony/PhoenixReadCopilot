@@ -7,7 +7,6 @@
              xmlns:components1="using:PhoenixReadCopilot.ViewModels.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:local="using:PhoenixReadCopilot.Controls.Comment"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -36,7 +35,6 @@
                       Grid.Column="1"
                       MinWidth="100"
                       VerticalAlignment="Center"
-                      essential:ComboBoxHelper.AcrylicWorkaround="True"
                       IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsLoading), Mode=OneWay}"
                       ItemsSource="{x:Bind ViewModel.Sorts, Mode=OneWay}"
                       SelectedItem="{x:Bind ViewModel.SortType, Mode=OneWay}"
@@ -48,7 +46,8 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </Grid>
-        <HyperlinkButton Grid.Row="0" Margin="12,0"
+        <HyperlinkButton Grid.Row="0"
+                         Margin="12,0"
                          HorizontalAlignment="Left"
                          Command="{x:Bind ViewModel.BackToMainCommand, Mode=OneWay}"
                          Content="{x:Bind strings:Resources.BackToPrevious}"

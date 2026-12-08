@@ -14,7 +14,7 @@ public interface IFilterService
     /// <param name="cancellationToken">取消请求的令牌.</param>
     /// <returns>筛选维度组列表.</returns>
     Task<IReadOnlyList<ShortDramaFilterGroup>> GetFilterPanelAsync(
-        ShortDramaGenre genre = ShortDramaGenre.ShortPlay,
+        DramaType type,
         CancellationToken cancellationToken = default
     );
 

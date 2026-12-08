@@ -74,6 +74,13 @@ public interface IFavoriteService
     );
 
     /// <summary>
+    /// 获取收藏的漫画列表.
+    /// </summary>
+    Task<IReadOnlyList<Comic>> GetComicFavoritesAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 获取收藏的有声听书列表.
     /// </summary>
     Task<IReadOnlyList<Audiobook>> GetAudiobookFavoritesAsync(

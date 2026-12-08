@@ -93,21 +93,20 @@ public interface IDramaService
     );
 
     /// <summary>
+    /// 根据预告短视频 ID 列表批量获取预告短视频详情.
+    /// </summary>
+    Task<IReadOnlyList<ShortVideo>> GetDramaTrailersAsync(
+        IEnumerable<string> trailerVideoIds,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 点赞或取消点赞指定短剧的分集.
     /// </summary>
     Task<PhoenixOperationResult> SetDramaEpisodeLikeAsync(
         string dramaId,
         string videoId,
         bool active = true,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 为短剧或指定分集创建分享短链.
-    /// </summary>
-    Task<ShareLink> CreateShareLinkAsync(
-        string dramaId,
-        string? videoId = null,
         CancellationToken cancellationToken = default
     );
 }

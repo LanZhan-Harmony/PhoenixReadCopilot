@@ -77,7 +77,8 @@ internal sealed partial class UserVideoAlbumItemViewModel(
 internal sealed partial class UserShortVideoItemViewModel(
     ShortVideo video,
     long? resumePositionMs = null,
-    LocalLibraryEntry? localEntry = null
+    LocalLibraryEntry? localEntry = null,
+    Func<UserShortVideoItemViewModel, IReadOnlyList<ShortVideo>>? getPlaylistVideos = null
 ) : UserSpaceManageableItemViewModel
 {
     public ShortVideo Data { get; } = video;
@@ -87,9 +88,7 @@ internal sealed partial class UserShortVideoItemViewModel(
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(video.CoverUrl);
     public string DurationText =>
-        Data.DurationSeconds > 0
-            ? TimeSpan.FromSeconds(Data.DurationSeconds).ToString(@"mm\:ss")
-            : Resources.ShortVideo;
+        Data.Duration > TimeSpan.Zero ? Data.Duration.ToString(@"mm\:ss") : Resources.ShortVideo;
     public string AuthorName => Data.Author.Name;
     public long LikeCount => Data.LikeCount;
 
@@ -112,10 +111,10 @@ internal sealed partial class UserShortVideoItemViewModel(
 
         if (!string.IsNullOrEmpty(Id))
         {
-            ItemServices.Navigation.NavigateToOver(
-                typeof(VideoPlayerPage),
-                PlayableMedia.FromShortVideo(Data, resumePositionMs)
-            );
+            PlayableMedia playable = getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
+                ? PlayableMedia.FromShortVideoPlaylist(Data, playlist, resumePositionMs)
+                : PlayableMedia.FromShortVideo(Data, resumePositionMs);
+            ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
     }
 }

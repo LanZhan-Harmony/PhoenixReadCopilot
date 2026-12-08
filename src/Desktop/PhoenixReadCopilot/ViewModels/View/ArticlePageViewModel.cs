@@ -12,6 +12,7 @@ using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -25,6 +26,7 @@ internal sealed partial class ArticlePageViewModel(
     IFavoriteService favoriteService,
     IHistoryService historyService,
     IDownloadService downloadService,
+    IShareService shareService,
     IAuthenticationService authService,
     INavigationService navigationService,
     ILogger<ArticlePageViewModel> logger,
@@ -38,6 +40,7 @@ internal sealed partial class ArticlePageViewModel(
     private readonly IFavoriteService _favoriteService = favoriteService;
     private readonly IHistoryService _historyService = historyService;
     private readonly IDownloadService _downloadService = downloadService;
+    private readonly IShareService _shareService = shareService;
     private readonly IAuthenticationService _authService = authService;
     private readonly INavigationService _navigationService = navigationService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
@@ -456,6 +459,39 @@ internal sealed partial class ArticlePageViewModel(
     }
 
     private bool CanDownloadPost() => !IsDownloading && !string.IsNullOrEmpty(_postId);
+
+    [RelayCommand]
+    private async Task ShareAsync()
+    {
+        if (!IsOnlineMode || string.IsNullOrWhiteSpace(_postId))
+        {
+            return;
+        }
+
+        try
+        {
+            string? title = !string.IsNullOrWhiteSpace(Title) ? Title : Content;
+            string? coverUrl = Images.FirstOrDefault()?.Url;
+            ShareTarget target = ShareTarget.FromPost(_postId, title: title, coverUrl: coverUrl);
+            ShareLink shareInfo = await _shareService.CreateShareLinkAsync(target);
+            string url = !string.IsNullOrEmpty(shareInfo.ShortUrl)
+                ? shareInfo.ShortUrl
+                : shareInfo.Url;
+
+            DataPackage package = new();
+            package.SetText(url);
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri? shareUri))
+            {
+                package.SetWebLink(shareUri);
+            }
+            Clipboard.SetContent(package);
+            _notificationService.ShowInAppNotification(Resources.Copied, NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "分享图文失败: {PostId}", _postId);
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanDownloadPost))]
     private async Task DownloadPostAsync()

@@ -54,6 +54,14 @@
                 </StackPanel>
             </Grid>
 
+            <!--  AI 生成内容警告  -->
+            <InfoBar Title="{x:Bind strings:Resources.AiGeneratedWarningTitle}"
+                     IsClosable="False"
+                     IsOpen="True"
+                     Message="{x:Bind strings:Resources.AiGeneratedWarningMessage}"
+                     Severity="Warning"
+                     Visibility="{x:Bind ViewModel.Metadata.IsAiGenerated, Mode=OneWay}"/>
+
             <!--  Tag  -->
             <ItemsRepeater x:Name="TagRepeater"
                            ItemsSource="{x:Bind ViewModel.Metadata.Tags, Mode=OneWay}"
@@ -140,6 +148,54 @@
                 </Grid>
             </Button>
 
+            <!--  预告短视频关联短剧预约胶囊卡片  -->
+            <Border Margin="0,8,0,0"
+                    Padding="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    Visibility="{x:Bind ViewModel.Metadata.HasTrailerDrama, Mode=OneWay}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="36"
+                            Height="48"
+                            CornerRadius="4">
+                        <Image Stretch="UniformToFill">
+                            <Image.Source>
+                                <BitmapImage DecodePixelType="Logical"
+                                             DecodePixelWidth="36"
+                                             UriSource="{x:Bind ViewModel.Metadata.TrailerDramaCoverUri, Mode=OneWay}"/>
+                            </Image.Source>
+                        </Image>
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               FontWeight="SemiBold"
+                               MaxLines="2"
+                               Text="{x:Bind ViewModel.Metadata.TrailerDramaTitle, Mode=OneWay}"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="2"
+                            Padding="12,5"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.Interaction.ToggleTrailerDramaReservationCommand, Mode=OneWay}"
+                            IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.Interaction.IsTrailerDramaReserving), Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.ReservationActionStyle(ViewModel.Interaction.IsTrailerDramaReserved), Mode=OneWay}">
+                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(ViewModel.Interaction.IsTrailerDramaReserved), Mode=OneWay}"
+                                                  IconSize="13"
+                                                  IconTextSpacing="6"
+                                                  Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(ViewModel.Interaction.IsTrailerDramaReserved), Mode=OneWay}"
+                                                  Text="{x:Bind cvt:Converter.ReservationActionText(ViewModel.Interaction.IsTrailerDramaReserved), Mode=OneWay}"
+                                                  TextBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(ViewModel.Interaction.IsTrailerDramaReserved), Mode=OneWay}"/>
+                    </Button>
+                </Grid>
+            </Border>
+
             <!--  作者（视频合集 / 短视频，与演职人员同样式）  -->
             <TextBlock Margin="0,10,0,0"
                        FontSize="14"
@@ -191,7 +247,7 @@
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
-                       Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.Metadata.Credits.Count), Mode=OneWay}"/>
+                       Visibility="{x:Bind ViewModel.Metadata.HasCredits, Mode=OneWay}"/>
             <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
                                ElementClearing="DramaCreditRepeater_ElementClearing"

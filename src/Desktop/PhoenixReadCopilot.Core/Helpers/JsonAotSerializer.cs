@@ -39,7 +39,6 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(PlayerType))]
 [JsonSerializable(typeof(MTCBehavior))]
 [JsonSerializable(typeof(AppSettings))]
-[JsonSerializable(typeof(DanmakuLocation))]
 [JsonSerializable(typeof(MediaIdentifier))]
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(PinItem))]

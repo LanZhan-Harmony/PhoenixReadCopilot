@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -88,7 +88,7 @@ internal sealed class PlaybackProgressReporter(
                     VideoId = videoId,
                     Title = localEntry.Metadata.Title,
                     CoverUrl = localEntry.CoverPath ?? string.Empty,
-                    DurationSeconds = durMs > 0 ? (int)(durMs / 1000) : 0,
+                    Duration = durMs > 0 ? TimeSpan.FromMilliseconds(durMs) : TimeSpan.Zero,
                     Author = new User { Name = localEntry.Metadata.Author },
                 }
                 : (metadata.CurrentShortVideo ?? currentPart?.ShortVideo);

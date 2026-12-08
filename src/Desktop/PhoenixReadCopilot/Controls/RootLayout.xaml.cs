@@ -73,8 +73,24 @@ internal sealed partial class RootLayout : UserControl
 
         if (OverlayFrame.Content is VideoPlayerPage vPage)
         {
-            SecondaryTitleBar.Title = vPage.ViewModel.Metadata.Title;
+            SecondaryTitleBar.Title = vPage.ViewModel.Metadata.DisplayTitle;
+            vPage.ViewModel.Metadata.PropertyChanged -= OnPlayerMetadataPropertyChanged;
+            vPage.ViewModel.Metadata.PropertyChanged += OnPlayerMetadataPropertyChanged;
             vPage.EnterPlayerHostMode();
+        }
+    }
+
+    private void OnPlayerMetadataPropertyChanged(
+        object? sender,
+        System.ComponentModel.PropertyChangedEventArgs e
+    )
+    {
+        if (
+            e.PropertyName == nameof(ViewModels.View.VideoPlayerMetadataViewModel.DisplayTitle)
+            && OverlayFrame.Content is VideoPlayerPage vPage
+        )
+        {
+            SecondaryTitleBar.Title = vPage.ViewModel.Metadata.DisplayTitle;
         }
     }
 
@@ -101,6 +117,7 @@ internal sealed partial class RootLayout : UserControl
 
         if (OverlayFrame.Content is VideoPlayerPage vPage)
         {
+            vPage.ViewModel.Metadata.PropertyChanged -= OnPlayerMetadataPropertyChanged;
             vPage.ExitPlayerHostMode();
         }
     }

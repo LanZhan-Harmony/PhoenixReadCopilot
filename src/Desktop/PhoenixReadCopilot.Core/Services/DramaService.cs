@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -11,11 +12,13 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class DramaService(
     PhoenixReadApiClient apiClient,
     ILikeService likeService,
+    ISettingsService settingsService,
     ILogger<DramaService> logger
 ) : IDramaService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly ILikeService _likeService = likeService;
+    private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<DramaService> _logger = logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -229,7 +232,11 @@ public sealed class DramaService(
 
         if (await TryGetCacheAsync(_relatedWorksCache, dramaId, cancellationToken) is { } cached)
         {
-            return cached;
+            return AiContentFilterHelper.FilterList(
+                cached,
+                AiContentFilterHelper.IsAllowed,
+                _settingsService
+            );
         }
 
         try
@@ -239,7 +246,11 @@ public sealed class DramaService(
                 cancellationToken
             );
             await SetCacheAsync(_relatedWorksCache, dramaId, items, cancellationToken);
-            return items;
+            return AiContentFilterHelper.FilterList(
+                items,
+                AiContentFilterHelper.IsAllowed,
+                _settingsService
+            );
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -262,7 +273,7 @@ public sealed class DramaService(
 
         try
         {
-            return await _apiClient.GetDramaGuessYouLikeAsync(
+            RecommendationFeedPage page = await _apiClient.GetDramaGuessYouLikeAsync(
                 dramaId,
                 offset,
                 cellId,
@@ -270,6 +281,7 @@ public sealed class DramaService(
                 limit,
                 cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -289,15 +301,35 @@ public sealed class DramaService(
 
         try
         {
-            return await _apiClient.GetPlaybackEndRecommendationAsync(
+            Drama? drama = await _apiClient.GetPlaybackEndRecommendationAsync(
                 id,
                 isVideoAlbum,
                 cancellationToken
             );
+            return AiContentFilterHelper.Filter(drama, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取播完推荐短剧失败: id={id}, isVideoAlbum={isVideoAlbum}");
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<ShortVideo>> GetDramaTrailersAsync(
+        IEnumerable<string> trailerVideoIds,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(trailerVideoIds);
+
+        try
+        {
+            return await _apiClient.GetDramaTrailersAsync(trailerVideoIds, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogError(ex, $"获取短剧预告短视频失败.");
             throw;
         }
     }
@@ -319,30 +351,6 @@ public sealed class DramaService(
             active,
             cancellationToken: cancellationToken
         );
-    }
-
-    /// <inheritdoc/>
-    public async Task<ShareLink> CreateShareLinkAsync(
-        string dramaId,
-        string? videoId = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        try
-        {
-            return await _apiClient.CreateShareLinkAsync(
-                dramaId,
-                videoId ?? string.Empty,
-                cancellationToken
-            );
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogError(ex, $"创建短剧分享短链失败: dramaId={dramaId}, videoId={videoId}");
-            throw;
-        }
     }
 
     private async Task<T?> TryGetCacheAsync<T>(

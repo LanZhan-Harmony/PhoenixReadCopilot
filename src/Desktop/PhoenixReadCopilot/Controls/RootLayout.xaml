@@ -76,15 +76,15 @@
                             Orientation="Horizontal"
                             Spacing="2"
                             Visibility="{x:Bind ViewModel.IsTopNavBarShown, Mode=OneWay}">
+                    <components:TopNavigationItem Click="OnHistoryButtonClick"
+                                                  Symbol="History"
+                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.History}"/>
                     <components:TopNavigationItem Click="OnFavoriteButtonClick"
                                                   Symbol="StarLineHorizontal3"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}"/>
                     <components:TopNavigationItem Click="OnViewLaterButtonClick"
                                                   Symbol="CalendarClock"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.ViewLater}"/>
-                    <components:TopNavigationItem Click="OnHistoryButtonClick"
-                                                  Symbol="History"
-                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.History}"/>
                 </StackPanel>
             </TitleBar.LeftHeader>
 
@@ -107,8 +107,9 @@
             </TitleBar.RightHeader>
         </TitleBar>
 
-        <TitleBar Grid.Row="0" x:Name="SecondaryTitleBar"
+        <TitleBar x:Name="SecondaryTitleBar"
                   Title="{x:Bind strings:Resources.AppName}"
+                  Grid.Row="0"
                   BackRequested="OnVideoBackRequested"
                   BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                   BorderThickness="0,0,0,1"

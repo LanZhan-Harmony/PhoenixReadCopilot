@@ -400,7 +400,9 @@
                                               Grid.ColumnSpan="2"
                                               Height="0"
                                               Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.LeftPaneVisibility}"/>
-                                        <Grid x:Name="ContentLeftPadding" Grid.Row="1" Grid.Column="0" />
+                                        <Grid x:Name="ContentLeftPadding"
+                                              Grid.Row="1"
+                                              Grid.Column="0"/>
                                         <ContentControl x:Name="HeaderContent"
                                                         Grid.Row="1"
                                                         Grid.Column="1"
@@ -413,7 +415,8 @@
                                                         Style="{StaticResource NavigationViewTitleHeaderContentControlTextStyle}"/>
                                         <ContentPresenter x:Name="ContentPresenter"
                                                           Grid.Row="2"
-                                                          Grid.ColumnSpan="2" Grid.Column="0"
+                                                          Grid.Column="0"
+                                                          Grid.ColumnSpan="2"
                                                           AutomationProperties.LandmarkType="Main"
                                                           Content="{TemplateBinding Content}"/>
                                     </Grid>
@@ -498,7 +501,8 @@
                                                               Symbol="{TemplateBinding Symbol}"
                                                               UseSystemFocusVisuals="{TemplateBinding UseSystemFocusVisuals}"/>
 
-                        <InfoBadge Grid.Row="0" Margin="12,8"
+                        <InfoBadge Grid.Row="0"
+                                   Margin="12,8"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Top"
                                    toolkit:VisualExtensions.NormalizedCenterPoint="0.5,0.5"

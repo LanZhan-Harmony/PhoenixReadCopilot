@@ -43,6 +43,15 @@ internal sealed partial class LoginWindowViewModel(
     public partial bool IsQRCodeLoading { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PhoneMaxLength))]
+    public partial LoginRegion? SelectedRegion { get; set; }
+
+    public IReadOnlyList<LoginRegion> Regions { get; } = authService.GetLoginRegions();
+
+    public int PhoneMaxLength =>
+        SelectedRegion is { MaxLength: > 0 } ? SelectedRegion.MaxLength : 11;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSendCode))]
     public partial string PhoneNumber { get; set; } = string.Empty;
 
@@ -90,6 +99,12 @@ internal sealed partial class LoginWindowViewModel(
     public async Task InitializeAsync(Image qrcodeImageControl)
     {
         Version = RuntimeHelper.AppVersion;
+        if (SelectedRegion is null && Regions.Count > 0)
+        {
+            SelectedRegion = Regions.FirstOrDefault(r =>
+                string.Equals(r.Code, "86", StringComparison.Ordinal)
+            ) ?? Regions[0];
+        }
         QRCodeImage = qrcodeImageControl;
         await ReloadQRCodeAsync();
     }
@@ -121,6 +136,11 @@ internal sealed partial class LoginWindowViewModel(
                 IsQRCodeLoading = false;
             }
 
+            DateTimeOffset? expiresAt =
+                session.ExpiresInSeconds > 0
+                    ? DateTimeOffset.UtcNow.AddSeconds(session.ExpiresInSeconds)
+                    : null;
+
             // 轮询检查扫码登录状态
             _ = Task.Run(
                 async () =>
@@ -129,6 +149,18 @@ internal sealed partial class LoginWindowViewModel(
                     {
                         try
                         {
+                            if (expiresAt.HasValue && DateTimeOffset.UtcNow >= expiresAt.Value)
+                            {
+                                _dispatcherQueue.TryEnqueue(() =>
+                                {
+                                    if (!ct.IsCancellationRequested)
+                                    {
+                                        _ = ReloadQRCodeAsync();
+                                    }
+                                });
+                                break;
+                            }
+
                             await Task.Delay(2000, ct);
                             if (ct.IsCancellationRequested)
                             {
@@ -152,7 +184,10 @@ internal sealed partial class LoginWindowViewModel(
                             {
                                 _dispatcherQueue.TryEnqueue(() =>
                                 {
-                                    ErrorTip = Resources.QrCodeExpired;
+                                    if (!ct.IsCancellationRequested)
+                                    {
+                                        _ = ReloadQRCodeAsync();
+                                    }
                                 });
                                 break;
                             }
@@ -185,8 +220,15 @@ internal sealed partial class LoginWindowViewModel(
     [RelayCommand]
     private async Task SendVerificationCodeAsync()
     {
+        if (SelectedRegion is null && Regions.Count > 0)
+        {
+            SelectedRegion = Regions.FirstOrDefault(r =>
+                string.Equals(r.Code, "86", StringComparison.Ordinal)
+            ) ?? Regions[0];
+        }
+
         string phone = PhoneNumber.Trim();
-        if (string.IsNullOrWhiteSpace(phone) || phone.Length != 11)
+        if (!IsValidPhoneNumber(phone))
         {
             ErrorTip = Resources.InvalidPhoneNumberTip;
             return;
@@ -196,7 +238,10 @@ internal sealed partial class LoginWindowViewModel(
         {
             IsSmsSending = true;
             ErrorTip = string.Empty;
-            VerificationCodeResult result = await _authService.SendVerificationCodeAsync(phone);
+            VerificationCodeResult result = await _authService.SendVerificationCodeAsync(
+                phone,
+                SelectedRegion
+            );
             int wait = result.RetryAfterSeconds > 0 ? result.RetryAfterSeconds : 60;
             StartCountdown(wait);
         }
@@ -209,6 +254,18 @@ internal sealed partial class LoginWindowViewModel(
         {
             IsSmsSending = false;
         }
+    }
+
+    private bool IsValidPhoneNumber(string phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone) || !phone.All(char.IsAsciiDigit))
+        {
+            return false;
+        }
+
+        int minLen = SelectedRegion is { MinLength: > 0 } ? SelectedRegion.MinLength : 11;
+        int maxLen = SelectedRegion is { MaxLength: > 0 } ? SelectedRegion.MaxLength : 11;
+        return phone.Length >= minLen && phone.Length <= maxLen;
     }
 
     private void StartCountdown(int seconds)
@@ -233,7 +290,7 @@ internal sealed partial class LoginWindowViewModel(
         string phone = PhoneNumber.Trim();
         string code = VerificationCode.Trim();
 
-        if (string.IsNullOrWhiteSpace(phone) || phone.Length != 11)
+        if (!IsValidPhoneNumber(phone))
         {
             ErrorTip = Resources.InvalidPhoneNumberTip;
             return;
@@ -249,7 +306,7 @@ internal sealed partial class LoginWindowViewModel(
         {
             IsLoggingIn = true;
             ErrorTip = string.Empty;
-            await _authService.LoginWithSmsAsync(phone, code);
+            await _authService.LoginWithSmsAsync(phone, code, SelectedRegion);
             _dispatcherQueue.TryEnqueue(() =>
             {
                 RequestClose?.Invoke(this, EventArgs.Empty);

@@ -8,10 +8,14 @@ namespace PhoenixReadCopilot.Core.Services;
 /// <summary>
 /// 用户空间业务服务实现.
 /// </summary>
-public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserService> logger)
-    : IUserService
+public sealed class UserService(
+    PhoenixReadApiClient apiClient,
+    ISettingsService settingsService,
+    ILogger<UserService> logger
+) : IUserService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<UserService> _logger = logger;
 
     /// <inheritdoc/>
@@ -57,7 +61,12 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserWorksAsync(userId, query, cancellationToken);
+            UserWorkPage page = await _apiClient.GetUserWorksAsync(
+                userId,
+                query,
+                cancellationToken
+            );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex)
         {
@@ -76,12 +85,13 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserFavoritesAsync(
+            DramaPage page = await _apiClient.GetUserFavoritesAsync(
                 userId,
                 offset: offset,
                 count: count,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex)
         {
@@ -100,12 +110,13 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserLikesAsync(
+            LikePage page = await _apiClient.GetUserLikesAsync(
                 userId,
                 offset: offset,
                 count: count,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex)
         {
@@ -124,12 +135,13 @@ public sealed class UserService(PhoenixReadApiClient apiClient, ILogger<UserServ
     {
         try
         {
-            return await _apiClient.GetUserCircleAsync(
+            CirclePage page = await _apiClient.GetUserCircleAsync(
                 userId,
                 cursor: cursor,
                 count: count,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex)
         {

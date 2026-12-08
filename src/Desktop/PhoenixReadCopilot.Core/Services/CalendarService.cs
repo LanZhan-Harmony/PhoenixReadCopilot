@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -8,10 +9,14 @@ namespace PhoenixReadCopilot.Core.Services;
 /// <summary>
 /// 上新日历服务实现，提供按日排期查询与短剧发现.
 /// </summary>
-public sealed class CalendarService(PhoenixReadApiClient apiClient, ILogger<CalendarService> logger)
-    : ICalendarService
+public sealed class CalendarService(
+    PhoenixReadApiClient apiClient,
+    ISettingsService settingsService,
+    ILogger<CalendarService> logger
+) : ICalendarService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<CalendarService> _logger = logger;
 
     /// <inheritdoc/>
@@ -24,12 +29,17 @@ public sealed class CalendarService(PhoenixReadApiClient apiClient, ILogger<Cale
     {
         try
         {
-            return await _apiClient.GetDailyReleasesAsync(
+            DramaType? dramaType = _settingsService.Settings.HideAiGeneratedContent
+                ? DramaType.LiveDrama
+                : null;
+            DailyReleasePage page = await _apiClient.GetDailyReleasesAsync(
                 targetDate: targetDate,
                 offset: offset,
                 sessionId: sessionId,
+                type: dramaType,
                 cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (OperationCanceledException)
         {

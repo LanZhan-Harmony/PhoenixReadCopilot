@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <UserControl x:Class="PhoenixReadCopilot.Controls.Core.VideoTransportControl"
-                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                         xmlns:cvt="using:PhoenixReadCopilot.Converters"
-                         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                         xmlns:essential="using:WinUI3Package"
-                         xmlns:ic="using:FluentIcons.WinUI"
-                         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                         xmlns:strings="using:PhoenixReadCopilot.Strings"
-                         mc:Ignorable="d">
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:essential="using:WinUI3Package"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             mc:Ignorable="d">
 
     <Grid BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1"
@@ -35,7 +35,6 @@
                         Grid.Column="1"
                         MinHeight="0"
                         HorizontalAlignment="Stretch"
-                        essential:SliderHelper.AcrylicWorkaround="True"
                         IsThumbToolTipEnabled="False"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
                         PointerCaptureLost="OnProgressSliderPointerCaptureLost"
@@ -100,8 +99,7 @@
                             ToolTipService.ToolTip="{x:Bind strings:Resources.CurrentVolume}">
                         <ic:SymbolIcon FontSize="14" Symbol="Speaker2"/>
                         <Button.Flyout>
-                            <Flyout essential:FlyoutHelper.AcrylicWorkaround="True"
-                                    FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
+                            <Flyout FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>
@@ -111,7 +109,6 @@
                                                Text="{x:Bind strings:Resources.CurrentVolume}"/>
                                     <Slider x:Name="VolumeSlider"
                                             Width="200"
-                                            essential:SliderHelper.AcrylicWorkaround="True"
                                             IsThumbToolTipEnabled="True"
                                             Maximum="100"
                                             Minimum="0"
@@ -131,8 +128,7 @@
                             <Run Text="{x:Bind ViewModel.Speed, Mode=OneWay}"/><Run Text="x"/>
                         </TextBlock>
                         <Button.Flyout>
-                            <Flyout essential:FlyoutHelper.AcrylicWorkaround="True"
-                                    FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
+                            <Flyout FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>
@@ -142,7 +138,6 @@
                                                Text="{x:Bind strings:Resources.PlaybackRate}"/>
                                     <Slider x:Name="SpeedSlider"
                                             Width="360"
-                                            essential:SliderHelper.AcrylicWorkaround="True"
                                             IsThumbToolTipEnabled="True"
                                             Maximum="{x:Bind ViewModel.MaxSpeed, Mode=OneWay}"
                                             Minimum="{x:Bind ViewModel.SpeedStep, Mode=OneWay}"

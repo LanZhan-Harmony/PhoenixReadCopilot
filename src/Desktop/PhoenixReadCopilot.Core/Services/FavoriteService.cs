@@ -19,6 +19,7 @@ public sealed class FavoriteService : IFavoriteService
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<HistoryContentType, object> _buckets = [];
+    private readonly FavoriteBucket<Comic> _comicBucket;
     private string? _cachedUserKey;
 
     private sealed class FavoriteBucket<T>(
@@ -95,6 +96,12 @@ public sealed class FavoriteService : IFavoriteService
             json =>
                 StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(json, x => x.ToApi())
         );
+        _comicBucket = new FavoriteBucket<Comic>(
+            c => c.Id,
+            "comic.json",
+            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
+            json => StorageModelMapper.DeserializeList<StoredBook, Comic>(json, x => x.ToComic())
+        );
 
         _authService.StateChanged += OnAuthStateChanged;
 
@@ -119,12 +126,23 @@ public sealed class FavoriteService : IFavoriteService
         });
     }
 
+    private int _authEpoch;
+
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            ResetCachesLocked();
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                ResetCachesLocked();
+            }
         }
         finally
         {
@@ -167,6 +185,8 @@ public sealed class FavoriteService : IFavoriteService
             }
         }
 
+        _comicBucket.Items = null;
+        _comicBucket.Ids.Clear();
         _cachedUserKey = null;
     }
 
@@ -368,139 +388,34 @@ public sealed class FavoriteService : IFavoriteService
             return;
         }
 
-        _lock.Wait();
+        _ = SyncFavoritedStateAsync(id, type, isFavorited, metadata);
+    }
+
+    private async Task SyncFavoritedStateAsync(
+        string id,
+        HistoryContentType type,
+        bool isFavorited,
+        object? metadata
+    )
+    {
+        await _lock.WaitAsync();
         try
         {
-            UpdateLocalBucketSync(type, id, isFavorited, metadata);
+            await UpdateLocalBucketLockedAsync(
+                type,
+                id,
+                isFavorited,
+                metadata,
+                CancellationToken.None
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"同步本地收藏状态失败: type={type}, id={id}");
         }
         finally
         {
             _lock.Release();
-        }
-    }
-
-    private void UpdateLocalBucketSync(
-        HistoryContentType type,
-        string id,
-        bool isFavorite,
-        object? metadata
-    )
-    {
-        switch (type)
-        {
-            case HistoryContentType.Drama:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as Drama ?? new Drama { Id = id },
-                    CancellationToken.None
-                );
-                break;
-            case HistoryContentType.VideoAlbum:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as VideoAlbum ?? new VideoAlbum { Id = id },
-                    CancellationToken.None
-                );
-                break;
-            case HistoryContentType.ShortVideo:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as ShortVideo ?? new ShortVideo { Id = id, VideoId = id },
-                    CancellationToken.None
-                );
-                break;
-            case HistoryContentType.Post:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as Post ?? new Post { Id = id },
-                    CancellationToken.None
-                );
-                break;
-            case HistoryContentType.Novel:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as Novel ?? new Novel { Id = id },
-                    CancellationToken.None
-                );
-                break;
-            case HistoryContentType.Audiobook:
-                UpdateBucketSync(
-                    type,
-                    id,
-                    isFavorite,
-                    metadata as Audiobook ?? new Audiobook { Id = id },
-                    CancellationToken.None
-                );
-                break;
-        }
-    }
-
-    private void UpdateBucketSync<T>(
-        HistoryContentType type,
-        string id,
-        bool isFavorite,
-        T? itemToSave,
-        CancellationToken ct
-    )
-        where T : class
-    {
-        FavoriteBucket<T> bucket = EnsureLoadedLockedAsync<T>(type, ct).GetAwaiter().GetResult();
-        List<T> items = bucket.Items!;
-        bool changed = false;
-
-        if (isFavorite)
-        {
-            if (bucket.Ids.Add(id))
-            {
-                changed = true;
-            }
-
-            int idx = items.FindIndex(x =>
-                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
-            );
-            if (idx >= 0)
-            {
-                if (itemToSave is not null)
-                {
-                    items[idx] = itemToSave;
-                    changed = true;
-                }
-            }
-            else if (itemToSave is not null)
-            {
-                items.Insert(0, itemToSave);
-                changed = true;
-            }
-        }
-        else
-        {
-            if (bucket.Ids.Remove(id))
-            {
-                changed = true;
-            }
-
-            int removed = items.RemoveAll(x =>
-                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
-            );
-            if (removed > 0)
-            {
-                changed = true;
-            }
-        }
-
-        if (changed)
-        {
-            _ = SaveBucketLockedAsync(bucket, ct);
         }
     }
 
@@ -510,7 +425,7 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.Drama,
-            _apiClient.GetDramaFavoritesAsync,
+            FetchHydratedDramaFavoritesAsync,
             MergeDrama,
             cancellationToken
         );
@@ -521,7 +436,7 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.VideoAlbum,
-            _apiClient.GetVideoAlbumFavoritesAsync,
+            FetchHydratedVideoAlbumFavoritesAsync,
             MergeVideoAlbum,
             cancellationToken
         );
@@ -532,7 +447,7 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.ShortVideo,
-            _apiClient.GetShortVideoFavoritesAsync,
+            FetchHydratedShortVideoFavoritesAsync,
             MergeShortVideo,
             cancellationToken
         );
@@ -543,10 +458,86 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.Novel,
+            // TODO: PhoenixReadApi 暂未提供 GetNovelDetailsAsync，后续补全详情属性
             _apiClient.GetNovelFavoritesAsync,
             MergeNovel,
             cancellationToken
         );
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<Comic>> GetComicFavoritesAsync(
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (_authService.IsAuthenticated)
+        {
+            try
+            {
+                // TODO: PhoenixReadApi 暂未提供 GetComicDetailsAsync，后续补全详情属性
+                IReadOnlyList<Comic> onlineItems = await _apiClient.GetComicFavoritesAsync(
+                    cancellationToken
+                );
+
+                await _lock.WaitAsync(cancellationToken);
+                try
+                {
+                    await EnsureBucketLoadedLockedAsync(_comicBucket, cancellationToken);
+
+                    Dictionary<string, Comic> existingMap =
+                    [
+                        with(StringComparer.OrdinalIgnoreCase),
+                    ];
+                    foreach (Comic local in _comicBucket.Items!)
+                    {
+                        if (!string.IsNullOrWhiteSpace(local.Id))
+                        {
+                            existingMap[local.Id] = local;
+                        }
+                    }
+
+                    List<Comic> merged = [];
+                    _comicBucket.Ids.Clear();
+                    foreach (Comic onlineItem in onlineItems)
+                    {
+                        if (string.IsNullOrWhiteSpace(onlineItem.Id))
+                        {
+                            continue;
+                        }
+
+                        _comicBucket.Ids.Add(onlineItem.Id);
+                        merged.Add(
+                            existingMap.TryGetValue(onlineItem.Id, out Comic? local)
+                                ? MergeComic(onlineItem, local)
+                                : onlineItem
+                        );
+                    }
+
+                    _comicBucket.Items = merged;
+                    await SaveBucketLockedAsync(_comicBucket, cancellationToken);
+                    return merged;
+                }
+                finally
+                {
+                    _lock.Release();
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.ZLogWarning(ex, $"在线获取漫画收藏列表失败，降级使用本地存储.");
+            }
+        }
+
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            await EnsureBucketLoadedLockedAsync(_comicBucket, cancellationToken);
+            return [.. _comicBucket.Items!];
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<Audiobook>> GetAudiobookFavoritesAsync(
@@ -554,10 +545,199 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.Audiobook,
+            // TODO: PhoenixReadApi 暂未提供 GetAudiobookDetailsAsync，后续补全详情属性
             _apiClient.GetAudiobookFavoritesAsync,
             MergeAudiobook,
             cancellationToken
         );
+
+    private async Task<IReadOnlyList<Drama>> FetchHydratedDramaFavoritesAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<Drama> basicList = await _apiClient.GetDramaFavoritesAsync(cancellationToken);
+        if (basicList.Count == 0)
+        {
+            return basicList;
+        }
+
+        List<string> ids =
+        [
+            .. basicList.Select(d => d.Id).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(),
+        ];
+        if (ids.Count == 0)
+        {
+            return basicList;
+        }
+
+        try
+        {
+            IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(
+                ids,
+                cancellationToken
+            );
+            Dictionary<string, Drama> detailMap = [with(StringComparer.OrdinalIgnoreCase)];
+            foreach (Drama detail in details)
+            {
+                if (!string.IsNullOrWhiteSpace(detail.Id))
+                {
+                    detailMap[detail.Id] = detail;
+                }
+            }
+
+            return
+            [
+                .. basicList.Select(d =>
+                    !string.IsNullOrWhiteSpace(d.Id) && detailMap.TryGetValue(d.Id, out Drama? full)
+                        ? MergeDrama(full, d)
+                        : d
+                ),
+            ];
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogWarning(ex, $"批量补全收藏短剧详情失败，回退基础列表.");
+            return basicList;
+        }
+    }
+
+    private async Task<IReadOnlyList<VideoAlbum>> FetchHydratedVideoAlbumFavoritesAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<VideoAlbum> basicList = await _apiClient.GetVideoAlbumFavoritesAsync(
+            cancellationToken
+        );
+        if (basicList.Count == 0)
+        {
+            return basicList;
+        }
+
+        using SemaphoreSlim throttle = new(4, 4);
+        Task<VideoAlbum>[] tasks =
+        [
+            .. basicList.Select(async album =>
+            {
+                if (string.IsNullOrWhiteSpace(album.Id))
+                {
+                    return album;
+                }
+
+                await throttle.WaitAsync(cancellationToken);
+                try
+                {
+                    VideoAlbumDetails details = await _apiClient.GetVideoAlbumDetailsAsync(
+                        album.Id,
+                        cancellationToken
+                    );
+                    return MergeVideoAlbum(details.Album, album);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.ZLogWarning(ex, $"补全收藏合集详情失败: {album.Id}");
+                    return album;
+                }
+                finally
+                {
+                    throttle.Release();
+                }
+            }),
+        ];
+
+        return await Task.WhenAll(tasks);
+    }
+
+    private async Task<IReadOnlyList<ShortVideo>> FetchHydratedShortVideoFavoritesAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<ShortVideo> basicList = await _apiClient.GetShortVideoFavoritesAsync(
+            cancellationToken
+        );
+        if (basicList.Count == 0)
+        {
+            return basicList;
+        }
+
+        using SemaphoreSlim throttle = new(4, 4);
+        Task<ShortVideo>[] tasks =
+        [
+            .. basicList.Select(async sv =>
+            {
+                string vid = !string.IsNullOrWhiteSpace(sv.VideoId) ? sv.VideoId : sv.Id;
+                if (string.IsNullOrWhiteSpace(vid))
+                {
+                    return sv;
+                }
+
+                await throttle.WaitAsync(cancellationToken);
+                try
+                {
+                    ShortVideo full = await _apiClient.GetShortVideoDetailsAsync(
+                        vid,
+                        cancellationToken
+                    );
+                    return MergeShortVideo(full, sv);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.ZLogWarning(ex, $"补全收藏短视频详情失败: {vid}");
+                    return sv;
+                }
+                finally
+                {
+                    throttle.Release();
+                }
+            }),
+        ];
+
+        return await Task.WhenAll(tasks);
+    }
+
+    private async Task EnsureBucketLoadedLockedAsync(
+        FavoriteBucket<Comic> bucket,
+        CancellationToken cancellationToken
+    )
+    {
+        string userKey = GetCurrentUserKey();
+        if (!string.Equals(_cachedUserKey, userKey, StringComparison.Ordinal))
+        {
+            ResetCachesLocked();
+            _cachedUserKey = userKey;
+        }
+
+        if (bucket.Items is not null)
+        {
+            return;
+        }
+
+        string filePath = GetStorageFilePath(bucket.FileName);
+        if (File.Exists(filePath))
+        {
+            try
+            {
+                string json = await File.ReadAllTextAsync(filePath, cancellationToken);
+                bucket.Items = !string.IsNullOrWhiteSpace(json) ? bucket.Deserializer(json) : [];
+                bucket.Ids.Clear();
+                foreach (Comic item in bucket.Items)
+                {
+                    string id = bucket.IdSelector(item);
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        bucket.Ids.Add(id);
+                    }
+                }
+                return;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.ZLogWarning(ex, $"加载本地漫画收藏文件失败: {bucket.FileName}");
+            }
+        }
+
+        bucket.Items = [];
+        bucket.Ids.Clear();
+    }
 
     /// <inheritdoc/>
     public async Task<PostFavoritePage> GetPostFavoritesAsync(
@@ -769,7 +949,13 @@ public sealed class FavoriteService : IFavoriteService
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            UpdateLocalBucketSync(target.ContentType, target.TargetId, isFavorite, metadata);
+            await UpdateLocalBucketLockedAsync(
+                target.ContentType,
+                target.TargetId,
+                isFavorite,
+                metadata,
+                cancellationToken
+            );
         }
         finally
         {
@@ -778,6 +964,119 @@ public sealed class FavoriteService : IFavoriteService
 
         FavoriteChanged?.Invoke(this, EventArgs.Empty);
         return true;
+    }
+
+    private Task UpdateLocalBucketLockedAsync(
+        HistoryContentType type,
+        string id,
+        bool isFavorite,
+        object? metadata,
+        CancellationToken ct
+    ) =>
+        type switch
+        {
+            HistoryContentType.Drama => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as Drama ?? new Drama { Id = id },
+                ct
+            ),
+            HistoryContentType.VideoAlbum => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as VideoAlbum ?? new VideoAlbum { Id = id },
+                ct
+            ),
+            HistoryContentType.ShortVideo => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as ShortVideo ?? new ShortVideo { Id = id, VideoId = id },
+                ct
+            ),
+            HistoryContentType.Post => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as Post ?? new Post { Id = id },
+                ct
+            ),
+            HistoryContentType.Novel => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as Novel ?? new Novel { Id = id },
+                ct
+            ),
+            HistoryContentType.Audiobook => UpdateBucketLockedAsync(
+                type,
+                id,
+                isFavorite,
+                metadata as Audiobook ?? new Audiobook { Id = id },
+                ct
+            ),
+            _ => Task.CompletedTask,
+        };
+
+    private async Task UpdateBucketLockedAsync<T>(
+        HistoryContentType type,
+        string id,
+        bool isFavorite,
+        T? itemToSave,
+        CancellationToken ct
+    )
+        where T : class
+    {
+        FavoriteBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, ct);
+        List<T> items = bucket.Items!;
+        bool changed = false;
+
+        if (isFavorite)
+        {
+            if (bucket.Ids.Add(id))
+            {
+                changed = true;
+            }
+
+            int idx = items.FindIndex(x =>
+                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
+            );
+            if (idx >= 0)
+            {
+                if (itemToSave is not null)
+                {
+                    items[idx] = itemToSave;
+                    changed = true;
+                }
+            }
+            else if (itemToSave is not null)
+            {
+                items.Insert(0, itemToSave);
+                changed = true;
+            }
+        }
+        else
+        {
+            if (bucket.Ids.Remove(id))
+            {
+                changed = true;
+            }
+
+            int removed = items.RemoveAll(x =>
+                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
+            );
+            if (removed > 0)
+            {
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await SaveBucketLockedAsync(bucket, ct);
+        }
     }
 
     /// <inheritdoc/>
@@ -848,8 +1147,7 @@ public sealed class FavoriteService : IFavoriteService
                 ? online.Description
                 : local.Description,
             CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            DurationSeconds =
-                online.DurationSeconds > 0 ? online.DurationSeconds : local.DurationSeconds,
+            Duration = online.Duration > TimeSpan.Zero ? online.Duration : local.Duration,
             Author = !string.IsNullOrEmpty(online.Author.Id) ? online.Author : local.Author,
             LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
             CommentCount = online.CommentCount > 0 ? online.CommentCount : local.CommentCount,
@@ -858,6 +1156,28 @@ public sealed class FavoriteService : IFavoriteService
         };
 
     private static Novel MergeNovel(Novel online, Novel local) =>
+        new()
+        {
+            Id = online.Id,
+            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
+            ShortTitle = !string.IsNullOrEmpty(online.ShortTitle)
+                ? online.ShortTitle
+                : local.ShortTitle,
+            Author = !string.IsNullOrEmpty(online.Author) ? online.Author : local.Author,
+            Description = !string.IsNullOrEmpty(online.Description)
+                ? online.Description
+                : local.Description,
+            Status = online.Status != NovelCreationStatus.Unknown ? online.Status : local.Status,
+            StatusText = !string.IsNullOrEmpty(online.StatusText)
+                ? online.StatusText
+                : local.StatusText,
+            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
+            ReadCount = online.ReadCount > 0 ? online.ReadCount : local.ReadCount,
+            SerialCount = online.SerialCount > 0 ? online.SerialCount : local.SerialCount,
+            Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
+        };
+
+    private static Comic MergeComic(Comic online, Comic local) =>
         new()
         {
             Id = online.Id,

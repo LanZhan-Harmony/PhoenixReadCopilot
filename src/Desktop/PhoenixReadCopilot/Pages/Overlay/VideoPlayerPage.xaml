@@ -76,13 +76,15 @@
                 </Grid>
             </Grid>
 
-            <player:VideoPlayerSideHeader Grid.Row="0"
+            <player:VideoPlayerSideHeader x:Name="SideHeader"
+                                          Grid.Row="0"
                                           Grid.Column="2"
                                           Margin="-6,0,0,0"
                                           ViewModel="{x:Bind ViewModel.SectionsVm, Mode=OneWay}"
                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
 
-            <player:VideoPlayerSideBody Grid.Row="2"
+            <player:VideoPlayerSideBody x:Name="SideBody"
+                                        Grid.Row="2"
                                         Grid.Column="2"
                                         Margin="-6,0,0,0"
                                         ViewModel="{x:Bind ViewModel.SectionsVm, Mode=OneWay}"

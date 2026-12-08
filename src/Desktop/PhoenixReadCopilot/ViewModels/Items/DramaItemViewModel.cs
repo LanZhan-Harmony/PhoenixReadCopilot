@@ -131,6 +131,11 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     public bool IsUpcoming => Drama.ReleaseStatus == DramaReleaseStatus.Upcoming;
 
     /// <summary>
+    /// 是否包含预告短视频.
+    /// </summary>
+    public bool HasTrailers => Drama.TrailerVideoIds is { Count: > 0 };
+
+    /// <summary>
     /// 是否已预约（未上线剧集使用）.
     /// </summary>
     [ObservableProperty]
@@ -175,6 +180,11 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 
         if (IsUpcoming)
         {
+            if (HasTrailers)
+            {
+                PlayTrailers();
+            }
+
             return;
         }
 
@@ -216,10 +226,33 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     }
 
     [RelayCommand]
+    private void PlayTrailers()
+    {
+        if (!HasTrailers)
+        {
+            return;
+        }
+
+        PlayableMedia playable = PlayableMedia.FromTrailers(Drama);
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (IsUpcoming)
         {
+            if (HasTrailers)
+            {
+                new PlayerWindow().OpenPlayable(PlayableMedia.FromTrailers(Drama));
+            }
+
             return;
         }
 
@@ -245,7 +278,8 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
                 Drama.Id,
                 targetActive,
                 title: Drama.Title,
-                coverUri: CoverUri
+                coverUri: CoverUri,
+                trailerVideoIds: Drama.TrailerVideoIds
             );
 
             if (success)

@@ -111,7 +111,8 @@
                                                   Content="{TemplateBinding Icon}"
                                                   Foreground="{TemplateBinding Foreground}"/>
                             </Viewbox>
-                            <TextBlock Grid.Column="0" x:Name="TextBlock"
+                            <TextBlock x:Name="TextBlock"
+                                       Grid.Column="0"
                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                        Foreground="{TemplateBinding Foreground}"

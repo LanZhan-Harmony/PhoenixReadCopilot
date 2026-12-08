@@ -182,6 +182,14 @@
                                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsDownloading), Mode=OneWay}"/>
                             </StackPanel>
                         </Button>
+                        <Button Height="30"
+                                Padding="10,0"
+                                Command="{x:Bind ViewModel.ShareCommand}"
+                                CornerRadius="15">
+                            <components:IconTextBlock IconSize="13"
+                                                      Symbol="Share"
+                                                      Text="{x:Bind strings:Resources.Share}"/>
+                        </Button>
                     </StackPanel>
 
                     <!--  离线模式下切换在线阅读  -->

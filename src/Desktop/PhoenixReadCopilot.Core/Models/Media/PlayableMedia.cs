@@ -17,7 +17,9 @@ public sealed record PlayableMedia(
     Drama? Drama = null,
     VideoAlbum? VideoAlbum = null,
     ShortVideo? ShortVideo = null,
-    LocalLibraryEntry? LocalEntry = null
+    LocalLibraryEntry? LocalEntry = null,
+    IReadOnlyList<ShortVideo>? ShortVideoPlaylist = null,
+    IReadOnlyList<string>? TrailerVideoIds = null
 )
 {
     /// <summary>
@@ -80,6 +82,45 @@ public sealed record PlayableMedia(
             InitialEpisodeId: vid,
             InitialPositionMs: initialPositionMs,
             ShortVideo: video
+        );
+    }
+
+    /// <summary>
+    /// 从独立短视频播放列表构造可播放导航参数（首项应为当前起播短视频）.
+    /// </summary>
+    public static PlayableMedia FromShortVideoPlaylist(
+        ShortVideo current,
+        IReadOnlyList<ShortVideo> playlist,
+        long? initialPositionMs = null
+    )
+    {
+        string vid = !string.IsNullOrEmpty(current.VideoId) ? current.VideoId : current.Id;
+        return new(
+            vid,
+            current.Title,
+            ParseUri(current.CoverUrl),
+            MediaType.ShortVideo,
+            InitialEpisodeId: vid,
+            InitialPositionMs: initialPositionMs,
+            ShortVideo: current,
+            ShortVideoPlaylist: playlist
+        );
+    }
+
+    /// <summary>
+    /// 从短剧的预告短视频 ID 列表构造可播放导航参数.
+    /// </summary>
+    public static PlayableMedia FromTrailers(Drama drama)
+    {
+        string firstId = drama.TrailerVideoIds.Count > 0 ? drama.TrailerVideoIds[0] : string.Empty;
+        return new(
+            firstId,
+            drama.Title,
+            ParseUri(drama.CoverUrl),
+            MediaType.ShortVideo,
+            InitialEpisodeId: firstId,
+            Drama: drama,
+            TrailerVideoIds: drama.TrailerVideoIds
         );
     }
 

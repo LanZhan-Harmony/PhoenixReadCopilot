@@ -149,12 +149,23 @@ public sealed class HistoryService : IHistoryService
         );
     }
 
+    private int _authEpoch;
+
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            ResetCachesLocked();
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                ResetCachesLocked();
+            }
         }
         finally
         {

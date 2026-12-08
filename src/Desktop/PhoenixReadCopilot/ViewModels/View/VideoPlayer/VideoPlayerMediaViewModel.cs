@@ -275,11 +275,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// </summary>
     public void PreloadNextEpisodeMedia(CancellationToken pageToken)
     {
-        if (
-            _metadata.IsLocalMode
-            || _metadata.CurrentMediaType == MediaType.ShortVideo
-            || string.IsNullOrEmpty(_metadata.DramaId)
-        )
+        if (_metadata.IsLocalMode)
         {
             return;
         }
@@ -287,10 +283,22 @@ internal sealed partial class VideoPlayerMediaViewModel(
         PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
         if (nextEpisode is null)
         {
-            if (!_metadata.IsLocalMode && _settingsService.Settings.AutoPlayNextRecommendDrama)
+            if (
+                _metadata.CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum
+                && !string.IsNullOrEmpty(_metadata.DramaId)
+                && _settingsService.Settings.AutoPlayNextRecommend
+            )
             {
                 _ = _playlist.GetOrFetchEndRecommendationAsync(pageToken);
             }
+            return;
+        }
+
+        if (
+            _metadata.CurrentMediaType == MediaType.Drama
+            && string.IsNullOrEmpty(_metadata.DramaId)
+        )
+        {
             return;
         }
 

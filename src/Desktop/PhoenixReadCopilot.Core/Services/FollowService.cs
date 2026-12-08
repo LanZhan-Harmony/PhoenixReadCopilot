@@ -59,14 +59,25 @@ public sealed class FollowService : IFollowService
         });
     }
 
+    private int _authEpoch;
+
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            _followingsCache = null;
-            _followingIds.Clear();
-            _cachedUserKey = null;
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                _followingsCache = null;
+                _followingIds.Clear();
+                _cachedUserKey = null;
+            }
         }
         finally
         {
@@ -119,54 +130,10 @@ public sealed class FollowService : IFollowService
             return false;
         }
 
-        // 若内存缓存尚未初始化（例如冷启动时立刻同步读取），执行一次同步安全兜底加载
         if (_followingsCache is null)
         {
-            _lock.Wait();
-            try
-            {
-                if (_followingsCache is null)
-                {
-                    string filePath = GetStorageFilePath("followings.json");
-                    if (File.Exists(filePath))
-                    {
-                        string json = File.ReadAllText(filePath);
-                        if (!string.IsNullOrWhiteSpace(json))
-                        {
-                            List<UserRelationItem>? items = JsonAotSerializer.Deserialize<
-                                List<UserRelationItem>
-                            >(json);
-                            if (items is not null)
-                            {
-                                _followingsCache = items;
-                                _followingIds.Clear();
-                                foreach (UserRelationItem item in items)
-                                {
-                                    if (!string.IsNullOrWhiteSpace(item.User?.Id))
-                                    {
-                                        _followingIds.Add(item.User.Id);
-                                    }
-                                }
-                                _cachedUserKey = GetCurrentUserKey();
-                            }
-                        }
-                    }
-
-                    if (_followingsCache is null)
-                    {
-                        _followingsCache = [];
-                        _cachedUserKey = GetCurrentUserKey();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"同步兜底加载关注数据失败");
-            }
-            finally
-            {
-                _lock.Release();
-            }
+            _ = IsFollowingAsync(userId);
+            return false;
         }
 
         return _followingIds.Contains(userId);

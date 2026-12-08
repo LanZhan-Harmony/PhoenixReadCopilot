@@ -36,7 +36,7 @@ internal static partial class Converter
     /// 预约按钮内容前景画刷（仅已预约状态覆盖）.
     /// </summary>
     public static Brush? ReservationActionContentBrush(bool isReserved) =>
-        isReserved
-            ? Application.Current.Resources["AccentTextFillColorPrimaryBrush"] as Brush
-            : null;
+        Application.Current.Resources[
+            isReserved ? "AccentTextFillColorPrimaryBrush" : "TextOnAccentFillColorPrimaryBrush"
+        ] as Brush;
 }

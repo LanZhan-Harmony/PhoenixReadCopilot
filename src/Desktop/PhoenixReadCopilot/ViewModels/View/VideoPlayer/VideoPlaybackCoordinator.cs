@@ -98,6 +98,7 @@ internal sealed class VideoPlaybackCoordinator(
             {
                 _ = _loadLocalEpisodeAsync(localEntry, localEp);
             }
+            _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
             _session.SectionsVm.UpdateSelectedPartInSection(part);
             return;
         }
@@ -106,6 +107,7 @@ internal sealed class VideoPlaybackCoordinator(
         {
             _session.Interaction.SyncLikeState(ep.VideoId);
             _session.Metadata.ApplyDramaEpisodeStats(ep);
+            _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
             _session.Danmaku?.ResetData(_session.Metadata.DramaId, ep.VideoId);
             _session.Subtitle?.ResetData(_session.Metadata.DramaId, ep.VideoId);
             _session.SectionsVm.UpdateComments(
@@ -118,7 +120,15 @@ internal sealed class VideoPlaybackCoordinator(
         else if (part.ShortVideo is { } sv)
         {
             _session.Metadata.CurrentShortVideo = sv;
-            _session.Metadata.ApplyShortVideoStats(sv);
+            if (_session.Metadata.CurrentMediaType == MediaType.ShortVideo)
+            {
+                _session.Metadata.ApplyShortVideoView(sv);
+            }
+            else
+            {
+                _session.Metadata.ApplyShortVideoStats(sv);
+            }
+            _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
             _session.Interaction.SyncLikeState(sv.VideoId, sv);
             _session.Interaction.SyncShortVideoFavoriteState(sv);
             _session.Danmaku?.ResetShortVideoData(part.VideoId);
@@ -317,6 +327,19 @@ internal sealed class VideoPlaybackCoordinator(
 
             if (_session.Metadata.CurrentMediaType == MediaType.ShortVideo)
             {
+                PlayerPartItem? nextShortVideo = _session.Playlist.FindNextEpisodePart();
+                if (
+                    nextShortVideo is not null
+                    && (
+                        _settingsService.Settings.AutoPlayNextRecommend
+                        || _session.Playlist.CurrentLoop == VideoLoopType.List
+                    )
+                )
+                {
+                    await PlayNextVideoAsync();
+                    return;
+                }
+
                 if (!_session.Media.IsFormatChanging)
                 {
                     _player.BackToDefaultMode();
@@ -340,10 +363,7 @@ internal sealed class VideoPlaybackCoordinator(
                 return;
             }
 
-            if (
-                !_session.Metadata.IsLocalMode
-                && _settingsService.Settings.AutoPlayNextRecommendDrama
-            )
+            if (!_session.Metadata.IsLocalMode && _settingsService.Settings.AutoPlayNextRecommend)
             {
                 Drama? rec = await _session.Playlist.GetOrFetchEndRecommendationAsync(
                     _getPageToken()

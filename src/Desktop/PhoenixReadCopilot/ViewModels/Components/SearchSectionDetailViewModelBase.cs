@@ -182,12 +182,37 @@ internal sealed partial class ShortVideoSearchSectionDetailViewModel(
             passback
         );
         return (
-            [.. page.Items.Select(x => new SearchVideoItemViewModel(x))],
+            [.. page.Items.Select(x => new SearchVideoItemViewModel(x, BuildShortVideoPlaylist))],
             page.NextOffset,
             page.HasMore,
             page.SearchId,
             page.Passback
         );
+    }
+
+    private IReadOnlyList<ShortVideo> BuildShortVideoPlaylist(SearchVideoItemViewModel current)
+    {
+        if (current.ShortVideo is null)
+        {
+            return [];
+        }
+
+        int index = Items.IndexOf(current);
+        if (index < 0)
+        {
+            return [current.ShortVideo];
+        }
+
+        List<ShortVideo> playlist = [current.ShortVideo];
+        for (int i = index + 1; i < Items.Count; i++)
+        {
+            if (Items[i] is { IsAlbum: false, ShortVideo: { } sv })
+            {
+                playlist.Add(sv);
+            }
+        }
+
+        return playlist;
     }
 }
 

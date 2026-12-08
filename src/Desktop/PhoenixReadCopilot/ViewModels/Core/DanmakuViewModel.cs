@@ -5,7 +5,6 @@ using Danmaku.Core.Enums;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Helpers;
 using Windows.UI;
@@ -27,7 +26,11 @@ internal sealed partial class DanmakuViewModel(
     private readonly IDanmakuService _danmakuService = danmakuService;
     private readonly INotificationService _notificationService = notificationService;
     private readonly ILogger<DanmakuViewModel> _logger = logger;
-    private readonly AppSettings _settings = settingsService.Settings;
+
+    /// <summary>
+    /// 应用程序全局设置.
+    /// </summary>
+    public AppSettings Settings { get; } = settingsService.Settings;
 
     private string _dramaId = string.Empty;
     private string _videoId = string.Empty;
@@ -55,47 +58,16 @@ internal sealed partial class DanmakuViewModel(
     public partial bool CanShowDanmaku { get; set; }
 
     [ObservableProperty]
-    public partial double DanmakuOpacity { get; set; }
-
-    [ObservableProperty]
-    public partial double DanmakuFontSize { get; set; }
-
-    [ObservableProperty]
-    public partial string DanmakuFontFamily { get; set; }
-
-    [ObservableProperty]
-    public partial double DanmakuArea { get; set; }
-
-    [ObservableProperty]
-    public partial double DanmakuSpeed { get; set; }
-
-    [ObservableProperty]
-    public partial double DanmakuOutlineSize { get; set; }
-
-    [ObservableProperty]
     public partial double ExtraSpeed { get; set; } = 1;
 
     [ObservableProperty]
     public partial bool IsDanmakuLimit { get; set; }
 
     [ObservableProperty]
-    public partial bool IsDanmakuBold { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsStandardSize { get; set; }
-
-    [ObservableProperty]
-    public partial DanmakuLocation Location { get; set; }
-
-    [ObservableProperty]
     public partial Color Color { get; set; }
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
-
-    [ObservableProperty]
-    public partial List<DanmakuLocation> Locations { get; set; } =
-    [DanmakuLocation.Scroll, DanmakuLocation.Top, DanmakuLocation.Bottom];
 
     [ObservableProperty]
     public partial List<Color> Colors { get; set; } =
@@ -497,22 +469,13 @@ internal sealed partial class DanmakuViewModel(
 
     private void ResetOptions()
     {
-        IsShowDanmaku = _settings.IsShowDanmaku;
-        DanmakuOpacity = _settings.DanmakuOpacity;
-        DanmakuFontSize = _settings.DanmakuFontSize;
-        DanmakuArea = _settings.DanmakuArea;
-        DanmakuSpeed = _settings.DanmakuSpeed;
-        DanmakuOutlineSize = _settings.DanmakuOutlineSize;
-        DanmakuFontFamily = _settings.DanmakuFontFamily;
-        IsDanmakuBold = _settings.IsDanmakuBold;
+        IsShowDanmaku = Settings.IsShowDanmaku;
         IsDanmakuLimit = true;
-        Location = _settings.DanmakuLocation;
         Color = ColorHelper.HexToColor(
-            string.IsNullOrEmpty(_settings.DanmakuColor)
+            string.IsNullOrEmpty(Settings.DanmakuColor)
                 ? Microsoft.UI.Colors.White.ToString(CultureInfo.InvariantCulture)
-                : _settings.DanmakuColor
+                : Settings.DanmakuColor
         );
-        IsStandardSize = _settings.IsDanmakuStandardSize;
         ResetStyle();
     }
 
@@ -523,10 +486,10 @@ internal sealed partial class DanmakuViewModel(
     {
         IReadOnlyList<string> fonts = await FontHelper.GetFontsAsync();
         Fonts = [.. fonts];
-        string localFont = _settings.DanmakuFontFamily;
+        string localFont = Settings.DanmakuFontFamily;
         if (!Fonts.Contains(localFont))
         {
-            DanmakuFontFamily = "Segoe UI";
+            Settings.DanmakuFontFamily = "Segoe UI";
         }
     }
 
@@ -542,29 +505,11 @@ internal sealed partial class DanmakuViewModel(
             Redraw();
         }
 
-        _settings.IsShowDanmaku = value;
+        Settings.IsShowDanmaku = value;
     }
 
-    partial void OnDanmakuOpacityChanged(double value) => _settings.DanmakuOpacity = value;
-
-    partial void OnDanmakuFontSizeChanged(double value) => _settings.DanmakuFontSize = value;
-
-    partial void OnIsDanmakuBoldChanged(bool value) => _settings.IsDanmakuBold = value;
-
-    partial void OnDanmakuAreaChanged(double value) => _settings.DanmakuArea = value;
-
-    partial void OnDanmakuSpeedChanged(double value) => _settings.DanmakuSpeed = value;
-
-    partial void OnDanmakuOutlineSizeChanged(double value) => _settings.DanmakuOutlineSize = value;
-
-    partial void OnDanmakuFontFamilyChanged(string value) => _settings.DanmakuFontFamily = value;
-
-    partial void OnIsStandardSizeChanged(bool value) => _settings.IsDanmakuStandardSize = value;
-
-    partial void OnLocationChanged(DanmakuLocation value) => _settings.DanmakuLocation = value;
-
     partial void OnColorChanged(Color value) =>
-        _settings.DanmakuColor = value.ToString(CultureInfo.InvariantCulture);
+        Settings.DanmakuColor = value.ToString(CultureInfo.InvariantCulture);
 
     partial void OnExtraSpeedChanged(double value) =>
         ExtraSpeedChanged?.Invoke(this, EventArgs.Empty);

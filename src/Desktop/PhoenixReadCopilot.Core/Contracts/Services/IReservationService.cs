@@ -42,6 +42,7 @@ public interface IReservationService
         Uri? coverUri = null,
         string? videoId = null,
         long releaseAtUnixSeconds = 0,
+        IReadOnlyList<string>? trailerVideoIds = null,
         CancellationToken cancellationToken = default
     );
 

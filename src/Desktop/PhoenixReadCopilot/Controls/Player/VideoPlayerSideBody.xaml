@@ -18,6 +18,9 @@
         <DataTemplate x:Key="PartTemplate" x:DataType="view:VideoPlayerPartSectionDetailViewModel">
             <local:VideoPartsSection ViewModel="{x:Bind}"/>
         </DataTemplate>
+        <DataTemplate x:Key="ShortVideoPlaylistTemplate" x:DataType="view:VideoPlayerPlaylistSectionViewModel">
+            <local:VideoPlaylistSection ViewModel="{x:Bind}"/>
+        </DataTemplate>
         <DataTemplate x:Key="DramaReviewTemplate" x:DataType="components:DramaReviewSectionDetailViewModel">
             <comment:DramaReviewMainPanel ViewModel="{x:Bind}"/>
         </DataTemplate>
@@ -32,7 +35,8 @@
                                                 DramaReviewTemplate="{StaticResource DramaReviewTemplate}"
                                                 InfoTemplate="{StaticResource InfoTemplate}"
                                                 PartTemplate="{StaticResource PartTemplate}"
-                                                RecommendTemplate="{StaticResource RecommendTemplate}"/>
+                                                RecommendTemplate="{StaticResource RecommendTemplate}"
+                                                ShortVideoPlaylistTemplate="{StaticResource ShortVideoPlaylistTemplate}"/>
     </UserControl.Resources>
 
     <Grid>

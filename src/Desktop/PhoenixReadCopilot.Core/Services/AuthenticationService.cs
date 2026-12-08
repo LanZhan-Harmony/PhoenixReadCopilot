@@ -28,6 +28,9 @@ public sealed class AuthenticationService(
     /// <inheritdoc/>
     public async Task<bool> InitializeAsync(CancellationToken cancellationToken = default)
     {
+        bool previousAuth = IsAuthenticated;
+        string? previousUserId = CurrentUser?.Id;
+
         try
         {
             bool isValid = await _apiClient.ValidateSessionAsync(cancellationToken);
@@ -49,7 +52,14 @@ public sealed class AuthenticationService(
             IsAuthenticated = false;
         }
 
-        StateChanged?.Invoke(this, IsAuthenticated);
+        if (
+            previousAuth != IsAuthenticated
+            || !string.Equals(previousUserId, CurrentUser?.Id, StringComparison.Ordinal)
+        )
+        {
+            StateChanged?.Invoke(this, IsAuthenticated);
+        }
+
         return IsAuthenticated;
     }
 
@@ -59,17 +69,24 @@ public sealed class AuthenticationService(
     /// <inheritdoc/>
     public Task<VerificationCodeResult> SendVerificationCodeAsync(
         string phoneNumber,
+        LoginRegion? region = null,
         CancellationToken cancellationToken = default
-    ) => _apiClient.SendVerificationCodeAsync(phoneNumber, cancellationToken);
+    ) =>
+        region is not null
+            ? _apiClient.SendVerificationCodeAsync(phoneNumber, region, cancellationToken)
+            : _apiClient.SendVerificationCodeAsync(phoneNumber, cancellationToken);
 
     /// <inheritdoc/>
     public async Task<AuthenticatedUser> LoginWithSmsAsync(
         string phoneNumber,
         string code,
+        LoginRegion? region = null,
         CancellationToken cancellationToken = default
     )
     {
-        AuthenticatedUser user = await _apiClient.LoginAsync(phoneNumber, code, cancellationToken);
+        AuthenticatedUser user = region is not null
+            ? await _apiClient.LoginAsync(phoneNumber, code, region, cancellationToken)
+            : await _apiClient.LoginAsync(phoneNumber, code, cancellationToken);
         CurrentUser = user;
         IsAuthenticated = true;
         StateChanged?.Invoke(this, true);

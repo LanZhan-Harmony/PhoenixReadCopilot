@@ -158,17 +158,24 @@ internal sealed partial class UserSpacePageViewModel
         IsAnonymous = IsMe && !_authService.IsAuthenticated;
         if (profile is not null)
         {
-            UserName = !string.IsNullOrWhiteSpace(profile.User.Name)
-                ? profile.User.Name
+            AuthenticatedUser? me =
+                IsMe && _authService.IsAuthenticated ? _authService.CurrentUser : null;
+
+            UserName =
+                !string.IsNullOrWhiteSpace(me?.Name) ? me.Name
+                : !string.IsNullOrWhiteSpace(profile.User.Name) ? profile.User.Name
                 : fallbackName;
             HongguoId = !string.IsNullOrWhiteSpace(profile.HongguoId)
                 ? profile.HongguoId
                 : profile.User.Id;
-            AvatarUrl = !string.IsNullOrWhiteSpace(profile.User.AvatarUrl)
-                ? profile.User.AvatarUrl
+            AvatarUrl =
+                !string.IsNullOrWhiteSpace(me?.AvatarUrl) ? me.AvatarUrl
+                : !string.IsNullOrWhiteSpace(profile.User.AvatarUrl) ? profile.User.AvatarUrl
                 : fallbackAvatar;
             BackgroundCoverUrl = profile.BackgroundCoverUrl;
-            Introduce = profile.User.Introduction;
+            Introduce = !string.IsNullOrWhiteSpace(me?.Description)
+                ? me.Description
+                : profile.User.Introduction;
             IsVerified = profile.IsVerified;
             IsCreator = profile.IsCreator;
             FansCount = profile.FansCount;
@@ -366,8 +373,10 @@ internal sealed partial class UserSpacePageViewModel
     {
         Sections.Clear();
 
+        // 个人主页
         if (IsMe)
         {
+            // 历史
             UserSpaceSectionItemViewModel historySection = new(
                 "History",
                 Resources.History,
@@ -376,6 +385,7 @@ internal sealed partial class UserSpacePageViewModel
             AddLibraryContentSubTabs(historySection);
             Sections.Add(historySection);
 
+            // 收藏
             UserSpaceSectionItemViewModel favoriteSection = new(
                 "Favorite",
                 Resources.Favorite,
@@ -384,6 +394,7 @@ internal sealed partial class UserSpacePageViewModel
             AddLibraryContentSubTabs(favoriteSection);
             Sections.Add(favoriteSection);
 
+            // 稍后再看
             UserSpaceSectionItemViewModel viewLaterSection = new(
                 "ViewLater",
                 Resources.ViewLater,
@@ -411,41 +422,7 @@ internal sealed partial class UserSpacePageViewModel
             );
             Sections.Add(viewLaterSection);
 
-            if (_authService.IsAuthenticated)
-            {
-                UserSpaceSectionItemViewModel worksSection = new(
-                    "Works",
-                    Resources.UserWorks,
-                    Symbol.VideoClip
-                );
-                worksSection.SubTabs.Add(
-                    new UserSpaceSubTabItemViewModel("Drama", Resources.Drama, UserWorkSubTab.Drama)
-                );
-                worksSection.SubTabs.Add(
-                    new UserSpaceSubTabItemViewModel(
-                        "Collection",
-                        Resources.UserCollections,
-                        UserWorkSubTab.Collection
-                    )
-                );
-                worksSection.SelectedSubTab = worksSection.SubTabs[0];
-                Sections.Add(worksSection);
-            }
-
-            UserSpaceSectionItemViewModel reservationSection = new(
-                "Reservation",
-                Resources.Reserve,
-                Symbol.Calendar
-            );
-            reservationSection.SubTabs.Add(
-                new UserSpaceSubTabItemViewModel("Upcoming", Resources.Upcoming, false)
-            );
-            reservationSection.SubTabs.Add(
-                new UserSpaceSubTabItemViewModel("Online", Resources.Online, true)
-            );
-            reservationSection.SelectedSubTab = reservationSection.SubTabs[0];
-            Sections.Add(reservationSection);
-
+            // 点赞
             UserSpaceSectionItemViewModel likesSection = new(
                 "Likes",
                 Resources.UserLikes,
@@ -469,6 +446,7 @@ internal sealed partial class UserSpacePageViewModel
             );
             Sections.Add(likesSection);
 
+            // 下载
             UserSpaceSectionItemViewModel downloadsSection = new(
                 "Downloads",
                 Resources.Download,
@@ -498,8 +476,44 @@ internal sealed partial class UserSpacePageViewModel
             );
             Sections.Add(downloadsSection);
 
+            // 预约
+            UserSpaceSectionItemViewModel reservationSection = new(
+                "Reservation",
+                Resources.Reserve,
+                Symbol.Calendar
+            );
+            reservationSection.SubTabs.Add(
+                new UserSpaceSubTabItemViewModel("Upcoming", Resources.Upcoming, false)
+            );
+            reservationSection.SubTabs.Add(
+                new UserSpaceSubTabItemViewModel("Online", Resources.Online, true)
+            );
+            reservationSection.SelectedSubTab = reservationSection.SubTabs[0];
+            Sections.Add(reservationSection);
+
+            // 已登录用户
             if (_authService.IsAuthenticated)
             {
+                // 作品
+                UserSpaceSectionItemViewModel worksSection = new(
+                    "Works",
+                    Resources.UserWorks,
+                    Symbol.VideoClip
+                );
+                worksSection.SubTabs.Add(
+                    new UserSpaceSubTabItemViewModel("Drama", Resources.Drama, UserWorkSubTab.Drama)
+                );
+                worksSection.SubTabs.Add(
+                    new UserSpaceSubTabItemViewModel(
+                        "Collection",
+                        Resources.UserCollections,
+                        UserWorkSubTab.Collection
+                    )
+                );
+                worksSection.SelectedSubTab = worksSection.SubTabs[0];
+                Sections.Add(worksSection);
+
+                // 评论
                 UserSpaceSectionItemViewModel reviewsSection = new(
                     "Reviews",
                     Resources.UserReviews,
@@ -516,6 +530,7 @@ internal sealed partial class UserSpacePageViewModel
                 Sections.Add(reviewsSection);
             }
         }
+        // 他人空间
         else
         {
             if (profile is not null)
@@ -550,6 +565,7 @@ internal sealed partial class UserSpacePageViewModel
                         continue;
                     }
 
+                    // 作品
                     if (isWorks)
                     {
                         UserSpaceSectionItemViewModel worksSection = new(
@@ -589,6 +605,7 @@ internal sealed partial class UserSpacePageViewModel
                         worksSection.SelectedSubTab = worksSection.SubTabs[0];
                         Sections.Add(worksSection);
                     }
+                    // 红果圈
                     else if (isCircle)
                     {
                         UserSpaceSectionItemViewModel circleSection = new(
@@ -614,6 +631,7 @@ internal sealed partial class UserSpacePageViewModel
                         circleSection.SelectedSubTab = circleSection.SubTabs[0];
                         Sections.Add(circleSection);
                     }
+                    // 收藏
                     else if (isFavorites)
                     {
                         Sections.Add(
@@ -625,6 +643,7 @@ internal sealed partial class UserSpacePageViewModel
                             )
                         );
                     }
+                    // 点赞
                     else if (isLikes)
                     {
                         UserSpaceSectionItemViewModel likesSection = new(

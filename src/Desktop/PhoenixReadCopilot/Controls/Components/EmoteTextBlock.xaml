@@ -62,7 +62,7 @@
                 Background="Transparent"
                 BorderThickness="0"
                 Click="OnOverflowButtonClick"
-                FontSize="14"
+                FontSize="12"
                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                 Visibility="Collapsed"/>
     </Grid>

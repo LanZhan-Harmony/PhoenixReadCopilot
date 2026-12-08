@@ -18,7 +18,7 @@ public interface IRankService
     /// <returns>短剧排行榜分页结果.</returns>
     Task<ShortDramaLeaderboardPage> GetShortDramaLeaderboardAsync(
         ShortDramaLeaderboardType type,
-        ShortDramaLeaderboardChannel channel = ShortDramaLeaderboardChannel.All,
+        AudienceChannel channel = AudienceChannel.All,
         int offset = 0,
         string? sessionId = null,
         CancellationToken cancellationToken = default

@@ -28,5 +28,19 @@
                                   Text="{x:Bind ViewModel.HeatCountText, Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.HeatCountText), Mode=OneWay}"/>
+        <components:IconTextBlock VerticalAlignment="Center"
+                                  IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
+                                  Symbol="Timer"
+                                  Text="{x:Bind ViewModel.TotalDurationText, Mode=OneWay}"
+                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                  ToolTipService.ToolTip="{x:Bind strings:Resources.TotalDuration}"
+                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.TotalDurationText), Mode=OneWay}"/>
+        <components:IconTextBlock VerticalAlignment="Center"
+                                  IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
+                                  Symbol="Clock"
+                                  Text="{x:Bind ViewModel.PublishRelativeTime, Mode=OneWay}"
+                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                  ToolTipService.ToolTip="{x:Bind strings:Resources.PublishTime}"
+                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.PublishRelativeTime), Mode=OneWay}"/>
     </StackPanel>
 </UserControl>

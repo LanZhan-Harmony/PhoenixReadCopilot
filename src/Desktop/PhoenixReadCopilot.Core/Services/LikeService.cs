@@ -112,12 +112,23 @@ public sealed class LikeService : ILikeService
         });
     }
 
+    private int _authEpoch;
+
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            ResetAllCachesLocked();
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                ResetAllCachesLocked();
+            }
         }
         finally
         {
@@ -372,16 +383,30 @@ public sealed class LikeService : ILikeService
             return false;
         }
 
-        _lock.Wait();
-        try
+        HashSet<string>? ids = TryGetLoadedIdsByType(type);
+        if (ids is null)
         {
-            return EnsureIdsByTypeLocked(type, CancellationToken.None).Contains(id);
+            _ = IsLikedAsync(id, type);
+            return false;
         }
-        finally
-        {
-            _lock.Release();
-        }
+
+        return ids.Contains(id);
     }
+
+    private HashSet<string>? TryGetLoadedIdsByType(LikeType type) =>
+        type switch
+        {
+            LikeType.VideoAlbum
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is LikeBucket<VideoAlbum> { Items: not null } b => b.Ids,
+            LikeType.ShortVideo
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is LikeBucket<ShortVideo> { Items: not null } b => b.Ids,
+            LikeType.Post
+                when _buckets.TryGetValue(type, out object? obj)
+                    && obj is LikeBucket<Post> { Items: not null } b => b.Ids,
+            _ => null,
+        };
 
     /// <inheritdoc/>
     public async Task<bool> IsLikedAsync(
@@ -430,9 +455,6 @@ public sealed class LikeService : ILikeService
             _lock.Release();
         }
     }
-
-    private HashSet<string> EnsureIdsByTypeLocked(LikeType type, CancellationToken ct) =>
-        EnsureIdsByTypeLockedAsync(type, ct).GetAwaiter().GetResult();
 
     private async Task<HashSet<string>> EnsureIdsByTypeLockedAsync(
         LikeType type,
@@ -652,12 +674,25 @@ public sealed class LikeService : ILikeService
             return;
         }
 
-        _lock.Wait();
+        _ = SyncLikedStateAsync(id, type, isLiked, metadata);
+    }
+
+    private async Task SyncLikedStateAsync(string id, LikeType type, bool isLiked, object? metadata)
+    {
+        await _lock.WaitAsync();
         try
         {
-            UpdateLocalBucketByTypeLockedAsync(type, id, isLiked, metadata, CancellationToken.None)
-                .GetAwaiter()
-                .GetResult();
+            await UpdateLocalBucketByTypeLockedAsync(
+                type,
+                id,
+                isLiked,
+                metadata,
+                CancellationToken.None
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"同步本地点赞状态失败: type={type}, id={id}");
         }
         finally
         {

@@ -47,10 +47,32 @@ internal class PathService : IPathService
     /// <inheritdoc/>
     public string GetUserFolderPath(string userKey, string category)
     {
-        string safeUser = string.IsNullOrWhiteSpace(userKey) ? "anonymous" : userKey;
-        string dir = Path.Combine(UsersFolderPath, safeUser, category);
+        string safeUser = SanitizePathSegment(userKey, "anonymous");
+        string safeCategory = SanitizePathSegment(category, "Default");
+        string dir = Path.Combine(UsersFolderPath, safeUser, safeCategory);
         Directory.CreateDirectory(dir);
         return dir;
+    }
+
+    private static string SanitizePathSegment(string? segment, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(segment))
+        {
+            return fallback;
+        }
+
+        char[] invalidChars = Path.GetInvalidFileNameChars();
+        char[] chars = segment.Trim().ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] == '/' || chars[i] == '\\' || Array.IndexOf(invalidChars, chars[i]) >= 0)
+            {
+                chars[i] = '_';
+            }
+        }
+
+        string sanitized = new(chars);
+        return string.IsNullOrWhiteSpace(sanitized) ? fallback : sanitized;
     }
 
     /// <inheritdoc/>
@@ -86,9 +108,24 @@ internal class PathService : IPathService
             return ApplicationData.GetDefault().LocalFolder.Path;
         }
 
-        string? localAppData = Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData
-        );
-        return Path.Combine(localAppData, "PhoenixReadCopilot");
+        string portablePath = Path.Combine(AppContext.BaseDirectory, "AppData");
+        try
+        {
+            Directory.CreateDirectory(portablePath);
+            using FileStream fs = File.Create(
+                Path.Combine(portablePath, Path.GetRandomFileName()),
+                1,
+                FileOptions.DeleteOnClose
+            );
+            return portablePath;
+        }
+        catch
+        {
+            string appDataPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "PhoenixReadCopilot"
+            );
+            return appDataPath;
+        }
     }
 }

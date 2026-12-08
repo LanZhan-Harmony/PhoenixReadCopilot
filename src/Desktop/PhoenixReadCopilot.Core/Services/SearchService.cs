@@ -15,11 +15,13 @@ public sealed class SearchService : ISearchService
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
     private readonly IPathService _pathService;
+    private readonly ISettingsService _settingsService;
     private readonly ILogger<SearchService> _logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private List<string>? _historyCache;
     private string? _cachedUserKey;
+    private int _authEpoch;
 
     /// <inheritdoc/>
     public event EventHandler? SearchHistoryChanged;
@@ -28,12 +30,14 @@ public sealed class SearchService : ISearchService
         PhoenixReadApiClient apiClient,
         IAuthenticationService authService,
         IPathService pathService,
+        ISettingsService settingsService,
         ILogger<SearchService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
         _pathService = pathService;
+        _settingsService = settingsService;
         _logger = logger;
 
         _authService.StateChanged += OnAuthStateChanged;
@@ -41,11 +45,20 @@ public sealed class SearchService : ISearchService
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
-        _lock.Wait();
+        int epoch = Interlocked.Increment(ref _authEpoch);
+        _ = ResetCachesOnAuthChangedAsync(epoch);
+    }
+
+    private async Task ResetCachesOnAuthChangedAsync(int epoch)
+    {
+        await _lock.WaitAsync();
         try
         {
-            _historyCache = null;
-            _cachedUserKey = null;
+            if (epoch == Volatile.Read(ref _authEpoch))
+            {
+                _historyCache = null;
+                _cachedUserKey = null;
+            }
         }
         finally
         {
@@ -67,7 +80,7 @@ public sealed class SearchService : ISearchService
             : "anonymous";
 
     /// <inheritdoc/>
-    public Task<SearchPage<Drama>> SearchDramasAsync(
+    public async Task<SearchPage<Drama>> SearchDramasAsync(
         string keyword,
         int offset = 0,
         int count = 20,
@@ -77,7 +90,7 @@ public sealed class SearchService : ISearchService
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        return _apiClient.SearchDramasAsync(
+        SearchPage<Drama> page = await _apiClient.SearchDramasAsync(
             keyword,
             offset,
             count,
@@ -85,10 +98,15 @@ public sealed class SearchService : ISearchService
             passback,
             cancellationToken
         );
+        return AiContentFilterHelper.Filter(
+            page,
+            AiContentFilterHelper.IsAllowed,
+            _settingsService
+        );
     }
 
     /// <inheritdoc/>
-    public Task<SearchPage<VideoSearchItem>> SearchVideosAsync(
+    public async Task<SearchPage<VideoSearchItem>> SearchVideosAsync(
         string keyword,
         int offset = 0,
         int count = 20,
@@ -98,13 +116,18 @@ public sealed class SearchService : ISearchService
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        return _apiClient.SearchVideosAsync(
+        SearchPage<VideoSearchItem> page = await _apiClient.SearchVideosAsync(
             keyword,
             offset,
             count,
             searchId,
             passback,
             cancellationToken
+        );
+        return AiContentFilterHelper.Filter(
+            page,
+            AiContentFilterHelper.IsAllowed,
+            _settingsService
         );
     }
 

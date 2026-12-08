@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Humanizer;
+using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -53,6 +52,23 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public ShortVideo? CurrentShortVideo { get; set; }
 
     /// <summary>
+    /// 预告短视频关联的待播短剧.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(HasTrailerDrama),
+        nameof(TrailerDramaTitle),
+        nameof(TrailerDramaCoverUri)
+    )]
+    public partial Drama? TrailerDrama { get; set; }
+
+    public bool HasTrailerDrama => !IsLocalMode && TrailerDrama is not null;
+
+    public string TrailerDramaTitle => TrailerDrama?.Title ?? string.Empty;
+
+    public Uri? TrailerDramaCoverUri => UriHelper.TryCreateAbsolute(TrailerDrama?.CoverUrl);
+
+    /// <summary>
     /// 当前合集作者.
     /// </summary>
     public User? AlbumAuthor { get; set; }
@@ -82,10 +98,19 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public partial string Title { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string DisplayTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string PublishRelativeTime { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string TotalDurationText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsAiGenerated { get; set; }
 
     [ObservableProperty]
     public partial double PlayCount { get; set; }
@@ -106,7 +131,10 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public partial List<string>? Tags { get; set; }
 
     [ObservableProperty]
-    public partial List<DramaCreditItemViewModel>? Credits { get; set; }
+    [NotifyPropertyChangedFor(nameof(HasCredits))]
+    public partial List<DramaCreditItemViewModel>? Credits { get; set; } = [];
+
+    public bool HasCredits => Credits is { Count: > 0 };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAuthor))]
@@ -133,6 +161,12 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DramaId = playable.MediaId;
         LocalEntry = playable.LocalEntry;
         IsLocalMode = playable.LocalEntry is not null;
+        TrailerDrama =
+            !IsLocalMode
+            && playable.Type == MediaType.ShortVideo
+            && playable.TrailerVideoIds is { Count: > 0 }
+                ? playable.Drama
+                : null;
     }
 
     /// <summary>
@@ -140,7 +174,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void ApplyInitialPlayableData(PlayableMedia playable)
     {
-        if (playable.Drama is { } drama)
+        if (playable.Type == MediaType.Drama && playable.Drama is { } drama)
         {
             ApplyDramaView(drama);
             return;
@@ -160,8 +194,56 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         }
 
         Title = playable.Title;
+        DisplayTitle = playable.Title;
         CoverUri = playable.CoverUri;
     }
+
+    /// <summary>
+    /// 更新带集数信息的显示标题（剧集与合集拼接分集名称）.
+    /// </summary>
+    public void UpdateDisplayTitle(string? partTitle = null, int? partNumber = null)
+    {
+        if (CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum)
+        {
+            string? episodeText = partNumber is > 0
+                ? string.Format(Strings.Resources.EpisodeNumberFormat, partNumber.Value)
+                : null;
+
+            DisplayTitle =
+                !string.IsNullOrWhiteSpace(Title) && !string.IsNullOrEmpty(episodeText)
+                    ? $"{Title} • {episodeText}"
+                    : Title;
+        }
+        else
+        {
+            DisplayTitle = Title;
+        }
+    }
+
+    /// <summary>
+    /// 设置总时长文本（剧集/合集累加分集时长，短视频使用自身时长）.
+    /// </summary>
+    public void ApplyTotalDuration(TimeSpan totalDuration) =>
+        TotalDurationText =
+            totalDuration > TimeSpan.Zero ? FormatDurationLong(totalDuration) : string.Empty;
+
+    private static string FormatCreatedTime(long createdAtUnixSeconds)
+    {
+        if (createdAtUnixSeconds <= 0)
+        {
+            return string.Empty;
+        }
+
+        DateTimeOffset localTime = DateTimeOffset
+            .FromUnixTimeSeconds(createdAtUnixSeconds)
+            .ToLocalTime();
+        return localTime.ToString("G", System.Globalization.CultureInfo.CurrentCulture);
+    }
+
+    private static string FormatDurationLong(TimeSpan duration) =>
+        duration.TotalHours >= 1
+            ? $"{(int)duration.TotalHours:D2}:{duration.Minutes:D2}:{duration.Seconds:D2}"
+            : duration.ToString(@"mm\:ss");
 
     /// <summary>
     /// 应用短剧视图数据.
@@ -170,17 +252,16 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     {
         DramaId = drama.Id;
         Title = drama.Title;
+        DisplayTitle = drama.Title;
         Description = drama.Description;
         CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
         PlayCount = drama.PlayCount;
         // 短剧整体无 LikeCount，单集赞数在分集加载/切换时从 Episode.LikeCount 填入
         FavoriteCount = drama.FavoriteCount;
         HeatCountText = FormatHelper.FormatCount(drama.Heat);
+        IsAiGenerated = drama.IsAiGenerated;
 
-        PublishRelativeTime = DateTimeOffset
-            .FromUnixTimeSeconds(drama.CreatedAtUnixSeconds)
-            .ToLocalTime()
-            .Humanize();
+        PublishRelativeTime = FormatCreatedTime(drama.CreatedAtUnixSeconds);
 
         Credits = drama
             .Credits?.Select(c => new DramaCreditItemViewModel(c, _notificationService))
@@ -196,13 +277,12 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     {
         DramaId = album.Id;
         Title = album.Title;
+        DisplayTitle = album.Title;
         Description = album.Description;
         CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
         HeatCountText = FormatHelper.FormatCount(album.Heat);
-        PublishRelativeTime = DateTimeOffset
-            .FromUnixTimeSeconds(album.CreatedAtUnixSeconds)
-            .ToLocalTime()
-            .Humanize();
+        IsAiGenerated = album.IsAiGenerated;
+        PublishRelativeTime = FormatCreatedTime(album.CreatedAtUnixSeconds);
     }
 
     /// <summary>
@@ -211,20 +291,27 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void ApplyShortVideoView(ShortVideo video)
     {
         Title = video.Title;
+        DisplayTitle = video.Title;
         Description = video.Description;
         CoverUri = UriHelper.TryCreateAbsolute(video.CoverUrl);
         HeatCountText = string.Empty;
-        PublishRelativeTime = DateTimeOffset
-            .FromUnixTimeSeconds(video.CreatedAtUnixSeconds)
-            .ToLocalTime()
-            .Humanize();
+        IsAiGenerated =
+            CurrentMediaType == MediaType.ShortVideo
+                ? video.IsAiGenerated
+                : (IsAiGenerated || video.IsAiGenerated);
+        PublishRelativeTime = FormatCreatedTime(video.CreatedAtUnixSeconds);
+        if (CurrentMediaType == MediaType.ShortVideo)
+        {
+            ApplyTotalDuration(video.Duration);
+        }
+
         if (video.Author is { Name.Length: > 0 } author)
         {
             SetAuthorInfo(author);
         }
 
         // 合集和短视频不显示演职人员，仅展示作者栏
-        Credits = null;
+        Credits = [];
         ApplyShortVideoStats(video);
     }
 
@@ -295,6 +382,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void ApplyLocalMetadata(LocalMediaMetadata meta)
     {
         Title = meta.Title;
+        DisplayTitle = meta.Title;
         Description = meta.Description;
         AuthorName = meta.Author;
     }
@@ -311,16 +399,20 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DramaDetails = null;
         AlbumDetails = null;
         CurrentShortVideo = null;
+        TrailerDrama = null;
         AlbumAuthor = null;
         Title = string.Empty;
+        DisplayTitle = string.Empty;
         Description = string.Empty;
         CoverUri = null;
         HeatCountText = string.Empty;
         PublishRelativeTime = string.Empty;
+        TotalDurationText = string.Empty;
+        IsAiGenerated = false;
         AuthorName = string.Empty;
         AuthorAvatar = null;
         IsAuthorFollowed = false;
-        Credits = null;
+        Credits = [];
         Tags = null;
         PlayCount = 0;
         CommentCount = 0;

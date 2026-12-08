@@ -238,7 +238,8 @@ internal sealed partial class UserSpacePageViewModel
                         new UserShortVideoItemViewModel(
                             item.Target,
                             item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
-                            localEntry
+                            localEntry,
+                            localEntry is null ? BuildShortVideoPlaylist : null
                         )
                     );
                 }
@@ -441,7 +442,12 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (ShortVideo item in items)
                 {
-                    ShortVideos.Add(new UserShortVideoItemViewModel(item));
+                    ShortVideos.Add(
+                        new UserShortVideoItemViewModel(
+                            item,
+                            getPlaylistVideos: BuildShortVideoPlaylist
+                        )
+                    );
                 }
 
                 HasMore = false;
@@ -470,13 +476,20 @@ internal sealed partial class UserSpacePageViewModel
             }
             case HistoryContentType.Novel:
             {
-                IReadOnlyList<Novel> items = await _favoriteService.GetNovelFavoritesAsync(ct);
+                Task<IReadOnlyList<Novel>> novelTask = _favoriteService.GetNovelFavoritesAsync(ct);
+                Task<IReadOnlyList<Comic>> comicTask = _favoriteService.GetComicFavoritesAsync(ct);
+                await Task.WhenAll(novelTask, comicTask);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                foreach (Novel item in items)
+                foreach (Novel item in await novelTask)
+                {
+                    Books.Add(new UserBookItemViewModel(item));
+                }
+
+                foreach (Comic item in await comicTask)
                 {
                     Books.Add(new UserBookItemViewModel(item));
                 }
@@ -559,7 +572,12 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (ShortVideo item in items)
                 {
-                    ShortVideos.Add(new UserShortVideoItemViewModel(item));
+                    ShortVideos.Add(
+                        new UserShortVideoItemViewModel(
+                            item,
+                            getPlaylistVideos: BuildShortVideoPlaylist
+                        )
+                    );
                 }
                 break;
             }
@@ -673,7 +691,12 @@ internal sealed partial class UserSpacePageViewModel
                         );
                         break;
                     case LikeType.ShortVideo when item.Target.Value is ShortVideo sv:
-                        ShortVideos.Add(new UserShortVideoItemViewModel(sv));
+                        ShortVideos.Add(
+                            new UserShortVideoItemViewModel(
+                                sv,
+                                getPlaylistVideos: BuildShortVideoPlaylist
+                            )
+                        );
                         break;
                     case LikeType.Post when item.Target.Value is Post post:
                         Posts.Add(new UserPostItemViewModel(post));
@@ -750,7 +773,12 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (ShortVideo item in items)
                 {
-                    ShortVideos.Add(new UserShortVideoItemViewModel(item));
+                    ShortVideos.Add(
+                        new UserShortVideoItemViewModel(
+                            item,
+                            getPlaylistVideos: BuildShortVideoPlaylist
+                        )
+                    );
                 }
                 HasMore = false;
                 break;
@@ -873,9 +901,9 @@ internal sealed partial class UserSpacePageViewModel
                         VideoId = firstEp?.VideoId ?? entry.Metadata.MediaId,
                         Title = entry.Metadata.Title,
                         CoverUrl = entry.CoverPath ?? string.Empty,
-                        DurationSeconds = firstEp is not null
-                            ? (int)(firstEp.DurationMs / 1000)
-                            : 0,
+                        Duration = firstEp is not null
+                            ? TimeSpan.FromMilliseconds(firstEp.DurationMs)
+                            : TimeSpan.Zero,
                         Author = new User { Name = entry.Metadata.Author },
                     };
                     ShortVideos.Add(new UserShortVideoItemViewModel(sv, localEntry: entry));

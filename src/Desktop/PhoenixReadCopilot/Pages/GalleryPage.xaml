@@ -3,14 +3,13 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:animations="using:CommunityToolkit.WinUI.Animations"
-      xmlns:sys="using:System"
       xmlns:components="using:PhoenixReadCopilot.Controls.Components"
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      xmlns:essential="using:WinUI3Package"
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
+      xmlns:sys="using:System"
       Loaded="OnLoaded"
       mc:Ignorable="d">
 
@@ -68,7 +67,6 @@
               Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsMenuHide), Mode=OneWay}">
             <CommandBar x:Name="TopBar"
                         VerticalAlignment="Center"
-                        essential:CommandBarHelper.AcrylicWorkaround="True"
                         DefaultLabelPosition="Collapsed">
                 <AppBarButton x:Name="ZoomInButton"
                               Click="OnZoomInButtonClick"

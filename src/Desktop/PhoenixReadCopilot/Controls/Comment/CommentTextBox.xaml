@@ -5,7 +5,6 @@
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:essential="using:WinUI3Package"
              xmlns:ic="using:FluentIcons.WinUI"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -52,7 +51,8 @@
         </Grid>
         <AutoSuggestBox x:Name="ReplyBox"
                         Grid.Row="1"
-                        Grid.ColumnSpan="2" Grid.Column="0"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         AllowFocusOnInteraction="True"
@@ -73,7 +73,8 @@
                 <ic:SymbolIcon FontSize="14" Symbol="Send"/>
             </AutoSuggestBox.QueryIcon>
         </AutoSuggestBox>
-        <Button Grid.Row="1" Grid.Column="0"
+        <Button Grid.Row="1"
+                Grid.Column="0"
                 Margin="4,2,0,0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
@@ -81,9 +82,7 @@
                 ToolTipService.ToolTip="{x:Bind strings:Resources.Emote}">
             <ic:SymbolIcon FontSize="14" Symbol="Emoji"/>
             <Button.Flyout>
-                <Flyout essential:FlyoutHelper.AcrylicWorkaround="True"
-                        Closed="OnFlyoutClosed"
-                        ShouldConstrainToRootBounds="False">
+                <Flyout Closed="OnFlyoutClosed" ShouldConstrainToRootBounds="False">
                     <Flyout.FlyoutPresenterStyle>
                         <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
                             <Setter Property="Padding" Value="4,8"/>

@@ -109,10 +109,29 @@
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Text="{x:Bind strings:Resources.SmsLoginSubtitle}"/>
 
-                <TextBox InputScope="TelephoneNumber"
-                         MaxLength="11"
-                         PlaceholderText="{x:Bind strings:Resources.PhoneNumberPlaceholder}"
-                         Text="{x:Bind ViewModel.PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox MinWidth="95"
+                              MaxWidth="120"
+                              ItemsSource="{x:Bind ViewModel.Regions, Mode=OneWay}"
+                              SelectedItem="{x:Bind ViewModel.SelectedRegion, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="api:LoginRegion" xmlns:api="using:PhoenixReadApi">
+                                <TextBlock TextTrimming="CharacterEllipsis">
+                                    <Run Text="+"/><Run Text="{x:Bind Code}"/><Run Text=" "/><Run Text="{x:Bind Name}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBox Grid.Column="1"
+                             InputScope="TelephoneNumber"
+                             MaxLength="{x:Bind ViewModel.PhoneMaxLength, Mode=OneWay}"
+                             PlaceholderText="{x:Bind strings:Resources.PhoneNumberPlaceholder}"
+                             Text="{x:Bind ViewModel.PhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
 
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>

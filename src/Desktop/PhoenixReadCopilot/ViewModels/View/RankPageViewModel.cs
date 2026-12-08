@@ -64,8 +64,7 @@ internal sealed partial class RankPageViewModel(
     public partial bool IsActorLeaderboard { get; set; }
 
     [ObservableProperty]
-    public partial ShortDramaLeaderboardChannel CurrentChannel { get; set; } =
-        ShortDramaLeaderboardChannel.All;
+    public partial AudienceChannel CurrentChannel { get; set; } = AudienceChannel.All;
 
     [ObservableProperty]
     public partial string? BoardTitle { get; set; }
@@ -241,7 +240,7 @@ internal sealed partial class RankPageViewModel(
 
     public async Task ChangeChannelAsync(string channelName)
     {
-        if (!Enum.TryParse(channelName, out ShortDramaLeaderboardChannel channel))
+        if (!Enum.TryParse(channelName, out AudienceChannel channel))
         {
             return;
         }
@@ -367,10 +366,7 @@ internal sealed partial class RankPageViewModel(
         }
     }
 
-    private static string GetCacheKey(
-        RankSectionItemViewModel section,
-        ShortDramaLeaderboardChannel channel
-    )
+    private static string GetCacheKey(RankSectionItemViewModel section, AudienceChannel channel)
     {
         if (section.IsActorLeaderboard)
         {
@@ -388,14 +384,11 @@ internal sealed partial class RankPageViewModel(
     /// <summary>
     /// 短剧排行榜受众频道列表.
     /// </summary>
-    public static readonly IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardChannel Channel
-    )> Channels =
+    public static readonly IReadOnlyList<(string Title, AudienceChannel Channel)> Channels =
     [
-        (Resources.ChannelAll, ShortDramaLeaderboardChannel.All),
-        (Resources.ChannelFemale, ShortDramaLeaderboardChannel.Female),
-        (Resources.ChannelMale, ShortDramaLeaderboardChannel.Male),
+        (Resources.ChannelAll, AudienceChannel.All),
+        (Resources.ChannelFemale, AudienceChannel.Female),
+        (Resources.ChannelMale, AudienceChannel.Male),
     ];
 
     [RelayCommand]
@@ -417,7 +410,7 @@ internal sealed partial class RankPageViewModel(
 
     private async Task LoadDramaLeaderboardAsync(
         ShortDramaLeaderboardType type,
-        ShortDramaLeaderboardChannel channel,
+        AudienceChannel channel,
         long requestId,
         CancellationToken ct
     )

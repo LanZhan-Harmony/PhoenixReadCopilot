@@ -24,7 +24,9 @@
                                      CornerRadius="{StaticResource OverlayCornerRadius}"
                                      IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
 
-                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="12">
+                        <StackPanel Grid.Row="1"
+                                    Grid.Column="0"
+                                    Spacing="12">
                             <lab:Shimmer Height="40"
                                          HorizontalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
@@ -39,7 +41,8 @@
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                         </StackPanel>
 
-                        <lab:Shimmer Grid.Row="0" Grid.Column="1"
+                        <lab:Shimmer Grid.Row="0"
+                                     Grid.Column="1"
                                      HorizontalAlignment="Stretch"
                                      VerticalAlignment="Stretch"
                                      CornerRadius="{StaticResource OverlayCornerRadius}"
@@ -64,17 +67,20 @@
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="0" Grid.Column="1"
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="1"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="0" Grid.Column="2"
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="2"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="1" Grid.Column="0"
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="0"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
@@ -136,7 +142,9 @@
                                      CornerRadius="{StaticResource OverlayCornerRadius}"
                                      IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
 
-                        <Grid Grid.Row="1" Grid.Column="0" RowSpacing="20">
+                        <Grid Grid.Row="1"
+                              Grid.Column="0"
+                              RowSpacing="20">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="3*"/>
                                 <RowDefinition Height="*"/>
@@ -152,7 +160,8 @@
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                         </Grid>
 
-                        <lab:Shimmer Grid.Row="0" Grid.Column="1"
+                        <lab:Shimmer Grid.Row="0"
+                                     Grid.Column="1"
                                      HorizontalAlignment="Stretch"
                                      VerticalAlignment="Stretch"
                                      CornerRadius="{StaticResource OverlayCornerRadius}"

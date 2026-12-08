@@ -639,6 +639,12 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
         {
             ApplyDefaultAppearanceToSettings(Material, isDarkTheme);
         }
+        else
+        {
+            // 切换深浅主题时重置为新主题的默认着色颜色，避免浅底白字或深底黑字导致看不清，同时保留用户设置的不透明度
+            (_, uint defaultTintColor) = GetDefaultAppearance(Material, isDarkTheme);
+            Settings.BackdropTintColor = defaultTintColor;
+        }
 
         foreach (WindowBackdropSession session in _sessions.Values)
         {

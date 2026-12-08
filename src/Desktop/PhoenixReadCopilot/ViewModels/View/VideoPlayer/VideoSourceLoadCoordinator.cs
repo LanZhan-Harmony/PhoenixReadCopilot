@@ -57,7 +57,7 @@ internal sealed class VideoSourceLoadCoordinator(
                 await InitializeVideoAlbumPageAsync(playable.MediaId, initialEpisodeId, pageToken);
                 break;
             case MediaType.ShortVideo:
-                await InitializeShortVideoPageAsync(initialEpisodeId!, pageToken);
+                await InitializeShortVideoPageAsync(initialEpisodeId!, playable, pageToken);
                 break;
         }
     }
@@ -184,11 +184,15 @@ internal sealed class VideoSourceLoadCoordinator(
         ]);
 
         _session.Metadata.ApplyDramaView(details.Drama);
+        _session.Metadata.ApplyTotalDuration(
+            TimeSpan.FromTicks(details.Episodes.Sum(ep => Math.Max(0, ep.Duration.Ticks)))
+        );
         _syncPlayerTitleAndHeight();
 
         PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialEpisodeId)
             ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
         _session.Playlist.SetCurrentPart(initialPart);
+        _session.Metadata.UpdateDisplayTitle(initialPart.Title, initialPart.Number);
 
         _session.SectionsVm.InitializeDramaReviews(dramaId);
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
@@ -235,6 +239,9 @@ internal sealed class VideoSourceLoadCoordinator(
 
         _session.Metadata.AlbumDetails = details;
         _session.Metadata.ApplyVideoAlbumView(details.Album);
+        _session.Metadata.ApplyTotalDuration(
+            TimeSpan.FromTicks(details.Videos.Sum(v => Math.Max(0, v.Duration.Ticks)))
+        );
         _syncPlayerTitleAndHeight();
 
         _session.Playlist.SetParts([
@@ -248,7 +255,7 @@ internal sealed class VideoSourceLoadCoordinator(
                         string.IsNullOrWhiteSpace(v.Title)
                             ? string.Format(Strings.Resources.EpisodeNumberFormat, i + 1)
                             : v.Title,
-                        TimeSpan.FromSeconds(Math.Max(0, v.DurationSeconds)),
+                        v.Duration,
                         IsVertical: true,
                         ShortVideo: v
                     );
@@ -259,6 +266,7 @@ internal sealed class VideoSourceLoadCoordinator(
         PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialVideoId)
             ?? throw new InvalidOperationException("该视频合集暂无可播放视频.");
         _session.Playlist.SetCurrentPart(initialPart);
+        _session.Metadata.UpdateDisplayTitle(initialPart.Title, initialPart.Number);
 
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
         _initializeLoops();
@@ -277,8 +285,73 @@ internal sealed class VideoSourceLoadCoordinator(
         _notifyViewInitialized();
     }
 
-    private async Task InitializeShortVideoPageAsync(string videoId, CancellationToken pageToken)
+    private static List<PlayerPartItem> BuildShortVideoParts(IReadOnlyList<ShortVideo> videos) =>
+        [
+            .. videos.Select(
+                (v, i) =>
+                {
+                    string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
+                    return new PlayerPartItem(
+                        vid,
+                        i + 1,
+                        string.IsNullOrWhiteSpace(v.Title)
+                            ? string.Format(Strings.Resources.EpisodeNumberFormat, i + 1)
+                            : v.Title,
+                        v.Duration,
+                        IsVertical: true,
+                        ShortVideo: v
+                    );
+                }
+            ),
+        ];
+
+    private async Task InitializeShortVideoPageAsync(
+        string videoId,
+        PlayableMedia playable,
+        CancellationToken pageToken
+    )
     {
+        IReadOnlyList<ShortVideo>? playlist = playable.ShortVideoPlaylist;
+        if (playable.TrailerVideoIds is { Count: > 0 } trailerIds)
+        {
+            IReadOnlyList<ShortVideo> trailers = await _session.DramaService.GetDramaTrailersAsync(
+                trailerIds,
+                pageToken
+            );
+            if (pageToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (trailers.Count > 0)
+            {
+                playlist = trailers;
+            }
+        }
+
+        if (playlist is { Count: > 0 })
+        {
+            List<PlayerPartItem> parts = BuildShortVideoParts(playlist);
+            _session.Playlist.SetParts(parts);
+            PlayerPartItem initialPlaylistPart = _session.Playlist.FindInitialPart(videoId)
+                ?? parts[0];
+            _session.Playlist.SetCurrentPart(initialPlaylistPart);
+
+            if (initialPlaylistPart.ShortVideo is { } initialSv)
+            {
+                _session.Metadata.CurrentShortVideo = initialSv;
+                _session.Metadata.ApplyShortVideoView(initialSv);
+            }
+
+            _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
+            _initializeLoops();
+            _changePart(initialPlaylistPart);
+            _syncPlayerTitleAndHeight();
+            _player.InitializeSmtc(_session.Metadata.CoverUri, _session.Metadata.Title);
+            _notifyViewInitialized();
+            return;
+        }
+
         _session.Metadata.CurrentVideoId = videoId;
         _session.Playlist.SetParts(null);
         PlayerPartItem initialPart = new(
@@ -286,9 +359,7 @@ internal sealed class VideoSourceLoadCoordinator(
             1,
             _session.Metadata.Title,
             _session.Metadata.CurrentShortVideo is not null
-                ? TimeSpan.FromSeconds(
-                    Math.Max(0, _session.Metadata.CurrentShortVideo.DurationSeconds)
-                )
+                ? _session.Metadata.CurrentShortVideo.Duration
                 : TimeSpan.Zero,
             IsVertical: true,
             ShortVideo: _session.Metadata.CurrentShortVideo
@@ -298,7 +369,7 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.Interaction.SyncLikeState(videoId, _session.Metadata.CurrentShortVideo);
         _session.Danmaku?.ResetShortVideoData(videoId);
         _ = _session.Danmaku?.LoadDanmakusAsync(
-            _session.Metadata.CurrentShortVideo?.DurationSeconds ?? 0
+            _session.Metadata.CurrentShortVideo?.Duration.Seconds ?? 0
         );
         _session.SectionsVm.UpdateComments(
             CommentTarget.FromShortVideo(videoId),
@@ -321,7 +392,7 @@ internal sealed class VideoSourceLoadCoordinator(
             initialPart with
             {
                 Title = details.Title,
-                Duration = TimeSpan.FromSeconds(Math.Max(0, details.DurationSeconds)),
+                Duration = details.Duration,
                 ShortVideo = details,
             }
         );
@@ -355,6 +426,10 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.Playlist.SetParts(parts);
         PlayerPartItem? targetPart = _session.Playlist.FindInitialPart(initialEpisodeId);
         _session.Playlist.SetCurrentPart(targetPart);
+        if (targetPart is not null)
+        {
+            _session.Metadata.UpdateDisplayTitle(targetPart.Title, targetPart.Number);
+        }
 
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
         _initializeLoops();
@@ -395,7 +470,14 @@ internal sealed class VideoSourceLoadCoordinator(
 
     private void ApplyShortVideoAndSync(ShortVideo video)
     {
-        _session.Metadata.ApplyShortVideoStats(video);
+        if (_session.Metadata.CurrentMediaType == MediaType.ShortVideo)
+        {
+            _session.Metadata.ApplyShortVideoView(video);
+        }
+        else
+        {
+            _session.Metadata.ApplyShortVideoStats(video);
+        }
         _session.Interaction.SyncLikeState(video.VideoId, video);
         _session.Interaction.SyncShortVideoFavoriteState(video);
     }
