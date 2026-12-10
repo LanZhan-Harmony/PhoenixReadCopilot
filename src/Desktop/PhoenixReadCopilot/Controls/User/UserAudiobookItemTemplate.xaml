@@ -3,6 +3,7 @@
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+                    xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:helper="using:PhoenixReadCopilot.Helpers"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
@@ -16,6 +17,19 @@
                 Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}"
+                                    Text="{x:Bind strings:Resources.AddToViewLater}"
+                                    Visibility="{x:Bind CanAddToViewLater, Mode=OneWay}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="CalendarAdd"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Command="{x:Bind PinCommand}" Text="{x:Bind strings:Resources.FixContent}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Pin"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutSeparator Visibility="{x:Bind CanManage, Mode=OneWay}"/>
                     <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"
                                     Text="{x:Bind DeleteMenuText, Mode=OneWay}"
                                     Visibility="{x:Bind CanManage, Mode=OneWay}">
@@ -34,7 +48,8 @@
                                        Grid.Row="0"
                                        Margin="6"
                                        CornerRadius="5"
-                                       Source="{x:Bind CoverUri}"/>
+                                       Source="{x:Bind CoverUri}"
+                                       Symbol="Headphones"/>
                 <CheckBox Grid.Row="0"
                           Margin="14,9,0,0"
                           HorizontalAlignment="Left"
@@ -43,15 +58,45 @@
                           Style="{StaticResource GridViewCheckBoxStyle}"
                           Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>
                 <Border Grid.Row="0"
-                        Margin="10"
-                        Padding="6,2"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Background="#B0000000"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind IsLocal, Mode=OneWay}">
+                    <TextBlock FontWeight="SemiBold"
+                               Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind strings:Resources.LocalBadge}"/>
+                </Border>
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Background="{x:Bind cvt:Converter.AudiobookBadgeBackground()}"
+                        CornerRadius="{StaticResource ControlCornerRadius}">
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind BadgeText}"/>
+                </Border>
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Bottom"
-                        Background="#99000000"
-                        CornerRadius="4">
-                    <TextBlock FontSize="11"
-                               Foreground="White"
-                               Text="{x:Bind strings:Resources.Audiobook}"/>
+                        Background="#B0D32F2F"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
+                    <components:IconTextBlock Foreground="Gold"
+                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                              IconTextSpacing="3"
+                                              IconVarient="Filled"
+                                              IsReversed="True"
+                                              Symbol="Star"
+                                              Text="{x:Bind Score}"
+                                              TextWeight="Bold"/>
                 </Border>
                 <Grid Grid.Row="1"
                       Padding="10,0,10,8"
@@ -74,12 +119,15 @@
                         <TextBlock Grid.Column="0"
                                    FontSize="12"
                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind Author}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Grid.Column="1"
-                                   FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind CategoryOrCount}"/>
+                                   Text="{x:Bind AuthorName}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind AuthorName}"/>
+                        <components:IconTextBlock Grid.Column="1"
+                                                  IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  Symbol="Tag"
+                                                  Text="{x:Bind Tag}"
+                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
                     </Grid>
                 </Grid>
             </Grid>

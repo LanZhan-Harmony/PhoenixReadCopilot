@@ -11,4 +11,9 @@ internal static partial class Converter
     /// 数量大于 0 时转换为布尔值.
     /// </summary>
     public static bool IntCountToBool(int count) => count > 0;
+
+    /// <summary>
+    /// 数量大于 0 时转换为布尔值.
+    /// </summary>
+    public static bool LongCountToBool(long count) => count > 0;
 }

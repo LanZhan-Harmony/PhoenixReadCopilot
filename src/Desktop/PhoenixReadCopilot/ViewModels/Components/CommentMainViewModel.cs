@@ -29,6 +29,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     private string _cursor = string.Empty;
     private CommentTarget? _target;
     private CommentItemViewModel? _replyItem;
+    private int _loadGeneration;
 
     [ObservableProperty]
     public partial CommentReplyViewModel? TopItem { get; set; }
@@ -63,6 +64,9 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     [ObservableProperty]
     public partial bool IsReplying { get; set; }
+
+    [ObservableProperty]
+    public partial string CommentCountText { get; set; } = string.Empty;
 
     /// <summary>
     /// 已初始化.
@@ -118,6 +122,16 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     )
     {
         ArgumentNullException.ThrowIfNull(target);
+        if (
+            TargetEquals(_target, target)
+            && SortType == sortOrder
+            && (IsLoading || Comments.Count > 0 || IsEmpty)
+        )
+        {
+            Title = string.IsNullOrWhiteSpace(title) ? Resources.Comments : title;
+            return;
+        }
+
         Clear();
         _target = target;
         Id = !string.IsNullOrEmpty(target.SecondaryId) ? target.SecondaryId : target.PrimaryId;
@@ -126,6 +140,12 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         UpdateLoginState();
         Initialized?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// 设置评论总数展示文本.
+    /// </summary>
+    public void SetCommentCount(long count) =>
+        CommentCountText = count > 0 ? FormatHelper.FormatCount(count) : string.Empty;
 
     /// <summary>
     /// 初始化红果短剧分集评论.
@@ -161,12 +181,14 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         CommentTarget? target = _target;
         string targetId = Id;
         CommentSortOrder sortType = SortType;
+        string savedCommentCountText = CommentCountText;
 
         Clear();
 
         _target = target;
         Id = targetId;
         SortType = sortType;
+        CommentCountText = savedCommentCountText;
 
         await LoadItemsAsync();
     }
@@ -180,6 +202,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
         UpdateLoginState();
 
+        int generation = _loadGeneration;
         CommentTarget target = _target;
         string targetId = Id;
         CommentSortOrder sortType = SortType;
@@ -194,13 +217,22 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                 sort: sortType
             );
 
-            if (_target != target || Id != targetId || SortType != sortType)
+            if (
+                generation != _loadGeneration
+                || !TargetEquals(_target, target)
+                || Id != targetId
+                || SortType != sortType
+            )
             {
                 return;
             }
 
             _cursor = page.Cursor;
             _preventLoadMore = !page.HasMore;
+            if (string.IsNullOrEmpty(CommentCountText) && page.Total > 0)
+            {
+                SetCommentCount(page.Total);
+            }
             TopItem = null;
 
             foreach (Comment item in page.Items)
@@ -240,8 +272,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         }
         finally
         {
-            IsLoading = false;
-            IsEmpty = TopItem is null && Comments.Count == 0;
+            if (generation == _loadGeneration)
+            {
+                IsLoading = false;
+                IsEmpty = TopItem is null && Comments.Count == 0;
+            }
         }
     }
 
@@ -328,6 +363,8 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     public void Clear()
     {
+        _loadGeneration++;
+        IsLoading = false;
         TopItem?.Clear();
         if (Comments is not null)
         {
@@ -352,6 +389,14 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         IsEmpty = false;
         TopItem = null;
         SelectedItem = null;
+        CommentCountText = string.Empty;
         ResetReplyTarget();
     }
+
+    private static bool TargetEquals(CommentTarget? a, CommentTarget? b) =>
+        a is not null
+        && b is not null
+        && a.Kind == b.Kind
+        && string.Equals(a.PrimaryId, b.PrimaryId, StringComparison.Ordinal)
+        && string.Equals(a.SecondaryId, b.SecondaryId, StringComparison.Ordinal);
 }

@@ -113,6 +113,7 @@ public sealed class LikeService : ILikeService
     }
 
     private int _authEpoch;
+    private bool _onlineLikesSynced;
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
@@ -142,6 +143,7 @@ public sealed class LikeService : ILikeService
     {
         _dramaCache = null;
         _likedVideoIdsByDrama.Clear();
+        _onlineLikesSynced = false;
 
         foreach (object bucketObj in _buckets.Values)
         {
@@ -804,64 +806,17 @@ public sealed class LikeService : ILikeService
                     cancellationToken
                 );
 
-                if (onlinePage?.Items is { Count: > 0 })
+                List<LikeItem> hydratedItems = await HydrateLikePageItemsAsync(
+                    onlinePage?.Items ?? [],
+                    cancellationToken
+                );
+
+                if (hydratedItems.Count > 0)
                 {
                     await _lock.WaitAsync(cancellationToken);
                     try
                     {
-                        await EnsureDramaLoadedLockedAsync();
-                        List<DramaLikeItem> cache = _dramaCache ??= [];
-                        foreach (LikeItem likeItem in onlinePage.Items)
-                        {
-                            if (
-                                likeItem.Target.Value is not Drama onlineDrama
-                                || string.IsNullOrEmpty(onlineDrama.Id)
-                            )
-                            {
-                                continue;
-                            }
-
-                            DramaLikeItem? local = cache.FirstOrDefault(d =>
-                                string.Equals(
-                                    d.DramaId,
-                                    onlineDrama.Id,
-                                    StringComparison.OrdinalIgnoreCase
-                                )
-                            );
-
-                            if (local is null)
-                            {
-                                List<string> videoIds = string.IsNullOrEmpty(likeItem.VideoId)
-                                    ? []
-                                    : [likeItem.VideoId];
-                                cache.Add(
-                                    new DramaLikeItem
-                                    {
-                                        DramaId = onlineDrama.Id,
-                                        Drama = onlineDrama,
-                                        LikedVideoIds = videoIds,
-                                        UpdatedAtUnixSeconds =
-                                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                                    }
-                                );
-                            }
-                            else
-                            {
-                                local.Drama = onlineDrama;
-                                if (
-                                    !string.IsNullOrEmpty(likeItem.VideoId)
-                                    && !local.LikedVideoIds.Contains(
-                                        likeItem.VideoId,
-                                        StringComparer.OrdinalIgnoreCase
-                                    )
-                                )
-                                {
-                                    local.LikedVideoIds.Add(likeItem.VideoId);
-                                }
-                            }
-                        }
-
-                        await SaveDramaCacheLockedAsync();
+                        await SyncOnlineLikesToBucketsLockedAsync(hydratedItems, cancellationToken);
                     }
                     finally
                     {
@@ -869,7 +824,13 @@ public sealed class LikeService : ILikeService
                     }
                 }
 
-                return onlinePage ?? new LikePage();
+                return new LikePage
+                {
+                    Items = hydratedItems,
+                    Total = onlinePage?.Total ?? 0,
+                    NextOffset = onlinePage?.NextOffset ?? offset,
+                    HasMore = onlinePage?.HasMore ?? false,
+                };
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -926,6 +887,53 @@ public sealed class LikeService : ILikeService
     )
         where T : class
     {
+        if (_authService.IsAuthenticated && !_onlineLikesSynced)
+        {
+            try
+            {
+                List<LikeItem> collected = [];
+                int offset = 0;
+                for (int pageIndex = 0; pageIndex < 3; pageIndex++)
+                {
+                    LikePage page = await _apiClient.GetLikesAsync(offset, 50, cancellationToken);
+                    if (page.Items is { Count: > 0 })
+                    {
+                        collected.AddRange(page.Items);
+                    }
+
+                    if (!page.HasMore || page.NextOffset <= offset)
+                    {
+                        break;
+                    }
+
+                    offset = page.NextOffset;
+                }
+
+                List<LikeItem> hydrated = await HydrateLikePageItemsAsync(
+                    collected,
+                    cancellationToken
+                );
+
+                await _lock.WaitAsync(cancellationToken);
+                try
+                {
+                    if (!_onlineLikesSynced)
+                    {
+                        await SyncOnlineLikesToBucketsLockedAsync(hydrated, cancellationToken);
+                        _onlineLikesSynced = true;
+                    }
+                }
+                finally
+                {
+                    _lock.Release();
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.ZLogWarning(ex, $"在线同步点赞分类失败 (Type={type})，降级使用本地存储.");
+            }
+        }
+
         await _lock.WaitAsync(cancellationToken);
         try
         {
@@ -936,6 +944,237 @@ public sealed class LikeService : ILikeService
         {
             _lock.Release();
         }
+    }
+
+    private async Task<List<LikeItem>> HydrateLikePageItemsAsync(
+        IReadOnlyList<LikeItem> rawItems,
+        CancellationToken ct
+    )
+    {
+        if (rawItems.Count == 0)
+        {
+            return [];
+        }
+
+        List<string> dramaIds =
+        [
+            .. rawItems
+                .Select(static i => i.Target.Value is Drama d ? d.Id : string.Empty)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+
+        Dictionary<string, Drama> dramaMap = new(StringComparer.Ordinal);
+        if (dramaIds.Count > 0)
+        {
+            try
+            {
+                foreach (string[] chunk in dramaIds.Chunk(50))
+                {
+                    IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(
+                        chunk,
+                        ct
+                    );
+                    foreach (Drama d in details)
+                    {
+                        if (!string.IsNullOrWhiteSpace(d.Id))
+                        {
+                            dramaMap[d.Id] = d;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.ZLogWarning(ex, $"补全点赞短剧详情失败");
+            }
+        }
+
+        List<LikeItem> result = new(rawItems.Count);
+        foreach (LikeItem item in rawItems)
+        {
+            if (item.Target.Value is Drama orig && dramaMap.TryGetValue(orig.Id, out Drama? full))
+            {
+                Drama merged = new()
+                {
+                    Id = orig.Id,
+                    Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                    Description = !string.IsNullOrWhiteSpace(full.Description)
+                        ? full.Description
+                        : orig.Description,
+                    CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                        ? full.CoverUrl
+                        : orig.CoverUrl,
+                    Credits = full.Credits.Count > 0 ? full.Credits : orig.Credits,
+                    Category = !string.IsNullOrWhiteSpace(full.Category)
+                        ? full.Category
+                        : orig.Category,
+                    Tags = full.Tags.Count > 0 ? full.Tags : orig.Tags,
+                    Remark = !string.IsNullOrWhiteSpace(full.Remark) ? full.Remark : orig.Remark,
+                    Status = full.Status != ReleaseStatus.Unknown ? full.Status : orig.Status,
+                    EpisodeCount = full.EpisodeCount > 0 ? full.EpisodeCount : orig.EpisodeCount,
+                    OnlineDate = !string.IsNullOrWhiteSpace(full.OnlineDate)
+                        ? full.OnlineDate
+                        : orig.OnlineDate,
+                    CreatedAtUnixSeconds =
+                        full.CreatedAtUnixSeconds > 0
+                            ? full.CreatedAtUnixSeconds
+                            : orig.CreatedAtUnixSeconds,
+                    Score = full.Score > 0 ? full.Score : orig.Score,
+                    Heat = full.Heat > 0 ? full.Heat : orig.Heat,
+                    PlayCount = full.PlayCount > 0 ? full.PlayCount : orig.PlayCount,
+                    LikeCount = full.LikeCount > 0 ? full.LikeCount : orig.LikeCount,
+                    FavoriteCount =
+                        full.FavoriteCount > 0 ? full.FavoriteCount : orig.FavoriteCount,
+                    IsAiGenerated = full.IsAiGenerated || orig.IsAiGenerated,
+                    TrailerVideoIds =
+                        full.TrailerVideoIds.Count > 0
+                            ? full.TrailerVideoIds
+                            : orig.TrailerVideoIds,
+                };
+                result.Add(
+                    new LikeItem
+                    {
+                        Target = merged,
+                        VideoId = item.VideoId,
+                        Episode = item.Episode,
+                        LikedAtUnixMilliseconds = item.LikedAtUnixMilliseconds,
+                    }
+                );
+            }
+            else
+            {
+                result.Add(item);
+            }
+        }
+
+        return result;
+    }
+
+    private async Task SyncOnlineLikesToBucketsLockedAsync(
+        IReadOnlyList<LikeItem> items,
+        CancellationToken ct
+    )
+    {
+        await EnsureDramaLoadedLockedAsync();
+        LikeBucket<VideoAlbum> albumBucket = await EnsureBucketLoadedLockedAsync<VideoAlbum>(
+            LikeType.VideoAlbum,
+            ct
+        );
+        LikeBucket<ShortVideo> svBucket = await EnsureBucketLoadedLockedAsync<ShortVideo>(
+            LikeType.ShortVideo,
+            ct
+        );
+        LikeBucket<Post> postBucket = await EnsureBucketLoadedLockedAsync<Post>(LikeType.Post, ct);
+
+        List<DramaLikeItem> dramaCache = _dramaCache ??= [];
+        bool dramaChanged = false;
+        bool albumChanged = false;
+        bool svChanged = false;
+        bool postChanged = false;
+
+        foreach (LikeItem likeItem in items)
+        {
+            switch (likeItem.Target.Value)
+            {
+                case Drama onlineDrama when !string.IsNullOrEmpty(onlineDrama.Id):
+                {
+                    DramaLikeItem? local = dramaCache.FirstOrDefault(d =>
+                        string.Equals(d.DramaId, onlineDrama.Id, StringComparison.OrdinalIgnoreCase)
+                    );
+                    if (local is null)
+                    {
+                        dramaCache.Add(
+                            new DramaLikeItem
+                            {
+                                DramaId = onlineDrama.Id,
+                                Drama = onlineDrama,
+                                LikedVideoIds = string.IsNullOrEmpty(likeItem.VideoId)
+                                    ? []
+                                    : [likeItem.VideoId],
+                                UpdatedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                            }
+                        );
+                    }
+                    else
+                    {
+                        local.Drama = onlineDrama;
+                        if (
+                            !string.IsNullOrEmpty(likeItem.VideoId)
+                            && !local.LikedVideoIds.Contains(
+                                likeItem.VideoId,
+                                StringComparer.OrdinalIgnoreCase
+                            )
+                        )
+                        {
+                            local.LikedVideoIds.Add(likeItem.VideoId);
+                        }
+                    }
+                    dramaChanged = true;
+                    break;
+                }
+                case VideoAlbum album when !string.IsNullOrEmpty(album.Id):
+                {
+                    UpsertBucketItem(albumBucket, album);
+                    albumChanged = true;
+                    break;
+                }
+                case ShortVideo sv
+                    when !string.IsNullOrEmpty(sv.VideoId) || !string.IsNullOrEmpty(sv.Id):
+                {
+                    UpsertBucketItem(svBucket, sv);
+                    svChanged = true;
+                    break;
+                }
+                case Post post when !string.IsNullOrEmpty(post.Id):
+                {
+                    UpsertBucketItem(postBucket, post);
+                    postChanged = true;
+                    break;
+                }
+            }
+        }
+
+        if (dramaChanged)
+        {
+            await SaveDramaCacheLockedAsync();
+        }
+        if (albumChanged)
+        {
+            await SaveBucketLockedAsync(albumBucket, ct);
+        }
+        if (svChanged)
+        {
+            await SaveBucketLockedAsync(svBucket, ct);
+        }
+        if (postChanged)
+        {
+            await SaveBucketLockedAsync(postBucket, ct);
+        }
+    }
+
+    private static void UpsertBucketItem<T>(LikeBucket<T> bucket, T item)
+        where T : class
+    {
+        string id = bucket.IdSelector(item);
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        bucket.Items ??= [];
+        int idx = bucket.Items.FindIndex(existing =>
+            string.Equals(bucket.IdSelector(existing), id, StringComparison.OrdinalIgnoreCase)
+        );
+        if (idx >= 0)
+        {
+            bucket.Items[idx] = item;
+        }
+        else
+        {
+            bucket.Items.Add(item);
+        }
+        bucket.Ids.Add(id);
     }
 
     /// <inheritdoc/>

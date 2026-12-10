@@ -11,18 +11,26 @@
 
     <Grid Padding="16,0" ColumnSpacing="8">
         <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <TextBlock VerticalAlignment="Center"
-                   IsTextSelectionEnabled="True"
+
+        <TextBlock Grid.Column="0"
+                   VerticalAlignment="Center"
                    MaxLines="1"
                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                   TextTrimming="CharacterEllipsis">
-            <Run Text="{x:Bind strings:Resources.Search}"/>
-            <Run Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="{x:Bind ViewModel.Keyword, Mode=OneWay}"/>
-        </TextBlock>
-        <Button Grid.Column="1"
+                   Text="{x:Bind strings:Resources.Search}"
+                   TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="1"
+                   VerticalAlignment="Center"
+                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                   IsTextSelectionEnabled="True"
+                   MaxLines="1"
+                   Style="{StaticResource BodyTextBlockStyle}"
+                   Text="{x:Bind ViewModel.Keyword, Mode=OneWay}"
+                   TextTrimming="CharacterEllipsis"/>
+        <Button Grid.Column="2"
                 VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                 Command="{x:Bind ViewModel.SelectedSection.RefreshCommand, Mode=OneWay}"

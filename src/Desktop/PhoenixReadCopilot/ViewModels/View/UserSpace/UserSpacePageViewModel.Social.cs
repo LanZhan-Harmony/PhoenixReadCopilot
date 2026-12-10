@@ -99,7 +99,33 @@ internal sealed partial class UserSpacePageViewModel
                     }
                     break;
                 case VideoAlbum album:
-                    VideoAlbums.Add(new UserVideoAlbumItemViewModel(album));
+                    VideoAlbum hydratedAlbum =
+                        string.IsNullOrWhiteSpace(album.Author.Name)
+                        && !string.IsNullOrWhiteSpace(UserName)
+                            ? new VideoAlbum
+                            {
+                                Id = album.Id,
+                                Title = album.Title,
+                                Description = album.Description,
+                                CoverUrl = album.CoverUrl,
+                                Author = new User
+                                {
+                                    Id = _userId,
+                                    Name = UserName,
+                                    AvatarUrl = AvatarUrl,
+                                },
+                                Remark = album.Remark,
+                                Status = album.Status,
+                                VideoCount = album.VideoCount,
+                                CreatedAtUnixSeconds = album.CreatedAtUnixSeconds,
+                                Heat = album.Heat,
+                                PlayCount = album.PlayCount,
+                                LikeCount = album.LikeCount,
+                                FavoriteCount = album.FavoriteCount,
+                                IsAiGenerated = album.IsAiGenerated,
+                            }
+                            : album;
+                    VideoAlbums.Add(new UserVideoAlbumItemViewModel(hydratedAlbum));
                     break;
                 case ShortVideo sv:
                     ShortVideos.Add(

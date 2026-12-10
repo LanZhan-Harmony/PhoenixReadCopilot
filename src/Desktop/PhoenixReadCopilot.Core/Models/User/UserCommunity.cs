@@ -8,12 +8,12 @@ public sealed class UserCommunity
     /// <summary>
     /// 粉丝数.
     /// </summary>
-    public long FansCount { get; set; }
+    public long FollowerCount { get; set; }
 
     /// <summary>
     /// 关注数.
     /// </summary>
-    public long FollowCount { get; set; }
+    public long FollowingCount { get; set; }
 
     /// <summary>
     /// 获赞数.

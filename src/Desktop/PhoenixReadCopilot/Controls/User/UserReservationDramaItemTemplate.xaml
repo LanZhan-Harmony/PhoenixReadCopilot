@@ -46,7 +46,7 @@
             <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="90"/>
+                    <RowDefinition Height="85"/>
                 </Grid.RowDefinitions>
 
                 <!--  海报封面容器  -->
@@ -79,6 +79,20 @@
                           IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
                           Style="{StaticResource GridViewCheckBoxStyle}"
                           Visibility="{x:Bind ShowCheckBox, Mode=OneWay}"/>
+
+                <!--  左下角：集数  -->
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Background="#99000000"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind cvt:Converter.IntCountToVisibility(EpisodeCount)}">
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind EpisodeCountText}"/>
+                </Border>
 
                 <!--  右下角：评分徽章  -->
                 <Border Grid.Row="0"
@@ -117,14 +131,6 @@
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"/>
-
-                    <!--  题材分类 / 上线说明  -->
-                    <components:IconTextBlock Grid.Row="1"
-                                              IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                              Symbol="Tag"
-                                              Text="{x:Bind Category}"
-                                              TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                              Visibility="{x:Bind cvt:Converter.StringToVisibility(Category)}"/>
 
                     <!--  操作按钮区：保留未预约/预约交互  -->
                     <Button Grid.Row="2"

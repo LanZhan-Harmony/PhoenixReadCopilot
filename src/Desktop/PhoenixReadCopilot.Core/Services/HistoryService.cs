@@ -564,7 +564,8 @@ public sealed class HistoryService : IHistoryService
         Func<int, int, CancellationToken, Task<HistoryPage<T>>> remoteFetcher,
         int count,
         int offset,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Func<List<HistoryItem<T>>, CancellationToken, Task<List<HistoryItem<T>>>>? hydrator = null
     )
     {
         int clampedCount = Math.Clamp(count, 1, 50);
@@ -580,6 +581,19 @@ public sealed class HistoryService : IHistoryService
                     cancellationToken
                 );
 
+                List<HistoryItem<T>> finalItems = [.. (remotePage.Items ?? [])];
+                if (hydrator is not null && finalItems.Count > 0)
+                {
+                    try
+                    {
+                        finalItems = await hydrator(finalItems, cancellationToken);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _logger.ZLogWarning(ex, $"历史记录详情补全失败 (Type={type})");
+                    }
+                }
+
                 if (normalizedOffset == 0)
                 {
                     await _lock.WaitAsync(cancellationToken);
@@ -589,7 +603,7 @@ public sealed class HistoryService : IHistoryService
                             type,
                             cancellationToken
                         );
-                        bucket.Items = [.. remotePage.Items];
+                        bucket.Items = [.. finalItems];
                         await SaveBucketLockedAsync(bucket, cancellationToken);
                     }
                     finally
@@ -598,7 +612,13 @@ public sealed class HistoryService : IHistoryService
                     }
                 }
 
-                return remotePage;
+                return new HistoryPage<T>
+                {
+                    Items = finalItems,
+                    Total = remotePage.Total,
+                    NextOffset = remotePage.NextOffset,
+                    HasMore = remotePage.HasMore,
+                };
             }
             catch (OperationCanceledException)
             {
@@ -643,7 +663,8 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetDramaHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydrateDramaHistoryAsync
         );
 
     /// <inheritdoc/>
@@ -657,7 +678,8 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetVideoAlbumHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydrateVideoAlbumHistoryAsync
         );
 
     /// <inheritdoc/>
@@ -671,7 +693,8 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetShortVideoHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydrateShortVideoHistoryAsync
         );
 
     /// <inheritdoc/>
@@ -685,7 +708,8 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetPostHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydratePostHistoryAsync
         );
 
     /// <inheritdoc/>
@@ -699,7 +723,8 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetBookHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydrateBookHistoryAsync
         );
 
     /// <inheritdoc/>
@@ -713,8 +738,471 @@ public sealed class HistoryService : IHistoryService
             (off, cnt, ct) => _apiClient.GetAudiobookHistoryAsync(off, cnt, cancellationToken: ct),
             count,
             offset,
-            cancellationToken
+            cancellationToken,
+            HydrateAudiobookHistoryAsync
         );
+
+    private async Task<List<HistoryItem<Drama>>> HydrateDramaHistoryAsync(
+        List<HistoryItem<Drama>> items,
+        CancellationToken ct
+    )
+    {
+        List<string> ids =
+        [
+            .. items
+                .Select(static i => i.Target.Id)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        if (ids.Count == 0)
+        {
+            return items;
+        }
+
+        Dictionary<string, Drama> detailMap = new(StringComparer.Ordinal);
+        foreach (string[] chunk in ids.Chunk(50))
+        {
+            IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(chunk, ct);
+            foreach (Drama d in details)
+            {
+                if (!string.IsNullOrWhiteSpace(d.Id))
+                {
+                    detailMap[d.Id] = d;
+                }
+            }
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            HistoryItem<Drama> item = items[i];
+            if (!detailMap.TryGetValue(item.Target.Id, out Drama? full))
+            {
+                continue;
+            }
+
+            Drama orig = item.Target;
+            items[i] = CloneHistoryItem(
+                item,
+                new Drama
+                {
+                    Id = orig.Id,
+                    Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                    Description = !string.IsNullOrWhiteSpace(full.Description)
+                        ? full.Description
+                        : orig.Description,
+                    CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                        ? full.CoverUrl
+                        : orig.CoverUrl,
+                    Credits = full.Credits.Count > 0 ? full.Credits : orig.Credits,
+                    Category = !string.IsNullOrWhiteSpace(full.Category)
+                        ? full.Category
+                        : orig.Category,
+                    Tags = full.Tags.Count > 0 ? full.Tags : orig.Tags,
+                    Remark = !string.IsNullOrWhiteSpace(full.Remark) ? full.Remark : orig.Remark,
+                    Status = full.Status != ReleaseStatus.Unknown ? full.Status : orig.Status,
+                    EpisodeCount = full.EpisodeCount > 0 ? full.EpisodeCount : orig.EpisodeCount,
+                    OnlineDate = !string.IsNullOrWhiteSpace(full.OnlineDate)
+                        ? full.OnlineDate
+                        : orig.OnlineDate,
+                    CreatedAtUnixSeconds =
+                        full.CreatedAtUnixSeconds > 0
+                            ? full.CreatedAtUnixSeconds
+                            : orig.CreatedAtUnixSeconds,
+                    Score = 0,
+                    Heat = full.Heat > 0 ? full.Heat : orig.Heat,
+                    PlayCount = full.PlayCount > 0 ? full.PlayCount : orig.PlayCount,
+                    LikeCount = full.LikeCount > 0 ? full.LikeCount : orig.LikeCount,
+                    FavoriteCount =
+                        full.FavoriteCount > 0 ? full.FavoriteCount : orig.FavoriteCount,
+                    IsAiGenerated = full.IsAiGenerated || orig.IsAiGenerated,
+                    TrailerVideoIds =
+                        full.TrailerVideoIds.Count > 0
+                            ? full.TrailerVideoIds
+                            : orig.TrailerVideoIds,
+                }
+            );
+        }
+
+        return items;
+    }
+
+    private async Task<List<HistoryItem<VideoAlbum>>> HydrateVideoAlbumHistoryAsync(
+        List<HistoryItem<VideoAlbum>> items,
+        CancellationToken ct
+    )
+    {
+        using SemaphoreSlim gate = new(5, 5);
+        await Task.WhenAll(
+            items.Select(async item =>
+            {
+                string id = item.Target.Id;
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    return;
+                }
+
+                await gate.WaitAsync(ct);
+                try
+                {
+                    VideoAlbumDetails details = await _apiClient.GetVideoAlbumDetailsAsync(id, ct);
+                    VideoAlbum full = details.Album;
+                    VideoAlbum orig = item.Target;
+                    VideoAlbum merged = new()
+                    {
+                        Id = orig.Id,
+                        Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                        Description = !string.IsNullOrWhiteSpace(full.Description)
+                            ? full.Description
+                            : orig.Description,
+                        CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                            ? full.CoverUrl
+                            : orig.CoverUrl,
+                        Author = !string.IsNullOrWhiteSpace(full.Author.Name)
+                            ? full.Author
+                            : orig.Author,
+                        Remark = !string.IsNullOrWhiteSpace(full.Remark)
+                            ? full.Remark
+                            : orig.Remark,
+                        Status = full.Status != ReleaseStatus.Unknown ? full.Status : orig.Status,
+                        VideoCount = full.VideoCount > 0 ? full.VideoCount : orig.VideoCount,
+                        CreatedAtUnixSeconds =
+                            full.CreatedAtUnixSeconds > 0
+                                ? full.CreatedAtUnixSeconds
+                                : orig.CreatedAtUnixSeconds,
+                        Heat = full.Heat > 0 ? full.Heat : orig.Heat,
+                        PlayCount = full.PlayCount > 0 ? full.PlayCount : orig.PlayCount,
+                        LikeCount = full.LikeCount > 0 ? full.LikeCount : orig.LikeCount,
+                        FavoriteCount =
+                            full.FavoriteCount > 0 ? full.FavoriteCount : orig.FavoriteCount,
+                        IsAiGenerated = full.IsAiGenerated || orig.IsAiGenerated,
+                    };
+                    int idx = items.IndexOf(item);
+                    if (idx >= 0)
+                    {
+                        items[idx] = CloneHistoryItem(item, merged);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.ZLogWarning(ex, $"补全合集历史详情失败: AlbumId={id}");
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })
+        );
+
+        return items;
+    }
+
+    private async Task<List<HistoryItem<ShortVideo>>> HydrateShortVideoHistoryAsync(
+        List<HistoryItem<ShortVideo>> items,
+        CancellationToken ct
+    )
+    {
+        using SemaphoreSlim gate = new(5, 5);
+        await Task.WhenAll(
+            items.Select(async item =>
+            {
+                ShortVideo orig = item.Target;
+                string vid = !string.IsNullOrWhiteSpace(orig.VideoId) ? orig.VideoId : orig.Id;
+                if (
+                    string.IsNullOrWhiteSpace(vid)
+                    || (
+                        orig.Duration > TimeSpan.Zero
+                        && !string.IsNullOrWhiteSpace(orig.Author.Name)
+                    )
+                )
+                {
+                    return;
+                }
+
+                await gate.WaitAsync(ct);
+                try
+                {
+                    ShortVideo full = await _apiClient.GetShortVideoDetailsAsync(vid, ct);
+                    ShortVideo merged = new()
+                    {
+                        Id = !string.IsNullOrWhiteSpace(orig.Id) ? orig.Id : full.Id,
+                        VideoId = !string.IsNullOrWhiteSpace(orig.VideoId)
+                            ? orig.VideoId
+                            : full.VideoId,
+                        Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                        Description = !string.IsNullOrWhiteSpace(full.Description)
+                            ? full.Description
+                            : orig.Description,
+                        CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                            ? full.CoverUrl
+                            : orig.CoverUrl,
+                        Duration = full.Duration > TimeSpan.Zero ? full.Duration : orig.Duration,
+                        Author = !string.IsNullOrWhiteSpace(full.Author.Name)
+                            ? full.Author
+                            : orig.Author,
+                        CreatedAtUnixSeconds =
+                            full.CreatedAtUnixSeconds > 0
+                                ? full.CreatedAtUnixSeconds
+                                : orig.CreatedAtUnixSeconds,
+                        PlayCount = full.PlayCount > 0 ? full.PlayCount : orig.PlayCount,
+                        LikeCount = full.LikeCount > 0 ? full.LikeCount : orig.LikeCount,
+                        FavoriteCount =
+                            full.FavoriteCount > 0 ? full.FavoriteCount : orig.FavoriteCount,
+                        CommentCount =
+                            full.CommentCount > 0 ? full.CommentCount : orig.CommentCount,
+                        IsAiGenerated = full.IsAiGenerated || orig.IsAiGenerated,
+                    };
+                    int idx = items.IndexOf(item);
+                    if (idx >= 0)
+                    {
+                        items[idx] = CloneHistoryItem(item, merged);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.ZLogWarning(ex, $"补全短视频历史详情失败: VideoId={vid}");
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })
+        );
+
+        return items;
+    }
+
+    private async Task<List<HistoryItem<Post>>> HydratePostHistoryAsync(
+        List<HistoryItem<Post>> items,
+        CancellationToken ct
+    )
+    {
+        using SemaphoreSlim gate = new(5, 5);
+        await Task.WhenAll(
+            items.Select(async item =>
+            {
+                Post orig = item.Target;
+                if (
+                    string.IsNullOrWhiteSpace(orig.Id)
+                    || (orig.LikeCount > 0 && !string.IsNullOrWhiteSpace(orig.Author.Name))
+                )
+                {
+                    return;
+                }
+
+                await gate.WaitAsync(ct);
+                try
+                {
+                    Post full = await _apiClient.GetPostDetailsAsync(orig.Id, ct);
+                    if (!string.IsNullOrWhiteSpace(full.Id))
+                    {
+                        int idx = items.IndexOf(item);
+                        if (idx >= 0)
+                        {
+                            items[idx] = CloneHistoryItem(item, full);
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.ZLogWarning(ex, $"补全图文历史详情失败: PostId={orig.Id}");
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })
+        );
+
+        return items;
+    }
+
+    private async Task<List<HistoryItem<BookHistoryItem>>> HydrateBookHistoryAsync(
+        List<HistoryItem<BookHistoryItem>> items,
+        CancellationToken ct
+    )
+    {
+        List<string> novelIds =
+        [
+            .. items
+                .Select(static i => i.Target.Value is Novel n ? n.Id : string.Empty)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        List<string> comicIds =
+        [
+            .. items
+                .Select(static i => i.Target.Value is Comic c ? c.Id : string.Empty)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+
+        Dictionary<string, Novel> novelMap = new(StringComparer.Ordinal);
+        foreach (string[] chunk in novelIds.Chunk(50))
+        {
+            IReadOnlyList<Novel> details = await _apiClient.GetBatchNovelDetailsAsync(chunk, ct);
+            foreach (Novel n in details)
+            {
+                if (!string.IsNullOrWhiteSpace(n.Id))
+                {
+                    novelMap[n.Id] = n;
+                }
+            }
+        }
+
+        Dictionary<string, Comic> comicMap = new(StringComparer.Ordinal);
+        foreach (string[] chunk in comicIds.Chunk(50))
+        {
+            IReadOnlyList<Comic> details = await _apiClient.GetBatchComicDetailsAsync(chunk, ct);
+            foreach (Comic c in details)
+            {
+                if (!string.IsNullOrWhiteSpace(c.Id))
+                {
+                    comicMap[c.Id] = c;
+                }
+            }
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            HistoryItem<BookHistoryItem> item = items[i];
+            if (item.Target.Value is Novel n && novelMap.TryGetValue(n.Id, out Novel? fullNovel))
+            {
+                items[i] = CloneHistoryItem(
+                    item,
+                    new BookHistoryItem(
+                        new Novel
+                        {
+                            Id = fullNovel.Id,
+                            Title = !string.IsNullOrWhiteSpace(fullNovel.Title)
+                                ? fullNovel.Title
+                                : n.Title,
+                            ShortTitle = fullNovel.ShortTitle,
+                            Description = fullNovel.Description,
+                            CoverUrl = !string.IsNullOrWhiteSpace(fullNovel.CoverUrl)
+                                ? fullNovel.CoverUrl
+                                : n.CoverUrl,
+                            Author = fullNovel.Author,
+                            Tags = fullNovel.Tags,
+                            Status = fullNovel.Status,
+                            StatusText = fullNovel.StatusText,
+                            SerialCount = fullNovel.SerialCount,
+                            Score = 0,
+                        }
+                    )
+                );
+            }
+            else if (
+                item.Target.Value is Comic c
+                && comicMap.TryGetValue(c.Id, out Comic? fullComic)
+            )
+            {
+                items[i] = CloneHistoryItem(
+                    item,
+                    new BookHistoryItem(
+                        new Comic
+                        {
+                            Id = fullComic.Id,
+                            Title = !string.IsNullOrWhiteSpace(fullComic.Title)
+                                ? fullComic.Title
+                                : c.Title,
+                            ShortTitle = fullComic.ShortTitle,
+                            Description = fullComic.Description,
+                            CoverUrl = !string.IsNullOrWhiteSpace(fullComic.CoverUrl)
+                                ? fullComic.CoverUrl
+                                : c.CoverUrl,
+                            Author = fullComic.Author,
+                            Tags = fullComic.Tags,
+                            Status = fullComic.Status,
+                            StatusText = fullComic.StatusText,
+                            SerialCount = fullComic.SerialCount,
+                            Score = 0,
+                        }
+                    )
+                );
+            }
+        }
+
+        return items;
+    }
+
+    private async Task<List<HistoryItem<Audiobook>>> HydrateAudiobookHistoryAsync(
+        List<HistoryItem<Audiobook>> items,
+        CancellationToken ct
+    )
+    {
+        List<string> ids =
+        [
+            .. items
+                .Select(static i => i.Target.Id)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        if (ids.Count == 0)
+        {
+            return items;
+        }
+
+        Dictionary<string, Audiobook> detailMap = new(StringComparer.Ordinal);
+        foreach (string[] chunk in ids.Chunk(50))
+        {
+            IReadOnlyList<Audiobook> details = await _apiClient.GetBatchAudiobookDetailsAsync(
+                chunk,
+                ct
+            );
+            foreach (Audiobook a in details)
+            {
+                if (!string.IsNullOrWhiteSpace(a.Id))
+                {
+                    detailMap[a.Id] = a;
+                }
+            }
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            HistoryItem<Audiobook> item = items[i];
+            if (!detailMap.TryGetValue(item.Target.Id, out Audiobook? full))
+            {
+                continue;
+            }
+
+            Audiobook orig = item.Target;
+            items[i] = CloneHistoryItem(
+                item,
+                new Audiobook
+                {
+                    Id = orig.Id,
+                    Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                    Description = !string.IsNullOrWhiteSpace(full.Description)
+                        ? full.Description
+                        : orig.Description,
+                    CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                        ? full.CoverUrl
+                        : orig.CoverUrl,
+                    Author = full.Author,
+                    Category = full.Category,
+                    Tags = full.Tags,
+                    Status = full.Status,
+                    StatusText = full.StatusText,
+                    SerialCount = full.SerialCount,
+                    Score = 0,
+                }
+            );
+        }
+
+        return items;
+    }
+
+    private static HistoryItem<T> CloneHistoryItem<T>(HistoryItem<T> source, T target) =>
+        new()
+        {
+            Target = target,
+            VideoId = source.VideoId,
+            EpisodeNumber = source.EpisodeNumber,
+            CurrentPositionMs = source.CurrentPositionMs,
+            DurationMs = source.DurationMs,
+            UpdatedAtUnixMilliseconds = source.UpdatedAtUnixMilliseconds,
+        };
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<HistoryItem<Drama>>> GetLocalDramaHistoryAsync(

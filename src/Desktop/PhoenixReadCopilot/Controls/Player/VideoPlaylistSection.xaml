@@ -20,7 +20,10 @@
     <Grid>
         <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
             <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
-                <ItemsRepeater Margin="12"
+                <ItemsRepeater x:Name="VideoRepeater"
+                               Margin="12"
+                               ElementClearing="VideoRepeater_ElementClearing"
+                               ElementPrepared="VideoRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource PlayerShortVideoPlaylistItemTemplate}"
                                ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>

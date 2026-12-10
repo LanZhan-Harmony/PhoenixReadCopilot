@@ -779,8 +779,8 @@
   <data name="NewArrival" xml:space="preserve">
     <value>最新上架</value>
   </data>
-  <data name="NewDramaRecommend" xml:space="preserve">
-    <value>新劇推薦</value>
+  <data name="RecommendedForYou" xml:space="preserve">
+    <value>爲您推薦</value>
   </data>
   <data name="Reset" xml:space="preserve">
     <value>重設</value>
@@ -1531,5 +1531,20 @@
   </data>
   <data name="TotalDuration" xml:space="preserve">
     <value>總時長</value>
+  </data>
+  <data name="EpisodeProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>{0}集/更新至{1}集</value>
+  </data>
+  <data name="ChapterProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>{0}章/更新至{1}章</value>
+  </data>
+  <data name="ComicProgressWithTotalFormat" xml:space="preserve">
+    <value>{0}話/{1}話</value>
+  </data>
+  <data name="ComicProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>{0}話/更新至{1}話</value>
+  </data>
+  <data name="ComicProgressFormat" xml:space="preserve">
+    <value>{0}話</value>
   </data>
 </root>

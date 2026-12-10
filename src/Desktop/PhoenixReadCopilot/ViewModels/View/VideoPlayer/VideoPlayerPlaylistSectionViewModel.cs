@@ -1,9 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Contracts.ViewModels;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -22,6 +27,7 @@ internal sealed partial class ShortVideoPlaylistItemViewModel : ViewModelBase
         Part.Duration > TimeSpan.Zero ? Part.Duration.ToString(@"mm\:ss") : string.Empty;
     public string AvatarUrl => Part.ShortVideo?.Author?.AvatarUrl ?? string.Empty;
     public string AuthorName => Part.ShortVideo?.Author?.Name ?? string.Empty;
+    public long LikeCount => Part.ShortVideo?.LikeCount ?? 0;
 
     [ObservableProperty]
     public partial bool IsPlaying { get; set; }
@@ -40,6 +46,31 @@ internal sealed partial class ShortVideoPlaylistItemViewModel : ViewModelBase
 
     [RelayCommand]
     private void Select() => _selectAction(Part);
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (Part.ShortVideo is not null)
+        {
+            new PlayerWindow().OpenPlayable(PlayableMedia.FromShortVideo(Part.ShortVideo));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddToViewLaterAsync()
+    {
+        if (Part.ShortVideo is not null)
+        {
+            await ItemServices.AddToViewLaterAsync(
+                Part.ShortVideo,
+                ViewLaterType.ShortVideo,
+                Ioc.Default.GetRequiredService<ILogger<ShortVideoPlaylistItemViewModel>>()
+            );
+        }
+    }
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(VideoId, Title, CoverUri, PinType.ShortVideo);
 }
 
 /// <summary>

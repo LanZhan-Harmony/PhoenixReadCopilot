@@ -779,8 +779,8 @@
   <data name="NewArrival" xml:space="preserve">
     <value>New</value>
   </data>
-  <data name="NewDramaRecommend" xml:space="preserve">
-    <value>New Dramas</value>
+  <data name="RecommendedForYou" xml:space="preserve">
+    <value>Recommended for you</value>
   </data>
   <data name="Reset" xml:space="preserve">
     <value>Reset</value>
@@ -1531,5 +1531,20 @@
   </data>
   <data name="TotalDuration" xml:space="preserve">
     <value>Total Duration</value>
+  </data>
+  <data name="EpisodeProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>Ep.{0}/Up to {1}</value>
+  </data>
+  <data name="ChapterProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>Ch.{0}/Up to {1}</value>
+  </data>
+  <data name="ComicProgressWithTotalFormat" xml:space="preserve">
+    <value>Ep.{0}/{1}</value>
+  </data>
+  <data name="ComicProgressOngoingWithTotalFormat" xml:space="preserve">
+    <value>Ep.{0}/Up to {1}</value>
+  </data>
+  <data name="ComicProgressFormat" xml:space="preserve">
+    <value>Ep.{0}</value>
   </data>
 </root>

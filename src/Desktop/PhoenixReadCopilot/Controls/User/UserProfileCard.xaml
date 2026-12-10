@@ -55,16 +55,22 @@
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center"
                         Spacing="4">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock FontWeight="SemiBold"
+                <Grid HorizontalAlignment="Left" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               FontWeight="SemiBold"
                                Style="{StaticResource SubtitleTextBlockStyle}"
                                Text="{x:Bind ViewModel.UserName, Mode=OneWay}"
                                TextTrimming="CharacterEllipsis"/>
-                    <ic:SymbolIcon FontSize="16"
+                    <ic:SymbolIcon Grid.Column="1"
+                                   FontSize="16"
                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                    Symbol="CheckmarkCircle"
                                    Visibility="{x:Bind ViewModel.IsVerified, Mode=OneWay}"/>
-                </StackPanel>
+                </Grid>
 
                 <!--  红果号 / UID / 状态说明  -->
                 <TextBlock FontSize="11"
@@ -134,7 +140,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="15"
                                FontWeight="SemiBold"
-                               Text="{x:Bind ViewModel.FollowCountText, Mode=OneWay}"/>
+                               Text="{x:Bind ViewModel.FollowingCountText, Mode=OneWay}"/>
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="11"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -155,7 +161,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="15"
                                FontWeight="SemiBold"
-                               Text="{x:Bind ViewModel.FansCountText, Mode=OneWay}"/>
+                               Text="{x:Bind ViewModel.FollowerCountText, Mode=OneWay}"/>
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="11"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"

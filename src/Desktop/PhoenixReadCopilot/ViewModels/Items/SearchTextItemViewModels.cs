@@ -1,8 +1,10 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
-using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 
@@ -29,6 +31,17 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
             ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
         }
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Post,
+            Ioc.Default.GetRequiredService<ILogger<SearchDiscussionItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Post);
 }
 
 /// <summary>
@@ -36,54 +49,50 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
 /// </summary>
 internal sealed partial class SearchBookItemViewModel : ViewModelBase
 {
+    public BookHistoryItem Data { get; }
     public string Id { get; }
     public bool IsComic { get; }
     public string Title { get; }
     public Uri? CoverUri { get; }
-    public string Author { get; }
+    public string AuthorName { get; }
     public string BadgeText { get; }
-    public string StatusText { get; }
+    public string Tag { get; }
+    public double Score { get; }
 
     public SearchBookItemViewModel(Novel novel)
     {
+        Data = new BookHistoryItem(novel);
         Id = novel.Id;
         IsComic = false;
         Title = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(novel.CoverUrl);
-        Author = novel.Author;
-        BadgeText = Resources.Novel;
-        StatusText = !string.IsNullOrWhiteSpace(novel.StatusText)
-            ? novel.StatusText
-            : (
-                novel.SerialCount > 0
-                    ? FormatHelper.FormatPlural(
-                        novel.SerialCount,
-                        Resources.ChapterCountSingularFormat,
-                        Resources.ChapterCountFormat
-                    )
-                    : Resources.Novel
-            );
+        AuthorName = novel.Author.Name;
+        Score = novel.Score;
+        Tag = novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
+        BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
+            novel.SerialCount,
+            novel.StatusText,
+            isComic: false,
+            fallback: Resources.Novel
+        );
     }
 
     public SearchBookItemViewModel(Comic comic)
     {
+        Data = new BookHistoryItem(comic);
         Id = comic.Id;
         IsComic = true;
         Title = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
-        Author = comic.Author;
-        BadgeText = Resources.Comic;
-        StatusText = !string.IsNullOrWhiteSpace(comic.StatusText)
-            ? comic.StatusText
-            : (
-                comic.SerialCount > 0
-                    ? FormatHelper.FormatPlural(
-                        comic.SerialCount,
-                        Resources.ComicEpisodeCountSingularFormat,
-                        Resources.ComicEpisodeCountFormat
-                    )
-                    : Resources.Comic
-            );
+        AuthorName = comic.Author.Name;
+        Score = comic.Score;
+        Tag = comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
+        BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
+            comic.SerialCount,
+            comic.StatusText,
+            isComic: true,
+            fallback: Resources.Comic
+        );
     }
 
     [RelayCommand]
@@ -94,6 +103,17 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
             NotificationType.Information
         );
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Book,
+            Ioc.Default.GetRequiredService<ILogger<SearchBookItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Book);
 }
 
 /// <summary>
@@ -105,19 +125,19 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
-    public string Author => Data.Author;
-    public string CategoryOrCount =>
+    public string AuthorName => Data.Author.Name;
+    public double Score => Data.Score;
+    public string Tag =>
         !string.IsNullOrWhiteSpace(Data.Category)
             ? Data.Category
-            : (
-                Data.SerialCount > 0
-                    ? FormatHelper.FormatPlural(
-                        Data.SerialCount,
-                        Resources.EpisodeCountCompactSingularFormat,
-                        Resources.EpisodeCountCompactFormat
-                    )
-                    : Resources.Audiobook
-            );
+            : (Data.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
+    public string BadgeText =>
+        HistoryProgressFormatter.FormatBookStatusBadge(
+            Data.SerialCount,
+            Data.StatusText,
+            isComic: false,
+            fallback: Resources.Audiobook
+        );
 
     [RelayCommand]
     private void Open()
@@ -127,4 +147,15 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
             NotificationType.Information
         );
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Audiobook,
+            Ioc.Default.GetRequiredService<ILogger<SearchAudiobookItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Audiobook);
 }

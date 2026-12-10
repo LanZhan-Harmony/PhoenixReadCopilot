@@ -151,6 +151,11 @@ internal sealed partial class VideoPlayerSectionsViewModel(
     }
 
     /// <summary>
+    /// 更新评论总数展示.
+    /// </summary>
+    public void UpdateCommentCount(long count) => _comments.SetCommentCount(count);
+
+    /// <summary>
     /// 如有需要则插入分集列表分区.
     /// </summary>
     public void InsertPartSectionIfNeeded(Action<PlayerPartItem> onPartSelected)

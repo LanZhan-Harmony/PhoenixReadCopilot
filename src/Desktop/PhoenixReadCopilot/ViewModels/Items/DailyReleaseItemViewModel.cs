@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
@@ -46,9 +47,24 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     #region 视图展示属性
 
     /// <summary>
-    /// 分类拼接文案.
+    /// 标签（取单一分类或题材）.
     /// </summary>
-    public string Category { get; }
+    public string Tag { get; }
+
+    /// <summary>
+    /// 总集数.
+    /// </summary>
+    public int EpisodeCount => Drama.EpisodeCount;
+
+    /// <summary>
+    /// 集数格式化文本.
+    /// </summary>
+    public string? EpisodeCountText =>
+        FormatHelper.FormatPlural(
+            EpisodeCount,
+            Resources.EpisodeCountSingularFormat,
+            Resources.EpisodeCountFormat
+        );
 
     /// <summary>
     /// 是否已正式上线.
@@ -107,9 +123,9 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
         DailyRelease = item;
 
         CoverUri = UriHelper.TryCreateAbsolute(item.Drama.CoverUrl);
-        Category = item.Categories is { Count: > 0 }
-            ? string.Join(" • ", item.Categories)
-            : (!string.IsNullOrEmpty(item.Drama.Category) ? item.Drama.Category : string.Empty);
+        Tag = !string.IsNullOrWhiteSpace(item.Drama.Category)
+            ? item.Drama.Category
+            : (item.Categories.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c)) ?? string.Empty);
 
         if (!string.IsNullOrEmpty(item.Drama.Id))
         {

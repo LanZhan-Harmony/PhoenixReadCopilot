@@ -25,12 +25,21 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Margin="12,0,0,0"
-                       HorizontalAlignment="Left"
-                       VerticalAlignment="Center"
-                       FontSize="14"
-                       Style="{StaticResource SubtitleTextBlockStyle}"
-                       Text="{x:Bind strings:Resources.Comments}"/>
+            <StackPanel Margin="12,0,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="14"
+                           Style="{StaticResource SubtitleTextBlockStyle}"
+                           Text="{x:Bind strings:Resources.Comments}"/>
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{x:Bind ViewModel.CommentCountText, Mode=OneWay}"
+                           Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.CommentCountText), Mode=OneWay}"/>
+            </StackPanel>
             <ComboBox x:Name="SortTypeComboBox"
                       Grid.Column="1"
                       MinWidth="100"

@@ -1,12 +1,16 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -28,21 +32,24 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(album.CoverUrl);
     public string BadgeText =>
-        Data.VideoCount > 0
-            ? FormatHelper.FormatPlural(
-                Data.VideoCount,
-                Resources.EpisodeCountCompactSingularFormat,
-                Resources.EpisodeCountCompactFormat
-            )
-            : Resources.VideoAlbum;
-    public string SecondaryText =>
         episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatEpisode(episodeNumber.Value, Data.VideoCount)!
+            ? HistoryProgressFormatter.FormatEpisode(
+                episodeNumber.Value,
+                Data.VideoCount,
+                Data.Status
+            )!
             : (
-                !string.IsNullOrWhiteSpace(Data.Description)
-                    ? Data.Description
+                Data.VideoCount > 0
+                    ? FormatHelper.FormatPlural(
+                        Data.VideoCount,
+                        Resources.EpisodeCountCompactSingularFormat,
+                        Resources.EpisodeCountCompactFormat
+                    )
                     : Resources.VideoAlbum
             );
+    public string AuthorName => Data.Author.Name;
+    public string AuthorAvatarUrl => Data.Author.AvatarUrl;
+    public long LikeCount => Data.LikeCount;
 
     [RelayCommand]
     private void Play()
@@ -69,6 +76,33 @@ internal sealed partial class UserVideoAlbumItemViewModel(
             );
         }
     }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        PlayableMedia? playable = LocalEntry is not null
+            ? PlayableMedia.FromLocalEntry(LocalEntry, resumeVideoId, resumePositionMs)
+            : (
+                !string.IsNullOrEmpty(Data.Id)
+                    ? PlayableMedia.FromVideoAlbum(Data, resumeVideoId, resumePositionMs)
+                    : null
+            );
+        if (playable is not null)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+        }
+    }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.VideoAlbum,
+            Ioc.Default.GetRequiredService<ILogger<UserVideoAlbumItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.VideoAlbum);
 }
 
 /// <summary>
@@ -87,9 +121,10 @@ internal sealed partial class UserShortVideoItemViewModel(
     public string Id => !string.IsNullOrEmpty(Data.VideoId) ? Data.VideoId : Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(video.CoverUrl);
-    public string DurationText =>
-        Data.Duration > TimeSpan.Zero ? Data.Duration.ToString(@"mm\:ss") : Resources.ShortVideo;
+    public string BadgeText { get; } =
+        HistoryProgressFormatter.FormatShortVideoDuration(resumePositionMs, video.Duration);
     public string AuthorName => Data.Author.Name;
+    public string AuthorAvatarUrl => Data.Author.AvatarUrl;
     public long LikeCount => Data.LikeCount;
 
     [RelayCommand]
@@ -117,6 +152,37 @@ internal sealed partial class UserShortVideoItemViewModel(
             ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
         }
     }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        PlayableMedia? playable = LocalEntry is not null
+            ? PlayableMedia.FromLocalEntry(LocalEntry, null, resumePositionMs)
+            : (
+                !string.IsNullOrEmpty(Id)
+                    ? (
+                        getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
+                            ? PlayableMedia.FromShortVideoPlaylist(Data, playlist, resumePositionMs)
+                            : PlayableMedia.FromShortVideo(Data, resumePositionMs)
+                    )
+                    : null
+            );
+        if (playable is not null)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+        }
+    }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.ShortVideo,
+            Ioc.Default.GetRequiredService<ILogger<UserShortVideoItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.ShortVideo);
 }
 
 /// <summary>
@@ -135,6 +201,7 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
             ? UriHelper.TryCreateAbsolute(localEntry.CoverPath)
             : UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
+    public string AuthorAvatarUrl => Data.Author.AvatarUrl;
     public long LikeCount => Data.LikeCount;
 
     [RelayCommand]
@@ -156,6 +223,17 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
             ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
         }
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Post,
+            Ioc.Default.GetRequiredService<ILogger<UserPostItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Post);
 }
 
 /// <summary>
@@ -163,61 +241,64 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
 /// </summary>
 internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemViewModel
 {
+    public BookHistoryItem Data { get; }
     public string Id { get; }
     public bool IsComic { get; }
     public string Title { get; }
     public Uri? CoverUri { get; }
-    public string Author { get; }
+    public string AuthorName { get; }
+    public bool IsLocal => false;
     public string BadgeText { get; }
-    public string StatusText { get; }
+    public string Tag { get; }
+    public double Score { get; }
 
-    public UserBookItemViewModel(Novel novel, int? episodeNumber = null)
+    public UserBookItemViewModel(Novel novel, int? episodeNumber = null, bool hideScore = false)
     {
+        Data = new BookHistoryItem(novel);
         Id = novel.Id;
         IsComic = false;
         Title = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(novel.CoverUrl);
-        Author = novel.Author;
-        BadgeText = Resources.Novel;
-        StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, novel.SerialCount)!
-            : (
-                !string.IsNullOrWhiteSpace(novel.StatusText)
-                    ? novel.StatusText
-                    : (
-                        novel.SerialCount > 0
-                            ? FormatHelper.FormatPlural(
-                                novel.SerialCount,
-                                Resources.ChapterCountSingularFormat,
-                                Resources.ChapterCountFormat
-                            )
-                            : Resources.Novel
-                    )
+        AuthorName = novel.Author.Name;
+        Score = hideScore ? 0 : novel.Score;
+        Tag = novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
+        BadgeText = episodeNumber is > 0
+            ? HistoryProgressFormatter.FormatChapter(
+                episodeNumber.Value,
+                novel.SerialCount,
+                novel.Status,
+                isComic: false
+            )!
+            : HistoryProgressFormatter.FormatBookStatusBadge(
+                novel.SerialCount,
+                novel.StatusText,
+                isComic: false,
+                fallback: Resources.Novel
             );
     }
 
-    public UserBookItemViewModel(Comic comic, int? episodeNumber = null)
+    public UserBookItemViewModel(Comic comic, int? episodeNumber = null, bool hideScore = false)
     {
+        Data = new BookHistoryItem(comic);
         Id = comic.Id;
         IsComic = true;
         Title = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
-        Author = comic.Author;
-        BadgeText = Resources.Comic;
-        StatusText = episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, comic.SerialCount)!
-            : (
-                !string.IsNullOrWhiteSpace(comic.StatusText)
-                    ? comic.StatusText
-                    : (
-                        comic.SerialCount > 0
-                            ? FormatHelper.FormatPlural(
-                                comic.SerialCount,
-                                Resources.ComicEpisodeCountSingularFormat,
-                                Resources.ComicEpisodeCountFormat
-                            )
-                            : Resources.Comic
-                    )
+        AuthorName = comic.Author.Name;
+        Score = hideScore ? 0 : comic.Score;
+        Tag = comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
+        BadgeText = episodeNumber is > 0
+            ? HistoryProgressFormatter.FormatChapter(
+                episodeNumber.Value,
+                comic.SerialCount,
+                comic.Status,
+                isComic: true
+            )!
+            : HistoryProgressFormatter.FormatBookStatusBadge(
+                comic.SerialCount,
+                comic.StatusText,
+                isComic: true,
+                fallback: Resources.Comic
             );
     }
 
@@ -234,6 +315,17 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
             NotificationType.Information
         );
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Book,
+            Ioc.Default.GetRequiredService<ILogger<UserBookItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Book);
 }
 
 /// <summary>
@@ -241,29 +333,34 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
 /// </summary>
 internal sealed partial class UserAudiobookItemViewModel(
     Audiobook audiobook,
-    int? episodeNumber = null
+    int? episodeNumber = null,
+    bool hideScore = false
 ) : UserSpaceManageableItemViewModel
 {
     public Audiobook Data { get; } = audiobook;
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
-    public string Author => Data.Author;
-    public string CategoryOrCount =>
+    public string AuthorName => Data.Author.Name;
+    public bool IsLocal => false;
+    public double Score => hideScore ? 0 : Data.Score;
+    public string Tag =>
+        !string.IsNullOrWhiteSpace(Data.Category)
+            ? Data.Category
+            : (Data.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
+    public string BadgeText { get; } =
         episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatChapter(episodeNumber.Value, Data.SerialCount)!
-            : (
-                !string.IsNullOrWhiteSpace(Data.Category)
-                    ? Data.Category
-                    : (
-                        Data.SerialCount > 0
-                            ? FormatHelper.FormatPlural(
-                                Data.SerialCount,
-                                Resources.EpisodeCountCompactSingularFormat,
-                                Resources.EpisodeCountCompactFormat
-                            )
-                            : Resources.Audiobook
-                    )
+            ? HistoryProgressFormatter.FormatChapter(
+                episodeNumber.Value,
+                audiobook.SerialCount,
+                audiobook.Status,
+                isComic: false
+            )!
+            : HistoryProgressFormatter.FormatBookStatusBadge(
+                audiobook.SerialCount,
+                audiobook.StatusText,
+                isComic: false,
+                fallback: Resources.Audiobook
             );
 
     [RelayCommand]
@@ -279,33 +376,124 @@ internal sealed partial class UserAudiobookItemViewModel(
             NotificationType.Information
         );
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Data,
+            ViewLaterType.Audiobook,
+            Ioc.Default.GetRequiredService<ILogger<UserAudiobookItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Audiobook);
 }
 
 internal static class HistoryProgressFormatter
 {
-    public static string? FormatEpisode(int episodeNumber, int totalCount) =>
-        episodeNumber > 0
-            ? (
-                totalCount > 0
-                    ? string.Format(
-                        Resources.EpisodeProgressWithTotalFormat,
-                        episodeNumber,
-                        totalCount
-                    )
-                    : string.Format(Resources.EpisodeProgressFormat, episodeNumber)
-            )
-            : null;
+    public static string? FormatEpisode(
+        int episodeNumber,
+        int totalCount,
+        ReleaseStatus releaseStatus = ReleaseStatus.Unknown
+    )
+    {
+        if (episodeNumber <= 0)
+        {
+            return null;
+        }
 
-    public static string? FormatChapter(int chapterNumber, int totalCount) =>
-        chapterNumber > 0
+        if (totalCount <= 0)
+        {
+            return string.Format(Resources.EpisodeProgressFormat, episodeNumber);
+        }
+
+        string fmt =
+            releaseStatus == ReleaseStatus.Ongoing
+                ? Resources.EpisodeProgressOngoingWithTotalFormat
+                : Resources.EpisodeProgressWithTotalFormat;
+        return string.Format(fmt, episodeNumber, totalCount);
+    }
+
+    public static string? FormatChapter(
+        int chapterNumber,
+        int totalCount,
+        ReleaseStatus status = ReleaseStatus.Unknown,
+        bool isComic = false
+    )
+    {
+        if (chapterNumber <= 0)
+        {
+            return null;
+        }
+
+        if (totalCount <= 0)
+        {
+            return string.Format(
+                isComic ? Resources.ComicProgressFormat : Resources.ChapterProgressFormat,
+                chapterNumber
+            );
+        }
+
+        string fmt = isComic
             ? (
-                totalCount > 0
-                    ? string.Format(
-                        Resources.ChapterProgressWithTotalFormat,
-                        chapterNumber,
-                        totalCount
-                    )
-                    : string.Format(Resources.ChapterProgressFormat, chapterNumber)
+                status == ReleaseStatus.Ongoing
+                    ? Resources.ComicProgressOngoingWithTotalFormat
+                    : Resources.ComicProgressWithTotalFormat
             )
-            : null;
+            : (
+                status == ReleaseStatus.Ongoing
+                    ? Resources.ChapterProgressOngoingWithTotalFormat
+                    : Resources.ChapterProgressWithTotalFormat
+            );
+        return string.Format(fmt, chapterNumber, totalCount);
+    }
+
+    public static string FormatShortVideoDuration(long? resumePositionMs, TimeSpan totalDuration)
+    {
+        if (resumePositionMs is > 0)
+        {
+            string posText = FormatHelper.FormatDuration(
+                TimeSpan.FromMilliseconds(resumePositionMs.Value)
+            );
+            return totalDuration > TimeSpan.Zero
+                ? $"{posText}/{FormatHelper.FormatDuration(totalDuration)}"
+                : posText;
+        }
+
+        return totalDuration > TimeSpan.Zero
+            ? FormatHelper.FormatDuration(totalDuration)
+            : Resources.ShortVideo;
+    }
+
+    public static string FormatBookStatusBadge(
+        int serialCount,
+        string? statusText,
+        bool isComic,
+        string fallback
+    )
+    {
+        string? countText =
+            serialCount > 0
+                ? FormatHelper.FormatPlural(
+                    serialCount,
+                    isComic
+                        ? Resources.ComicEpisodeCountSingularFormat
+                        : Resources.ChapterCountSingularFormat,
+                    isComic ? Resources.ComicEpisodeCountFormat : Resources.ChapterCountFormat
+                )
+                : null;
+        bool hasStatus = !string.IsNullOrWhiteSpace(statusText);
+
+        if (!string.IsNullOrEmpty(countText) && hasStatus)
+        {
+            return $"{countText} • {statusText}";
+        }
+
+        if (!string.IsNullOrEmpty(countText))
+        {
+            return countText;
+        }
+
+        return hasStatus ? statusText! : fallback;
+    }
 }

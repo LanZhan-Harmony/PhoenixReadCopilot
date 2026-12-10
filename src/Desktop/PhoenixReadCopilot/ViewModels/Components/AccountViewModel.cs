@@ -32,10 +32,10 @@ internal sealed partial class AccountViewModel : ViewModelBase
     public partial bool IsInitializing { get; set; }
 
     [ObservableProperty]
-    public partial long FollowCount { get; set; }
+    public partial long FollowingCount { get; set; }
 
     [ObservableProperty]
-    public partial long FansCount { get; set; }
+    public partial long FollowerCount { get; set; }
 
     [ObservableProperty]
     public partial string Introduce { get; set; } = string.Empty;
@@ -68,8 +68,8 @@ internal sealed partial class AccountViewModel : ViewModelBase
         if (!isAuthenticated)
         {
             MyProfile = null;
-            FollowCount = 0;
-            FansCount = 0;
+            FollowingCount = 0;
+            FollowerCount = 0;
             Introduce = string.Empty;
         }
         else if (_authService.CurrentUser is { } info)
@@ -161,19 +161,19 @@ internal sealed partial class AccountViewModel : ViewModelBase
                     UserProfile profile = await _userService.GetUserProfileAsync(
                         _authService.CurrentUser.Id
                     );
-                    FollowCount = profile.FollowCount;
-                    FansCount = profile.FansCount;
+                    FollowingCount = profile.FollowingCount;
+                    FollowerCount = profile.FollowerCount;
                 }
                 catch (Exception ex)
                 {
                     _logger.ZLogWarning(ex, $"获取已登录用户关注/粉丝数失败，降级使用本地关注计数");
-                    FollowCount = await _followService.GetLocalFollowingsCountAsync();
+                    FollowingCount = await _followService.GetLocalFollowingsCountAsync();
                 }
             }
             else
             {
-                FollowCount = await _followService.GetLocalFollowingsCountAsync();
-                FansCount = 0;
+                FollowingCount = await _followService.GetLocalFollowingsCountAsync();
+                FollowerCount = 0;
             }
         }
         catch (Exception ex)

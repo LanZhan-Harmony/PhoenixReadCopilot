@@ -105,29 +105,29 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial bool IsCreator { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FansCountText))]
+    [NotifyPropertyChangedFor(nameof(FollowerCountText))]
     [NotifyPropertyChangedFor(nameof(CanOpenFans))]
-    public partial long FansCount { get; set; }
+    public partial long FollowerCount { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FollowCountText))]
+    [NotifyPropertyChangedFor(nameof(FollowingCountText))]
     [NotifyPropertyChangedFor(nameof(CanOpenFollows))]
-    public partial long FollowCount { get; set; }
+    public partial long FollowingCount { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LikeCountText))]
     public partial long LikeCount { get; set; }
 
-    public string FansCountText => FormatHelper.FormatCount(FansCount);
-    public string FollowCountText => FormatHelper.FormatCount(FollowCount);
+    public string FollowerCountText => FormatHelper.FormatCount(FollowerCount);
+    public string FollowingCountText => FormatHelper.FormatCount(FollowingCount);
     public string LikeCountText => FormatHelper.FormatCount(LikeCount);
 
     public bool CanOpenFollows =>
-        (IsMe && FollowCount > 0)
-        || (!string.IsNullOrEmpty(_userId) && FollowCount > 0 && IsFollowsAccessible);
+        (IsMe && FollowingCount > 0)
+        || (!string.IsNullOrEmpty(_userId) && FollowingCount > 0 && IsFollowsAccessible);
     public bool CanOpenFans =>
-        (IsMe && FansCount > 0)
-        || (!string.IsNullOrEmpty(_userId) && FansCount > 0 && IsFansAccessible);
+        (IsMe && FollowerCount > 0)
+        || (!string.IsNullOrEmpty(_userId) && FollowerCount > 0 && IsFansAccessible);
 
     [ObservableProperty]
     public partial bool CanFollow { get; set; }
@@ -233,13 +233,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _logger = logger;
         _dispatcherQueue = dispatcherQueue;
 
-        _followsSection = new(
-            "Follows",
-            Resources.Follow,
-            Symbol.PeopleCommunity,
-            pageViewModel: this
-        );
-        _fansSection = new("Fans", Resources.Fans, Symbol.HeartPulse, pageViewModel: this);
+        _followsSection = new("Follows", Resources.Follow, Symbol.PeopleEye, pageViewModel: this);
+        _fansSection = new("Fans", Resources.Fans, Symbol.PeopleCommunity, pageViewModel: this);
 
         Sections = [];
         Videos = [];
@@ -320,8 +315,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             {
                 _ = RefreshRelationAccessibilityAsync(
                     targetUserId,
-                    profile.FollowCount > 0,
-                    profile.FansCount > 0,
+                    profile.FollowingCount > 0,
+                    profile.FollowerCount > 0,
                     requestId,
                     ct
                 );
@@ -329,8 +324,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
             if (IsMe && !_authService.IsAuthenticated)
             {
-                FollowCount = await _followService.GetLocalFollowingsCountAsync(ct);
-                IsFollowsAccessible = FollowCount > 0;
+                FollowingCount = await _followService.GetLocalFollowingsCountAsync(ct);
+                IsFollowsAccessible = FollowingCount > 0;
             }
 
             BuildSections(profile);
@@ -810,18 +805,18 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             Matches(trimmed, item.Title, item.Tag, item.Drama.Remark)
         );
         ApplyFilter(VideoAlbums, _snapshotVideoAlbums, item =>
-            Matches(trimmed, item.Title, item.SecondaryText)
+            Matches(trimmed, item.Title, item.AuthorName)
         );
         ApplyFilter(ShortVideos, _snapshotShortVideos, item =>
             Matches(trimmed, item.Title, item.AuthorName)
         );
         ApplyFilter(Posts, _snapshotPosts, item => Matches(trimmed, item.Title, item.AuthorName));
-        ApplyFilter(Books, _snapshotBooks, item => Matches(trimmed, item.Title, item.Author));
+        ApplyFilter(Books, _snapshotBooks, item => Matches(trimmed, item.Title, item.AuthorName));
         ApplyFilter(Audiobooks, _snapshotAudiobooks, item =>
-            Matches(trimmed, item.Title, item.Author)
+            Matches(trimmed, item.Title, item.AuthorName)
         );
         ApplyFilter(Reservations, _snapshotReservations, item =>
-            Matches(trimmed, item.Title, item.Category)
+            Matches(trimmed, item.Title, item.Tag)
         );
         ApplyFilter(Reviews, _snapshotReviews, item =>
             Matches(trimmed, item.DramaTitle, item.Content)

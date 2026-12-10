@@ -66,6 +66,7 @@ public sealed class UserService(
                 query,
                 cancellationToken
             );
+            page = await HydrateUserWorksDramasAsync(page, query.SubTab, cancellationToken);
             return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex)
@@ -191,5 +192,120 @@ public sealed class UserService(
             _logger.LogError(ex, "获取用户粉丝列表失败: {UserId}", userId);
             throw;
         }
+    }
+
+    private async Task<UserWorkPage> HydrateUserWorksDramasAsync(
+        UserWorkPage page,
+        UserWorkSubTab subTab,
+        CancellationToken ct
+    )
+    {
+        if (subTab == UserWorkSubTab.Reservation || page.Items is not { Count: > 0 })
+        {
+            return page;
+        }
+
+        List<string> dramaIds =
+        [
+            .. page
+                .Items.Select(static i => i.Value is Drama d ? d.Id : string.Empty)
+                .Where(static id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        if (dramaIds.Count == 0)
+        {
+            return page;
+        }
+
+        Dictionary<string, Drama> detailMap = new(StringComparer.Ordinal);
+        try
+        {
+            foreach (string[] chunk in dramaIds.Chunk(50))
+            {
+                IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(
+                    chunk,
+                    ct
+                );
+                foreach (Drama d in details)
+                {
+                    if (!string.IsNullOrWhiteSpace(d.Id))
+                    {
+                        detailMap[d.Id] = d;
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "补全用户作品短剧详情失败");
+            return page;
+        }
+
+        if (detailMap.Count == 0)
+        {
+            return page;
+        }
+
+        List<UserWork> hydrated = new(page.Items.Count);
+        foreach (UserWork work in page.Items)
+        {
+            if (work.Value is Drama orig && detailMap.TryGetValue(orig.Id, out Drama? full))
+            {
+                hydrated.Add(
+                    new Drama
+                    {
+                        Id = orig.Id,
+                        Title = !string.IsNullOrWhiteSpace(full.Title) ? full.Title : orig.Title,
+                        Description = !string.IsNullOrWhiteSpace(full.Description)
+                            ? full.Description
+                            : orig.Description,
+                        CoverUrl = !string.IsNullOrWhiteSpace(full.CoverUrl)
+                            ? full.CoverUrl
+                            : orig.CoverUrl,
+                        Credits = full.Credits.Count > 0 ? full.Credits : orig.Credits,
+                        Category = !string.IsNullOrWhiteSpace(full.Category)
+                            ? full.Category
+                            : orig.Category,
+                        Tags = full.Tags.Count > 0 ? full.Tags : orig.Tags,
+                        Remark = !string.IsNullOrWhiteSpace(full.Remark)
+                            ? full.Remark
+                            : orig.Remark,
+                        Status = full.Status != ReleaseStatus.Unknown ? full.Status : orig.Status,
+                        EpisodeCount =
+                            full.EpisodeCount > 0 ? full.EpisodeCount : orig.EpisodeCount,
+                        OnlineDate = !string.IsNullOrWhiteSpace(full.OnlineDate)
+                            ? full.OnlineDate
+                            : orig.OnlineDate,
+                        CreatedAtUnixSeconds =
+                            full.CreatedAtUnixSeconds > 0
+                                ? full.CreatedAtUnixSeconds
+                                : orig.CreatedAtUnixSeconds,
+                        Score = full.Score > 0 ? full.Score : orig.Score,
+                        Heat = full.Heat > 0 ? full.Heat : orig.Heat,
+                        PlayCount = full.PlayCount > 0 ? full.PlayCount : orig.PlayCount,
+                        LikeCount = full.LikeCount > 0 ? full.LikeCount : orig.LikeCount,
+                        FavoriteCount =
+                            full.FavoriteCount > 0 ? full.FavoriteCount : orig.FavoriteCount,
+                        IsAiGenerated = full.IsAiGenerated || orig.IsAiGenerated,
+                        TrailerVideoIds =
+                            full.TrailerVideoIds.Count > 0
+                                ? full.TrailerVideoIds
+                                : orig.TrailerVideoIds,
+                    }
+                );
+            }
+            else
+            {
+                hydrated.Add(work);
+            }
+        }
+
+        return new UserWorkPage
+        {
+            Items = hydrated,
+            Cursor = page.Cursor,
+            HasMore = page.HasMore,
+            Total = page.Total,
+        };
     }
 }

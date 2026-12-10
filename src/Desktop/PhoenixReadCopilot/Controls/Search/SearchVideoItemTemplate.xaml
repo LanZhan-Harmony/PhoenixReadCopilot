@@ -4,6 +4,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
+                    xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
@@ -11,6 +12,25 @@
         <Button Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource GridRepeaterItemStyle}">
+            <Button.ContextFlyout>
+                <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="WindowPlay"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="CalendarAdd"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                    <MenuFlyoutItem Command="{x:Bind PinCommand}" Text="{x:Bind strings:Resources.FixContent}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Pin"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
+                </MenuFlyout>
+            </Button.ContextFlyout>
             <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -22,7 +42,8 @@
                                        Grid.Row="0"
                                        Margin="6"
                                        CornerRadius="5"
-                                       Source="{x:Bind CoverUri}"/>
+                                       Source="{x:Bind CoverUri}"
+                                       Symbol="VideoShort"/>
 
                 <!--  合集 / 时长角标  -->
                 <Border Grid.Row="0"
@@ -31,7 +52,7 @@
                         HorizontalAlignment="Left"
                         VerticalAlignment="Bottom"
                         Background="{x:Bind cvt:Converter.SearchVideoBadgeBackground(IsAlbum)}"
-                        CornerRadius="4">
+                        CornerRadius="{StaticResource ControlCornerRadius}">
                     <TextBlock Foreground="White"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Text="{x:Bind BadgeText}"/>
@@ -61,19 +82,24 @@
                         </Grid.ColumnDefinitions>
 
                         <!--  作者  -->
-                        <StackPanel Grid.Column="0"
-                                    Orientation="Horizontal"
-                                    Spacing="6">
-                            <PersonPicture Width="18"
+                        <Grid Grid.Column="0" ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <PersonPicture Grid.Column="0"
+                                           Width="18"
                                            Height="18"
-                                           DisplayName="{x:Bind Author.Name}"
-                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(Author.AvatarUrl, 18)}"/>
-                            <TextBlock VerticalAlignment="Center"
+                                           DisplayName="{x:Bind AuthorName}"
+                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl, 18)}"/>
+                            <TextBlock Grid.Column="1"
+                                       VerticalAlignment="Center"
                                        FontSize="11"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       Text="{x:Bind Author.Name}"
-                                       TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                                       Text="{x:Bind AuthorName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTipService.ToolTip="{x:Bind AuthorName}"/>
+                        </Grid>
 
                         <!--  点赞数  -->
                         <components:IconTextBlock Grid.Column="1"

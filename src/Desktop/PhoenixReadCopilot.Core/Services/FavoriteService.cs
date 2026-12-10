@@ -458,8 +458,14 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.Novel,
-            // TODO: PhoenixReadApi 暂未提供 GetNovelDetailsAsync，后续补全详情属性
-            _apiClient.GetNovelFavoritesAsync,
+            ct =>
+                FetchHydratedBatchAsync(
+                    _apiClient.GetNovelFavoritesAsync,
+                    _apiClient.GetBatchNovelDetailsAsync,
+                    n => n.Id,
+                    MergeNovel,
+                    ct
+                ),
             MergeNovel,
             cancellationToken
         );
@@ -473,8 +479,11 @@ public sealed class FavoriteService : IFavoriteService
         {
             try
             {
-                // TODO: PhoenixReadApi 暂未提供 GetComicDetailsAsync，后续补全详情属性
-                IReadOnlyList<Comic> onlineItems = await _apiClient.GetComicFavoritesAsync(
+                IReadOnlyList<Comic> onlineItems = await FetchHydratedBatchAsync(
+                    _apiClient.GetComicFavoritesAsync,
+                    _apiClient.GetBatchComicDetailsAsync,
+                    c => c.Id,
+                    MergeComic,
                     cancellationToken
                 );
 
@@ -545,17 +554,39 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         GetFullListFavoritesAsync(
             HistoryContentType.Audiobook,
-            // TODO: PhoenixReadApi 暂未提供 GetAudiobookDetailsAsync，后续补全详情属性
-            _apiClient.GetAudiobookFavoritesAsync,
+            ct =>
+                FetchHydratedBatchAsync(
+                    _apiClient.GetAudiobookFavoritesAsync,
+                    _apiClient.GetBatchAudiobookDetailsAsync,
+                    a => a.Id,
+                    MergeAudiobook,
+                    ct
+                ),
             MergeAudiobook,
             cancellationToken
         );
 
-    private async Task<IReadOnlyList<Drama>> FetchHydratedDramaFavoritesAsync(
+    private Task<IReadOnlyList<Drama>> FetchHydratedDramaFavoritesAsync(
+        CancellationToken cancellationToken
+    ) =>
+        FetchHydratedBatchAsync(
+            _apiClient.GetDramaFavoritesAsync,
+            _apiClient.GetBatchDramaDetailsAsync,
+            d => d.Id,
+            MergeDrama,
+            cancellationToken
+        );
+
+    private async Task<IReadOnlyList<T>> FetchHydratedBatchAsync<T>(
+        Func<CancellationToken, Task<IReadOnlyList<T>>> listFetcher,
+        Func<IEnumerable<string>, CancellationToken, Task<IReadOnlyList<T>>> batchFetcher,
+        Func<T, string> idSelector,
+        Func<T, T, T> merger,
         CancellationToken cancellationToken
     )
+        where T : class
     {
-        IReadOnlyList<Drama> basicList = await _apiClient.GetDramaFavoritesAsync(cancellationToken);
+        IReadOnlyList<T> basicList = await listFetcher(cancellationToken);
         if (basicList.Count == 0)
         {
             return basicList;
@@ -563,7 +594,10 @@ public sealed class FavoriteService : IFavoriteService
 
         List<string> ids =
         [
-            .. basicList.Select(d => d.Id).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(),
+            .. basicList
+                .Select(idSelector)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct(StringComparer.Ordinal),
         ];
         if (ids.Count == 0)
         {
@@ -572,31 +606,31 @@ public sealed class FavoriteService : IFavoriteService
 
         try
         {
-            IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(
-                ids,
-                cancellationToken
-            );
-            Dictionary<string, Drama> detailMap = [with(StringComparer.OrdinalIgnoreCase)];
-            foreach (Drama detail in details)
+            IReadOnlyList<T> details = await batchFetcher(ids, cancellationToken);
+            Dictionary<string, T> detailMap = [with(StringComparer.OrdinalIgnoreCase)];
+            foreach (T detail in details)
             {
-                if (!string.IsNullOrWhiteSpace(detail.Id))
+                string id = idSelector(detail);
+                if (!string.IsNullOrWhiteSpace(id))
                 {
-                    detailMap[detail.Id] = detail;
+                    detailMap[id] = detail;
                 }
             }
 
             return
             [
-                .. basicList.Select(d =>
-                    !string.IsNullOrWhiteSpace(d.Id) && detailMap.TryGetValue(d.Id, out Drama? full)
-                        ? MergeDrama(full, d)
-                        : d
-                ),
+                .. basicList.Select(item =>
+                {
+                    string id = idSelector(item);
+                    return !string.IsNullOrWhiteSpace(id) && detailMap.TryGetValue(id, out T? full)
+                        ? merger(full, item)
+                        : item;
+                }),
             ];
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogWarning(ex, $"批量补全收藏短剧详情失败，回退基础列表.");
+            _logger.ZLogWarning(ex, $"批量补全收藏 {typeof(T).Name} 详情失败，回退基础列表.");
             return basicList;
         }
     }
@@ -1134,7 +1168,19 @@ public sealed class FavoriteService : IFavoriteService
                 ? online.Description
                 : local.Description,
             CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
+            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
+            Remark = !string.IsNullOrEmpty(online.Remark) ? online.Remark : local.Remark,
+            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
             VideoCount = online.VideoCount > 0 ? online.VideoCount : local.VideoCount,
+            CreatedAtUnixSeconds =
+                online.CreatedAtUnixSeconds > 0
+                    ? online.CreatedAtUnixSeconds
+                    : local.CreatedAtUnixSeconds,
+            Heat = online.Heat > 0 ? online.Heat : local.Heat,
+            PlayCount = online.PlayCount > 0 ? online.PlayCount : local.PlayCount,
+            LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
+            FavoriteCount = online.FavoriteCount > 0 ? online.FavoriteCount : local.FavoriteCount,
+            IsAiGenerated = online.IsAiGenerated || local.IsAiGenerated,
         };
 
     private static ShortVideo MergeShortVideo(ShortVideo online, ShortVideo local) =>
@@ -1163,11 +1209,11 @@ public sealed class FavoriteService : IFavoriteService
             ShortTitle = !string.IsNullOrEmpty(online.ShortTitle)
                 ? online.ShortTitle
                 : local.ShortTitle,
-            Author = !string.IsNullOrEmpty(online.Author) ? online.Author : local.Author,
+            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
             Description = !string.IsNullOrEmpty(online.Description)
                 ? online.Description
                 : local.Description,
-            Status = online.Status != NovelCreationStatus.Unknown ? online.Status : local.Status,
+            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
             StatusText = !string.IsNullOrEmpty(online.StatusText)
                 ? online.StatusText
                 : local.StatusText,
@@ -1185,11 +1231,11 @@ public sealed class FavoriteService : IFavoriteService
             ShortTitle = !string.IsNullOrEmpty(online.ShortTitle)
                 ? online.ShortTitle
                 : local.ShortTitle,
-            Author = !string.IsNullOrEmpty(online.Author) ? online.Author : local.Author,
+            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
             Description = !string.IsNullOrEmpty(online.Description)
                 ? online.Description
                 : local.Description,
-            Status = online.Status != NovelCreationStatus.Unknown ? online.Status : local.Status,
+            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
             StatusText = !string.IsNullOrEmpty(online.StatusText)
                 ? online.StatusText
                 : local.StatusText,
@@ -1207,12 +1253,12 @@ public sealed class FavoriteService : IFavoriteService
                 ? online.ListenBookId
                 : local.ListenBookId,
             Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            Author = !string.IsNullOrEmpty(online.Author) ? online.Author : local.Author,
+            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
             Description = !string.IsNullOrEmpty(online.Description)
                 ? online.Description
                 : local.Description,
             Category = !string.IsNullOrEmpty(online.Category) ? online.Category : local.Category,
-            Status = online.Status != NovelCreationStatus.Unknown ? online.Status : local.Status,
+            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
             StatusText = !string.IsNullOrEmpty(online.StatusText)
                 ? online.StatusText
                 : local.StatusText,

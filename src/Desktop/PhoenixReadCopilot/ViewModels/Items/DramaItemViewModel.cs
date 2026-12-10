@@ -71,6 +71,11 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// </summary>
     public string? ProgressText { get; init; }
 
+    /// <summary>
+    /// 是否隐藏评分（历史记录场景不显示评分）.
+    /// </summary>
+    public bool HideScore { get; init; }
+
     #region 视图展示属性
 
     /// <summary>
@@ -81,7 +86,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// <summary>
     /// 评分.
     /// </summary>
-    public double Score => Drama.Score;
+    public double Score => HideScore ? 0 : Drama.Score;
 
     /// <summary>
     /// 总集数.
@@ -97,6 +102,12 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
             Resources.EpisodeCountSingularFormat,
             Resources.EpisodeCountFormat
         );
+
+    /// <summary>
+    /// 封面左下角展示文本（历史记录优先显示进度，否则显示总集数）.
+    /// </summary>
+    public string? CoverBottomLeftText =>
+        !string.IsNullOrEmpty(ProgressText) ? ProgressText : EpisodeCountText;
 
     /// <summary>
     /// 播放量.
@@ -128,7 +139,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// <summary>
     /// 是否为未上线剧集.
     /// </summary>
-    public bool IsUpcoming => Drama.ReleaseStatus == DramaReleaseStatus.Upcoming;
+    public bool IsUpcoming => Drama.Status == ReleaseStatus.Upcoming;
 
     /// <summary>
     /// 是否包含预告短视频.

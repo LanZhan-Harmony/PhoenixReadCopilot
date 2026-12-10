@@ -1,9 +1,13 @@
 using System.Globalization;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages.Overlay;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -96,4 +100,33 @@ internal sealed partial class CircleFeedItemViewModel : ViewModelBase
             ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Post);
         }
     }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (IsVideo && ShortVideo is not null && !string.IsNullOrEmpty(Id))
+        {
+            new PlayerWindow().OpenPlayable(PlayableMedia.FromShortVideo(ShortVideo));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddToViewLaterAsync()
+    {
+        ILogger<CircleFeedItemViewModel> logger = Ioc.Default.GetRequiredService<
+            ILogger<CircleFeedItemViewModel>
+        >();
+        if (IsVideo && ShortVideo is not null)
+        {
+            await ItemServices.AddToViewLaterAsync(ShortVideo, ViewLaterType.ShortVideo, logger);
+        }
+        else if (Post is not null)
+        {
+            await ItemServices.AddToViewLaterAsync(Post, ViewLaterType.Post, logger);
+        }
+    }
+
+    [RelayCommand]
+    private void Pin() =>
+        ItemServices.PinItem(Id, Title, CoverUri, IsVideo ? PinType.ShortVideo : PinType.Post);
 }

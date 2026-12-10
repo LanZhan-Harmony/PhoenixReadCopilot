@@ -1,4 +1,6 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
@@ -6,6 +8,7 @@ using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -25,6 +28,8 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     public Uri? CoverUri { get; }
     public string BadgeText { get; }
     public User? Author { get; }
+    public string AuthorName => Author?.Name ?? string.Empty;
+    public string AuthorAvatarUrl => Author?.AvatarUrl ?? string.Empty;
     public long LikeCount { get; }
 
     public SearchVideoItemViewModel(
@@ -76,30 +81,71 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     [RelayCommand]
     private void Play()
     {
+        PlayableMedia? playable = CreatePlayable();
+        if (playable is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        PlayableMedia? playable = CreatePlayable();
+        if (playable is not null)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddToViewLaterAsync()
+    {
+        ILogger<SearchVideoItemViewModel> logger = Ioc.Default.GetRequiredService<
+            ILogger<SearchVideoItemViewModel>
+        >();
+        if (IsAlbum && Album is not null)
+        {
+            await ItemServices.AddToViewLaterAsync(Album, ViewLaterType.VideoAlbum, logger);
+        }
+        else if (ShortVideo is not null)
+        {
+            await ItemServices.AddToViewLaterAsync(ShortVideo, ViewLaterType.ShortVideo, logger);
+        }
+    }
+
+    [RelayCommand]
+    private void Pin() =>
+        ItemServices.PinItem(
+            Id,
+            Title,
+            CoverUri,
+            IsAlbum ? PinType.VideoAlbum : PinType.ShortVideo
+        );
+
+    private PlayableMedia? CreatePlayable()
+    {
         if (string.IsNullOrEmpty(Id))
         {
-            return;
+            return null;
         }
 
-        PlayableMedia playable =
-            IsAlbum && Album is not null
-                ? PlayableMedia.FromVideoAlbum(Album)
-                : (
-                    ShortVideo is not null
-                        ? (
-                            _getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
-                                ? PlayableMedia.FromShortVideoPlaylist(ShortVideo, playlist)
-                                : PlayableMedia.FromShortVideo(ShortVideo)
-                        )
-                        : new PlayableMedia(
-                            Id,
-                            Title,
-                            CoverUri,
-                            MediaType.ShortVideo,
-                            InitialEpisodeId: Id
-                        )
-                );
-
-        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+        return IsAlbum && Album is not null
+            ? PlayableMedia.FromVideoAlbum(Album)
+            : (
+                ShortVideo is not null
+                    ? (
+                        _getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
+                            ? PlayableMedia.FromShortVideoPlaylist(ShortVideo, playlist)
+                            : PlayableMedia.FromShortVideo(ShortVideo)
+                    )
+                    : new PlayableMedia(
+                        Id,
+                        Title,
+                        CoverUri,
+                        MediaType.ShortVideo,
+                        InitialEpisodeId: Id
+                    )
+            );
     }
 }

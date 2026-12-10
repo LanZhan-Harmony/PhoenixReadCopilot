@@ -1,8 +1,13 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Core;
+using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -41,4 +46,35 @@ internal static class ItemServices
     public static readonly IDramaService Drama = Ioc.Default.GetRequiredService<IDramaService>();
 
     public static AccountViewModel Account = Ioc.Default.GetRequiredService<AccountViewModel>();
+
+    public static async Task AddToViewLaterAsync<T>(T item, ViewLaterType type, ILogger logger)
+        where T : notnull
+    {
+        try
+        {
+            await ViewLater.AddItemAsync(item, type);
+            Notification.ShowInAppNotification(
+                Resources.AddViewLaterSucceed,
+                NotificationType.Success
+            );
+        }
+        catch (Exception ex)
+        {
+            logger.ZLogError(ex, $"添加稍后再看失败 (Type={type})");
+            Notification.ShowInAppNotification(
+                Resources.AddViewLaterFailed,
+                NotificationType.Error
+            );
+        }
+    }
+
+    public static void PinItem(string id, string title, Uri? coverUri, PinType type)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return;
+        }
+
+        Pinner.AddItem(new PinItem(id, title, coverUri?.AbsoluteUri ?? string.Empty, type));
+    }
 }

@@ -47,7 +47,7 @@
                 <!--  右上角：预告徽章  -->
                 <Button Grid.Row="0"
                         Margin="12"
-                        Padding="6,3"
+                        Padding="4"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Background="#B0000000"

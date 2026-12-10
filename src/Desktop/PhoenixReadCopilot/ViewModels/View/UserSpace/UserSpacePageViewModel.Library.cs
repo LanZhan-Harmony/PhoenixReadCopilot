@@ -86,7 +86,8 @@ internal sealed partial class UserSpacePageViewModel
                         );
                     string? progressText = HistoryProgressFormatter.FormatEpisode(
                         item.EpisodeNumber,
-                        item.Target.EpisodeCount
+                        item.Target.EpisodeCount,
+                        item.Target.Status
                     );
 
                     Videos.Add(
@@ -100,6 +101,7 @@ internal sealed partial class UserSpacePageViewModel
                             InitialPositionMs =
                                 item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
                             ProgressText = progressText,
+                            HideScore = true,
                         }
                     );
                 }
@@ -322,11 +324,11 @@ internal sealed partial class UserSpacePageViewModel
                     int? ep = item.EpisodeNumber > 0 ? item.EpisodeNumber : null;
                     if (item.Target.Value is Novel novel)
                     {
-                        Books.Add(new UserBookItemViewModel(novel, ep));
+                        Books.Add(new UserBookItemViewModel(novel, ep, hideScore: true));
                     }
                     else if (item.Target.Value is Comic comic)
                     {
-                        Books.Add(new UserBookItemViewModel(comic, ep));
+                        Books.Add(new UserBookItemViewModel(comic, ep, hideScore: true));
                     }
                 }
 
@@ -351,7 +353,8 @@ internal sealed partial class UserSpacePageViewModel
                     Audiobooks.Add(
                         new UserAudiobookItemViewModel(
                             item.Target,
-                            item.EpisodeNumber > 0 ? item.EpisodeNumber : null
+                            item.EpisodeNumber > 0 ? item.EpisodeNumber : null,
+                            hideScore: true
                         )
                     );
                 }

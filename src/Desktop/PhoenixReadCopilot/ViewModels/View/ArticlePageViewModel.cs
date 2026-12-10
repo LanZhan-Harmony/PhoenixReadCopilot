@@ -278,6 +278,7 @@ internal sealed partial class ArticlePageViewModel(
         LikeCount = post.LikeCount;
         FavoriteCount = post.FavoriteCount;
         CommentCount = post.CommentCount;
+        CommentMainViewModel.SetCommentCount(post.CommentCount);
         IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
         IsFavorited =
             post.IsCollected || _favoriteService.IsFavorited(post.Id, HistoryContentType.Post);

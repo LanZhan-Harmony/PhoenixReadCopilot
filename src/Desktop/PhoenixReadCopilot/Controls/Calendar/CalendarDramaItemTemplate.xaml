@@ -44,6 +44,39 @@
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"/>
 
+                <!--  左下角：集数  -->
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Background="#99000000"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind cvt:Converter.IntCountToVisibility(EpisodeCount)}">
+                    <TextBlock Foreground="White"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind EpisodeCountText}"/>
+                </Border>
+
+                <!--  右下角：评分徽章  -->
+                <Border Grid.Row="0"
+                        Margin="12"
+                        Padding="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Background="#B0D32F2F"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
+                    <components:IconTextBlock Foreground="Gold"
+                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                              IconTextSpacing="3"
+                                              IconVarient="Filled"
+                                              IsReversed="True"
+                                              Symbol="Star"
+                                              Text="{x:Bind Score}"
+                                              TextWeight="Bold"/>
+                </Border>
+
                 <!--  右上角：上线状态徽章  -->
                 <Border Grid.Row="0"
                         Margin="12"
@@ -78,13 +111,13 @@
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind Title}"/>
 
-                    <!--  题材分类 / 上线说明  -->
+                    <!--  题材分类  -->
                     <components:IconTextBlock Grid.Row="1"
                                               IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                               Symbol="Tag"
-                                              Text="{x:Bind Category}"
+                                              Text="{x:Bind Tag}"
                                               TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                              Visibility="{x:Bind cvt:Converter.StringToVisibility(Category)}"/>
+                                              Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
 
                     <!--  操作按钮区  -->
                     <Button Grid.Row="2"

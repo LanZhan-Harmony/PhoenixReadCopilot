@@ -79,7 +79,7 @@
                                Text="{x:Bind strings:Resources.LocalBadge}"/>
                 </Border>
 
-                <!--  左下角：集数  -->
+                <!--  左下角：集数 / 观看进度  -->
                 <Border Grid.Row="0"
                         Margin="12"
                         Padding="4"
@@ -87,10 +87,10 @@
                         VerticalAlignment="Bottom"
                         Background="#99000000"
                         CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind cvt:Converter.IntCountToVisibility(EpisodeCount)}">
+                        Visibility="{x:Bind cvt:Converter.StringToVisibility(CoverBottomLeftText)}">
                     <TextBlock Foreground="White"
                                Style="{StaticResource CaptionTextBlockStyle}"
-                               Text="{x:Bind EpisodeCountText}"/>
+                               Text="{x:Bind CoverBottomLeftText}"/>
                 </Border>
 
                 <!--  右下角：评分徽章  -->
@@ -138,12 +138,14 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <!--  观看进度  -->
-                        <TextBlock Grid.Column="0"
-                                   FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind ProgressText}"
-                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ProgressText)}"/>
+                        <!--  标签  -->
+                        <components:IconTextBlock Grid.Column="0"
+                                                  IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  Symbol="Tag"
+                                                  Text="{x:Bind Tag}"
+                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  ToolTipService.ToolTip="{x:Bind Tag}"
+                                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
 
                         <!--  播放量  -->
                         <components:IconTextBlock Grid.Column="1"

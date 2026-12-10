@@ -96,7 +96,7 @@
                    FontSize="40"
                    FontWeight="Bold"
                    Opacity="0.8"
-                   Text="{x:Bind strings:Resources.NewDramaRecommend}"
+                   Text="{x:Bind strings:Resources.RecommendedForYou}"
                    TextAlignment="Center">
             <TextBlock.Foreground>
                 <LinearGradientBrush x:Name="AnimatedGradientBrush" StartPoint="0,0" EndPoint="1,1">

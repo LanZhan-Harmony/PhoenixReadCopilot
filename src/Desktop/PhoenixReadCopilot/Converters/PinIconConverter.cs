@@ -13,8 +13,8 @@ internal static partial class Converter
         {
             PinType.User => Symbol.Person,
             PinType.Drama => Symbol.VideoClip,
-            PinType.VideoAlbum => Symbol.Folder,
-            PinType.ShortVideo => Symbol.Video,
+            PinType.VideoAlbum => Symbol.VideoShortMultiple,
+            PinType.ShortVideo => Symbol.VideoShort,
             PinType.Post => Symbol.Document,
             PinType.Book => Symbol.Book,
             PinType.Audiobook => Symbol.Headphones,

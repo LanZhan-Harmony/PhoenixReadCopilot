@@ -178,14 +178,14 @@ internal sealed partial class UserSpacePageViewModel
                 : profile.User.Introduction;
             IsVerified = profile.IsVerified;
             IsCreator = profile.IsCreator;
-            FansCount = profile.FansCount;
-            FollowCount = profile.FollowCount;
+            FollowerCount = profile.FollowerCount;
+            FollowingCount = profile.FollowingCount;
             LikeCount = profile.LikeCount;
             CanFollow = !IsMe && profile.CanFollow;
             IsFollowed = !IsMe && (profile.IsFollowing || _followService.IsFollowing(_userId));
 
-            IsFansAccessible = IsMe && profile.FansCount > 0;
-            IsFollowsAccessible = IsMe && profile.FollowCount > 0;
+            IsFansAccessible = IsMe && profile.FollowerCount > 0;
+            IsFollowsAccessible = IsMe && profile.FollowingCount > 0;
 
             Badges.Clear();
             foreach (string role in profile.CreatorRoles)
@@ -232,8 +232,8 @@ internal sealed partial class UserSpacePageViewModel
 
             IsVerified = false;
             IsCreator = false;
-            FansCount = 0;
-            FollowCount = 0;
+            FollowerCount = 0;
+            FollowingCount = 0;
             LikeCount = 0;
             CanFollow = false;
             IsFollowed = false;
@@ -669,35 +669,6 @@ internal sealed partial class UserSpacePageViewModel
                             LikeType.Post
                         );
                         Sections.Add(likesSection);
-
-                        UserSpaceSectionItemViewModel downloadsSection = new(
-                            "Downloads",
-                            Resources.Download,
-                            Symbol.ArrowDownload
-                        );
-                        AddSevenTypeSubTabs(
-                            downloadsSection,
-                            t =>
-                                t switch
-                                {
-                                    DownloadContentType.Drama => Resources.Drama,
-                                    DownloadContentType.VideoAlbum => Resources.VideoAlbum,
-                                    DownloadContentType.ShortVideo => Resources.ShortVideo,
-                                    DownloadContentType.Post => Resources.Post,
-                                    DownloadContentType.Novel => Resources.Novel,
-                                    DownloadContentType.Comic => Resources.Comic,
-                                    DownloadContentType.Audiobook => Resources.Audiobook,
-                                    _ => Resources.Drama,
-                                },
-                            DownloadContentType.Drama,
-                            DownloadContentType.VideoAlbum,
-                            DownloadContentType.ShortVideo,
-                            DownloadContentType.Post,
-                            DownloadContentType.Novel,
-                            DownloadContentType.Comic,
-                            DownloadContentType.Audiobook
-                        );
-                        Sections.Add(downloadsSection);
                     }
                 }
             }
@@ -739,8 +710,8 @@ internal sealed partial class UserSpacePageViewModel
 
             if (IsMe && !_authService.IsAuthenticated)
             {
-                FollowCount = await _followService.GetLocalFollowingsCountAsync();
-                IsFollowsAccessible = FollowCount > 0;
+                FollowingCount = await _followService.GetLocalFollowingsCountAsync();
+                IsFollowsAccessible = FollowingCount > 0;
             }
             else if (!IsMe && !string.IsNullOrEmpty(_userId))
             {
@@ -877,8 +848,8 @@ internal sealed partial class UserSpacePageViewModel
             },
             Community = new UserCommunity
             {
-                FansCount = profile.FansCount,
-                FollowCount = profile.FollowCount,
+                FollowerCount = profile.FollowerCount,
+                FollowingCount = profile.FollowingCount,
                 LikeCount = profile.LikeCount,
             },
         };

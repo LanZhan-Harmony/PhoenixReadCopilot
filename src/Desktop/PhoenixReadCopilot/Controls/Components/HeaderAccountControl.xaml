@@ -38,7 +38,8 @@
 
             <!--  我的关注  -->
             <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFollowsCommand}"
-                            KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FollowCount), Mode=OneWay}"
+                            IsEnabled="{x:Bind cvt:Converter.LongCountToBool(ViewModel.FollowingCount), Mode=OneWay}"
+                            KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FollowingCount), Mode=OneWay}"
                             Text="{x:Bind strings:Resources.MyFollow}">
                 <MenuFlyoutItem.Icon>
                     <ic:SymbolIcon Symbol="PeopleEye"/>
@@ -47,11 +48,12 @@
 
             <!--  我的粉丝：仅在已登录时显示  -->
             <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFansCommand}"
-                            KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FansCount), Mode=OneWay}"
+                            IsEnabled="{x:Bind cvt:Converter.LongCountToBool(ViewModel.FollowerCount), Mode=OneWay}"
+                            KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FollowerCount), Mode=OneWay}"
                             Text="{x:Bind strings:Resources.MyFans}"
                             Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}">
                 <MenuFlyoutItem.Icon>
-                    <ic:SymbolIcon Symbol="People"/>
+                    <ic:SymbolIcon Symbol="PeopleCommunity"/>
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
 

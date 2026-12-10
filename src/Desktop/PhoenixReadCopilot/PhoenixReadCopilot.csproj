@@ -112,6 +112,7 @@
   <!-- Publish Properties -->
   <PropertyGroup>
     <!--<PublishAot>True</PublishAot>-->
+    <!--<UseOptimizedPublish>True</UseOptimizedPublish>-->
     <!--<OptimizationPreference>Speed</OptimizationPreference>-->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>

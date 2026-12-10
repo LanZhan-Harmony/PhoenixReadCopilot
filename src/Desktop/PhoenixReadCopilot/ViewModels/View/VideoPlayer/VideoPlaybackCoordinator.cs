@@ -115,6 +115,7 @@ internal sealed class VideoPlaybackCoordinator(
                 Strings.Resources.EpisodeComments,
                 loadIfSelected: true
             );
+            _session.SectionsVm.UpdateCommentCount(ep.CommentCount);
             _ = _session.Subtitle?.InitializeAsync();
         }
         else if (part.ShortVideo is { } sv)
@@ -139,6 +140,7 @@ internal sealed class VideoPlaybackCoordinator(
                     : Strings.Resources.Comments,
                 loadIfSelected: true
             );
+            _session.SectionsVm.UpdateCommentCount(sv.CommentCount);
             CancellationToken token = _getPageToken();
             if (token != CancellationToken.None)
             {
