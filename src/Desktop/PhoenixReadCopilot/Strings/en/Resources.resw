@@ -1064,6 +1064,15 @@
   <data name="CommentPublishedSucceed" xml:space="preserve">
     <value>Comment posted</value>
   </data>
+  <data name="CommentDeletedSucceed" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="DeleteCommentFailedFormat" xml:space="preserve">
+    <value>Failed to delete: {0}</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>More options</value>
+  </data>
   <data name="SendCommentFailedFormat" xml:space="preserve">
     <value>Failed to post comment: {0}</value>
   </data>

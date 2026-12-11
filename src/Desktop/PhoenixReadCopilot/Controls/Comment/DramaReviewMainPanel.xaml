@@ -101,7 +101,17 @@
                                       BorderBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                       BorderThickness="1"
                                       ColumnSpacing="12"
+                                      ContextRequested="OnReviewItemContextRequested"
                                       CornerRadius="{StaticResource ControlCornerRadius}">
+                                    <Grid.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Command="{x:Bind DeleteCommand}" Text="{x:Bind strings:Resources.Delete}">
+                                                <MenuFlyoutItem.Icon>
+                                                    <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </Grid.ContextFlyout>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
@@ -179,14 +189,33 @@
                                                 </HyperlinkButton>
                                             </StackPanel>
 
-                                            <!--  回复按钮  -->
-                                            <Button Grid.Column="2"
-                                                    VerticalAlignment="Center"
-                                                    Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
-                                                    Style="{StaticResource SmallIconButtonStyle}"
-                                                    ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}">
-                                                <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
-                                            </Button>
+                                            <!--  更多操作与回复按钮  -->
+                                            <StackPanel Grid.Column="2"
+                                                        VerticalAlignment="Center"
+                                                        Orientation="Horizontal"
+                                                        Spacing="4">
+                                                <Button VerticalAlignment="Center"
+                                                        Style="{StaticResource SmallIconButtonStyle}"
+                                                        ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}"
+                                                        Visibility="{x:Bind CanDelete, Mode=OneWay}">
+                                                    <Button.Flyout>
+                                                        <MenuFlyout>
+                                                            <MenuFlyoutItem Command="{x:Bind DeleteCommand}" Text="{x:Bind strings:Resources.Delete}">
+                                                                <MenuFlyoutItem.Icon>
+                                                                    <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                                                                </MenuFlyoutItem.Icon>
+                                                            </MenuFlyoutItem>
+                                                        </MenuFlyout>
+                                                    </Button.Flyout>
+                                                    <ic:SymbolIcon FontSize="12" Symbol="MoreHorizontal"/>
+                                                </Button>
+                                                <Button VerticalAlignment="Center"
+                                                        Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
+                                                        Style="{StaticResource SmallIconButtonStyle}"
+                                                        ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}">
+                                                    <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
+                                                </Button>
+                                            </StackPanel>
                                         </Grid>
                                     </Grid>
                                 </Grid>

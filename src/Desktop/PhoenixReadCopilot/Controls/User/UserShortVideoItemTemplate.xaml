@@ -127,7 +127,8 @@
                                                       IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                       Symbol="Heart"
                                                       Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
-                                                      ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"/>
+                                                      ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"
+                                                      Visibility="{x:Bind cvt:Converter.LongCountToVisibility(LikeCount)}"/>
                         </Grid>
                         <components:IconTextBlock IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                                   Symbol="History"

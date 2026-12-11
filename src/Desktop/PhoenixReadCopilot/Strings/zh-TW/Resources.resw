@@ -1064,6 +1064,15 @@
   <data name="CommentPublishedSucceed" xml:space="preserve">
     <value>留言已發表</value>
   </data>
+  <data name="CommentDeletedSucceed" xml:space="preserve">
+    <value>已刪除</value>
+  </data>
+  <data name="DeleteCommentFailedFormat" xml:space="preserve">
+    <value>刪除失敗: {0}</value>
+  </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
   <data name="SendCommentFailedFormat" xml:space="preserve">
     <value>傳送留言失敗: {0}</value>
   </data>

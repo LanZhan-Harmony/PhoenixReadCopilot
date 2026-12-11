@@ -130,7 +130,12 @@ internal sealed partial class EmoteTextBlock : UserControl
             return null;
         }
 
-        string text = Text.Text;
+        string text = CommentTextHelper.FormatDisplayText(Text.Text);
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
         Dictionary<string, Uri>? emotes = Text.Emotes;
         Paragraph para = new();
 

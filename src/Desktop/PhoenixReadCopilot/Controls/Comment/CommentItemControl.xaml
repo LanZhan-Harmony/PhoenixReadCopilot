@@ -18,7 +18,17 @@
           BorderBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
           BorderThickness="1"
           ColumnSpacing="12"
+          ContextRequested="OnRootContextRequested"
           CornerRadius="{StaticResource ControlCornerRadius}">
+        <Grid.ContextFlyout>
+            <MenuFlyout>
+                <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}" Text="{x:Bind strings:Resources.Delete}">
+                    <MenuFlyoutItem.Icon>
+                        <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+            </MenuFlyout>
+        </Grid.ContextFlyout>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
@@ -78,34 +88,53 @@
                                      HorizontalAlignment="Left"
                                      Text="{x:Bind ViewModel.Content, Mode=OneWay}"/>
             </Grid>
-            <Grid Grid.Row="2" ColumnSpacing="12">
+            <Grid Grid.Row="2" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <comp:CommentLikeButton ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
-                <StackPanel Grid.Column="1"
-                            HorizontalAlignment="Left"
-                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReplyCount), Mode=OneWay}">
-                    <HyperlinkButton x:Name="MoreButton"
-                                     Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
-                                     Visibility="{x:Bind IsMoreEnabled}">
-                        <comp:IconTextBlock IconSize="12"
-                                            IsReversed="True"
-                                            Symbol="ChevronRight"
-                                            Text="{x:Bind cvt:Converter.ReplyCommentText(ViewModel.ReplyCount), Mode=OneWay}"/>
-                    </HyperlinkButton>
+
+                <HyperlinkButton x:Name="MoreButton"
+                                 Grid.Column="1"
+                                 HorizontalAlignment="Left"
+                                 Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
+                                 Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReplyCount), Mode=OneWay}">
+                    <comp:IconTextBlock IconSize="12"
+                                        IsReversed="True"
+                                        Symbol="ChevronRight"
+                                        Text="{x:Bind cvt:Converter.ReplyCommentText(ViewModel.ReplyCount), Mode=OneWay}"/>
+                </HyperlinkButton>
+
+                <StackPanel Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                    <Button x:Name="MoreActionButton"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SmallIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}"
+                            Visibility="{x:Bind ViewModel.CanDelete, Mode=OneWay}">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}" Text="{x:Bind strings:Resources.Delete}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                        <ic:SymbolIcon FontSize="12" Symbol="MoreHorizontal"/>
+                    </Button>
+                    <Button x:Name="ReplyButton"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.MarkReplyTargetCommand, Mode=OneWay}"
+                            Style="{StaticResource SmallIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}"
+                            Visibility="{x:Bind IsMoreEnabled}">
+                        <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
+                    </Button>
                 </StackPanel>
-                <Button x:Name="ReplyButton"
-                        Grid.Column="2"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.MarkReplyTargetCommand, Mode=OneWay}"
-                        Style="{StaticResource SmallIconButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}"
-                        Visibility="{x:Bind IsMoreEnabled}">
-                    <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
-                </Button>
             </Grid>
         </Grid>
     </Grid>

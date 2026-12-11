@@ -24,12 +24,16 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     >();
 
     private readonly Action<CommentItemViewModel>? _markReplyTargetAction;
+    private readonly Func<CommentItemViewModel, Task>? _deleteAction;
 
     [ObservableProperty]
     public partial bool IsLiked { get; set; }
 
     [ObservableProperty]
     public partial long LikeCount { get; set; }
+
+    [ObservableProperty]
+    public partial long ReplyCount { get; set; }
 
     /// <summary>
     /// 评论唯一标识.
@@ -40,11 +44,6 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     /// 评论文本正文.
     /// </summary>
     public string Text { get; init; } = string.Empty;
-
-    /// <summary>
-    /// 回复条数.
-    /// </summary>
-    public long ReplyCount { get; init; }
 
     /// <summary>
     /// 发布的相对时间.
@@ -97,6 +96,15 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public EmoteText Content { get; init; }
 
     /// <summary>
+    /// 是否可删除（仅当前登录用户自己的评论/回复）.
+    /// </summary>
+    public bool CanDelete =>
+        _deleteAction is not null
+        && _authService.IsAuthenticated
+        && !string.IsNullOrEmpty(_authService.CurrentUser?.Id)
+        && string.Equals(_authService.CurrentUser.Id, UserId, StringComparison.Ordinal);
+
+    /// <summary>
     /// 一级评论或剧评构造函数.
     /// </summary>
     public CommentItemViewModel(
@@ -104,7 +112,8 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         CommentTarget target,
         ICommentService? commentService = null,
         IAuthenticationService? authService = null,
-        Action<CommentItemViewModel>? markReplyTargetAction = null
+        Action<CommentItemViewModel>? markReplyTargetAction = null,
+        Func<CommentItemViewModel, Task>? deleteAction = null
     )
     {
         Id = comment.Id;
@@ -114,6 +123,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         _commentService = commentService ?? ItemServices.Comment;
         _authService = authService ?? Ioc.Default.GetRequiredService<IAuthenticationService>();
         _markReplyTargetAction = markReplyTargetAction;
+        _deleteAction = deleteAction;
 
         IsTop = false;
         IsLiked = false;
@@ -136,7 +146,8 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         CommentTarget target,
         ICommentService? commentService = null,
         IAuthenticationService? authService = null,
-        Action<CommentItemViewModel>? markReplyTargetAction = null
+        Action<CommentItemViewModel>? markReplyTargetAction = null,
+        Func<CommentItemViewModel, Task>? deleteAction = null
     )
     {
         Id = reply.Id;
@@ -146,6 +157,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         _commentService = commentService ?? ItemServices.Comment;
         _authService = authService ?? Ioc.Default.GetRequiredService<IAuthenticationService>();
         _markReplyTargetAction = markReplyTargetAction;
+        _deleteAction = deleteAction;
 
         IsTop = false;
         IsLiked = false;
@@ -215,6 +227,10 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
 
     [RelayCommand]
     private void MarkReplyTarget() => _markReplyTargetAction?.Invoke(this);
+
+    [RelayCommand]
+    private Task DeleteAsync() =>
+        CanDelete && _deleteAction is not null ? _deleteAction(this) : Task.CompletedTask;
 
     [RelayCommand]
     private void ShowUserSpace()

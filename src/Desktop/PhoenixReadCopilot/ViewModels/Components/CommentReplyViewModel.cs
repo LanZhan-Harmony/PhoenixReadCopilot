@@ -61,6 +61,11 @@ internal sealed partial class CommentReplyViewModel(
     public event EventHandler? ListUpdated;
 
     /// <summary>
+    /// 请求滚动到回复列表顶部.
+    /// </summary>
+    public event EventHandler? ScrollToTopRequested;
+
+    /// <summary>
     /// 评论回复列表.
     /// </summary>
     public ObservableCollection<CommentItemViewModel> Comments { get; } = [];
@@ -109,7 +114,8 @@ internal sealed partial class CommentReplyViewModel(
                         _target,
                         _commentService,
                         _authService,
-                        markReplyTargetAction: SetReplyTarget
+                        markReplyTargetAction: SetReplyTarget,
+                        deleteAction: DeleteReplyAsync
                     )
                 );
             }
@@ -176,14 +182,34 @@ internal sealed partial class CommentReplyViewModel(
         try
         {
             string targetUserId = _replyItem?.UserId ?? Data.UserId;
-            await _commentService.SendCommentReplyAsync(_target, Data.Id, content, targetUserId);
+            CommentReply created = await _commentService.SendCommentReplyAsync(
+                _target,
+                Data.Id,
+                content,
+                targetUserId
+            );
+            CommentReply replyToInsert = EnsureReplyAuthor(created);
+
+            Comments.Insert(
+                0,
+                new CommentItemViewModel(
+                    replyToInsert,
+                    _target,
+                    _commentService,
+                    _authService,
+                    markReplyTargetAction: SetReplyTarget,
+                    deleteAction: DeleteReplyAsync
+                )
+            );
+            IsEmpty = false;
+            Data.ReplyCount++;
 
             _notificationService?.ShowInAppNotification(
                 Resources.ReplySentSucceed,
                 NotificationType.Success
             );
             ResetReplyTarget();
-            Refresh();
+            ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
@@ -210,5 +236,77 @@ internal sealed partial class CommentReplyViewModel(
     {
         _replyItem = item;
         ReplyTarget = item?.UserName ?? string.Empty;
+    }
+
+    private async Task DeleteReplyAsync(CommentItemViewModel item)
+    {
+        if (string.IsNullOrEmpty(item.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            PhoenixOperationResult res = await _commentService.DeleteReplyAsync(_target, item.Id);
+            if (res.Succeeded)
+            {
+                Comments.Remove(item);
+                if (Data.ReplyCount > 0)
+                {
+                    Data.ReplyCount--;
+                }
+
+                IsEmpty = Comments.Count == 0;
+                _notificationService?.ShowInAppNotification(
+                    Resources.CommentDeletedSucceed,
+                    NotificationType.Success
+                );
+            }
+            else
+            {
+                _notificationService?.ShowInAppNotification(
+                    string.IsNullOrWhiteSpace(res.Message)
+                        ? string.Format(Resources.DeleteCommentFailedFormat, string.Empty)
+                        : res.Message,
+                    NotificationType.Error
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"删除评论回复失败");
+            _notificationService?.ShowInAppNotification(
+                string.Format(Resources.DeleteCommentFailedFormat, ex.Message),
+                NotificationType.Error
+            );
+        }
+    }
+
+    private CommentReply EnsureReplyAuthor(CommentReply reply)
+    {
+        if (
+            !string.IsNullOrEmpty(reply.Author?.Id)
+            || _authService.CurrentUser is not { } currentUser
+        )
+        {
+            return reply;
+        }
+
+        return new CommentReply
+        {
+            Id = reply.Id,
+            CommentId = reply.CommentId,
+            ReplyToUserId = reply.ReplyToUserId,
+            Text = reply.Text,
+            Author = new User
+            {
+                Id = currentUser.Id,
+                Name = currentUser.Name ?? string.Empty,
+                AvatarUrl = currentUser.AvatarUrl ?? string.Empty,
+            },
+            CreatedAtUnixSeconds = reply.CreatedAtUnixSeconds,
+            LikeCount = reply.LikeCount,
+            Images = reply.Images,
+        };
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
 
@@ -52,6 +53,7 @@ internal sealed partial class DramaReviewMainPanel : UserControl
         {
             ViewModel.ListUpdated -= OnReviewListUpdatedAsync;
             ViewModel.Initialized -= OnInitialized;
+            ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
         }
     }
 
@@ -64,6 +66,7 @@ internal sealed partial class DramaReviewMainPanel : UserControl
         {
             oldValue.ListUpdated -= OnReviewListUpdatedAsync;
             oldValue.Initialized -= OnInitialized;
+            oldValue.ScrollToTopRequested -= OnScrollToTopRequested;
         }
 
         if (newValue is null)
@@ -73,6 +76,25 @@ internal sealed partial class DramaReviewMainPanel : UserControl
 
         newValue.Initialized += OnInitialized;
         newValue.ListUpdated += OnReviewListUpdatedAsync;
+        newValue.ScrollToTopRequested += OnScrollToTopRequested;
+    }
+
+    private void OnScrollToTopRequested(object? sender, EventArgs e)
+    {
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            ReviewScrollView.ChangeView(null, 0, null)
+        );
+    }
+
+    private void OnReviewItemContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (
+            sender
+            is not FrameworkElement { DataContext: DramaReviewItemViewModel { CanDelete: true } }
+        )
+        {
+            args.Handled = true;
+        }
     }
 
     private async void OnReviewListUpdatedAsync(object? sender, EventArgs e)

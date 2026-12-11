@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.Controls.Comment;
@@ -58,5 +59,13 @@ internal sealed partial class CommentItemControl : UserControl
     public CommentItemControl()
     {
         InitializeComponent();
+    }
+
+    private void OnRootContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (ViewModel is not { CanDelete: true })
+        {
+            args.Handled = true;
+        }
     }
 }

@@ -30,6 +30,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     private CommentTarget? _target;
     private CommentItemViewModel? _replyItem;
     private int _loadGeneration;
+    private long _commentCount;
 
     [ObservableProperty]
     public partial CommentReplyViewModel? TopItem { get; set; }
@@ -76,6 +77,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// 列表已更新.
     /// </summary>
     public event EventHandler? ListUpdated;
+
+    /// <summary>
+    /// 请求滚动到评论列表顶部.
+    /// </summary>
+    public event EventHandler? ScrollToTopRequested;
 
     /// <summary>
     /// 评论列表.
@@ -154,16 +160,19 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// <summary>
     /// 设置评论总数展示文本.
     /// </summary>
-    public void SetCommentCount(long count) =>
+    public void SetCommentCount(long count)
+    {
+        _commentCount = Math.Max(0, count);
         CommentCountText =
-            count > 0
+            _commentCount > 0
                 ? string.Format(
-                    count == 1
+                    _commentCount == 1
                         ? Resources.CommentCountSingularFormat
                         : Resources.CommentCountFormat,
-                    FormatHelper.FormatCount(count)
+                    FormatHelper.FormatCount(_commentCount)
                 )
                 : string.Empty;
+    }
 
     /// <summary>
     /// 初始化红果短剧分集评论.
@@ -265,7 +274,8 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                     _target,
                     _commentService,
                     _authService,
-                    markReplyTargetAction: SetReplyTarget
+                    markReplyTargetAction: SetReplyTarget,
+                    deleteAction: DeleteCommentAsync
                 );
                 Comments.Add(
                     new CommentReplyViewModel(
@@ -331,7 +341,37 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         {
             if (_replyItem is null)
             {
-                await _commentService.SendCommentAsync(_target, content);
+                Comment created = await _commentService.SendCommentAsync(_target, content);
+                Comment commentToInsert = EnsureCommentAuthor(created);
+                CommentItemViewModel itemVm = new(
+                    commentToInsert,
+                    _target,
+                    _commentService,
+                    _authService,
+                    markReplyTargetAction: SetReplyTarget,
+                    deleteAction: DeleteCommentAsync
+                );
+                CommentReplyViewModel replyVm = new(
+                    itemVm,
+                    ShowMore,
+                    _dispatcherQueue,
+                    _loggerFactory.CreateLogger<CommentReplyViewModel>(),
+                    _commentService,
+                    _authService,
+                    _notificationService,
+                    _target
+                );
+
+                Comments.Insert(0, replyVm);
+                IsEmpty = false;
+                SetCommentCount(_commentCount + 1);
+
+                _notificationService?.ShowInAppNotification(
+                    Resources.CommentPublishedSucceed,
+                    NotificationType.Success
+                );
+                ResetReplyTarget();
+                ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
             }
             else
             {
@@ -341,14 +381,14 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                     content,
                     _replyItem.UserId
                 );
-            }
+                _replyItem.ReplyCount++;
 
-            _notificationService?.ShowInAppNotification(
-                Resources.CommentPublishedSucceed,
-                NotificationType.Success
-            );
-            ResetReplyTarget();
-            await RefreshAsync();
+                _notificationService?.ShowInAppNotification(
+                    Resources.ReplySentSucceed,
+                    NotificationType.Success
+                );
+                ResetReplyTarget();
+            }
         }
         catch (Exception ex)
         {
@@ -379,6 +419,95 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
     private void ShowMore(CommentReplyViewModel vm) => SelectedItem = vm;
 
+    private async Task DeleteCommentAsync(CommentItemViewModel item)
+    {
+        if (_target is null || string.IsNullOrEmpty(item.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            PhoenixOperationResult res = await _commentService.DeleteCommentAsync(_target, item.Id);
+            if (res.Succeeded)
+            {
+                CommentReplyViewModel? targetVm = Comments.FirstOrDefault(c =>
+                    c.Data == item || c.Data.Id == item.Id
+                );
+                if (targetVm is not null)
+                {
+                    Comments.Remove(targetVm);
+                }
+
+                if (TopItem?.Data == item || TopItem?.Data.Id == item.Id)
+                {
+                    TopItem = null;
+                }
+
+                if (SelectedItem?.Data == item || SelectedItem?.Data.Id == item.Id)
+                {
+                    SelectedItem = null;
+                }
+
+                if (_commentCount > 0)
+                {
+                    SetCommentCount(_commentCount - 1);
+                }
+
+                IsEmpty = TopItem is null && Comments.Count == 0;
+                _notificationService?.ShowInAppNotification(
+                    Resources.CommentDeletedSucceed,
+                    NotificationType.Success
+                );
+            }
+            else
+            {
+                _notificationService?.ShowInAppNotification(
+                    string.IsNullOrWhiteSpace(res.Message)
+                        ? string.Format(Resources.DeleteCommentFailedFormat, string.Empty)
+                        : res.Message,
+                    NotificationType.Error
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"删除评论失败");
+            _notificationService?.ShowInAppNotification(
+                string.Format(Resources.DeleteCommentFailedFormat, ex.Message),
+                NotificationType.Error
+            );
+        }
+    }
+
+    private Comment EnsureCommentAuthor(Comment comment)
+    {
+        if (
+            !string.IsNullOrEmpty(comment.Author?.Id)
+            || _authService.CurrentUser is not { } currentUser
+        )
+        {
+            return comment;
+        }
+
+        return new Comment
+        {
+            Id = comment.Id,
+            Text = comment.Text,
+            Author = new User
+            {
+                Id = currentUser.Id,
+                Name = currentUser.Name ?? string.Empty,
+                AvatarUrl = currentUser.AvatarUrl ?? string.Empty,
+            },
+            CreatedAtUnixSeconds = comment.CreatedAtUnixSeconds,
+            OffsetMs = comment.OffsetMs,
+            LikeCount = comment.LikeCount,
+            ReplyCount = comment.ReplyCount,
+            Images = comment.Images,
+        };
+    }
+
     public void Clear()
     {
         _loadGeneration++;
@@ -407,6 +536,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         IsEmpty = false;
         TopItem = null;
         SelectedItem = null;
+        _commentCount = 0;
         CommentCountText = string.Empty;
         ResetReplyTarget();
     }

@@ -1,8 +1,10 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
+using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Controls.Comment;
 
@@ -65,6 +67,7 @@ internal sealed partial class CommentMainPanel : UserControl
         {
             ViewModel.ListUpdated -= OnCommentListUpdatedAsync;
             ViewModel.Initialized -= OnInitialized;
+            ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
         }
     }
 
@@ -74,6 +77,7 @@ internal sealed partial class CommentMainPanel : UserControl
         {
             oldValue.ListUpdated -= OnCommentListUpdatedAsync;
             oldValue.Initialized -= OnInitialized;
+            oldValue.ScrollToTopRequested -= OnScrollToTopRequested;
         }
 
         if (newValue is null)
@@ -83,6 +87,45 @@ internal sealed partial class CommentMainPanel : UserControl
 
         newValue.Initialized += OnInitialized;
         newValue.ListUpdated += OnCommentListUpdatedAsync;
+        newValue.ScrollToTopRequested += OnScrollToTopRequested;
+    }
+
+    private void OnScrollToTopRequested(object? sender, EventArgs e)
+    {
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsExternalScrollHosted)
+            {
+                CommentScrollView.ChangeView(null, 0, null);
+                return;
+            }
+
+            if (FindAncestorScrollViewer(this) is { } hostScrollViewer)
+            {
+                double targetOffset =
+                    CommentScrollView
+                        .TransformToVisual(hostScrollViewer)
+                        .TransformPoint(new Point(0, 0))
+                        .Y + hostScrollViewer.VerticalOffset;
+                hostScrollViewer.ChangeView(null, Math.Max(0, targetOffset), null);
+            }
+        });
+    }
+
+    private static ScrollViewer? FindAncestorScrollViewer(DependencyObject element)
+    {
+        DependencyObject? current = VisualTreeHelper.GetParent(element);
+        while (current is not null)
+        {
+            if (current is ScrollViewer scrollViewer)
+            {
+                return scrollViewer;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     private async void OnCommentListUpdatedAsync(object? sender, EventArgs e)

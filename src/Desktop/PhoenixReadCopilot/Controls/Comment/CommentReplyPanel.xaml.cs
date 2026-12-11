@@ -45,7 +45,11 @@ internal sealed partial class CommentReplyPanel : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        ViewModel?.ListUpdated -= OnCommentListUpdatedAsync;
+        if (ViewModel is not null)
+        {
+            ViewModel.ListUpdated -= OnCommentListUpdatedAsync;
+            ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
+        }
     }
 
     private void OnViewModelChanged(
@@ -53,7 +57,11 @@ internal sealed partial class CommentReplyPanel : UserControl
         CommentReplyViewModel? newValue
     )
     {
-        oldValue?.ListUpdated -= OnCommentListUpdatedAsync;
+        if (oldValue is not null)
+        {
+            oldValue.ListUpdated -= OnCommentListUpdatedAsync;
+            oldValue.ScrollToTopRequested -= OnScrollToTopRequested;
+        }
 
         if (newValue is null)
         {
@@ -61,6 +69,14 @@ internal sealed partial class CommentReplyPanel : UserControl
         }
 
         newValue.ListUpdated += OnCommentListUpdatedAsync;
+        newValue.ScrollToTopRequested += OnScrollToTopRequested;
+    }
+
+    private void OnScrollToTopRequested(object? sender, EventArgs e)
+    {
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            CommentScrollView.ChangeView(null, 0, null)
+        );
     }
 
     private async void OnCommentListUpdatedAsync(object? sender, EventArgs e)

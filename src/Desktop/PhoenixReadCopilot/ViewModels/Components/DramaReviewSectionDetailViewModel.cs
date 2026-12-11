@@ -27,6 +27,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     private readonly ILogger _logger;
     private readonly string _dramaId;
     private readonly Action<DramaReviewItemViewModel>? _showMoreAction;
+    private readonly Func<DramaReviewItemViewModel, Task>? _deleteAction;
 
     /// <summary>
     /// 评论数据实体.
@@ -40,7 +41,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         IAuthenticationService authService,
         INotificationService notificationService,
         ILogger logger,
-        Action<DramaReviewItemViewModel>? showMoreAction = null
+        Action<DramaReviewItemViewModel>? showMoreAction = null,
+        Func<DramaReviewItemViewModel, Task>? deleteAction = null
     )
         : this(
             new Comment
@@ -58,7 +60,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             authService,
             notificationService,
             logger,
-            showMoreAction
+            showMoreAction,
+            deleteAction
         ) { }
 
     public DramaReviewItemViewModel(
@@ -68,7 +71,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         IAuthenticationService authService,
         INotificationService notificationService,
         ILogger logger,
-        Action<DramaReviewItemViewModel>? showMoreAction = null
+        Action<DramaReviewItemViewModel>? showMoreAction = null,
+        Func<DramaReviewItemViewModel, Task>? deleteAction = null
     )
     {
         Data = comment;
@@ -78,10 +82,12 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         _notificationService = notificationService;
         _logger = logger;
         _showMoreAction = showMoreAction;
+        _deleteAction = deleteAction;
 
         Id = comment.Id;
         Text = comment.Text;
         UserName = comment.Author?.Name ?? Strings.Resources.AnonymousViewer;
+        UserId = comment.Author?.Id ?? string.Empty;
         if (
             !string.IsNullOrEmpty(comment.Author?.AvatarUrl)
             && Uri.TryCreate(comment.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
@@ -128,7 +134,17 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     public string Text { get; }
     public EmoteText Content { get; }
     public string UserName { get; }
+    public string UserId { get; }
     public Uri? AvatarUri { get; }
+
+    /// <summary>
+    /// 是否可删除（仅当前登录用户自己的剧评）.
+    /// </summary>
+    public bool CanDelete =>
+        _deleteAction is not null
+        && _authService.IsAuthenticated
+        && !string.IsNullOrEmpty(_authService.CurrentUser?.Id)
+        && string.Equals(_authService.CurrentUser.Id, UserId, StringComparison.Ordinal);
     public string RelativeTime { get; }
     public string ActualTime { get; }
     public long ReplyCount { get; }
@@ -180,6 +196,10 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
 
     [RelayCommand]
     private void ShowMore() => _showMoreAction?.Invoke(this);
+
+    [RelayCommand]
+    private Task DeleteAsync() =>
+        CanDelete && _deleteAction is not null ? _deleteAction(this) : Task.CompletedTask;
 }
 
 /// <summary>
@@ -261,6 +281,11 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     /// 初始化事件.
     /// </summary>
     public event EventHandler? Initialized;
+
+    /// <summary>
+    /// 请求滚动到剧评列表顶部事件.
+    /// </summary>
+    public event EventHandler? ScrollToTopRequested;
 
     public ObservableCollection<DramaReviewItemViewModel> Reviews { get; } = [];
 
@@ -345,12 +370,33 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         try
         {
             double sendRating = Math.Clamp(Math.Round(Rating * 2.0) / 2.0, 0.5, 5.0);
-            await _commentService.SendDramaReviewAsync(DramaId, sendRating, formatted);
+            DramaReview created = await _commentService.SendDramaReviewAsync(
+                DramaId,
+                sendRating,
+                formatted
+            );
+            DramaReview reviewToInsert = EnsureReviewAuthor(created);
+            Reviews.Insert(
+                0,
+                new DramaReviewItemViewModel(
+                    reviewToInsert,
+                    DramaId,
+                    _commentService,
+                    _authService,
+                    _notificationService,
+                    _logger,
+                    ShowReviewDetail,
+                    DeleteReviewAsync
+                )
+            );
+            IsEmpty = false;
+            TotalCount++;
+
             _notificationService.ShowInAppNotification(
                 Strings.Resources.DramaReviewPublishedSucceed,
                 NotificationType.Success
             );
-            await RefreshAsync();
+            ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
@@ -377,7 +423,8 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
             item.Data,
             reviewTarget,
             _commentService,
-            _authService
+            _authService,
+            deleteAction: _ => DeleteReviewAsync(item)
         );
 
         SelectedItem = new CommentReplyViewModel(
@@ -438,7 +485,8 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
                             _authService,
                             _notificationService,
                             _logger,
-                            ShowReviewDetail
+                            ShowReviewDetail,
+                            DeleteReviewAsync
                         )
                     );
                 }
@@ -466,5 +514,86 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         Reviews.Clear();
         IsEmpty = false;
         SelectedItem = null;
+    }
+
+    private async Task DeleteReviewAsync(DramaReviewItemViewModel item)
+    {
+        if (string.IsNullOrEmpty(DramaId) || string.IsNullOrEmpty(item.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            PhoenixOperationResult res = await _commentService.DeleteCommentAsync(
+                CommentTarget.FromDramaReview(DramaId),
+                item.Id
+            );
+            if (res.Succeeded)
+            {
+                Reviews.Remove(item);
+                if (SelectedItem?.Data.Id == item.Id)
+                {
+                    SelectedItem = null;
+                }
+
+                if (TotalCount > 0)
+                {
+                    TotalCount--;
+                }
+
+                IsEmpty = Reviews.Count == 0;
+                _notificationService.ShowInAppNotification(
+                    Strings.Resources.CommentDeletedSucceed,
+                    NotificationType.Success
+                );
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    string.IsNullOrWhiteSpace(res.Message)
+                        ? string.Format(Strings.Resources.DeleteCommentFailedFormat, string.Empty)
+                        : res.Message,
+                    NotificationType.Error
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"删除剧评失败.");
+            _notificationService.ShowInAppNotification(
+                string.Format(Strings.Resources.DeleteCommentFailedFormat, ex.Message),
+                NotificationType.Error
+            );
+        }
+    }
+
+    private DramaReview EnsureReviewAuthor(DramaReview review)
+    {
+        if (
+            !string.IsNullOrEmpty(review.Author?.Id)
+            || _authService.CurrentUser is not { } currentUser
+        )
+        {
+            return review;
+        }
+
+        return new DramaReview
+        {
+            Id = review.Id,
+            Text = review.Text,
+            Author = new User
+            {
+                Id = currentUser.Id,
+                Name = currentUser.Name ?? string.Empty,
+                AvatarUrl = currentUser.AvatarUrl ?? string.Empty,
+            },
+            CreatedAtUnixSeconds = review.CreatedAtUnixSeconds,
+            Rating = review.Rating,
+            RatingText = review.RatingText,
+            LikeCount = review.LikeCount,
+            ReplyCount = review.ReplyCount,
+            Images = review.Images,
+        };
     }
 }
