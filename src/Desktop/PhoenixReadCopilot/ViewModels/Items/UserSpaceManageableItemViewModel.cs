@@ -30,6 +30,16 @@ internal abstract partial class UserSpaceManageableItemViewModel : ViewModelBase
     public partial bool IsSelected { get; set; }
 
     /// <summary>
+    /// 上次观看时间文本（仅历史记录视图赋值，非空时替代底部标签/作者展示）.
+    /// </summary>
+    public string? LastWatchedText { get; init; }
+
+    /// <summary>
+    /// 是否处于历史记录展示模式.
+    /// </summary>
+    public bool IsHistoryItem => !string.IsNullOrEmpty(LastWatchedText);
+
+    /// <summary>
     /// 当前卡片是否允许删除/管理（仅本人主页且处于可管理板块时为 true）.
     /// </summary>
     [ObservableProperty]

@@ -4,7 +4,7 @@ using PhoenixReadCopilot.Core.Enums;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 点赞服务契约，支持短剧分集、视频合集、独立短视频与图文帖子的在线/本地点赞管理.
+/// 点赞服务契约（Users/{userKey}/Like 存轻量索引，Cache/Metadata 存共享详情）.
 /// </summary>
 public interface ILikeService
 {
@@ -58,7 +58,7 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 设置指定内容类型的点赞状态（短视频与图文走在线接口；其余类型暂存本地并预留在线接口）.
+    /// 设置指定内容类型的点赞状态（短视频与图文走在线接口；其余类型暂存本地）.
     /// </summary>
     Task<PhoenixOperationResult> SetLikeAsync(
         string id,
@@ -69,7 +69,7 @@ public interface ILikeService
     );
 
     /// <summary>
-    /// 同步服务端返回的已点赞状态到本地缓存.
+    /// 同步服务端返回的已点赞状态到本地索引.
     /// </summary>
     void SyncLikedState(string id, LikeType type, bool isLiked, object? metadata = null);
 
@@ -79,14 +79,16 @@ public interface ILikeService
     Task<LikePage> GetLikesAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取指定类型的本地已点赞列表.
+    /// 获取指定类型的已点赞列表.
     /// </summary>
     Task<IReadOnlyList<T>> GetLikedItemsAsync<T>(
         LikeType type,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     )
         where T : class;

@@ -24,6 +24,8 @@ internal sealed partial class UserSpacePageViewModel
         IReadOnlyList<ReservationItem> items = await _reservationService.GetReservationsAsync(
             count: 30,
             offset: _offset,
+            isAvailable: filterOnline,
+            forceRefresh: _isForceRefresh,
             cancellationToken: ct
         );
         if (requestId != _currentRequestId || ct.IsCancellationRequested)

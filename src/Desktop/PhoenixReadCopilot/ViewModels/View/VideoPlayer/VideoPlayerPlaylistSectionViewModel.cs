@@ -15,14 +15,18 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// <summary>
 /// 短视频关联视频播放列表单项视图模型.
 /// </summary>
-internal sealed partial class ShortVideoPlaylistItemViewModel : ViewModelBase
+internal sealed partial class ShortVideoPlaylistItemViewModel(
+    PlayerPartItem part,
+    bool isPlaying,
+    Action<PlayerPartItem> selectAction
+) : ViewModelBase
 {
-    private readonly Action<PlayerPartItem> _selectAction;
+    private readonly Action<PlayerPartItem> _selectAction = selectAction;
 
-    public PlayerPartItem Part { get; }
+    public PlayerPartItem Part { get; } = part;
     public string VideoId => Part.VideoId;
     public string Title => Part.Title;
-    public Uri? CoverUri { get; }
+    public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(part.ShortVideo?.CoverUrl);
     public string DurationText =>
         Part.Duration > TimeSpan.Zero ? Part.Duration.ToString(@"mm\:ss") : string.Empty;
     public string AvatarUrl => Part.ShortVideo?.Author?.AvatarUrl ?? string.Empty;
@@ -30,19 +34,7 @@ internal sealed partial class ShortVideoPlaylistItemViewModel : ViewModelBase
     public long LikeCount => Part.ShortVideo?.LikeCount ?? 0;
 
     [ObservableProperty]
-    public partial bool IsPlaying { get; set; }
-
-    public ShortVideoPlaylistItemViewModel(
-        PlayerPartItem part,
-        bool isPlaying,
-        Action<PlayerPartItem> selectAction
-    )
-    {
-        Part = part;
-        IsPlaying = isPlaying;
-        _selectAction = selectAction;
-        CoverUri = UriHelper.TryCreateAbsolute(part.ShortVideo?.CoverUrl);
-    }
+    public partial bool IsPlaying { get; set; } = isPlaying;
 
     [RelayCommand]
     private void Select() => _selectAction(Part);

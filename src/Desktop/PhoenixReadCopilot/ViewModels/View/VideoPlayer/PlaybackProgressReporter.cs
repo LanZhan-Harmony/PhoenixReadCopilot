@@ -84,8 +84,7 @@ internal sealed class PlaybackProgressReporter(
             isLocal && localEntry is not null
                 ? new ShortVideo
                 {
-                    Id = mediaId,
-                    VideoId = videoId,
+                    Id = !string.IsNullOrWhiteSpace(videoId) ? videoId : mediaId,
                     Title = localEntry.Metadata.Title,
                     CoverUrl = localEntry.CoverPath ?? string.Empty,
                     Duration = durMs > 0 ? TimeSpan.FromMilliseconds(durMs) : TimeSpan.Zero,

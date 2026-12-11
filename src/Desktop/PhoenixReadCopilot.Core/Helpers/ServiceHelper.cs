@@ -44,6 +44,7 @@ public static class ServiceHelper
             )
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
+        services.AddSingleton<IMediaMetadataCacheService, MediaMetadataCacheService>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<ICalendarService, CalendarService>();
         services.AddSingleton<ICommentService, CommentService>();

@@ -3,23 +3,16 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Pin;
-using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 固定条目管理服务实现（支持短剧、用户，并预留视频、图文、书籍等扩展，支持登录与未登录隔离分文件存储）.
+/// 固定条目管理服务实现（基于 UserScopedJsonStore 按类型与登录状态隔离持久化）.
 /// </summary>
 public sealed class PinService : IPinService
 {
     private readonly IAuthenticationService _authService;
-    private readonly IPathService _pathService;
-    private readonly ILogger<PinService> _logger;
-    private readonly SemaphoreSlim _lock = new(1, 1);
-
-    private readonly Dictionary<PinType, List<PinItem>> _caches = [];
-    private readonly HashSet<string> _pinnedIds = [with(StringComparer.OrdinalIgnoreCase)];
-    private string? _cachedUserKey;
+    private readonly Dictionary<PinType, UserScopedJsonStore<PinItem>> _stores = [];
     private int _authEpoch;
 
     /// <inheritdoc/>
@@ -31,9 +24,30 @@ public sealed class PinService : IPinService
         ILogger<PinService> logger
     )
     {
-        _pathService = pathService;
         _authService = authService;
-        _logger = logger;
+
+        foreach (PinType type in Enum.GetValues<PinType>())
+        {
+            string fileName = type switch
+            {
+                PinType.User => "user.json",
+                PinType.Drama => "drama.json",
+                PinType.VideoAlbum => "video_album.json",
+                PinType.ShortVideo => "short_video.json",
+                PinType.Post => "post.json",
+                PinType.Book => "book.json",
+                PinType.Audiobook => "audiobook.json",
+                _ => "drama.json",
+            };
+            _stores[type] = new UserScopedJsonStore<PinItem>(
+                authService,
+                pathService,
+                logger,
+                "Pin",
+                fileName,
+                x => x.Id
+            );
+        }
 
         _authService.StateChanged += OnAuthStateChanged;
     }
@@ -46,101 +60,33 @@ public sealed class PinService : IPinService
 
     private async Task ResetCachesOnAuthChangedAsync(int epoch)
     {
-        await _lock.WaitAsync();
-        try
+        if (epoch == Volatile.Read(ref _authEpoch))
         {
-            if (epoch == Volatile.Read(ref _authEpoch))
-            {
-                _caches.Clear();
-                _pinnedIds.Clear();
-                _cachedUserKey = null;
-            }
-        }
-        finally
-        {
-            _lock.Release();
+            await Task.WhenAll(_stores.Values.Select(s => s.ResetAsync()));
         }
 
         PinChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private string GetStorageFilePath(PinType type)
-    {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-        string targetDir = _pathService.GetUserFolderPath(userFolder, "Pin");
-
-        string fileName = type switch
-        {
-            PinType.User => "user.json",
-            PinType.Drama => "drama.json",
-            PinType.VideoAlbum => "video_album.json",
-            PinType.ShortVideo => "short_video.json",
-            PinType.Post => "post.json",
-            PinType.Book => "book.json",
-            PinType.Audiobook => "audiobook.json",
-            _ => "drama.json",
-        };
-        return Path.Combine(targetDir, fileName);
-    }
-
     /// <inheritdoc/>
     public bool IsPinned(string id, PinType? type = null)
     {
-        if (string.IsNullOrEmpty(id))
+        if (string.IsNullOrWhiteSpace(id))
         {
             return false;
         }
 
-        if (_caches.Count > 0)
+        if (type.HasValue)
         {
-            if (!type.HasValue)
-            {
-                return _pinnedIds.Contains(id);
-            }
-
-            return _caches.TryGetValue(type.Value, out List<PinItem>? list)
-                && list.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+            return _stores.TryGetValue(type.Value, out UserScopedJsonStore<PinItem>? store)
+                && store.ContainsSync(id);
         }
 
-        // 缓存未加载时尝试快速读取对应文件
-        PinType[] typesToCheck = type.HasValue ? [type.Value] : Enum.GetValues<PinType>();
-        foreach (PinType t in typesToCheck)
+        foreach (UserScopedJsonStore<PinItem> store in _stores.Values)
         {
-            string filePath = GetStorageFilePath(t);
-            if (!File.Exists(filePath))
+            if (store.ContainsSync(id))
             {
-                continue;
-            }
-
-            try
-            {
-                string json = File.ReadAllText(filePath);
-                List<PinItem>? items = JsonAotSerializer.Deserialize<List<PinItem>>(json);
-                if (items is not null)
-                {
-                    foreach (PinItem item in items)
-                    {
-                        if (!string.IsNullOrEmpty(item.Id))
-                        {
-                            _pinnedIds.Add(item.Id);
-                        }
-                    }
-                }
-
-                if (
-                    items?.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))
-                    == true
-                )
-                {
-                    return true;
-                }
-            }
-            catch
-            {
-                // 忽略单个文件解析异常
+                return true;
             }
         }
 
@@ -154,90 +100,26 @@ public sealed class PinService : IPinService
         CancellationToken cancellationToken = default
     )
     {
-        if (string.IsNullOrEmpty(id))
+        if (string.IsNullOrWhiteSpace(id))
         {
             return false;
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        try
+        if (type.HasValue)
         {
-            await EnsureLoadedLockedAsync();
-            if (!type.HasValue)
-            {
-                return _pinnedIds.Contains(id);
-            }
-
-            return _caches.TryGetValue(type.Value, out List<PinItem>? list)
-                && list.Any(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
-
-    private async Task EnsureLoadedLockedAsync()
-    {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-
-        if (_caches.Count > 0 && _cachedUserKey == userFolder)
-        {
-            return;
+            return _stores.TryGetValue(type.Value, out UserScopedJsonStore<PinItem>? store)
+                && await store.ContainsAsync(id, cancellationToken);
         }
 
-        _caches.Clear();
-        _pinnedIds.Clear();
-
-        foreach (PinType type in Enum.GetValues<PinType>())
+        foreach (UserScopedJsonStore<PinItem> store in _stores.Values)
         {
-            string filePath = GetStorageFilePath(type);
-            if (File.Exists(filePath))
+            if (await store.ContainsAsync(id, cancellationToken))
             {
-                try
-                {
-                    string json = await File.ReadAllTextAsync(filePath);
-                    List<PinItem>? items = JsonAotSerializer.Deserialize<List<PinItem>>(json);
-                    _caches[type] = items ?? [];
-                    foreach (PinItem item in _caches[type])
-                    {
-                        if (!string.IsNullOrEmpty(item.Id))
-                        {
-                            _pinnedIds.Add(item.Id);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogWarning(ex, $"加载固定条目文件失败: {filePath}");
-                    _caches[type] = [];
-                }
-            }
-            else
-            {
-                _caches[type] = [];
+                return true;
             }
         }
 
-        _cachedUserKey = userFolder;
-    }
-
-    private async Task SaveCacheLockedAsync(PinType type)
-    {
-        try
-        {
-            string filePath = GetStorageFilePath(type);
-            List<PinItem> list = _caches.TryGetValue(type, out List<PinItem>? items) ? items : [];
-            string json = JsonAotSerializer.Serialize(list);
-            await File.WriteAllTextAsync(filePath, json);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"持久化固定条目数据失败: 类型={type}");
-        }
+        return false;
     }
 
     /// <inheritdoc/>
@@ -246,64 +128,60 @@ public sealed class PinService : IPinService
         CancellationToken cancellationToken = default
     )
     {
-        await _lock.WaitAsync(cancellationToken);
-        try
+        if (type.HasValue)
         {
-            await EnsureLoadedLockedAsync();
-            if (type.HasValue)
-            {
-                return _caches.TryGetValue(type.Value, out List<PinItem>? list) ? [.. list] : [];
-            }
+            return _stores.TryGetValue(type.Value, out UserScopedJsonStore<PinItem>? store)
+                ? await store.GetAllAsync(cancellationToken)
+                : [];
+        }
 
-            // 返回所有类型的固定项
-            List<PinItem> all = [];
-            foreach (List<PinItem> list in _caches.Values)
-            {
-                all.AddRange(list);
-            }
-            return all;
-        }
-        finally
+        List<PinItem> all = [];
+        foreach (UserScopedJsonStore<PinItem> store in _stores.Values)
         {
-            _lock.Release();
+            all.AddRange(await store.GetAllAsync(cancellationToken));
         }
+
+        return all;
     }
 
     /// <inheritdoc/>
     public async Task<bool> PinAsync(PinItem item, CancellationToken cancellationToken = default)
     {
-        if (item is null || string.IsNullOrEmpty(item.Id))
+        if (item is null || string.IsNullOrWhiteSpace(item.Id))
         {
             return false;
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        try
+        if (await IsPinnedAsync(item.Id, type: null, cancellationToken))
         {
-            await EnsureLoadedLockedAsync();
-
-            if (_pinnedIds.Contains(item.Id))
-            {
-                return false;
-            }
-
-            if (!_caches.TryGetValue(item.Type, out List<PinItem>? list))
-            {
-                list = [];
-                _caches[item.Type] = list;
-            }
-
-            list.Insert(0, item);
-            _pinnedIds.Add(item.Id);
-            await SaveCacheLockedAsync(item.Type);
-        }
-        finally
-        {
-            _lock.Release();
+            return false;
         }
 
-        PinChanged?.Invoke(this, EventArgs.Empty);
-        return true;
+        if (!_stores.TryGetValue(item.Type, out UserScopedJsonStore<PinItem>? store))
+        {
+            return false;
+        }
+
+        bool changed = await store.MutateAsync(
+            (items, ids) =>
+            {
+                if (ids.Contains(item.Id))
+                {
+                    return false;
+                }
+
+                items.Insert(0, item);
+                return true;
+            },
+            cancellationToken
+        );
+
+        if (changed)
+        {
+            PinChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return changed;
     }
 
     /// <inheritdoc/>
@@ -313,41 +191,25 @@ public sealed class PinService : IPinService
         CancellationToken cancellationToken = default
     )
     {
-        if (string.IsNullOrEmpty(id))
+        if (string.IsNullOrWhiteSpace(id))
         {
             return false;
         }
 
-        await _lock.WaitAsync(cancellationToken);
         bool removed = false;
-        try
+        if (type.HasValue)
         {
-            await EnsureLoadedLockedAsync();
-
-            PinType[] typesToSearch = type.HasValue ? [type.Value] : [.. _caches.Keys];
-            foreach (PinType t in typesToSearch)
+            if (_stores.TryGetValue(type.Value, out UserScopedJsonStore<PinItem>? store))
             {
-                if (_caches.TryGetValue(t, out List<PinItem>? list))
-                {
-                    int count = list.RemoveAll(p =>
-                        string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)
-                    );
-                    if (count > 0)
-                    {
-                        removed = true;
-                        await SaveCacheLockedAsync(t);
-                    }
-                }
-            }
-
-            if (removed)
-            {
-                _pinnedIds.Remove(id);
+                removed = await RemoveFromStoreAsync(store, id, cancellationToken);
             }
         }
-        finally
+        else
         {
-            _lock.Release();
+            foreach (UserScopedJsonStore<PinItem> store in _stores.Values)
+            {
+                removed |= await RemoveFromStoreAsync(store, id, cancellationToken);
+            }
         }
 
         if (removed)
@@ -361,11 +223,23 @@ public sealed class PinService : IPinService
     /// <inheritdoc/>
     public Task<bool> UnpinAsync(PinItem item, CancellationToken cancellationToken = default)
     {
-        if (item is null || string.IsNullOrEmpty(item.Id))
+        if (item is null || string.IsNullOrWhiteSpace(item.Id))
         {
             return Task.FromResult(false);
         }
 
         return UnpinAsync(item.Id, item.Type, cancellationToken);
     }
+
+    private static Task<bool> RemoveFromStoreAsync(
+        UserScopedJsonStore<PinItem> store,
+        string id,
+        CancellationToken ct
+    ) =>
+        store.MutateAsync(
+            (items, _) =>
+                items.RemoveAll(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))
+                > 0,
+            ct
+        );
 }

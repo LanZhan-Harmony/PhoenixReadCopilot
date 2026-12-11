@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
@@ -10,31 +10,22 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// <summary>
 /// 播放器选集区域详情视图模型（统一支持短剧与视频合集）.
 /// </summary>
-internal sealed partial class VideoPlayerPartSectionDetailViewModel
-    : ViewModelBase,
-        IPlayerSectionDetailViewModel
+internal sealed partial class VideoPlayerPartSectionDetailViewModel(
+    IReadOnlyList<PlayerPartItem> parts,
+    string currentVideoId,
+    Action<PlayerPartItem> action,
+    ISettingsService settingsService
+) : ViewModelBase, IPlayerSectionDetailViewModel
 {
-    private readonly Action<PlayerPartItem> _partSelectedAction;
-    private readonly AppSettings _settings;
+    private readonly Action<PlayerPartItem> _partSelectedAction = action;
+    private readonly AppSettings _settings = settingsService.Settings;
 
     [ObservableProperty]
-    public partial List<PlayerPartItem> Parts { get; set; }
+    public partial List<PlayerPartItem> Parts { get; set; } = [.. parts];
 
     [ObservableProperty]
-    public partial PlayerPartItem? SelectedPart { get; set; }
-
-    public VideoPlayerPartSectionDetailViewModel(
-        IReadOnlyList<PlayerPartItem> parts,
-        string currentVideoId,
-        Action<PlayerPartItem> action,
-        ISettingsService settingsService
-    )
-    {
-        _settings = settingsService.Settings;
-        _partSelectedAction = action;
-        Parts = [.. parts];
-        SelectedPart = parts.FirstOrDefault(p => p.VideoId == currentVideoId);
-    }
+    public partial PlayerPartItem? SelectedPart { get; set; } =
+        parts.FirstOrDefault(p => p.VideoId == currentVideoId);
 
     /// <summary>
     /// 分集变更事件.

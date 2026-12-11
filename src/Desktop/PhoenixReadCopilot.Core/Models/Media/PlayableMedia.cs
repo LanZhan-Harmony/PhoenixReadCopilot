@@ -73,7 +73,7 @@ public sealed record PlayableMedia(
     /// </summary>
     public static PlayableMedia FromShortVideo(ShortVideo video, long? initialPositionMs = null)
     {
-        string vid = !string.IsNullOrEmpty(video.VideoId) ? video.VideoId : video.Id;
+        string vid = video.Id;
         return new(
             vid,
             video.Title,
@@ -94,7 +94,7 @@ public sealed record PlayableMedia(
         long? initialPositionMs = null
     )
     {
-        string vid = !string.IsNullOrEmpty(current.VideoId) ? current.VideoId : current.Id;
+        string vid = current.Id;
         return new(
             vid,
             current.Title,

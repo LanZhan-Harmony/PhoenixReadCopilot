@@ -3,6 +3,41 @@ using PhoenixReadApi;
 namespace PhoenixReadCopilot.Core.Models.Storage;
 
 /// <summary>
+/// 通用用户列表轻量索引（用于收藏、点赞、稍后再看等）.
+/// </summary>
+public sealed class StoredUserItemIndex
+{
+    public string Id { get; init; } = string.Empty;
+    public long AddedAtUnixMilliseconds { get; init; }
+}
+
+/// <summary>
+/// 剧集预约轻量索引.
+/// </summary>
+public sealed class StoredReservationIndex
+{
+    public string Id { get; init; } = string.Empty;
+    public long AddedAtUnixMilliseconds { get; init; }
+    public long ReleaseAtUnixSeconds { get; init; }
+    public bool IsAvailable { get; init; }
+    public IReadOnlyList<string> TrailerVideoIds { get; init; } = [];
+}
+
+/// <summary>
+/// 历史记录轻量索引（区分在线与本地下载记录）.
+/// </summary>
+public sealed class StoredHistoryIndex
+{
+    public string Id { get; init; } = string.Empty;
+    public bool IsLocal { get; init; }
+    public string VideoId { get; init; } = string.Empty;
+    public int EpisodeNumber { get; init; }
+    public long CurrentPositionMs { get; init; }
+    public long DurationMs { get; init; }
+    public long UpdatedAtUnixMilliseconds { get; init; }
+}
+
+/// <summary>
 /// 短剧精简存储实体.
 /// </summary>
 public sealed class StoredDrama
@@ -13,8 +48,6 @@ public sealed class StoredDrama
     public string Category { get; init; } = string.Empty;
     public int EpisodeCount { get; init; }
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
-    public long PlayCount { get; init; }
-    public long LikeCount { get; init; }
 }
 
 /// <summary>
@@ -30,8 +63,6 @@ public sealed class StoredVideoAlbum
     public string AuthorName { get; init; } = string.Empty;
     public string AuthorAvatarUrl { get; init; } = string.Empty;
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
-    public long PlayCount { get; init; }
-    public long LikeCount { get; init; }
 }
 
 /// <summary>
@@ -40,15 +71,12 @@ public sealed class StoredVideoAlbum
 public sealed class StoredShortVideo
 {
     public string Id { get; init; } = string.Empty;
-    public string VideoId { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
     public TimeSpan Duration { get; init; }
     public string AuthorId { get; init; } = string.Empty;
     public string AuthorName { get; init; } = string.Empty;
     public string AuthorAvatarUrl { get; init; } = string.Empty;
-    public long PlayCount { get; init; }
-    public long LikeCount { get; init; }
 }
 
 /// <summary>
@@ -62,18 +90,16 @@ public sealed class StoredPost
     public string AuthorId { get; init; } = string.Empty;
     public string AuthorName { get; init; } = string.Empty;
     public string AuthorAvatarUrl { get; init; } = string.Empty;
-    public long LikeCount { get; init; }
-    public long CommentCount { get; init; }
 }
 
 /// <summary>
-/// 书籍精简存储实体（统一小说与漫画，当前预留）.
+/// 书籍精简存储实体（统一小说与漫画）.
 /// </summary>
 public sealed class StoredBook
 {
     public string Id { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
-    public string ShortTitle { get; init; } = string.Empty;
+    public string AuthorId { get; init; } = string.Empty;
     public string AuthorName { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
@@ -82,16 +108,15 @@ public sealed class StoredBook
 }
 
 /// <summary>
-/// 有声书精简存储实体（当前预留）.
+/// 有声书精简存储实体.
 /// </summary>
 public sealed class StoredAudiobook
 {
     public string Id { get; init; } = string.Empty;
-    public string ListenBookId { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
+    public string AuthorId { get; init; } = string.Empty;
     public string AuthorName { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
-    public string Category { get; init; } = string.Empty;
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
     public int SerialCount { get; init; }
 }
@@ -120,19 +145,6 @@ public sealed class StoredUserRelationItem
 }
 
 /// <summary>
-/// 历史记录精简存储包装.
-/// </summary>
-public sealed class StoredHistoryItem<T>
-{
-    public required T Target { get; init; }
-    public string VideoId { get; init; } = string.Empty;
-    public int EpisodeNumber { get; init; }
-    public long CurrentPositionMs { get; init; }
-    public long DurationMs { get; init; }
-    public long UpdatedAtUnixMilliseconds { get; init; }
-}
-
-/// <summary>
 /// API 领域模型与精简存储模型双向映射辅助类.
 /// </summary>
 public static class StorageModelMapper
@@ -146,8 +158,6 @@ public static class StorageModelMapper
             Category = source.Category,
             EpisodeCount = source.EpisodeCount,
             Status = source.Status,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
         };
 
     public static Drama ToApi(this StoredDrama source) =>
@@ -159,8 +169,6 @@ public static class StorageModelMapper
             Category = source.Category,
             EpisodeCount = source.EpisodeCount,
             Status = source.Status,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
         };
 
     public static StoredVideoAlbum ToStored(this VideoAlbum source) =>
@@ -174,8 +182,6 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             AuthorAvatarUrl = source.Author.AvatarUrl,
             Status = source.Status,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
         };
 
     public static VideoAlbum ToApi(this StoredVideoAlbum source) =>
@@ -185,8 +191,6 @@ public static class StorageModelMapper
             Title = source.Title,
             CoverUrl = source.CoverUrl,
             VideoCount = source.VideoCount,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
             Status = source.Status,
             Author = new PhoenixReadApi.User
             {
@@ -200,27 +204,21 @@ public static class StorageModelMapper
         new()
         {
             Id = source.Id,
-            VideoId = source.VideoId,
             Title = source.Title,
             CoverUrl = source.CoverUrl,
             Duration = source.Duration,
             AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             AuthorAvatarUrl = source.Author.AvatarUrl,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
         };
 
     public static ShortVideo ToApi(this StoredShortVideo source) =>
         new()
         {
             Id = source.Id,
-            VideoId = source.VideoId,
             Title = source.Title,
             CoverUrl = source.CoverUrl,
             Duration = source.Duration,
-            PlayCount = source.PlayCount,
-            LikeCount = source.LikeCount,
             Author = new PhoenixReadApi.User
             {
                 Id = source.AuthorId,
@@ -238,8 +236,6 @@ public static class StorageModelMapper
             AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             AuthorAvatarUrl = source.Author.AvatarUrl,
-            LikeCount = source.LikeCount,
-            CommentCount = source.CommentCount,
         };
 
     public static Post ToApi(this StoredPost source) =>
@@ -256,8 +252,6 @@ public static class StorageModelMapper
                 Name = source.AuthorName,
                 AvatarUrl = source.AuthorAvatarUrl,
             },
-            LikeCount = source.LikeCount,
-            CommentCount = source.CommentCount,
         };
 
     public static StoredBook ToStored(this Novel source) =>
@@ -265,7 +259,7 @@ public static class StorageModelMapper
         {
             Id = source.Id,
             Title = source.Title,
-            ShortTitle = source.ShortTitle,
+            AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
@@ -278,7 +272,7 @@ public static class StorageModelMapper
         {
             Id = source.Id,
             Title = source.Title,
-            ShortTitle = source.ShortTitle,
+            AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
@@ -299,8 +293,7 @@ public static class StorageModelMapper
         {
             Id = source.Id,
             Title = source.Title,
-            ShortTitle = source.ShortTitle,
-            Author = new PhoenixReadApi.User { Name = source.AuthorName },
+            Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
             SerialCount = source.SerialCount,
@@ -311,8 +304,7 @@ public static class StorageModelMapper
         {
             Id = source.Id,
             Title = source.Title,
-            ShortTitle = source.ShortTitle,
-            Author = new PhoenixReadApi.User { Name = source.AuthorName },
+            Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
             SerialCount = source.SerialCount,
@@ -327,12 +319,11 @@ public static class StorageModelMapper
         new()
         {
             Id = source.Id,
-            ListenBookId = source.ListenBookId,
             Title = source.Title,
+            AuthorId = source.Author.Id,
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            Category = source.Category,
             SerialCount = source.SerialCount,
         };
 
@@ -340,12 +331,10 @@ public static class StorageModelMapper
         new()
         {
             Id = source.Id,
-            ListenBookId = source.ListenBookId,
             Title = source.Title,
-            Author = new PhoenixReadApi.User { Name = source.AuthorName },
+            Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            Category = source.Category,
             SerialCount = source.SerialCount,
         };
 
@@ -385,37 +374,6 @@ public static class StorageModelMapper
             IsCreator = source.IsCreator,
             CanFollow = source.CanFollow,
             IsFollowing = source.IsFollowing,
-        };
-
-    public static StoredHistoryItem<TStored> ToStored<TApi, TStored>(
-        this HistoryItem<TApi> source,
-        Func<TApi, TStored> mapTarget
-    ) =>
-        new()
-        {
-            Target = mapTarget(source.Target),
-            VideoId = source.VideoId,
-            EpisodeNumber = source.EpisodeNumber,
-            CurrentPositionMs = source.CurrentPositionMs,
-            DurationMs = source.DurationMs,
-            UpdatedAtUnixMilliseconds = source.UpdatedAtUnixMilliseconds,
-        };
-
-    public static HistoryItem<TApi> ToApi<TStored, TApi>(
-        this StoredHistoryItem<TStored> source,
-        Func<TStored, TApi> mapTarget,
-        string id
-    ) =>
-        new()
-        {
-            Id = id,
-            Target = mapTarget(source.Target),
-            VideoId = source.VideoId,
-            EpisodeNumber = source.EpisodeNumber,
-            CurrentPositionMs = source.CurrentPositionMs,
-            AccumulatedPlayTimeMs = source.CurrentPositionMs,
-            DurationMs = source.DurationMs,
-            UpdatedAtUnixMilliseconds = source.UpdatedAtUnixMilliseconds,
         };
 
     public static List<TApi> DeserializeList<TStored, TApi>(string json, Func<TStored, TApi> map) =>

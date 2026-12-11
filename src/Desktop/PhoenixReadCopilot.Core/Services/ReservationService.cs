@@ -2,24 +2,22 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 剧集预约服务实现（支持登录与未登录隔离存储，登录态双写与自动回退）.
+/// 剧集预约服务实现（Users/{userKey}/Reservation 存轻量索引，Cache/Metadata 存共享剧集详情）.
 /// </summary>
 public sealed class ReservationService : IReservationService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
-    private readonly IPathService _pathService;
+    private readonly IMediaMetadataCacheService _metadataCache;
     private readonly ILogger<ReservationService> _logger;
-    private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly UserScopedJsonStore<StoredReservationIndex> _store;
 
-    private List<ReservationItem>? _cache;
-    private readonly HashSet<string> _reservedDramaIds = [with(StringComparer.OrdinalIgnoreCase)];
-    private string? _cachedFilePath;
     private int _authEpoch;
 
     /// <inheritdoc/>
@@ -29,13 +27,22 @@ public sealed class ReservationService : IReservationService
         PhoenixReadApiClient apiClient,
         IAuthenticationService authService,
         IPathService pathService,
+        IMediaMetadataCacheService metadataCache,
         ILogger<ReservationService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
-        _pathService = pathService;
+        _metadataCache = metadataCache;
         _logger = logger;
+        _store = new UserScopedJsonStore<StoredReservationIndex>(
+            authService,
+            pathService,
+            logger,
+            "Reservation",
+            "drama.json",
+            x => x.Id
+        );
 
         _authService.StateChanged += OnAuthStateChanged;
     }
@@ -48,161 +55,176 @@ public sealed class ReservationService : IReservationService
 
     private async Task ResetCachesOnAuthChangedAsync(int epoch)
     {
-        await _lock.WaitAsync();
-        try
+        if (epoch == Volatile.Read(ref _authEpoch))
         {
-            if (epoch == Volatile.Read(ref _authEpoch))
-            {
-                _cache = null;
-                _reservedDramaIds.Clear();
-                _cachedFilePath = null;
-            }
-        }
-        finally
-        {
-            _lock.Release();
+            await _store.ResetAsync();
         }
 
         ReservationChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private string GetStorageFilePath()
-    {
-        string userFolder =
-            _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-                ? _authService.CurrentUser.Id
-                : "anonymous";
-        string targetDir = _pathService.GetUserFolderPath(userFolder, "Reservation");
-        return Path.Combine(targetDir, "drama.json");
-    }
+    /// <inheritdoc/>
+    public bool IsReserved(string dramaId) => _store.ContainsSync(dramaId);
 
     /// <inheritdoc/>
-    public bool IsReserved(string dramaId)
-    {
-        if (string.IsNullOrEmpty(dramaId))
-        {
-            return false;
-        }
-
-        if (_cache is not null)
-        {
-            return _reservedDramaIds.Contains(dramaId);
-        }
-
-        string filePath = GetStorageFilePath();
-        if (!File.Exists(filePath))
-        {
-            return false;
-        }
-
-        try
-        {
-            string json = File.ReadAllText(filePath);
-            List<ReservationItem>? items = JsonAotSerializer.Deserialize<List<ReservationItem>>(
-                json
-            );
-            if (items is not null)
-            {
-                foreach (ReservationItem item in items)
-                {
-                    if (!string.IsNullOrEmpty(item.DramaId))
-                    {
-                        _reservedDramaIds.Add(item.DramaId);
-                    }
-                }
-            }
-            return _reservedDramaIds.Contains(dramaId);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<bool> IsReservedAsync(
+    public Task<bool> IsReservedAsync(
         string dramaId,
         CancellationToken cancellationToken = default
-    )
-    {
-        if (string.IsNullOrEmpty(dramaId))
-        {
-            return false;
-        }
-
-        await _lock.WaitAsync(cancellationToken);
-        try
-        {
-            await EnsureLoadedLockedAsync();
-            return _reservedDramaIds.Contains(dramaId);
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    ) => _store.ContainsAsync(dramaId, cancellationToken);
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<ReservationItem>> GetReservationsAsync(
         int count = 20,
         int offset = 0,
+        bool isAvailable = false,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     )
     {
-        await _lock.WaitAsync(cancellationToken);
-        try
+        if (_authService.IsAuthenticated)
         {
-            await EnsureLoadedLockedAsync();
-
-            if (_authService.IsAuthenticated)
+            try
             {
-                try
-                {
-                    ReservationPage onlinePage = await _apiClient.GetPendingReservationsAsync(
-                        count: count,
+                ReservationPage onlinePage = isAvailable
+                    ? await _apiClient.GetAvailableReservationsAsync(
                         offset: offset,
+                        count: count,
+                        cancellationToken: cancellationToken
+                    )
+                    : await _apiClient.GetPendingReservationsAsync(
+                        offset: offset,
+                        count: count,
                         cancellationToken: cancellationToken
                     );
 
-                    if (onlinePage.Items is { Count: > 0 })
-                    {
-                        foreach (ReservationItem onlineItem in onlinePage.Items)
+                IReadOnlyList<ReservationItem> onlineItems = onlinePage.Items ?? [];
+
+                // 同步缓存剧集元数据
+                List<Drama> dramasToCache =
+                [
+                    .. onlineItems
+                        .Where(x => !string.IsNullOrWhiteSpace(x.DramaId))
+                        .Select(x => new Drama
                         {
-                            int existing = _cache!.FindIndex(p => p.DramaId == onlineItem.DramaId);
+                            Id = x.DramaId,
+                            Title = x.Title,
+                            CoverUrl = x.CoverUrl,
+                            TrailerVideoIds = x.TrailerVideoIds,
+                        }),
+                ];
+                if (dramasToCache.Count > 0)
+                {
+                    await _metadataCache.UpsertDramasAsync(dramasToCache, cancellationToken);
+                }
+
+                // 同步更新当前用户索引
+                await _store.MutateAsync(
+                    (items, _) =>
+                    {
+                        bool changed = false;
+                        foreach (ReservationItem onlineItem in onlineItems)
+                        {
+                            if (string.IsNullOrWhiteSpace(onlineItem.DramaId))
+                            {
+                                continue;
+                            }
+
+                            StoredReservationIndex index = new()
+                            {
+                                Id = onlineItem.DramaId,
+                                AddedAtUnixMilliseconds =
+                                    onlineItem.ReservedAtUnixSeconds > 0
+                                        ? onlineItem.ReservedAtUnixSeconds * 1000
+                                        : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                                ReleaseAtUnixSeconds = onlineItem.ReleaseAtUnixSeconds,
+                                IsAvailable = isAvailable || onlineItem.IsAvailable,
+                                TrailerVideoIds = onlineItem.TrailerVideoIds ?? [],
+                            };
+
+                            int existing = items.FindIndex(p =>
+                                string.Equals(
+                                    p.Id,
+                                    onlineItem.DramaId,
+                                    StringComparison.OrdinalIgnoreCase
+                                )
+                            );
                             if (existing >= 0)
                             {
-                                _cache[existing] = onlineItem;
+                                items[existing] = index;
                             }
                             else
                             {
-                                _cache.Add(onlineItem);
+                                items.Add(index);
                             }
-                            _reservedDramaIds.Add(onlineItem.DramaId);
+                            changed = true;
                         }
+                        return changed;
+                    },
+                    cancellationToken
+                );
 
-                        await SaveLockedAsync();
-                        return onlinePage.Items;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogWarning(ex, $"从在线 API 获取预约列表失败，将使用本地缓存.");
-                }
+                return onlineItems;
             }
-
-            List<ReservationItem> resultList = [.. _cache!.Skip(offset).Take(count)];
-
-            if (!_authService.IsAuthenticated && resultList.Count > 0)
+            catch (OperationCanceledException)
             {
-                await RefreshAvailabilityLockedAsync(resultList, cancellationToken);
+                throw;
             }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(
+                    ex,
+                    $"从在线 API 获取预约列表失败 (isAvailable={isAvailable})，降级使用本地缓存."
+                );
+            }
+        }
 
-            return resultList;
-        }
-        finally
+        IReadOnlyList<StoredReservationIndex> localAll = await _store.GetAllAsync(
+            cancellationToken
+        );
+        if (localAll.Count == 0)
         {
-            _lock.Release();
+            return [];
         }
+
+        if (!_authService.IsAuthenticated)
+        {
+            await RefreshLocalAvailabilityAsync(localAll, cancellationToken);
+            localAll = await _store.GetAllAsync(cancellationToken);
+        }
+
+        List<StoredReservationIndex> filtered =
+        [
+            .. localAll.Where(x => x.IsAvailable == isAvailable).Skip(offset).Take(count),
+        ];
+        if (filtered.Count == 0)
+        {
+            return [];
+        }
+
+        IReadOnlyDictionary<string, Drama> dramaMap = await _metadataCache.ResolveDramasAsync(
+            filtered.Select(x => x.Id),
+            forceRefresh: forceRefresh,
+            cancellationToken: cancellationToken
+        );
+
+        return
+        [
+            .. filtered.Select(idx =>
+            {
+                dramaMap.TryGetValue(idx.Id, out Drama? drama);
+                return new ReservationItem
+                {
+                    Id = idx.Id,
+                    DramaId = idx.Id,
+                    Title = drama?.Title ?? string.Empty,
+                    CoverUrl = drama?.CoverUrl ?? string.Empty,
+                    ReservedAtUnixSeconds = idx.AddedAtUnixMilliseconds / 1000,
+                    ReleaseAtUnixSeconds = idx.ReleaseAtUnixSeconds,
+                    IsAvailable = idx.IsAvailable,
+                    TrailerVideoIds = idx.TrailerVideoIds,
+                };
+            }),
+        ];
     }
 
     /// <inheritdoc/>
@@ -217,122 +239,126 @@ public sealed class ReservationService : IReservationService
         CancellationToken cancellationToken = default
     )
     {
-        if (string.IsNullOrEmpty(dramaId))
+        if (string.IsNullOrWhiteSpace(dramaId))
         {
             return false;
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        bool succeeded = false;
-        try
+        if (_authService.IsAuthenticated)
         {
-            await EnsureLoadedLockedAsync();
+            PhoenixOperationResult result = await _apiClient.SetReservationAsync(
+                dramaId: dramaId,
+                active: isReserved,
+                cancellationToken: cancellationToken
+            );
 
-            if (_authService.IsAuthenticated)
+            if (!result.Succeeded)
             {
-                PhoenixOperationResult result = await _apiClient.SetReservationAsync(
+                _logger.ZLogWarning($"调用在线设置预约接口失败: {result.Message}");
+                return false;
+            }
+        }
+        else
+        {
+            try
+            {
+                await _apiClient.SetReservationAsync(
                     dramaId: dramaId,
                     active: isReserved,
                     cancellationToken: cancellationToken
                 );
-
-                if (!result.Succeeded)
-                {
-                    _logger.ZLogWarning($"调用在线设置预约接口失败: {result.Message}");
-                    return false;
-                }
             }
-            else
+            catch
             {
-                // 未登录模式：尝试在线请求（若支持），但不阻塞本地保存
-                try
-                {
-                    await _apiClient.SetReservationAsync(
-                        dramaId: dramaId,
-                        active: isReserved,
-                        cancellationToken: cancellationToken
-                    );
-                }
-                catch
-                {
-                    // 匿名状态服务端可能报错，忽略网络错误直接存本地
-                }
+                // 匿名状态服务端可能报错，忽略网络错误直接存本地
             }
-            succeeded = true;
-
-            if (isReserved)
-            {
-                int index = _cache!.FindIndex(p => p.DramaId == dramaId);
-                ReservationItem item = new()
-                {
-                    Id = dramaId,
-                    DramaId = dramaId,
-                    VideoId = videoId ?? string.Empty,
-                    Title = title ?? string.Empty,
-                    CoverUrl = coverUri?.AbsoluteUri ?? string.Empty,
-                    ReservedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    ReleaseAtUnixSeconds = releaseAtUnixSeconds,
-                    IsAvailable = false,
-                    TrailerVideoIds = trailerVideoIds ?? [],
-                };
-
-                if (index >= 0)
-                {
-                    _cache[index] = item;
-                }
-                else
-                {
-                    _cache.Add(item);
-                }
-
-                _reservedDramaIds.Add(dramaId);
-            }
-            else
-            {
-                _cache!.RemoveAll(p => p.DramaId == dramaId);
-                _reservedDramaIds.Remove(dramaId);
-            }
-
-            await SaveLockedAsync();
         }
-        catch (Exception ex)
+
+        if (isReserved && (!string.IsNullOrWhiteSpace(title) || coverUri is not null))
         {
-            _logger.ZLogError(
-                ex,
-                $"设置剧集预约状态异常: dramaId={dramaId}, isReserved={isReserved}"
+            await _metadataCache.UpsertDramasAsync(
+                [
+                    new Drama
+                    {
+                        Id = dramaId,
+                        Title = title ?? string.Empty,
+                        CoverUrl = coverUri?.AbsoluteUri ?? string.Empty,
+                        TrailerVideoIds = trailerVideoIds ?? [],
+                    },
+                ],
+                cancellationToken
             );
-            return false;
-        }
-        finally
-        {
-            _lock.Release();
         }
 
-        if (succeeded)
-        {
-            ReservationChanged?.Invoke(this, EventArgs.Empty);
-        }
+        await _store.MutateAsync(
+            (items, _) =>
+            {
+                if (isReserved)
+                {
+                    StoredReservationIndex entry = new()
+                    {
+                        Id = dramaId,
+                        AddedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                        ReleaseAtUnixSeconds = releaseAtUnixSeconds,
+                        IsAvailable = false,
+                        TrailerVideoIds = trailerVideoIds ?? [],
+                    };
 
-        return succeeded;
+                    int idx = items.FindIndex(p =>
+                        string.Equals(p.Id, dramaId, StringComparison.OrdinalIgnoreCase)
+                    );
+                    if (idx >= 0)
+                    {
+                        items[idx] = entry;
+                    }
+                    else
+                    {
+                        items.Insert(0, entry);
+                    }
+                    return true;
+                }
+
+                return items.RemoveAll(p =>
+                        string.Equals(p.Id, dramaId, StringComparison.OrdinalIgnoreCase)
+                    ) > 0;
+            },
+            cancellationToken
+        );
+
+        ReservationChanged?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     /// <inheritdoc/>
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
-        _ = await GetReservationsAsync(count: 100, offset: 0, cancellationToken: cancellationToken);
+        _ = await GetReservationsAsync(
+            count: 100,
+            offset: 0,
+            isAvailable: false,
+            forceRefresh: true,
+            cancellationToken: cancellationToken
+        );
+        _ = await GetReservationsAsync(
+            count: 100,
+            offset: 0,
+            isAvailable: true,
+            forceRefresh: true,
+            cancellationToken: cancellationToken
+        );
     }
 
-    private async Task RefreshAvailabilityLockedAsync(
-        List<ReservationItem> items,
+    private async Task RefreshLocalAvailabilityAsync(
+        IReadOnlyList<StoredReservationIndex> items,
         CancellationToken cancellationToken
     )
     {
         List<string> ids =
         [
             .. items
-                .Select(i => i.DramaId)
+                .Select(i => i.Id)
                 .Where(id => !string.IsNullOrWhiteSpace(id))
-                .Distinct(StringComparer.Ordinal),
+                .Distinct(StringComparer.OrdinalIgnoreCase),
         ];
         if (ids.Count == 0)
         {
@@ -345,45 +371,39 @@ public sealed class ReservationService : IReservationService
                 await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(ids, cancellationToken);
             Dictionary<string, DramaDetails> detailMap = details.ToDictionary(
                 d => d.Drama.Id,
-                StringComparer.Ordinal
+                StringComparer.OrdinalIgnoreCase
             );
 
-            bool changed = false;
-            for (int i = 0; i < items.Count; i++)
-            {
-                ReservationItem item = items[i];
-                if (detailMap.TryGetValue(item.DramaId, out DramaDetails? detail))
-                {
-                    bool online = detail.Episodes is { Count: > 0 };
-                    if (item.IsAvailable != online)
-                    {
-                        ReservationItem updated = new()
-                        {
-                            Id = item.Id,
-                            DramaId = item.DramaId,
-                            VideoId = item.VideoId,
-                            Title = item.Title,
-                            CoverUrl = item.CoverUrl,
-                            ReservedAtUnixSeconds = item.ReservedAtUnixSeconds,
-                            ReleaseAtUnixSeconds = item.ReleaseAtUnixSeconds,
-                            IsAvailable = online,
-                            TrailerVideoIds = item.TrailerVideoIds,
-                        };
-                        items[i] = updated;
-                        int cacheIdx = _cache!.FindIndex(p => p.DramaId == item.DramaId);
-                        if (cacheIdx >= 0)
-                        {
-                            _cache[cacheIdx] = updated;
-                        }
-                        changed = true;
-                    }
-                }
-            }
+            await _metadataCache.UpsertDramasAsync(details.Select(d => d.Drama), cancellationToken);
 
-            if (changed)
-            {
-                await SaveLockedAsync();
-            }
+            await _store.MutateAsync(
+                (storedItems, _) =>
+                {
+                    bool changed = false;
+                    for (int i = 0; i < storedItems.Count; i++)
+                    {
+                        StoredReservationIndex item = storedItems[i];
+                        if (detailMap.TryGetValue(item.Id, out DramaDetails? detail))
+                        {
+                            bool online = detail.Episodes is { Count: > 0 };
+                            if (item.IsAvailable != online)
+                            {
+                                storedItems[i] = new StoredReservationIndex
+                                {
+                                    Id = item.Id,
+                                    AddedAtUnixMilliseconds = item.AddedAtUnixMilliseconds,
+                                    ReleaseAtUnixSeconds = item.ReleaseAtUnixSeconds,
+                                    IsAvailable = online,
+                                    TrailerVideoIds = item.TrailerVideoIds,
+                                };
+                                changed = true;
+                            }
+                        }
+                    }
+                    return changed;
+                },
+                cancellationToken
+            );
         }
         catch (OperationCanceledException)
         {
@@ -392,61 +412,6 @@ public sealed class ReservationService : IReservationService
         catch (Exception ex)
         {
             _logger.ZLogWarning(ex, $"批量校验预约剧集上线状态失败");
-        }
-    }
-
-    private async Task EnsureLoadedLockedAsync()
-    {
-        string currentFile = GetStorageFilePath();
-        if (_cache is not null && _cachedFilePath == currentFile)
-        {
-            return;
-        }
-
-        _cache = [];
-        _reservedDramaIds.Clear();
-        _cachedFilePath = currentFile;
-
-        if (!File.Exists(currentFile))
-        {
-            return;
-        }
-
-        try
-        {
-            string json = await File.ReadAllTextAsync(currentFile);
-            List<ReservationItem>? loaded = JsonAotSerializer.Deserialize<List<ReservationItem>>(
-                json
-            );
-            if (loaded is not null)
-            {
-                _cache = loaded;
-                foreach (ReservationItem item in _cache)
-                {
-                    if (!string.IsNullOrEmpty(item.DramaId))
-                    {
-                        _reservedDramaIds.Add(item.DramaId);
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogWarning(ex, $"读取预约数据文件失败: {currentFile}");
-        }
-    }
-
-    private async Task SaveLockedAsync()
-    {
-        string currentFile = GetStorageFilePath();
-        try
-        {
-            string json = JsonAotSerializer.Serialize(_cache ?? []);
-            await File.WriteAllTextAsync(currentFile, json);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"保存预约数据文件失败: {currentFile}");
         }
     }
 }

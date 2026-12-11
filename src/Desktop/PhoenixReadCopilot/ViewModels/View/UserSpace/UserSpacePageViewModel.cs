@@ -475,7 +475,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             await LoadSectionDataAsync(
                 SelectedSection,
                 SelectedSection.SelectedSubTab,
-                reset: true
+                reset: true,
+                forceRefresh: true
             );
         }
     }
@@ -491,16 +492,21 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         await LoadSectionDataAsync(SelectedSection, SelectedSection.SelectedSubTab, reset: false);
     }
 
+    private bool _isForceRefresh;
+
     public async Task LoadSectionDataAsync(
         UserSpaceSectionItemViewModel section,
         UserSpaceSubTabItemViewModel? subTab,
-        bool reset = false
+        bool reset = false,
+        bool forceRefresh = false
     )
     {
         if ((!reset && IsLoading) || _isUninitializing)
         {
             return;
         }
+
+        _isForceRefresh = forceRefresh;
 
         long requestId;
         CancellationToken ct;

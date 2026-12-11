@@ -99,34 +99,42 @@
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind Title}"/>
-                    <Grid Grid.Row="1" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid Grid.Column="0" ColumnSpacing="6">
+                    <Grid Grid.Row="1">
+                        <Grid ColumnSpacing="12" Visibility="{x:Bind cvt:Converter.InvertVisibility(IsHistoryItem)}">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <PersonPicture Grid.Column="0"
-                                           Width="18"
-                                           Height="18"
-                                           DisplayName="{x:Bind AuthorName}"
-                                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl, 18)}"/>
-                            <TextBlock Grid.Column="1"
-                                       VerticalAlignment="Center"
-                                       FontSize="11"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       Text="{x:Bind AuthorName}"
-                                       TextTrimming="CharacterEllipsis"
-                                       ToolTipService.ToolTip="{x:Bind AuthorName}"/>
+                            <Grid Grid.Column="0" ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <PersonPicture Grid.Column="0"
+                                               Width="18"
+                                               Height="18"
+                                               DisplayName="{x:Bind AuthorName}"
+                                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(AuthorAvatarUrl, 18)}"/>
+                                <TextBlock Grid.Column="1"
+                                           VerticalAlignment="Center"
+                                           FontSize="11"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="{x:Bind AuthorName}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTipService.ToolTip="{x:Bind AuthorName}"/>
+                            </Grid>
+                            <components:IconTextBlock Grid.Column="1"
+                                                      IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                      Symbol="Heart"
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
+                                                      ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"/>
                         </Grid>
-                        <components:IconTextBlock Grid.Column="1"
-                                                  IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                  Symbol="Heart"
-                                                  Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
-                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"/>
+                        <components:IconTextBlock IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  Symbol="History"
+                                                  Text="{x:Bind LastWatchedText}"
+                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  ToolTipService.ToolTip="{x:Bind LastWatchedText}"
+                                                  Visibility="{x:Bind IsHistoryItem}"/>
                     </Grid>
                 </Grid>
             </Grid>

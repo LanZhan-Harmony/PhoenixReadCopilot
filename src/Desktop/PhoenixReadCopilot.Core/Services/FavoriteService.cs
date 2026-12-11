@@ -8,35 +8,24 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 收藏服务实现（统一管理 6 种内容类型的在线与本地隔离缓存）.
+/// 收藏服务实现（Users/{userKey}/Favorite 存轻量 ID 索引，Cache/Metadata 存共享详情）.
 /// </summary>
 public sealed class FavoriteService : IFavoriteService
 {
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
-    private readonly IPathService _pathService;
+    private readonly IMediaMetadataCacheService _metadataCache;
     private readonly ILogger<FavoriteService> _logger;
-    private readonly SemaphoreSlim _lock = new(1, 1);
 
-    private readonly Dictionary<PhoenixContentType, object> _buckets = [];
-    private readonly FavoriteBucket<Comic> _comicBucket;
-    private string? _cachedUserKey;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _dramaStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _videoAlbumStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _shortVideoStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _postStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _novelStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _comicStore;
+    private readonly UserScopedJsonStore<StoredUserItemIndex> _audiobookStore;
 
-    private sealed class FavoriteBucket<T>(
-        Func<T, string> idSelector,
-        string fileName,
-        Func<List<T>, string> serializer,
-        Func<string, List<T>> deserializer
-    )
-        where T : class
-    {
-        public Func<T, string> IdSelector { get; } = idSelector;
-        public string FileName { get; } = fileName;
-        public Func<List<T>, string> Serializer { get; } = serializer;
-        public Func<string, List<T>> Deserializer { get; } = deserializer;
-        public List<T>? Items { get; set; }
-        public HashSet<string> Ids { get; } = [with(StringComparer.OrdinalIgnoreCase)];
-    }
+    private int _authEpoch;
 
     /// <inheritdoc/>
     public event EventHandler? FavoriteChanged;
@@ -45,88 +34,44 @@ public sealed class FavoriteService : IFavoriteService
         PhoenixReadApiClient apiClient,
         IAuthenticationService authService,
         IPathService pathService,
+        IMediaMetadataCacheService metadataCache,
         ILogger<FavoriteService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
-        _pathService = pathService;
+        _metadataCache = metadataCache;
         _logger = logger;
 
-        _buckets[PhoenixContentType.Drama] = new FavoriteBucket<Drama>(
-            d => d.Id,
-            "drama.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredDrama, Drama>(json, x => x.ToApi())
-        );
-        _buckets[PhoenixContentType.VideoAlbum] = new FavoriteBucket<VideoAlbum>(
-            a => a.Id,
-            "video_album.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json =>
-                StorageModelMapper.DeserializeList<StoredVideoAlbum, VideoAlbum>(json, x =>
-                    x.ToApi()
-                )
-        );
-        _buckets[PhoenixContentType.ShortVideo] = new FavoriteBucket<ShortVideo>(
-            s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
-            "short_video.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json =>
-                StorageModelMapper.DeserializeList<StoredShortVideo, ShortVideo>(json, x =>
-                    x.ToApi()
-                )
-        );
-        _buckets[PhoenixContentType.Post] = new FavoriteBucket<Post>(
-            p => p.Id,
-            "post.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredPost, Post>(json, x => x.ToApi())
-        );
-        _buckets[PhoenixContentType.Book] = new FavoriteBucket<Novel>(
-            n => n.Id,
-            "book.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredBook, Novel>(json, x => x.ToNovel())
-        );
-        _buckets[PhoenixContentType.Audiobook] = new FavoriteBucket<Audiobook>(
-            a => a.Id,
-            "audiobook.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json =>
-                StorageModelMapper.DeserializeList<StoredAudiobook, Audiobook>(json, x => x.ToApi())
-        );
-        _comicBucket = new FavoriteBucket<Comic>(
-            c => c.Id,
-            "comic.json",
-            items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
-            json => StorageModelMapper.DeserializeList<StoredBook, Comic>(json, x => x.ToComic())
-        );
+        _dramaStore = CreateStore(authService, pathService, logger, "drama.json");
+        _videoAlbumStore = CreateStore(authService, pathService, logger, "video_album.json");
+        _shortVideoStore = CreateStore(authService, pathService, logger, "short_video.json");
+        _postStore = CreateStore(authService, pathService, logger, "post.json");
+        _novelStore = CreateStore(authService, pathService, logger, "book.json");
+        _comicStore = CreateStore(authService, pathService, logger, "comic.json");
+        _audiobookStore = CreateStore(authService, pathService, logger, "audiobook.json");
 
         _authService.StateChanged += OnAuthStateChanged;
 
         _ = Task.Run(async () =>
         {
-            await _lock.WaitAsync();
             try
             {
-                await EnsureLoadedLockedAsync<Drama>(
-                    PhoenixContentType.Drama,
-                    CancellationToken.None
-                );
+                await _dramaStore.GetAllAsync();
             }
             catch (Exception ex)
             {
-                _logger.ZLogWarning(ex, $"后台预热加载收藏数据失败");
-            }
-            finally
-            {
-                _lock.Release();
+                _logger.ZLogWarning(ex, $"后台预热加载收藏索引失败");
             }
         });
     }
 
-    private int _authEpoch;
+    private static UserScopedJsonStore<StoredUserItemIndex> CreateStore(
+        IAuthenticationService authService,
+        IPathService pathService,
+        ILogger logger,
+        string fileName
+    ) => new(authService, pathService, logger, "Favorite", fileName, x => x.Id);
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
@@ -136,140 +81,20 @@ public sealed class FavoriteService : IFavoriteService
 
     private async Task ResetCachesOnAuthChangedAsync(int epoch)
     {
-        await _lock.WaitAsync();
-        try
+        if (epoch == Volatile.Read(ref _authEpoch))
         {
-            if (epoch == Volatile.Read(ref _authEpoch))
-            {
-                ResetCachesLocked();
-            }
-        }
-        finally
-        {
-            _lock.Release();
+            await Task.WhenAll(
+                _dramaStore.ResetAsync(),
+                _videoAlbumStore.ResetAsync(),
+                _shortVideoStore.ResetAsync(),
+                _postStore.ResetAsync(),
+                _novelStore.ResetAsync(),
+                _comicStore.ResetAsync(),
+                _audiobookStore.ResetAsync()
+            );
         }
 
         FavoriteChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void ResetCachesLocked()
-    {
-        foreach (object bucketObj in _buckets.Values)
-        {
-            switch (bucketObj)
-            {
-                case FavoriteBucket<Drama> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case FavoriteBucket<VideoAlbum> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case FavoriteBucket<ShortVideo> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case FavoriteBucket<Post> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case FavoriteBucket<Novel> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-                case FavoriteBucket<Audiobook> b:
-                    b.Items = null;
-                    b.Ids.Clear();
-                    break;
-            }
-        }
-
-        _comicBucket.Items = null;
-        _comicBucket.Ids.Clear();
-        _cachedUserKey = null;
-    }
-
-    private string GetCurrentUserKey() =>
-        _authService.IsAuthenticated && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)
-            ? _authService.CurrentUser.Id
-            : "anonymous";
-
-    private string GetStorageFilePath(string fileName)
-    {
-        string targetDir = _pathService.GetUserFolderPath(GetCurrentUserKey(), "Favorite");
-        return Path.Combine(targetDir, fileName);
-    }
-
-    private FavoriteBucket<T> GetBucket<T>(PhoenixContentType type)
-        where T : class => (FavoriteBucket<T>)_buckets[type];
-
-    private async Task<FavoriteBucket<T>> EnsureLoadedLockedAsync<T>(
-        PhoenixContentType type,
-        CancellationToken cancellationToken
-    )
-        where T : class
-    {
-        string userKey = GetCurrentUserKey();
-        if (_cachedUserKey != userKey)
-        {
-            ResetCachesLocked();
-            _cachedUserKey = userKey;
-        }
-
-        FavoriteBucket<T> bucket = GetBucket<T>(type);
-        if (bucket.Items is not null)
-        {
-            return bucket;
-        }
-
-        bucket.Ids.Clear();
-        string filePath = GetStorageFilePath(bucket.FileName);
-        if (File.Exists(filePath))
-        {
-            try
-            {
-                string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                bucket.Items = bucket.Deserializer(json);
-                foreach (T item in bucket.Items)
-                {
-                    string id = bucket.IdSelector(item);
-                    if (!string.IsNullOrWhiteSpace(id))
-                    {
-                        bucket.Ids.Add(id);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"加载本地收藏文件失败: {filePath}");
-                bucket.Items = [];
-            }
-        }
-        else
-        {
-            bucket.Items = [];
-        }
-
-        return bucket;
-    }
-
-    private async Task SaveBucketLockedAsync<T>(
-        FavoriteBucket<T> bucket,
-        CancellationToken cancellationToken
-    )
-        where T : class
-    {
-        try
-        {
-            string filePath = GetStorageFilePath(bucket.FileName);
-            string json = bucket.Serializer(bucket.Items ?? []);
-            await File.WriteAllTextAsync(filePath, json, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"持久化收藏数据失败: {bucket.FileName}");
-        }
     }
 
     /// <inheritdoc/>
@@ -282,53 +107,14 @@ public sealed class FavoriteService : IFavoriteService
 
         return type switch
         {
-            PhoenixContentType.Drama => IsFavoritedSync<Drama>(type, id),
-            PhoenixContentType.VideoAlbum => IsFavoritedSync<VideoAlbum>(type, id),
-            PhoenixContentType.ShortVideo => IsFavoritedSync<ShortVideo>(type, id),
-            PhoenixContentType.Post => IsFavoritedSync<Post>(type, id),
-            PhoenixContentType.Book => IsFavoritedSync<Novel>(type, id),
-            PhoenixContentType.Audiobook => IsFavoritedSync<Audiobook>(type, id),
+            PhoenixContentType.Drama => _dramaStore.ContainsSync(id),
+            PhoenixContentType.VideoAlbum => _videoAlbumStore.ContainsSync(id),
+            PhoenixContentType.ShortVideo => _shortVideoStore.ContainsSync(id),
+            PhoenixContentType.Post => _postStore.ContainsSync(id),
+            PhoenixContentType.Book => _novelStore.ContainsSync(id) || _comicStore.ContainsSync(id),
+            PhoenixContentType.Audiobook => _audiobookStore.ContainsSync(id),
             _ => false,
         };
-    }
-
-    private bool IsFavoritedSync<T>(PhoenixContentType type, string id)
-        where T : class
-    {
-        FavoriteBucket<T> bucket = GetBucket<T>(type);
-        if (bucket.Items is not null && _cachedUserKey == GetCurrentUserKey())
-        {
-            return bucket.Ids.Contains(id);
-        }
-
-        string filePath = GetStorageFilePath(bucket.FileName);
-        if (!File.Exists(filePath))
-        {
-            return false;
-        }
-
-        try
-        {
-            string json = File.ReadAllText(filePath);
-            List<T>? items = JsonAotSerializer.Deserialize<List<T>>(json);
-            bucket.Items = items ?? [];
-            bucket.Ids.Clear();
-            foreach (T item in bucket.Items)
-            {
-                string itemId = bucket.IdSelector(item);
-                if (!string.IsNullOrWhiteSpace(itemId))
-                {
-                    bucket.Ids.Add(itemId);
-                }
-            }
-
-            _cachedUserKey = GetCurrentUserKey();
-            return bucket.Ids.Contains(id);
-        }
-        catch
-        {
-            return false;
-        }
     }
 
     /// <inheritdoc/>
@@ -343,36 +129,26 @@ public sealed class FavoriteService : IFavoriteService
             return false;
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        try
+        return type switch
         {
-            return type switch
-            {
-                PhoenixContentType.Drama => (
-                    await EnsureLoadedLockedAsync<Drama>(type, cancellationToken)
-                ).Ids.Contains(id),
-                PhoenixContentType.VideoAlbum => (
-                    await EnsureLoadedLockedAsync<VideoAlbum>(type, cancellationToken)
-                ).Ids.Contains(id),
-                PhoenixContentType.ShortVideo => (
-                    await EnsureLoadedLockedAsync<ShortVideo>(type, cancellationToken)
-                ).Ids.Contains(id),
-                PhoenixContentType.Post => (
-                    await EnsureLoadedLockedAsync<Post>(type, cancellationToken)
-                ).Ids.Contains(id),
-                PhoenixContentType.Book => (
-                    await EnsureLoadedLockedAsync<Novel>(type, cancellationToken)
-                ).Ids.Contains(id),
-                PhoenixContentType.Audiobook => (
-                    await EnsureLoadedLockedAsync<Audiobook>(type, cancellationToken)
-                ).Ids.Contains(id),
-                _ => false,
-            };
-        }
-        finally
-        {
-            _lock.Release();
-        }
+            PhoenixContentType.Drama => await _dramaStore.ContainsAsync(id, cancellationToken),
+            PhoenixContentType.VideoAlbum => await _videoAlbumStore.ContainsAsync(
+                id,
+                cancellationToken
+            ),
+            PhoenixContentType.ShortVideo => await _shortVideoStore.ContainsAsync(
+                id,
+                cancellationToken
+            ),
+            PhoenixContentType.Post => await _postStore.ContainsAsync(id, cancellationToken),
+            PhoenixContentType.Book => await _novelStore.ContainsAsync(id, cancellationToken)
+                || await _comicStore.ContainsAsync(id, cancellationToken),
+            PhoenixContentType.Audiobook => await _audiobookStore.ContainsAsync(
+                id,
+                cancellationToken
+            ),
+            _ => false,
+        };
     }
 
     /// <inheritdoc/>
@@ -388,395 +164,122 @@ public sealed class FavoriteService : IFavoriteService
             return;
         }
 
-        _ = SyncFavoritedStateAsync(id, type, isFavorited, metadata);
+        _ = SyncFavoritedStateInternalAsync(id, type, isFavorited, metadata);
     }
 
-    private async Task SyncFavoritedStateAsync(
+    private async Task SyncFavoritedStateInternalAsync(
         string id,
         PhoenixContentType type,
         bool isFavorited,
         object? metadata
     )
     {
-        await _lock.WaitAsync();
         try
         {
-            await UpdateLocalBucketLockedAsync(
-                type,
-                id,
-                isFavorited,
-                metadata,
-                CancellationToken.None
-            );
+            await UpsertMetadataIfProvidedAsync(metadata, CancellationToken.None);
+            UserScopedJsonStore<StoredUserItemIndex>? store = ResolveStore(type, metadata);
+            if (store is null)
+            {
+                return;
+            }
+
+            await MutateIndexAsync(store, id, isFavorited, CancellationToken.None);
         }
         catch (Exception ex)
         {
-            _logger.ZLogWarning(ex, $"同步本地收藏状态失败: type={type}, id={id}");
-        }
-        finally
-        {
-            _lock.Release();
+            _logger.ZLogWarning(ex, $"同步收藏状态到本地索引失败: type={type}, id={id}");
         }
     }
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<Drama>> GetDramaFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     ) =>
-        GetFullListFavoritesAsync(
-            PhoenixContentType.Drama,
-            FetchHydratedDramaFavoritesAsync,
-            MergeDrama,
+        GetFavoritesCoreAsync(
+            _dramaStore,
+            _apiClient.GetDramaFavoritesAsync,
+            d => d.Id,
+            (ids, force, ct) => _metadataCache.ResolveDramasAsync(ids, force, ct),
+            forceRefresh,
             cancellationToken
         );
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<VideoAlbum>> GetVideoAlbumFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     ) =>
-        GetFullListFavoritesAsync(
-            PhoenixContentType.VideoAlbum,
-            FetchHydratedVideoAlbumFavoritesAsync,
-            MergeVideoAlbum,
+        GetFavoritesCoreAsync(
+            _videoAlbumStore,
+            _apiClient.GetVideoAlbumFavoritesAsync,
+            a => a.Id,
+            (ids, force, ct) => _metadataCache.ResolveVideoAlbumsAsync(ids, force, ct),
+            forceRefresh,
             cancellationToken
         );
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<ShortVideo>> GetShortVideoFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     ) =>
-        GetFullListFavoritesAsync(
-            PhoenixContentType.ShortVideo,
-            FetchHydratedShortVideoFavoritesAsync,
-            MergeShortVideo,
+        GetFavoritesCoreAsync(
+            _shortVideoStore,
+            _apiClient.GetShortVideoFavoritesAsync,
+            s => s.Id,
+            (ids, force, ct) => _metadataCache.ResolveShortVideosAsync(ids, force, ct),
+            forceRefresh,
             cancellationToken
         );
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<Novel>> GetNovelFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     ) =>
-        GetFullListFavoritesAsync(
-            PhoenixContentType.Book,
-            ct =>
-                FetchHydratedBatchAsync(
-                    _apiClient.GetNovelFavoritesAsync,
-                    _apiClient.GetBatchNovelDetailsAsync,
-                    n => n.Id,
-                    MergeNovel,
-                    ct
-                ),
-            MergeNovel,
+        GetFavoritesCoreAsync(
+            _novelStore,
+            _apiClient.GetNovelFavoritesAsync,
+            n => n.Id,
+            (ids, force, ct) => _metadataCache.ResolveNovelsAsync(ids, force, ct),
+            forceRefresh,
             cancellationToken
         );
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Comic>> GetComicFavoritesAsync(
+    public Task<IReadOnlyList<Comic>> GetComicFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
-    )
-    {
-        if (_authService.IsAuthenticated)
-        {
-            try
-            {
-                IReadOnlyList<Comic> onlineItems = await FetchHydratedBatchAsync(
-                    _apiClient.GetComicFavoritesAsync,
-                    _apiClient.GetBatchComicDetailsAsync,
-                    c => c.Id,
-                    MergeComic,
-                    cancellationToken
-                );
-
-                await _lock.WaitAsync(cancellationToken);
-                try
-                {
-                    await EnsureBucketLoadedLockedAsync(_comicBucket, cancellationToken);
-
-                    Dictionary<string, Comic> existingMap =
-                    [
-                        with(StringComparer.OrdinalIgnoreCase),
-                    ];
-                    foreach (Comic local in _comicBucket.Items!)
-                    {
-                        if (!string.IsNullOrWhiteSpace(local.Id))
-                        {
-                            existingMap[local.Id] = local;
-                        }
-                    }
-
-                    List<Comic> merged = [];
-                    _comicBucket.Ids.Clear();
-                    foreach (Comic onlineItem in onlineItems)
-                    {
-                        if (string.IsNullOrWhiteSpace(onlineItem.Id))
-                        {
-                            continue;
-                        }
-
-                        _comicBucket.Ids.Add(onlineItem.Id);
-                        merged.Add(
-                            existingMap.TryGetValue(onlineItem.Id, out Comic? local)
-                                ? MergeComic(onlineItem, local)
-                                : onlineItem
-                        );
-                    }
-
-                    _comicBucket.Items = merged;
-                    await SaveBucketLockedAsync(_comicBucket, cancellationToken);
-                    return merged;
-                }
-                finally
-                {
-                    _lock.Release();
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.ZLogWarning(ex, $"在线获取漫画收藏列表失败，降级使用本地存储.");
-            }
-        }
-
-        await _lock.WaitAsync(cancellationToken);
-        try
-        {
-            await EnsureBucketLoadedLockedAsync(_comicBucket, cancellationToken);
-            return [.. _comicBucket.Items!];
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    ) =>
+        GetFavoritesCoreAsync(
+            _comicStore,
+            _apiClient.GetComicFavoritesAsync,
+            c => c.Id,
+            (ids, force, ct) => _metadataCache.ResolveComicsAsync(ids, force, ct),
+            forceRefresh,
+            cancellationToken
+        );
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<Audiobook>> GetAudiobookFavoritesAsync(
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     ) =>
-        GetFullListFavoritesAsync(
-            PhoenixContentType.Audiobook,
-            ct =>
-                FetchHydratedBatchAsync(
-                    _apiClient.GetAudiobookFavoritesAsync,
-                    _apiClient.GetBatchAudiobookDetailsAsync,
-                    a => a.Id,
-                    MergeAudiobook,
-                    ct
-                ),
-            MergeAudiobook,
+        GetFavoritesCoreAsync(
+            _audiobookStore,
+            _apiClient.GetAudiobookFavoritesAsync,
+            a => a.Id,
+            (ids, force, ct) => _metadataCache.ResolveAudiobooksAsync(ids, force, ct),
+            forceRefresh,
             cancellationToken
         );
-
-    private Task<IReadOnlyList<Drama>> FetchHydratedDramaFavoritesAsync(
-        CancellationToken cancellationToken
-    ) =>
-        FetchHydratedBatchAsync(
-            _apiClient.GetDramaFavoritesAsync,
-            _apiClient.GetBatchDramaDetailsAsync,
-            d => d.Id,
-            MergeDrama,
-            cancellationToken
-        );
-
-    private async Task<IReadOnlyList<T>> FetchHydratedBatchAsync<T>(
-        Func<CancellationToken, Task<IReadOnlyList<T>>> listFetcher,
-        Func<IEnumerable<string>, CancellationToken, Task<IReadOnlyList<T>>> batchFetcher,
-        Func<T, string> idSelector,
-        Func<T, T, T> merger,
-        CancellationToken cancellationToken
-    )
-        where T : class
-    {
-        IReadOnlyList<T> basicList = await listFetcher(cancellationToken);
-        if (basicList.Count == 0)
-        {
-            return basicList;
-        }
-
-        List<string> ids =
-        [
-            .. basicList
-                .Select(idSelector)
-                .Where(id => !string.IsNullOrWhiteSpace(id))
-                .Distinct(StringComparer.Ordinal),
-        ];
-        if (ids.Count == 0)
-        {
-            return basicList;
-        }
-
-        try
-        {
-            IReadOnlyList<T> details = await batchFetcher(ids, cancellationToken);
-            Dictionary<string, T> detailMap = [with(StringComparer.OrdinalIgnoreCase)];
-            foreach (T detail in details)
-            {
-                string id = idSelector(detail);
-                if (!string.IsNullOrWhiteSpace(id))
-                {
-                    detailMap[id] = detail;
-                }
-            }
-
-            return
-            [
-                .. basicList.Select(item =>
-                {
-                    string id = idSelector(item);
-                    return !string.IsNullOrWhiteSpace(id) && detailMap.TryGetValue(id, out T? full)
-                        ? merger(full, item)
-                        : item;
-                }),
-            ];
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogWarning(ex, $"批量补全收藏 {typeof(T).Name} 详情失败，回退基础列表.");
-            return basicList;
-        }
-    }
-
-    private async Task<IReadOnlyList<VideoAlbum>> FetchHydratedVideoAlbumFavoritesAsync(
-        CancellationToken cancellationToken
-    )
-    {
-        IReadOnlyList<VideoAlbum> basicList = await _apiClient.GetVideoAlbumFavoritesAsync(
-            cancellationToken
-        );
-        if (basicList.Count == 0)
-        {
-            return basicList;
-        }
-
-        using SemaphoreSlim throttle = new(4, 4);
-        Task<VideoAlbum>[] tasks =
-        [
-            .. basicList.Select(async album =>
-            {
-                if (string.IsNullOrWhiteSpace(album.Id))
-                {
-                    return album;
-                }
-
-                await throttle.WaitAsync(cancellationToken);
-                try
-                {
-                    VideoAlbumDetails details = await _apiClient.GetVideoAlbumDetailsAsync(
-                        album.Id,
-                        cancellationToken
-                    );
-                    return MergeVideoAlbum(details.Album, album);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    _logger.ZLogWarning(ex, $"补全收藏合集详情失败: {album.Id}");
-                    return album;
-                }
-                finally
-                {
-                    throttle.Release();
-                }
-            }),
-        ];
-
-        return await Task.WhenAll(tasks);
-    }
-
-    private async Task<IReadOnlyList<ShortVideo>> FetchHydratedShortVideoFavoritesAsync(
-        CancellationToken cancellationToken
-    )
-    {
-        IReadOnlyList<ShortVideo> basicList = await _apiClient.GetShortVideoFavoritesAsync(
-            cancellationToken
-        );
-        if (basicList.Count == 0)
-        {
-            return basicList;
-        }
-
-        using SemaphoreSlim throttle = new(4, 4);
-        Task<ShortVideo>[] tasks =
-        [
-            .. basicList.Select(async sv =>
-            {
-                string vid = !string.IsNullOrWhiteSpace(sv.VideoId) ? sv.VideoId : sv.Id;
-                if (string.IsNullOrWhiteSpace(vid))
-                {
-                    return sv;
-                }
-
-                await throttle.WaitAsync(cancellationToken);
-                try
-                {
-                    ShortVideo full = await _apiClient.GetShortVideoDetailsAsync(
-                        vid,
-                        cancellationToken
-                    );
-                    return MergeShortVideo(full, sv);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    _logger.ZLogWarning(ex, $"补全收藏短视频详情失败: {vid}");
-                    return sv;
-                }
-                finally
-                {
-                    throttle.Release();
-                }
-            }),
-        ];
-
-        return await Task.WhenAll(tasks);
-    }
-
-    private async Task EnsureBucketLoadedLockedAsync(
-        FavoriteBucket<Comic> bucket,
-        CancellationToken cancellationToken
-    )
-    {
-        string userKey = GetCurrentUserKey();
-        if (!string.Equals(_cachedUserKey, userKey, StringComparison.Ordinal))
-        {
-            ResetCachesLocked();
-            _cachedUserKey = userKey;
-        }
-
-        if (bucket.Items is not null)
-        {
-            return;
-        }
-
-        string filePath = GetStorageFilePath(bucket.FileName);
-        if (File.Exists(filePath))
-        {
-            try
-            {
-                string json = await File.ReadAllTextAsync(filePath, cancellationToken);
-                bucket.Items = !string.IsNullOrWhiteSpace(json) ? bucket.Deserializer(json) : [];
-                bucket.Ids.Clear();
-                foreach (Comic item in bucket.Items)
-                {
-                    string id = bucket.IdSelector(item);
-                    if (!string.IsNullOrWhiteSpace(id))
-                    {
-                        bucket.Ids.Add(id);
-                    }
-                }
-                return;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.ZLogWarning(ex, $"加载本地漫画收藏文件失败: {bucket.FileName}");
-            }
-        }
-
-        bucket.Items = [];
-        bucket.Ids.Clear();
-    }
 
     /// <inheritdoc/>
     public async Task<PostFavoritePage> GetPostFavoritesAsync(
         int offset = 0,
         int count = 20,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     )
     {
@@ -790,154 +293,83 @@ public sealed class FavoriteService : IFavoriteService
                     cancellationToken
                 );
 
-                await _lock.WaitAsync(cancellationToken);
-                try
+                List<Post> validPosts =
+                [
+                    .. page.Items.Where(p => !string.IsNullOrWhiteSpace(p.Id)),
+                ];
+                if (validPosts.Count > 0)
                 {
-                    FavoriteBucket<Post> bucket = await EnsureLoadedLockedAsync<Post>(
-                        PhoenixContentType.Post,
+                    await _metadataCache.UpsertPostsAsync(validPosts, cancellationToken);
+                }
+
+                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                if (offset == 0)
+                {
+                    await _postStore.ReplaceAllAsync(
+                        validPosts.Select(p => new StoredUserItemIndex
+                        {
+                            Id = p.Id,
+                            AddedAtUnixMilliseconds = now,
+                        }),
                         cancellationToken
                     );
-                    if (offset == 0)
-                    {
-                        bucket.Ids.Clear();
-                        bucket.Items!.Clear();
-                    }
-
-                    foreach (Post item in page.Items)
-                    {
-                        if (string.IsNullOrWhiteSpace(item.Id))
-                        {
-                            continue;
-                        }
-
-                        bucket.Ids.Add(item.Id);
-                        int idx = bucket.Items!.FindIndex(p =>
-                            string.Equals(p.Id, item.Id, StringComparison.OrdinalIgnoreCase)
-                        );
-                        if (idx >= 0)
-                        {
-                            bucket.Items[idx] = item;
-                        }
-                        else
-                        {
-                            bucket.Items.Add(item);
-                        }
-                    }
-
-                    await SaveBucketLockedAsync(bucket, cancellationToken);
                 }
-                finally
+                else
                 {
-                    _lock.Release();
+                    await _postStore.MutateAsync(
+                        (items, ids) =>
+                        {
+                            bool changed = false;
+                            foreach (Post post in validPosts)
+                            {
+                                if (ids.Add(post.Id))
+                                {
+                                    items.Add(
+                                        new StoredUserItemIndex
+                                        {
+                                            Id = post.Id,
+                                            AddedAtUnixMilliseconds = now,
+                                        }
+                                    );
+                                    changed = true;
+                                }
+                            }
+                            return changed;
+                        },
+                        cancellationToken
+                    );
                 }
 
                 return page;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.ZLogWarning(ex, $"在线获取图文收藏列表失败，降级使用本地缓存.");
+                _logger.ZLogWarning(ex, $"在线获取图文收藏分页失败，降级使用本地存储.");
             }
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        try
+        IReadOnlyList<StoredUserItemIndex> all = await _postStore.GetAllAsync(cancellationToken);
+        List<StoredUserItemIndex> slice = [.. all.Skip(offset).Take(count)];
+        IReadOnlyDictionary<string, Post> cached = await _metadataCache.ResolvePostsAsync(
+            slice.Select(x => x.Id),
+            forceRefresh,
+            cancellationToken
+        );
+
+        List<Post> items =
+        [
+            .. slice.Select(x =>
+                cached.TryGetValue(x.Id, out Post? p) ? p : new Post { Id = x.Id }
+            ),
+        ];
+
+        bool hasMore = offset + slice.Count < all.Count;
+        return new PostFavoritePage
         {
-            FavoriteBucket<Post> bucket = await EnsureLoadedLockedAsync<Post>(
-                PhoenixContentType.Post,
-                cancellationToken
-            );
-            int safeCount = Math.Max(1, count);
-            int safeOffset = Math.Max(0, offset);
-            List<Post> cache = bucket.Items!;
-            List<Post> slice = [.. cache.Skip(safeOffset).Take(safeCount)];
-            return new PostFavoritePage
-            {
-                Items = slice,
-                NextOffset = safeOffset + slice.Count,
-                HasMore = safeOffset + slice.Count < cache.Count,
-            };
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
-
-    private async Task<IReadOnlyList<T>> GetFullListFavoritesAsync<T>(
-        PhoenixContentType type,
-        Func<CancellationToken, Task<IReadOnlyList<T>>> onlineFetcher,
-        Func<T, T, T> merger,
-        CancellationToken cancellationToken
-    )
-        where T : class
-    {
-        if (_authService.IsAuthenticated)
-        {
-            try
-            {
-                IReadOnlyList<T> onlineItems = await onlineFetcher(cancellationToken);
-
-                await _lock.WaitAsync(cancellationToken);
-                try
-                {
-                    FavoriteBucket<T> bucket = await EnsureLoadedLockedAsync<T>(
-                        type,
-                        cancellationToken
-                    );
-
-                    Dictionary<string, T> existingMap = [with(StringComparer.OrdinalIgnoreCase)];
-                    foreach (T local in bucket.Items!)
-                    {
-                        string localId = bucket.IdSelector(local);
-                        if (!string.IsNullOrWhiteSpace(localId))
-                        {
-                            existingMap[localId] = local;
-                        }
-                    }
-
-                    List<T> merged = [];
-                    bucket.Ids.Clear();
-                    foreach (T onlineItem in onlineItems)
-                    {
-                        string id = bucket.IdSelector(onlineItem);
-                        if (string.IsNullOrWhiteSpace(id))
-                        {
-                            continue;
-                        }
-
-                        bucket.Ids.Add(id);
-                        merged.Add(
-                            existingMap.TryGetValue(id, out T? local)
-                                ? merger(onlineItem, local)
-                                : onlineItem
-                        );
-                    }
-
-                    bucket.Items = merged;
-                    await SaveBucketLockedAsync(bucket, cancellationToken);
-                    return merged;
-                }
-                finally
-                {
-                    _lock.Release();
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.ZLogWarning(ex, $"在线获取收藏列表失败，降级使用本地存储: type={type}");
-            }
-        }
-
-        await _lock.WaitAsync(cancellationToken);
-        try
-        {
-            FavoriteBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, cancellationToken);
-            return [.. bucket.Items!];
-        }
-        finally
-        {
-            _lock.Release();
-        }
+            Items = items,
+            NextOffset = offset + slice.Count,
+            HasMore = hasMore,
+        };
     }
 
     /// <inheritdoc/>
@@ -976,141 +408,26 @@ public sealed class FavoriteService : IFavoriteService
         {
             _logger.ZLogWarning(
                 ex,
-                $"调用在线收藏接口异常，同步更新本地缓存: type={target.ContentType}, id={target.TargetId}"
+                $"调用在线收藏接口异常，同步更新本地索引: type={target.ContentType}, id={target.TargetId}"
             );
         }
 
-        await _lock.WaitAsync(cancellationToken);
-        try
+        if (isFavorite)
         {
-            await UpdateLocalBucketLockedAsync(
-                target.ContentType,
-                target.TargetId,
-                isFavorite,
-                metadata,
-                cancellationToken
-            );
+            await UpsertMetadataIfProvidedAsync(metadata, cancellationToken);
         }
-        finally
+
+        UserScopedJsonStore<StoredUserItemIndex>? store = ResolveStore(
+            target.ContentType,
+            metadata
+        );
+        if (store is not null)
         {
-            _lock.Release();
+            await MutateIndexAsync(store, target.TargetId, isFavorite, cancellationToken);
         }
 
         FavoriteChanged?.Invoke(this, EventArgs.Empty);
         return true;
-    }
-
-    private Task UpdateLocalBucketLockedAsync(
-        PhoenixContentType type,
-        string id,
-        bool isFavorite,
-        object? metadata,
-        CancellationToken ct
-    ) =>
-        type switch
-        {
-            PhoenixContentType.Drama => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as Drama ?? new Drama { Id = id },
-                ct
-            ),
-            PhoenixContentType.VideoAlbum => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as VideoAlbum ?? new VideoAlbum { Id = id },
-                ct
-            ),
-            PhoenixContentType.ShortVideo => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as ShortVideo ?? new ShortVideo { Id = id, VideoId = id },
-                ct
-            ),
-            PhoenixContentType.Post => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as Post ?? new Post { Id = id },
-                ct
-            ),
-            PhoenixContentType.Book => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as Novel ?? new Novel { Id = id },
-                ct
-            ),
-            PhoenixContentType.Audiobook => UpdateBucketLockedAsync(
-                type,
-                id,
-                isFavorite,
-                metadata as Audiobook ?? new Audiobook { Id = id },
-                ct
-            ),
-            _ => Task.CompletedTask,
-        };
-
-    private async Task UpdateBucketLockedAsync<T>(
-        PhoenixContentType type,
-        string id,
-        bool isFavorite,
-        T? itemToSave,
-        CancellationToken ct
-    )
-        where T : class
-    {
-        FavoriteBucket<T> bucket = await EnsureLoadedLockedAsync<T>(type, ct);
-        List<T> items = bucket.Items!;
-        bool changed = false;
-
-        if (isFavorite)
-        {
-            if (bucket.Ids.Add(id))
-            {
-                changed = true;
-            }
-
-            int idx = items.FindIndex(x =>
-                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
-            );
-            if (idx >= 0)
-            {
-                if (itemToSave is not null)
-                {
-                    items[idx] = itemToSave;
-                    changed = true;
-                }
-            }
-            else if (itemToSave is not null)
-            {
-                items.Insert(0, itemToSave);
-                changed = true;
-            }
-        }
-        else
-        {
-            if (bucket.Ids.Remove(id))
-            {
-                changed = true;
-            }
-
-            int removed = items.RemoveAll(x =>
-                string.Equals(bucket.IdSelector(x), id, StringComparison.OrdinalIgnoreCase)
-            );
-            if (removed > 0)
-            {
-                changed = true;
-            }
-        }
-
-        if (changed)
-        {
-            await SaveBucketLockedAsync(bucket, ct);
-        }
     }
 
     /// <inheritdoc/>
@@ -1120,7 +437,10 @@ public sealed class FavoriteService : IFavoriteService
         {
             try
             {
-                await GetDramaFavoritesAsync(cancellationToken);
+                await GetDramaFavoritesAsync(
+                    forceRefresh: true,
+                    cancellationToken: cancellationToken
+                );
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -1129,143 +449,163 @@ public sealed class FavoriteService : IFavoriteService
         }
         else
         {
-            await _lock.WaitAsync(cancellationToken);
-            try
-            {
-                ResetCachesLocked();
-                await EnsureLoadedLockedAsync<Drama>(PhoenixContentType.Drama, cancellationToken);
-            }
-            finally
-            {
-                _lock.Release();
-            }
+            await _dramaStore.ResetAsync();
+            await _dramaStore.GetAllAsync(cancellationToken);
         }
 
         FavoriteChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static Drama MergeDrama(Drama online, Drama local) =>
-        new()
+    private async Task<IReadOnlyList<TApi>> GetFavoritesCoreAsync<TApi>(
+        UserScopedJsonStore<StoredUserItemIndex> store,
+        Func<CancellationToken, Task<IReadOnlyList<TApi>>> onlineIdFetcher,
+        Func<TApi, string> idSelector,
+        Func<
+            IEnumerable<string>,
+            bool,
+            CancellationToken,
+            Task<IReadOnlyDictionary<string, TApi>>
+        > detailResolver,
+        bool forceRefresh,
+        CancellationToken cancellationToken
+    )
+        where TApi : class
+    {
+        List<string> orderedIds = [];
+
+        if (_authService.IsAuthenticated)
         {
-            Id = online.Id,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            EpisodeCount = online.EpisodeCount > 0 ? online.EpisodeCount : local.EpisodeCount,
-            Score = online.Score > 0 ? online.Score : local.Score,
-            Category = !string.IsNullOrEmpty(online.Category) ? online.Category : local.Category,
-            Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
+            try
+            {
+                IReadOnlyList<TApi> onlineItems = await onlineIdFetcher(cancellationToken);
+                orderedIds =
+                [
+                    .. onlineItems
+                        .Select(idSelector)
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Distinct(StringComparer.OrdinalIgnoreCase),
+                ];
+
+                long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                await store.ReplaceAllAsync(
+                    orderedIds.Select(id => new StoredUserItemIndex
+                    {
+                        Id = id,
+                        AddedAtUnixMilliseconds = now,
+                    }),
+                    cancellationToken
+                );
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.ZLogWarning(
+                    ex,
+                    $"在线获取 {typeof(TApi).Name} 收藏列表失败，降级使用本地索引."
+                );
+            }
+        }
+
+        if (orderedIds.Count == 0)
+        {
+            IReadOnlyList<StoredUserItemIndex> local = await store.GetAllAsync(cancellationToken);
+            orderedIds =
+            [
+                .. local
+                    .Select(x => x.Id)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Distinct(StringComparer.OrdinalIgnoreCase),
+            ];
+        }
+
+        if (orderedIds.Count == 0)
+        {
+            return [];
+        }
+
+        IReadOnlyDictionary<string, TApi> resolved = await detailResolver(
+            orderedIds,
+            forceRefresh,
+            cancellationToken
+        );
+
+        return [.. orderedIds.Where(resolved.ContainsKey).Select(id => resolved[id])];
+    }
+
+    private UserScopedJsonStore<StoredUserItemIndex>? ResolveStore(
+        PhoenixContentType type,
+        object? metadata
+    ) =>
+        type switch
+        {
+            PhoenixContentType.Drama => _dramaStore,
+            PhoenixContentType.VideoAlbum => _videoAlbumStore,
+            PhoenixContentType.ShortVideo => _shortVideoStore,
+            PhoenixContentType.Post => _postStore,
+            PhoenixContentType.Book => metadata is Comic ? _comicStore : _novelStore,
+            PhoenixContentType.Audiobook => _audiobookStore,
+            _ => null,
         };
 
-    private static VideoAlbum MergeVideoAlbum(VideoAlbum online, VideoAlbum local) =>
-        new()
+    private async Task UpsertMetadataIfProvidedAsync(object? metadata, CancellationToken ct)
+    {
+        switch (metadata)
         {
-            Id = online.Id,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
-            Remark = !string.IsNullOrEmpty(online.Remark) ? online.Remark : local.Remark,
-            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
-            VideoCount = online.VideoCount > 0 ? online.VideoCount : local.VideoCount,
-            CreatedAtUnixSeconds =
-                online.CreatedAtUnixSeconds > 0
-                    ? online.CreatedAtUnixSeconds
-                    : local.CreatedAtUnixSeconds,
-            Heat = online.Heat > 0 ? online.Heat : local.Heat,
-            PlayCount = online.PlayCount > 0 ? online.PlayCount : local.PlayCount,
-            LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
-            FavoriteCount = online.FavoriteCount > 0 ? online.FavoriteCount : local.FavoriteCount,
-            IsAiGenerated = online.IsAiGenerated || local.IsAiGenerated,
-        };
+            case Drama d:
+                await _metadataCache.UpsertDramasAsync([d], ct);
+                break;
+            case VideoAlbum a:
+                await _metadataCache.UpsertVideoAlbumsAsync([a], ct);
+                break;
+            case ShortVideo s:
+                await _metadataCache.UpsertShortVideosAsync([s], ct);
+                break;
+            case Post p:
+                await _metadataCache.UpsertPostsAsync([p], ct);
+                break;
+            case Novel n:
+                await _metadataCache.UpsertNovelsAsync([n], ct);
+                break;
+            case Comic c:
+                await _metadataCache.UpsertComicsAsync([c], ct);
+                break;
+            case Audiobook ab:
+                await _metadataCache.UpsertAudiobooksAsync([ab], ct);
+                break;
+        }
+    }
 
-    private static ShortVideo MergeShortVideo(ShortVideo online, ShortVideo local) =>
-        new()
-        {
-            Id = !string.IsNullOrEmpty(online.Id) ? online.Id : local.Id,
-            VideoId = !string.IsNullOrEmpty(online.VideoId) ? online.VideoId : local.VideoId,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            Duration = online.Duration > TimeSpan.Zero ? online.Duration : local.Duration,
-            Author = !string.IsNullOrEmpty(online.Author.Id) ? online.Author : local.Author,
-            LikeCount = online.LikeCount > 0 ? online.LikeCount : local.LikeCount,
-            CommentCount = online.CommentCount > 0 ? online.CommentCount : local.CommentCount,
-            FavoriteCount = online.FavoriteCount > 0 ? online.FavoriteCount : local.FavoriteCount,
-            PlayCount = online.PlayCount > 0 ? online.PlayCount : local.PlayCount,
-        };
+    private static Task MutateIndexAsync(
+        UserScopedJsonStore<StoredUserItemIndex> store,
+        string id,
+        bool isFavorite,
+        CancellationToken ct
+    ) =>
+        store.MutateAsync(
+            (items, ids) =>
+            {
+                if (isFavorite)
+                {
+                    if (ids.Contains(id))
+                    {
+                        return false;
+                    }
 
-    private static Novel MergeNovel(Novel online, Novel local) =>
-        new()
-        {
-            Id = online.Id,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            ShortTitle = !string.IsNullOrEmpty(online.ShortTitle)
-                ? online.ShortTitle
-                : local.ShortTitle,
-            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
-            StatusText = !string.IsNullOrEmpty(online.StatusText)
-                ? online.StatusText
-                : local.StatusText,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            ReadCount = online.ReadCount > 0 ? online.ReadCount : local.ReadCount,
-            SerialCount = online.SerialCount > 0 ? online.SerialCount : local.SerialCount,
-            Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
-        };
+                    items.Insert(
+                        0,
+                        new StoredUserItemIndex
+                        {
+                            Id = id,
+                            AddedAtUnixMilliseconds =
+                                DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                        }
+                    );
+                    return true;
+                }
 
-    private static Comic MergeComic(Comic online, Comic local) =>
-        new()
-        {
-            Id = online.Id,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            ShortTitle = !string.IsNullOrEmpty(online.ShortTitle)
-                ? online.ShortTitle
-                : local.ShortTitle,
-            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
-            StatusText = !string.IsNullOrEmpty(online.StatusText)
-                ? online.StatusText
-                : local.StatusText,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            ReadCount = online.ReadCount > 0 ? online.ReadCount : local.ReadCount,
-            SerialCount = online.SerialCount > 0 ? online.SerialCount : local.SerialCount,
-            Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
-        };
-
-    private static Audiobook MergeAudiobook(Audiobook online, Audiobook local) =>
-        new()
-        {
-            Id = online.Id,
-            ListenBookId = !string.IsNullOrEmpty(online.ListenBookId)
-                ? online.ListenBookId
-                : local.ListenBookId,
-            Title = !string.IsNullOrEmpty(online.Title) ? online.Title : local.Title,
-            Author = !string.IsNullOrEmpty(online.Author.Name) ? online.Author : local.Author,
-            Description = !string.IsNullOrEmpty(online.Description)
-                ? online.Description
-                : local.Description,
-            Category = !string.IsNullOrEmpty(online.Category) ? online.Category : local.Category,
-            Status = online.Status != ReleaseStatus.Unknown ? online.Status : local.Status,
-            StatusText = !string.IsNullOrEmpty(online.StatusText)
-                ? online.StatusText
-                : local.StatusText,
-            CoverUrl = !string.IsNullOrEmpty(online.CoverUrl) ? online.CoverUrl : local.CoverUrl,
-            ListenCount = online.ListenCount > 0 ? online.ListenCount : local.ListenCount,
-            Score = online.Score > 0 ? online.Score : local.Score,
-            SerialCount = online.SerialCount > 0 ? online.SerialCount : local.SerialCount,
-            Tags = online.Tags is { Count: > 0 } ? online.Tags : local.Tags,
-        };
+                return items.RemoveAll(x =>
+                        string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)
+                    ) > 0;
+            },
+            ct
+        );
 }

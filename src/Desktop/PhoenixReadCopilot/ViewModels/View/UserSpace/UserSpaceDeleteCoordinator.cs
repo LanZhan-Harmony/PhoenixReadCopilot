@@ -152,7 +152,6 @@ internal sealed class UserSpaceDeleteCoordinator(
         {
             ContentType = contentType,
             TargetId = string.IsNullOrEmpty(targetId) ? videoId! : targetId,
-            VideoId = videoId ?? string.Empty,
         };
         await historyService.DeleteHistoryAsync(entry, deleteOnline: !isLocal, ct);
     }

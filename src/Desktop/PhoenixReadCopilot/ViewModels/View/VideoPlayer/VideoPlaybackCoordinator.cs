@@ -130,7 +130,7 @@ internal sealed class VideoPlaybackCoordinator(
                 _session.Metadata.ApplyShortVideoStats(sv);
             }
             _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
-            _session.Interaction.SyncLikeState(sv.VideoId, sv);
+            _session.Interaction.SyncLikeState(sv.Id, sv);
             _session.Interaction.SyncShortVideoFavoriteState(sv);
             _session.Danmaku?.ResetShortVideoData(part.VideoId);
             _session.SectionsVm.UpdateComments(

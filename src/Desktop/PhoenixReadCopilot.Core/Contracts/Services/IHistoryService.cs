@@ -3,7 +3,7 @@ using PhoenixReadApi;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 播放/阅读历史记录服务契约（支持 6 种内容类型，上报同时维护历史记录与播放进度）.
+/// 播放/阅读历史记录服务契约（Users/{userKey}/History 存轻量进度索引，Cache/Metadata 存共享详情）.
 /// </summary>
 public interface IHistoryService
 {
@@ -68,6 +68,7 @@ public interface IHistoryService
     Task<HistoryPage<Drama>> GetDramaHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
@@ -77,6 +78,7 @@ public interface IHistoryService
     Task<HistoryPage<VideoAlbum>> GetVideoAlbumHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
@@ -86,6 +88,7 @@ public interface IHistoryService
     Task<HistoryPage<ShortVideo>> GetShortVideoHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
@@ -95,6 +98,7 @@ public interface IHistoryService
     Task<HistoryPage<Post>> GetPostHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
@@ -104,6 +108,7 @@ public interface IHistoryService
     Task<HistoryPage<BookHistoryItem>> GetBookHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
@@ -113,32 +118,33 @@ public interface IHistoryService
     Task<HistoryPage<Audiobook>> GetAudiobookHistoryAsync(
         int count = 20,
         int offset = 0,
+        bool forceRefresh = false,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取本地播放的短剧观看历史（与在线历史隔离存储）.
+    /// 获取本地播放的短剧观看历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<Drama>>> GetLocalDramaHistoryAsync(
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取本地播放的视频合集观看历史（与在线历史隔离存储）.
+    /// 获取本地播放的视频合集观看历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<VideoAlbum>>> GetLocalVideoAlbumHistoryAsync(
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取本地播放的短视频观看历史（与在线历史隔离存储）.
+    /// 获取本地播放的短视频观看历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<ShortVideo>>> GetLocalShortVideoHistoryAsync(
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// 获取本地浏览的图文帖子历史（与在线历史隔离存储）.
+    /// 获取本地浏览的图文帖子历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<Post>>> GetLocalPostHistoryAsync(
         CancellationToken cancellationToken = default

@@ -60,7 +60,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
         {
             IsAlbum = false;
             ShortVideo = sv;
-            Id = !string.IsNullOrEmpty(sv.VideoId) ? sv.VideoId : sv.Id;
+            Id = sv.Id;
             Title = sv.Title;
             CoverUri = UriHelper.TryCreateAbsolute(sv.CoverUrl);
             BadgeText =

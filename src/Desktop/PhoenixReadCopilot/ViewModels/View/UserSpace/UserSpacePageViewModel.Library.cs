@@ -30,6 +30,7 @@ internal sealed partial class UserSpacePageViewModel
                 HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(
                     30,
                     _offset,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -102,6 +103,9 @@ internal sealed partial class UserSpacePageViewModel
                                 item.CurrentPositionMs > 0 ? item.CurrentPositionMs : null,
                             ProgressText = progressText,
                             HideScore = true,
+                            LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
+                                item.UpdatedAtUnixMilliseconds
+                            ),
                         }
                     );
                 }
@@ -116,6 +120,7 @@ internal sealed partial class UserSpacePageViewModel
                 HistoryPage<VideoAlbum> page = await _historyService.GetVideoAlbumHistoryAsync(
                     30,
                     _offset,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -172,6 +177,11 @@ internal sealed partial class UserSpacePageViewModel
                             item.EpisodeNumber,
                             localEntry
                         )
+                        {
+                            LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
+                                item.UpdatedAtUnixMilliseconds
+                            ),
+                        }
                     );
                 }
 
@@ -185,6 +195,7 @@ internal sealed partial class UserSpacePageViewModel
                 HistoryPage<ShortVideo> page = await _historyService.GetShortVideoHistoryAsync(
                     30,
                     _offset,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -230,10 +241,7 @@ internal sealed partial class UserSpacePageViewModel
                     LocalLibraryEntry? localEntry = null;
                     if (isLocal)
                     {
-                        string svId = !string.IsNullOrEmpty(item.Target.VideoId)
-                            ? item.Target.VideoId
-                            : item.Target.Id;
-                        localMap.TryGetValue(svId, out localEntry);
+                        localMap.TryGetValue(item.Target.Id, out localEntry);
                     }
 
                     ShortVideos.Add(
@@ -243,6 +251,11 @@ internal sealed partial class UserSpacePageViewModel
                             localEntry,
                             localEntry is null ? BuildShortVideoPlaylist : null
                         )
+                        {
+                            LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
+                                item.UpdatedAtUnixMilliseconds
+                            ),
+                        }
                     );
                 }
 
@@ -253,7 +266,12 @@ internal sealed partial class UserSpacePageViewModel
             case PhoenixContentType.Post:
             {
                 bool isFirstPage = _offset == 0;
-                HistoryPage<Post> page = await _historyService.GetPostHistoryAsync(30, _offset, ct);
+                HistoryPage<Post> page = await _historyService.GetPostHistoryAsync(
+                    30,
+                    _offset,
+                    _isForceRefresh,
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -300,7 +318,14 @@ internal sealed partial class UserSpacePageViewModel
                         localMap.TryGetValue(item.Target.Id, out localEntry);
                     }
 
-                    Posts.Add(new UserPostItemViewModel(item.Target, localEntry));
+                    Posts.Add(
+                        new UserPostItemViewModel(item.Target, localEntry)
+                        {
+                            LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
+                                item.UpdatedAtUnixMilliseconds
+                            ),
+                        }
+                    );
                 }
 
                 _offset = page.NextOffset;
@@ -312,6 +337,7 @@ internal sealed partial class UserSpacePageViewModel
                 HistoryPage<BookHistoryItem> page = await _historyService.GetBookHistoryAsync(
                     30,
                     _offset,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -322,13 +348,26 @@ internal sealed partial class UserSpacePageViewModel
                 foreach (HistoryItem<BookHistoryItem> item in page.Items)
                 {
                     int? ep = item.EpisodeNumber > 0 ? item.EpisodeNumber : null;
+                    string? lastWatched = HistoryProgressFormatter.FormatLastWatched(
+                        item.UpdatedAtUnixMilliseconds
+                    );
                     if (item.Target.Value is Novel novel)
                     {
-                        Books.Add(new UserBookItemViewModel(novel, ep, hideScore: true));
+                        Books.Add(
+                            new UserBookItemViewModel(novel, ep, hideScore: true)
+                            {
+                                LastWatchedText = lastWatched,
+                            }
+                        );
                     }
                     else if (item.Target.Value is Comic comic)
                     {
-                        Books.Add(new UserBookItemViewModel(comic, ep, hideScore: true));
+                        Books.Add(
+                            new UserBookItemViewModel(comic, ep, hideScore: true)
+                            {
+                                LastWatchedText = lastWatched,
+                            }
+                        );
                     }
                 }
 
@@ -341,6 +380,7 @@ internal sealed partial class UserSpacePageViewModel
                 HistoryPage<Audiobook> page = await _historyService.GetAudiobookHistoryAsync(
                     30,
                     _offset,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -356,6 +396,11 @@ internal sealed partial class UserSpacePageViewModel
                             item.EpisodeNumber > 0 ? item.EpisodeNumber : null,
                             hideScore: true
                         )
+                        {
+                            LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
+                                item.UpdatedAtUnixMilliseconds
+                            ),
+                        }
                     );
                 }
 
@@ -403,7 +448,10 @@ internal sealed partial class UserSpacePageViewModel
         {
             case PhoenixContentType.Drama:
             {
-                IReadOnlyList<Drama> items = await _favoriteService.GetDramaFavoritesAsync(ct);
+                IReadOnlyList<Drama> items = await _favoriteService.GetDramaFavoritesAsync(
+                    _isForceRefresh,
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -420,7 +468,7 @@ internal sealed partial class UserSpacePageViewModel
             case PhoenixContentType.VideoAlbum:
             {
                 IReadOnlyList<VideoAlbum> items =
-                    await _favoriteService.GetVideoAlbumFavoritesAsync(ct);
+                    await _favoriteService.GetVideoAlbumFavoritesAsync(_isForceRefresh, ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -437,7 +485,7 @@ internal sealed partial class UserSpacePageViewModel
             case PhoenixContentType.ShortVideo:
             {
                 IReadOnlyList<ShortVideo> items =
-                    await _favoriteService.GetShortVideoFavoritesAsync(ct);
+                    await _favoriteService.GetShortVideoFavoritesAsync(_isForceRefresh, ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -461,6 +509,7 @@ internal sealed partial class UserSpacePageViewModel
                 PostFavoritePage page = await _favoriteService.GetPostFavoritesAsync(
                     _offset,
                     30,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -479,8 +528,14 @@ internal sealed partial class UserSpacePageViewModel
             }
             case PhoenixContentType.Book:
             {
-                Task<IReadOnlyList<Novel>> novelTask = _favoriteService.GetNovelFavoritesAsync(ct);
-                Task<IReadOnlyList<Comic>> comicTask = _favoriteService.GetComicFavoritesAsync(ct);
+                Task<IReadOnlyList<Novel>> novelTask = _favoriteService.GetNovelFavoritesAsync(
+                    _isForceRefresh,
+                    ct
+                );
+                Task<IReadOnlyList<Comic>> comicTask = _favoriteService.GetComicFavoritesAsync(
+                    _isForceRefresh,
+                    ct
+                );
                 await Task.WhenAll(novelTask, comicTask);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
@@ -503,6 +558,7 @@ internal sealed partial class UserSpacePageViewModel
             case PhoenixContentType.Audiobook:
             {
                 IReadOnlyList<Audiobook> items = await _favoriteService.GetAudiobookFavoritesAsync(
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -657,6 +713,7 @@ internal sealed partial class UserSpacePageViewModel
                 ? await _likeService.GetLikesAsync(
                     count: 30,
                     offset: _offset,
+                    forceRefresh: _isForceRefresh,
                     cancellationToken: ct
                 )
                 : await _userService.GetUserLikesAsync(
@@ -719,6 +776,7 @@ internal sealed partial class UserSpacePageViewModel
                 LikePage page = await _likeService.GetLikesAsync(
                     count: 30,
                     offset: _offset,
+                    forceRefresh: _isForceRefresh,
                     cancellationToken: ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -749,6 +807,7 @@ internal sealed partial class UserSpacePageViewModel
             {
                 IReadOnlyList<VideoAlbum> items = await _likeService.GetLikedItemsAsync<VideoAlbum>(
                     type,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -767,6 +826,7 @@ internal sealed partial class UserSpacePageViewModel
             {
                 IReadOnlyList<ShortVideo> items = await _likeService.GetLikedItemsAsync<ShortVideo>(
                     type,
+                    _isForceRefresh,
                     ct
                 );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -788,7 +848,11 @@ internal sealed partial class UserSpacePageViewModel
             }
             case LikeType.Post:
             {
-                IReadOnlyList<Post> items = await _likeService.GetLikedItemsAsync<Post>(type, ct);
+                IReadOnlyList<Post> items = await _likeService.GetLikedItemsAsync<Post>(
+                    type,
+                    _isForceRefresh,
+                    ct
+                );
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
@@ -900,8 +964,7 @@ internal sealed partial class UserSpacePageViewModel
                     LocalEpisodeMetadata? firstEp = entry.AvailableEpisodes.FirstOrDefault();
                     ShortVideo sv = new()
                     {
-                        Id = entry.Metadata.MediaId,
-                        VideoId = firstEp?.VideoId ?? entry.Metadata.MediaId,
+                        Id = firstEp?.VideoId ?? entry.Metadata.MediaId,
                         Title = entry.Metadata.Title,
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Duration = firstEp is not null

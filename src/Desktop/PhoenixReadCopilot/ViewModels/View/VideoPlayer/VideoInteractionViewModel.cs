@@ -95,7 +95,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
         if (shortVideo is { IsLiked: true })
         {
-            _likeService.SyncLikedState(shortVideo.VideoId, LikeType.ShortVideo, true);
+            _likeService.SyncLikedState(shortVideo.Id, LikeType.ShortVideo, true);
         }
     }
 
@@ -110,12 +110,12 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         }
 
         IsFavorited =
-            _favoriteService.IsFavorited(video.VideoId, PhoenixContentType.ShortVideo)
+            _favoriteService.IsFavorited(video.Id, PhoenixContentType.ShortVideo)
             || video.IsCollected;
         if (video.IsCollected)
         {
             _favoriteService.SyncFavoritedState(
-                video.VideoId,
+                video.Id,
                 PhoenixContentType.ShortVideo,
                 true,
                 video
@@ -389,7 +389,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             {
                 string videoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
                     ? _metadata.CurrentVideoId
-                    : (_metadata.CurrentShortVideo?.VideoId ?? string.Empty);
+                    : (_metadata.CurrentShortVideo?.Id ?? string.Empty);
                 if (string.IsNullOrWhiteSpace(videoId))
                 {
                     return null;
@@ -409,7 +409,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             {
                 string videoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
                     ? _metadata.CurrentVideoId
-                    : (_metadata.CurrentShortVideo?.VideoId ?? _metadata.DramaId);
+                    : (_metadata.CurrentShortVideo?.Id ?? _metadata.DramaId);
                 if (string.IsNullOrWhiteSpace(videoId))
                 {
                     return null;

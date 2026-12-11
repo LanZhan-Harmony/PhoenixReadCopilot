@@ -451,7 +451,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                     if (!string.IsNullOrEmpty(currentPart?.VideoId))
                     {
                         targetVideo = details.Videos.FirstOrDefault(v =>
-                            v.VideoId == currentPart.VideoId || v.Id == currentPart.VideoId
+                            v.Id == currentPart.VideoId
                         );
                     }
                     if (
@@ -470,9 +470,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         return null;
                     }
 
-                    string targetVid = !string.IsNullOrEmpty(targetVideo.VideoId)
-                        ? targetVideo.VideoId
-                        : targetVideo.Id;
+                    string targetVid = targetVideo.Id;
                     if (string.IsNullOrEmpty(targetVid))
                     {
                         return null;

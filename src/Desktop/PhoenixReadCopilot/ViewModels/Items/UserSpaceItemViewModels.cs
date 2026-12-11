@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Humanizer;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -9,8 +10,8 @@ using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
-using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
+using Resources = PhoenixReadCopilot.Strings.Resources;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -118,7 +119,7 @@ internal sealed partial class UserShortVideoItemViewModel(
     public ShortVideo Data { get; } = video;
     public LocalLibraryEntry? LocalEntry { get; } = localEntry;
     public bool IsLocal => LocalEntry is not null;
-    public string Id => !string.IsNullOrEmpty(Data.VideoId) ? Data.VideoId : Data.Id;
+    public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(video.CoverUrl);
     public string BadgeText { get; } =
@@ -391,6 +392,11 @@ internal sealed partial class UserAudiobookItemViewModel(
 
 internal static class HistoryProgressFormatter
 {
+    public static string? FormatLastWatched(long updatedAtUnixMilliseconds) =>
+        updatedAtUnixMilliseconds > 0
+            ? DateTimeOffset.FromUnixTimeMilliseconds(updatedAtUnixMilliseconds).Humanize()
+            : null;
+
     public static string? FormatEpisode(
         int episodeNumber,
         int totalCount,

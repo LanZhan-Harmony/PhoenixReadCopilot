@@ -249,7 +249,7 @@ internal sealed class VideoSourceLoadCoordinator(
             .. details.Videos.Select(
                 (v, i) =>
                 {
-                    string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
+                    string vid = v.Id;
                     return new PlayerPartItem(
                         vid,
                         i + 1,
@@ -292,7 +292,7 @@ internal sealed class VideoSourceLoadCoordinator(
             .. videos.Select(
                 (v, i) =>
                 {
-                    string vid = !string.IsNullOrEmpty(v.VideoId) ? v.VideoId : v.Id;
+                    string vid = v.Id;
                     return new PlayerPartItem(
                         vid,
                         i + 1,
@@ -404,7 +404,7 @@ internal sealed class VideoSourceLoadCoordinator(
         );
         _session.Metadata.ApplyShortVideoView(details);
         _session.SectionsVm.UpdateCommentCount(details.CommentCount);
-        _session.Interaction.SyncLikeState(details.VideoId, details);
+        _session.Interaction.SyncLikeState(details.Id, details);
         _session.Interaction.SyncShortVideoFavoriteState(details);
         _syncPlayerTitleAndHeight();
         _player.InitializeSmtc(_session.Metadata.CoverUri, _session.Metadata.Title);
@@ -485,7 +485,7 @@ internal sealed class VideoSourceLoadCoordinator(
         {
             _session.Metadata.ApplyShortVideoStats(video);
         }
-        _session.Interaction.SyncLikeState(video.VideoId, video);
+        _session.Interaction.SyncLikeState(video.Id, video);
         _session.SectionsVm.UpdateCommentCount(video.CommentCount);
         _session.Interaction.SyncShortVideoFavoriteState(video);
     }

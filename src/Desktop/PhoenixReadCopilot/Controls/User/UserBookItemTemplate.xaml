@@ -111,23 +111,31 @@
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"/>
-                    <Grid Grid.Row="1" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0"
-                                   FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind AuthorName}"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTipService.ToolTip="{x:Bind AuthorName}"/>
-                        <components:IconTextBlock Grid.Column="1"
-                                                  IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  Symbol="Tag"
-                                                  Text="{x:Bind Tag}"
+                    <Grid Grid.Row="1">
+                        <Grid ColumnSpacing="8" Visibility="{x:Bind cvt:Converter.InvertVisibility(IsHistoryItem)}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                       Text="{x:Bind AuthorName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTipService.ToolTip="{x:Bind AuthorName}"/>
+                            <components:IconTextBlock Grid.Column="1"
+                                                      IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                      Symbol="Tag"
+                                                      Text="{x:Bind Tag}"
+                                                      TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                      Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
+                        </Grid>
+                        <components:IconTextBlock IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                                  Symbol="History"
+                                                  Text="{x:Bind LastWatchedText}"
                                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
+                                                  ToolTipService.ToolTip="{x:Bind LastWatchedText}"
+                                                  Visibility="{x:Bind IsHistoryItem}"/>
                     </Grid>
                 </Grid>
             </Grid>
