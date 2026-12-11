@@ -45,6 +45,11 @@ internal sealed partial class RankActorBody : UserControl
 
         if (newValue is not null && IsLoaded)
         {
+            if (!ReferenceEquals(ActorRepeater.ItemsSource, newValue.Actors))
+            {
+                ActorRepeater.ItemsSource = newValue.Actors;
+            }
+
             newValue.VideoListUpdated += OnActorListUpdatedAsync;
             newValue.PropertyChanged += OnViewModelPropertyChanged;
             CheckActorCount();
@@ -55,6 +60,11 @@ internal sealed partial class RankActorBody : UserControl
     {
         if (ViewModel is not null)
         {
+            if (!ReferenceEquals(ActorRepeater.ItemsSource, ViewModel.Actors))
+            {
+                ActorRepeater.ItemsSource = ViewModel.Actors;
+            }
+
             ViewModel.VideoListUpdated += OnActorListUpdatedAsync;
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         }
@@ -69,6 +79,8 @@ internal sealed partial class RankActorBody : UserControl
             ViewModel.VideoListUpdated -= OnActorListUpdatedAsync;
             ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
+
+        ActorRepeater.ItemsSource = null;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

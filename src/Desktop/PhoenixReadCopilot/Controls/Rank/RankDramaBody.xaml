@@ -28,8 +28,15 @@
                            ElementClearing="DramaRepeater_ElementClearing"
                            ElementPrepared="DramaRepeater_ElementPrepared"
                            ItemTemplate="{StaticResource RankDramaItemTemplate}"
-                           ItemsSource="{x:Bind ViewModel.Videos, Mode=OneWay}"
-                           Layout="{StaticResource VideoLayout}"/>
+                           ItemsSource="{x:Bind ViewModel.Videos, Mode=OneWay}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout ItemsStretch="Uniform"
+                                       MinColumnSpacing="4"
+                                       MinItemHeight="320"
+                                       MinItemWidth="180"
+                                       MinRowSpacing="4"/>
+                </ItemsRepeater.Layout>
+            </ItemsRepeater>
         </ScrollViewer>
     </components:RevealFocusPanel>
 </UserControl>

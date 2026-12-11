@@ -18,7 +18,6 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
     public DataTemplate? BookTemplate { get; set; }
     public DataTemplate? AudiobookTemplate { get; set; }
     public DataTemplate? ReviewTemplate { get; set; }
-    public DataTemplate? CircleTemplate { get; set; }
     public DataTemplate? RelationTemplate { get; set; }
     public DataTemplate? ReservationTemplate { get; set; }
 
@@ -34,7 +33,7 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
             return section.Id switch
             {
                 "Reviews" => ReviewTemplate,
-                "Circle" => CircleTemplate,
+                "Circle" => PostTemplate ?? DramaTemplate,
                 "Follows" or "Fans" => RelationTemplate,
                 "Reservation" => ReservationTemplate ?? DramaTemplate,
                 _ => DramaTemplate,
@@ -43,15 +42,15 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
 
         if (item is UserSpaceSubTabItemViewModel subTab)
         {
-            if (subTab.Value is HistoryContentType contentType)
+            if (subTab.Value is PhoenixContentType contentType)
             {
                 return contentType switch
                 {
-                    HistoryContentType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
-                    HistoryContentType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
-                    HistoryContentType.Post => PostTemplate ?? DramaTemplate,
-                    HistoryContentType.Novel => BookTemplate ?? DramaTemplate,
-                    HistoryContentType.Audiobook => AudiobookTemplate ?? DramaTemplate,
+                    PhoenixContentType.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
+                    PhoenixContentType.ShortVideo => ShortVideoTemplate ?? DramaTemplate,
+                    PhoenixContentType.Post => PostTemplate ?? DramaTemplate,
+                    PhoenixContentType.Book => BookTemplate ?? DramaTemplate,
+                    PhoenixContentType.Audiobook => AudiobookTemplate ?? DramaTemplate,
                     _ => DramaTemplate,
                 };
             }
@@ -100,7 +99,7 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 {
                     UserWorkSubTab.Review => ReviewTemplate,
                     UserWorkSubTab.Reservation => ReservationTemplate ?? DramaTemplate,
-                    UserWorkSubTab.Collection => VideoAlbumTemplate ?? DramaTemplate,
+                    UserWorkSubTab.VideoAlbum => VideoAlbumTemplate ?? DramaTemplate,
                     _ => DramaTemplate,
                 };
             }
@@ -110,7 +109,9 @@ internal sealed partial class UserSectionTemplateSelector : DataTemplateSelector
                 && circleTag.StartsWith("Circle", StringComparison.Ordinal)
             )
             {
-                return CircleTemplate;
+                return string.Equals(circleTag, "CircleVideo", StringComparison.Ordinal)
+                    ? ShortVideoTemplate ?? DramaTemplate
+                    : PostTemplate ?? DramaTemplate;
             }
 
             if (subTab.Value is bool)

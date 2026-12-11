@@ -69,7 +69,7 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(List<HistoryItem<Novel>>))]
 [JsonSerializable(typeof(HistoryItem<Audiobook>))]
 [JsonSerializable(typeof(List<HistoryItem<Audiobook>>))]
-[JsonSerializable(typeof(HistoryContentType))]
+[JsonSerializable(typeof(PhoenixContentType))]
 [JsonSerializable(typeof(MediaDefinition))]
 [JsonSerializable(typeof(MediaCodec))]
 [JsonSerializable(typeof(PlaybackMedia))]

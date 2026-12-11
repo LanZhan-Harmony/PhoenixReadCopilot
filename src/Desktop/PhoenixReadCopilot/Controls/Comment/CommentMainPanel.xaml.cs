@@ -164,10 +164,7 @@ internal sealed partial class CommentMainPanel : UserControl
             return;
         }
 
-        if (
-            SortTypeComboBox.SelectedItem is CommentSortOrder sortOrder
-            && sortOrder != ViewModel.SortType
-        )
+        if (SortTypeComboBox.SelectedItem is SortOrder sortOrder && sortOrder != ViewModel.SortType)
         {
             _ = ViewModel.ChangeSortTypeAsync(sortOrder);
         }

@@ -118,22 +118,21 @@
                       Padding="10,0,10,8"
                       RowSpacing="6">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!--  标题  -->
                     <TextBlock Grid.Row="0"
                                HorizontalAlignment="Left"
                                FontWeight="SemiBold"
-                               MaxLines="1"
+                               MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"/>
 
                     <!--  操作按钮区：保留未预约/预约交互  -->
-                    <Button Grid.Row="2"
+                    <Button Grid.Row="1"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Bottom"
                             Command="{x:Bind ToggleReservationCommand}"

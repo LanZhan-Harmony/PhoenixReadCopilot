@@ -23,7 +23,7 @@ public sealed class CommentService(
         string dramaId,
         int count = 20,
         string cursor = "",
-        CommentSortOrder sort = CommentSortOrder.Hot,
+        SortOrder sort = SortOrder.Hot,
         CancellationToken cancellationToken = default
     )
     {
@@ -74,7 +74,7 @@ public sealed class CommentService(
         CommentTarget target,
         int count = 20,
         string cursor = "",
-        CommentSortOrder sort = CommentSortOrder.Hot,
+        SortOrder sort = SortOrder.Hot,
         CancellationToken cancellationToken = default
     )
     {

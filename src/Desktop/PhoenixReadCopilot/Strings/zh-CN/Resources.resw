@@ -17,15 +17,6 @@
     <resheader name="version">2.0</resheader>
     <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
     <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
-    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
-    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
-    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
-        <value>[base64 mime encoded serialized .NET Framework object]</value>
-    </data>
-    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
-        <comment>This is a comment</comment>
-    </data>
                 
     There are any number of "resheader" rows that contain simple 
     name/value pairs.
@@ -161,9 +152,6 @@
   </data>
   <data name="Billion" xml:space="preserve">
     <value>亿</value>
-  </data>
-  <data name="BottomDanmaku" xml:space="preserve">
-    <value>底部弹幕</value>
   </data>
   <data name="BottomProgressVisible" xml:space="preserve">
     <value>显示底部进度条</value>
@@ -477,9 +465,6 @@
   <data name="Screenshot" xml:space="preserve">
     <value>截图</value>
   </data>
-  <data name="ScrollDanmaku" xml:space="preserve">
-    <value>滚动弹幕</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
   </data>
@@ -531,18 +516,6 @@
   <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
     <value>单次按下键盘左右方向键时的快进/快退跳跃时长（秒）</value>
   </data>
-  <data name="SortByDanmaku" xml:space="preserve">
-    <value>弹幕最多</value>
-  </data>
-  <data name="SortByDefault" xml:space="preserve">
-    <value>默认排序</value>
-  </data>
-  <data name="SortByNewest" xml:space="preserve">
-    <value>最新发布</value>
-  </data>
-  <data name="SortByPlay" xml:space="preserve">
-    <value>播放最多</value>
-  </data>
   <data name="SourceNotSupported" xml:space="preserve">
     <value>不支持该源</value>
   </data>
@@ -584,9 +557,6 @@
   </data>
   <data name="Top" xml:space="preserve">
     <value>置顶</value>
-  </data>
-  <data name="TopDanmaku" xml:space="preserve">
-    <value>置顶弹幕</value>
   </data>
   <data name="UnfixContent" xml:space="preserve">
     <value>取消固定</value>
@@ -755,9 +725,6 @@
   <data name="UserWorks" xml:space="preserve">
     <value>作品</value>
   </data>
-  <data name="UserCollections" xml:space="preserve">
-    <value>合集</value>
-  </data>
   <data name="UserReviews" xml:space="preserve">
     <value>剧评</value>
   </data>
@@ -856,9 +823,6 @@
   </data>
   <data name="DramaReviews" xml:space="preserve">
     <value>剧评</value>
-  </data>
-  <data name="Collections" xml:space="preserve">
-    <value>合集</value>
   </data>
   <data name="UnsupportedContentTip" xml:space="preserve">
     <value>暂不支持打开小说、漫画或听书内容</value>
@@ -979,9 +943,6 @@
   </data>
   <data name="Book" xml:space="preserve">
     <value>书籍</value>
-  </data>
-  <data name="EpisodeCount" xml:space="preserve">
-    <value>集</value>
   </data>
   <data name="MyRatingLabel" xml:space="preserve">
     <value>我的评分:</value>
@@ -1145,6 +1106,12 @@
   <data name="RatingCountFormat" xml:space="preserve">
     <value>{0} 人评分</value>
   </data>
+  <data name="CommentCountFormat" xml:space="preserve">
+    <value>{0} 人评论</value>
+  </data>
+  <data name="CommentCountSingularFormat" xml:space="preserve">
+    <value>{0} 人评论</value>
+  </data>
   <data name="CastRoleActed" xml:space="preserve">
     <value>参演</value>
   </data>
@@ -1193,9 +1160,6 @@
   <data name="Today" xml:space="preserve">
     <value>今天</value>
   </data>
-  <data name="ChapterUnit" xml:space="preserve">
-    <value>章</value>
-  </data>
   <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
     <value>请先登录后再收藏</value>
   </data>
@@ -1207,9 +1171,6 @@
   </data>
   <data name="GetVerificationCode" xml:space="preserve">
     <value>获取验证码</value>
-  </data>
-  <data name="QrCodeExpired" xml:space="preserve">
-    <value>二维码已过期，请刷新</value>
   </data>
   <data name="InvalidPhoneNumberTip" xml:space="preserve">
     <value>请输入正确的 11 位手机号码</value>
@@ -1325,26 +1286,11 @@
   <data name="ItemDownloadFailedWithReasonFormat" xml:space="preserve">
     <value>{0} 下载失败: {1}</value>
   </data>
-  <data name="PreparingEpisodeDownloadFormat" xml:space="preserve">
-    <value>准备下载共 {0} 集...</value>
-  </data>
   <data name="FetchPlaybackSourceFailed" xml:space="preserve">
     <value>无法获取视频播放源</value>
   </data>
-  <data name="DownloadedEpisodesProgressFormat" xml:space="preserve">
-    <value>已下载 {0}/{1} 集</value>
-  </data>
   <data name="WriteVideoFileFailed" xml:space="preserve">
     <value>无法写入视频文件</value>
-  </data>
-  <data name="AllEpisodesDownloadedFormat" xml:space="preserve">
-    <value>全部 {0} 集已下载完成！</value>
-  </data>
-  <data name="PartialEpisodesDownloadFailedFormat" xml:space="preserve">
-    <value>成功 {0}/{1} 集，第 {2} 集下载失败。</value>
-  </data>
-  <data name="KeptCompletedEpisodesCleanedFormat" xml:space="preserve">
-    <value>已保留已完成的 {0} 集，未完成文件已清理。</value>
   </data>
   <data name="CoverDownloadFailedFormat" xml:space="preserve">
     <value>封面下载失败 {0}</value>
@@ -1382,20 +1328,8 @@
   <data name="DownloadingDanmakuForItemFormat" xml:space="preserve">
     <value>正在下载弹幕 {0}</value>
   </data>
-  <data name="PreparingDanmakuDownloadFormat" xml:space="preserve">
-    <value>准备下载共 {0} 集弹幕...</value>
-  </data>
-  <data name="ProcessedEpisodesProgressFormat" xml:space="preserve">
-    <value>已处理 {0}/{1} 集</value>
-  </data>
-  <data name="SavedDanmakuEpisodesFormat" xml:space="preserve">
-    <value>共保存 {0}/{1} 集弹幕。</value>
-  </data>
   <data name="DanmakuDownloadCancelledFormat" xml:space="preserve">
     <value>已取消弹幕下载 {0}</value>
-  </data>
-  <data name="KeptDownloadedDanmakuCleanedFormat" xml:space="preserve">
-    <value>已保留已下载的 {0} 集弹幕，未完成文件已清理。</value>
   </data>
   <data name="CurrentVideo" xml:space="preserve">
     <value>当前视频</value>
@@ -1453,33 +1387,6 @@
   </data>
   <data name="ConfirmBatchDeleteItemsSingularFormat" xml:space="preserve">
     <value>确定要删除选中的 {0} 个项目吗？</value>
-  </data>
-  <data name="PreparingEpisodeDownloadSingularFormat" xml:space="preserve">
-    <value>准备下载共 {0} 集...</value>
-  </data>
-  <data name="DownloadedEpisodesProgressSingularFormat" xml:space="preserve">
-    <value>已下载 {0}/{1} 集</value>
-  </data>
-  <data name="AllEpisodesDownloadedSingularFormat" xml:space="preserve">
-    <value>全部 {0} 集已下载完成！</value>
-  </data>
-  <data name="PartialEpisodesDownloadFailedSingularFormat" xml:space="preserve">
-    <value>成功 {0}/{1} 集，第 {2} 集下载失败。</value>
-  </data>
-  <data name="KeptCompletedEpisodesCleanedSingularFormat" xml:space="preserve">
-    <value>已保留已完成的 {0} 集，未完成文件已清理。</value>
-  </data>
-  <data name="PreparingDanmakuDownloadSingularFormat" xml:space="preserve">
-    <value>准备下载共 {0} 集弹幕...</value>
-  </data>
-  <data name="ProcessedEpisodesProgressSingularFormat" xml:space="preserve">
-    <value>已处理 {0}/{1} 集</value>
-  </data>
-  <data name="SavedDanmakuEpisodesSingularFormat" xml:space="preserve">
-    <value>共保存 {0}/{1} 集弹幕。</value>
-  </data>
-  <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
-    <value>已保留已下载的 {0} 集弹幕，未完成文件已清理。</value>
   </data>
   <data name="SwitchToOnlinePlayback" xml:space="preserve">
     <value>在线播放</value>

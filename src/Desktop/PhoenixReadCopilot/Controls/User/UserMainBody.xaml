@@ -23,7 +23,6 @@
                 <local:UserBookItemTemplate/>
                 <local:UserAudiobookItemTemplate/>
                 <local:UserReservationDramaItemTemplate/>
-                <local:CircleFeedItemTemplate/>
                 <local:UserReviewItemTemplate/>
                 <local:UserItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
@@ -38,7 +37,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserDramaItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -52,7 +59,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserVideoAlbumItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.VideoAlbums, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -66,7 +81,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserShortVideoItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.ShortVideos, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -80,7 +103,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserPostItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Posts, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -94,7 +125,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserBookItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Books, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -108,7 +147,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserAudiobookItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Audiobooks, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -129,21 +176,7 @@
                 </ScrollViewer>
             </DataTemplate>
 
-            <!--  8. 红果圈动态网格模板  -->
-            <DataTemplate x:Key="CircleSectionTemplate" x:DataType="items:IUserSpaceContentItem">
-                <ScrollViewer Loaded="OnScrollViewerLoaded"
-                              Style="{StaticResource PageScrollViewerStyle}"
-                              Unloaded="OnScrollViewerUnloaded">
-                    <ItemsRepeater Margin="16,12"
-                                   ElementClearing="GridItemsRepeater_ElementClearing"
-                                   ElementPrepared="GridItemsRepeater_ElementPrepared"
-                                   ItemTemplate="{StaticResource CircleFeedItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.CircleFeeds, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
-                </ScrollViewer>
-            </DataTemplate>
-
-            <!--  9. 关注/粉丝用户卡片模板  -->
+            <!--  8. 关注/粉丝用户卡片模板  -->
             <DataTemplate x:Key="RelationSectionTemplate" x:DataType="items:IUserSpaceContentItem">
                 <ScrollViewer Loaded="OnScrollViewerLoaded"
                               Style="{StaticResource PageScrollViewerStyle}"
@@ -164,7 +197,7 @@
                 </ScrollViewer>
             </DataTemplate>
 
-            <!--  10. 待播预约网格模板  -->
+            <!--  9. 待播预约网格模板  -->
             <DataTemplate x:Key="ReservationSectionTemplate" x:DataType="items:IUserSpaceContentItem">
                 <ScrollViewer Loaded="OnScrollViewerLoaded"
                               Style="{StaticResource PageScrollViewerStyle}"
@@ -174,7 +207,15 @@
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserReservationDramaItemTemplate}"
                                    ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}"
-                                   Layout="{StaticResource VideoLayout}"/>
+>
+                        <ItemsRepeater.Layout>
+                            <UniformGridLayout ItemsStretch="Uniform"
+                                               MinColumnSpacing="4"
+                                               MinItemHeight="320"
+                                               MinItemWidth="180"
+                                               MinRowSpacing="4"/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </ScrollViewer>
             </DataTemplate>
 
@@ -182,7 +223,6 @@
             <selector:UserSectionTemplateSelector x:Key="SectionSelector"
                                                   AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
                                                   BookTemplate="{StaticResource BookSectionTemplate}"
-                                                  CircleTemplate="{StaticResource CircleSectionTemplate}"
                                                   DramaTemplate="{StaticResource VideoSectionTemplate}"
                                                   PostTemplate="{StaticResource PostSectionTemplate}"
                                                   RelationTemplate="{StaticResource RelationSectionTemplate}"

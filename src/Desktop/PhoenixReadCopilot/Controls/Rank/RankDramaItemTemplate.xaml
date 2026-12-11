@@ -50,11 +50,11 @@
                         Padding="4"
                         HorizontalAlignment="Left"
                         VerticalAlignment="Top"
-                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                        Background="{x:Bind cvt:Converter.DramaRankBadgeBackground(Rank)}"
                         CornerRadius="{StaticResource ControlCornerRadius}"
                         Visibility="{x:Bind cvt:Converter.IntCountToVisibility(Rank)}">
                     <TextBlock FontSize="11"
-                               FontWeight="Bold"
+                               FontWeight="{x:Bind cvt:Converter.DramaRankBadgeFontWeight(Rank)}"
                                Foreground="White"
                                Text="{x:Bind RankText}"/>
                 </Border>

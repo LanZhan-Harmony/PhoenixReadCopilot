@@ -37,9 +37,9 @@
                 AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                 Command="{x:Bind ViewModel.RefreshVideoCommand}">
             <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                      IconSize="12"
+                                      IconSize="14"
                                       IconTextSpacing="8"
-                                      Symbol="ArrowSync"
+                                      Symbol="ArrowClockwise"
                                       Text="{x:Bind strings:Resources.Refresh}"
                                       TextSize="14"/>
         </Button>

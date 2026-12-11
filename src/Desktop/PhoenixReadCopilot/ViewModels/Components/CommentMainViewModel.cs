@@ -53,11 +53,10 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     public partial bool IsLoggedIn { get; set; }
 
     [ObservableProperty]
-    public partial List<CommentSortOrder> Sorts { get; set; } =
-    [CommentSortOrder.Hot, CommentSortOrder.Latest];
+    public partial List<SortOrder> Sorts { get; set; } = [SortOrder.Hot, SortOrder.Latest];
 
     [ObservableProperty]
-    public partial CommentSortOrder SortType { get; set; } = CommentSortOrder.Hot;
+    public partial SortOrder SortType { get; set; } = SortOrder.Hot;
 
     [ObservableProperty]
     public partial string ReplyTarget { get; set; } = string.Empty;
@@ -107,8 +106,8 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         _authService = authService;
         _notificationService = notificationService;
 
-        Sorts = [CommentSortOrder.Hot, CommentSortOrder.Latest];
-        SortType = CommentSortOrder.Hot;
+        Sorts = [SortOrder.Hot, SortOrder.Latest];
+        SortType = SortOrder.Hot;
         UpdateLoginState();
     }
 
@@ -117,7 +116,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// </summary>
     public void Initialize(
         CommentTarget target,
-        CommentSortOrder sortOrder = CommentSortOrder.Hot,
+        SortOrder sortOrder = SortOrder.Hot,
         string? title = null
     )
     {
@@ -142,10 +141,29 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     }
 
     /// <summary>
+    /// 预设评论分区标题.
+    /// </summary>
+    public void SetTitle(string title)
+    {
+        if (!string.IsNullOrWhiteSpace(title))
+        {
+            Title = title;
+        }
+    }
+
+    /// <summary>
     /// 设置评论总数展示文本.
     /// </summary>
     public void SetCommentCount(long count) =>
-        CommentCountText = count > 0 ? FormatHelper.FormatCount(count) : string.Empty;
+        CommentCountText =
+            count > 0
+                ? string.Format(
+                    count == 1
+                        ? Resources.CommentCountSingularFormat
+                        : Resources.CommentCountFormat,
+                    FormatHelper.FormatCount(count)
+                )
+                : string.Empty;
 
     /// <summary>
     /// 初始化红果短剧分集评论.
@@ -153,7 +171,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     public void Initialize(
         string dramaId,
         string videoId,
-        CommentSortOrder sortOrder = CommentSortOrder.Hot,
+        SortOrder sortOrder = SortOrder.Hot,
         string? title = null
     ) => Initialize(CommentTarget.FromEpisode(dramaId, videoId), sortOrder, title);
 
@@ -180,7 +198,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     {
         CommentTarget? target = _target;
         string targetId = Id;
-        CommentSortOrder sortType = SortType;
+        SortOrder sortType = SortType;
         string savedCommentCountText = CommentCountText;
 
         Clear();
@@ -205,7 +223,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         int generation = _loadGeneration;
         CommentTarget target = _target;
         string targetId = Id;
-        CommentSortOrder sortType = SortType;
+        SortOrder sortType = SortType;
 
         try
         {
@@ -280,7 +298,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         }
     }
 
-    public async Task ChangeSortTypeAsync(CommentSortOrder type)
+    public async Task ChangeSortTypeAsync(SortOrder type)
     {
         SortType = type;
         await RefreshAsync();

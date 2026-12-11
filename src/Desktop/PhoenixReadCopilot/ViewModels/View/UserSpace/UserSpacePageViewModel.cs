@@ -183,9 +183,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial ObservableCollection<UserReviewItemViewModel> Reviews { get; set; }
 
     [ObservableProperty]
-    public partial ObservableCollection<CircleFeedItemViewModel> CircleFeeds { get; set; }
-
-    [ObservableProperty]
     public partial ObservableCollection<UserItemViewModel> Relations { get; set; }
 
     public UserSpacePageViewModel(
@@ -245,7 +242,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         Audiobooks = [];
         Reservations = [];
         Reviews = [];
-        CircleFeeds = [];
         Relations = [];
         Badges = [];
 
@@ -611,7 +607,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         Audiobooks.Clear();
         Reservations.Clear();
         Reviews.Clear();
-        CircleFeeds.Clear();
         Relations.Clear();
     }
 
@@ -625,7 +620,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         Audiobooks.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Reservations.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Reviews.CollectionChanged += (_, _) => OnAnyCollectionChanged();
-        CircleFeeds.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Relations.CollectionChanged += (_, _) => OnAnyCollectionChanged();
     }
 
@@ -643,7 +637,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 || Reservations.Count > 0
                 || Reviews.Count > 0,
             "Reservation" or "Reservations" => Reservations.Count > 0,
-            "Circle" => CircleFeeds.Count > 0,
+            "Circle" => Posts.Count > 0 || ShortVideos.Count > 0,
             "Reviews" => Reviews.Count > 0,
             "Follows" or "Fans" => Relations.Count > 0,
             _ => Videos.Count > 0,
@@ -695,7 +689,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly List<UserAudiobookItemViewModel> _snapshotAudiobooks = [];
     private readonly List<DailyReleaseItemViewModel> _snapshotReservations = [];
     private readonly List<UserReviewItemViewModel> _snapshotReviews = [];
-    private readonly List<CircleFeedItemViewModel> _snapshotCircleFeeds = [];
     private readonly List<UserItemViewModel> _snapshotRelations = [];
 
     /// <summary>
@@ -759,9 +752,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             ? _snapshotReservations
             : Reservations;
         IEnumerable<UserReviewItemViewModel> reviews = IsSearchActive ? _snapshotReviews : Reviews;
-        IEnumerable<CircleFeedItemViewModel> circleFeeds = IsSearchActive
-            ? _snapshotCircleFeeds
-            : CircleFeeds;
         IEnumerable<UserItemViewModel> relations = IsSearchActive ? _snapshotRelations : Relations;
 
         return SelectedSection?.Id switch
@@ -779,7 +769,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 .Concat(reservations.Select(r => (string?)r.Title))
                 .Concat(reviews.Select(r => (string?)r.DramaTitle)),
             "Reservation" or "Reservations" => reservations.Select(r => (string?)r.Title),
-            "Circle" => circleFeeds.Select(c => (string?)c.Title),
+            "Circle" => posts
+                .Select(p => (string?)p.Title)
+                .Concat(shortVideos.Select(s => (string?)s.Title)),
             "Reviews" => reviews.Select(r => (string?)r.DramaTitle),
             "Follows" or "Fans" => relations.Select(r => (string?)r.Name),
             _ => videos.Select(v => (string?)v.Title),
@@ -821,9 +813,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         ApplyFilter(Reviews, _snapshotReviews, item =>
             Matches(trimmed, item.DramaTitle, item.Content)
         );
-        ApplyFilter(CircleFeeds, _snapshotCircleFeeds, item =>
-            Matches(trimmed, item.Title, item.Text, item.AuthorName)
-        );
         ApplyFilter(Relations, _snapshotRelations, item =>
             Matches(trimmed, item.Name, item.Description)
         );
@@ -853,7 +842,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         RestoreCollection(Audiobooks, _snapshotAudiobooks);
         RestoreCollection(Reservations, _snapshotReservations);
         RestoreCollection(Reviews, _snapshotReviews);
-        RestoreCollection(CircleFeeds, _snapshotCircleFeeds);
         RestoreCollection(Relations, _snapshotRelations);
 
         ResetSearchSnapshot();
@@ -903,7 +891,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         SnapshotCollection(Audiobooks, _snapshotAudiobooks);
         SnapshotCollection(Reservations, _snapshotReservations);
         SnapshotCollection(Reviews, _snapshotReviews);
-        SnapshotCollection(CircleFeeds, _snapshotCircleFeeds);
         SnapshotCollection(Relations, _snapshotRelations);
     }
 
@@ -918,7 +905,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _snapshotAudiobooks.Clear();
         _snapshotReservations.Clear();
         _snapshotReviews.Clear();
-        _snapshotCircleFeeds.Clear();
         _snapshotRelations.Clear();
     }
 

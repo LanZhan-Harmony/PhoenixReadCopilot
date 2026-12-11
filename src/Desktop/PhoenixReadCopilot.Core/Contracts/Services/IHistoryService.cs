@@ -157,7 +157,7 @@ public interface IHistoryService
     /// 清空指定内容类型的历史记录.
     /// </summary>
     Task ClearHistoryAsync(
-        HistoryContentType contentType = HistoryContentType.Drama,
+        PhoenixContentType contentType = PhoenixContentType.Drama,
         CancellationToken cancellationToken = default
     );
 }

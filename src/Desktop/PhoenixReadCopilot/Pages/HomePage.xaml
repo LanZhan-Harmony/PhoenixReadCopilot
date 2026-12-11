@@ -25,8 +25,15 @@
                                ElementClearing="VideoRepeater_ElementClearing"
                                ElementPrepared="VideoRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource RecommendedDramaItemTemplate}"
-                               ItemsSource="{x:Bind RecommendVideos, Mode=OneWay}"
-                               Layout="{StaticResource VideoLayout}"/>
+                               ItemsSource="{x:Bind RecommendVideos, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout ItemsStretch="Uniform"
+                                           MinColumnSpacing="4"
+                                           MinItemHeight="320"
+                                           MinItemWidth="180"
+                                           MinRowSpacing="4"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
             </DataTemplate>
 
             <DataTemplate x:Key="NewArrivalSectionTemplate" x:DataType="items:HomeSectionItemViewModel">
@@ -34,8 +41,15 @@
                                ElementClearing="VideoRepeater_ElementClearing"
                                ElementPrepared="VideoRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource RecommendedDramaItemTemplate}"
-                               ItemsSource="{x:Bind NewArrivalVideos, Mode=OneWay}"
-                               Layout="{StaticResource VideoLayout}"/>
+                               ItemsSource="{x:Bind NewArrivalVideos, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout ItemsStretch="Uniform"
+                                           MinColumnSpacing="4"
+                                           MinItemHeight="320"
+                                           MinItemWidth="180"
+                                           MinRowSpacing="4"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
             </DataTemplate>
 
             <selector:HomeSectionTemplateSelector x:Key="HomeSectionSelector"

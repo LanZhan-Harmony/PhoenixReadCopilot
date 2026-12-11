@@ -14,7 +14,7 @@ public interface ICommentService
         string dramaId,
         int count = 20,
         string cursor = "",
-        CommentSortOrder sort = CommentSortOrder.Hot,
+        SortOrder sort = SortOrder.Hot,
         CancellationToken cancellationToken = default
     );
 
@@ -35,7 +35,7 @@ public interface ICommentService
         CommentTarget target,
         int count = 20,
         string cursor = "",
-        CommentSortOrder sort = CommentSortOrder.Hot,
+        SortOrder sort = SortOrder.Hot,
         CancellationToken cancellationToken = default
     );
 

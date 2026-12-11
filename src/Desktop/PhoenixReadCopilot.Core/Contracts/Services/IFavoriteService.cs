@@ -15,14 +15,14 @@ public interface IFavoriteService
     /// <summary>
     /// 同步检查指定目标是否已收藏.
     /// </summary>
-    bool IsFavorited(string id, HistoryContentType type = HistoryContentType.Drama);
+    bool IsFavorited(string id, PhoenixContentType type = PhoenixContentType.Drama);
 
     /// <summary>
     /// 异步检查指定目标是否已收藏.
     /// </summary>
     Task<bool> IsFavoritedAsync(
         string id,
-        HistoryContentType type = HistoryContentType.Drama,
+        PhoenixContentType type = PhoenixContentType.Drama,
         CancellationToken cancellationToken = default
     );
 
@@ -31,7 +31,7 @@ public interface IFavoriteService
     /// </summary>
     void SyncFavoritedState(
         string id,
-        HistoryContentType type,
+        PhoenixContentType type,
         bool isFavorited,
         object? metadata = null
     );

@@ -964,7 +964,7 @@ public sealed class LikeService : ILikeService
                 .Distinct(StringComparer.Ordinal),
         ];
 
-        Dictionary<string, Drama> dramaMap = new(StringComparer.Ordinal);
+        Dictionary<string, Drama> dramaMap = [with(StringComparer.Ordinal)];
         if (dramaIds.Count > 0)
         {
             try
@@ -990,7 +990,7 @@ public sealed class LikeService : ILikeService
             }
         }
 
-        List<LikeItem> result = new(rawItems.Count);
+        List<LikeItem> result = [with(rawItems.Count)];
         foreach (LikeItem item in rawItems)
         {
             if (item.Target.Value is Drama orig && dramaMap.TryGetValue(orig.Id, out Drama? full))

@@ -233,14 +233,19 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial long TotalCount { get; set; }
 
     [ObservableProperty]
-    public partial List<CommentSortOrder> Sorts { get; set; } =
-    [CommentSortOrder.Hot, CommentSortOrder.Latest];
+    public partial List<SortOrder> Sorts { get; set; } = [SortOrder.Hot, SortOrder.Latest];
 
     [ObservableProperty]
-    public partial CommentSortOrder SortType { get; set; } = CommentSortOrder.Hot;
+    public partial SortOrder SortType { get; set; } = SortOrder.Hot;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     public partial CommentReplyViewModel? SelectedItem { get; set; }
+
+    /// <summary>
+    /// 是否已选中二级回复项.
+    /// </summary>
+    public bool HasSelectedItem => SelectedItem is not null;
 
     /// <summary>
     /// 是否有更多剧评可加载.
@@ -301,7 +306,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         await LoadItemsAsync();
     }
 
-    public async Task ChangeSortTypeAsync(CommentSortOrder type)
+    public async Task ChangeSortTypeAsync(SortOrder type)
     {
         SortType = type;
         await RefreshAsync();

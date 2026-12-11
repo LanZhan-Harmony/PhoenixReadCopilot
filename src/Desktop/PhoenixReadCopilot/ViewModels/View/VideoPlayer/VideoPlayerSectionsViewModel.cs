@@ -72,9 +72,13 @@ internal sealed partial class VideoPlayerSectionsViewModel(
             {
                 _comments.Initialize(
                     CommentTarget.FromEpisode(mediaId, initialEpisodeId),
-                    CommentSortOrder.Hot,
+                    SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
+            }
+            else
+            {
+                _comments.SetTitle(Strings.Resources.EpisodeComments);
             }
 
             _relatedWorksSection = new VideoPlayerRelatedWorksSectionViewModel(
@@ -100,9 +104,13 @@ internal sealed partial class VideoPlayerSectionsViewModel(
             {
                 _comments.Initialize(
                     CommentTarget.FromShortVideo(initialEpisodeId),
-                    CommentSortOrder.Hot,
+                    SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
+            }
+            else
+            {
+                _comments.SetTitle(Strings.Resources.EpisodeComments);
             }
 
             sections.Add(_comments);
@@ -112,7 +120,7 @@ internal sealed partial class VideoPlayerSectionsViewModel(
             string vid = !string.IsNullOrEmpty(initialEpisodeId) ? initialEpisodeId : mediaId;
             _comments.Initialize(
                 CommentTarget.FromShortVideo(vid),
-                CommentSortOrder.Hot,
+                SortOrder.Hot,
                 Strings.Resources.Comments
             );
             sections.Add(_comments);
@@ -143,7 +151,7 @@ internal sealed partial class VideoPlayerSectionsViewModel(
     /// </summary>
     public void UpdateComments(CommentTarget target, string title, bool loadIfSelected = false)
     {
-        _comments.Initialize(target, CommentSortOrder.Hot, title);
+        _comments.Initialize(target, SortOrder.Hot, title);
         if (loadIfSelected && SelectedSection == _comments)
         {
             _ = _comments.TryFirstLoadAsync();

@@ -25,16 +25,15 @@
                 <Border Width="36"
                         Height="26"
                         HorizontalAlignment="Center"
-                        Background="{x:Bind cvt:Converter.RankBadgeBackground(Rank), Mode=OneWay}"
+                        Background="{x:Bind cvt:Converter.ActorRankBadgeBackground(Rank)}"
                         CornerRadius="6">
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="{x:Bind cvt:Converter.RankBadgeFontSize(Rank), Mode=OneWay}"
-                               FontWeight="{x:Bind cvt:Converter.RankBadgeFontWeight(Rank), Mode=OneWay}"
-                               Foreground="{x:Bind cvt:Converter.RankBadgeForeground(Rank), Mode=OneWay}"
-                               Text="{x:Bind cvt:Converter.RankToText(Rank), Mode=OneWay}"/>
+                               FontSize="{x:Bind cvt:Converter.ActorRankBadgeFontSize(Rank)}"
+                               FontWeight="{x:Bind cvt:Converter.ActorRankBadgeFontWeight(Rank)}"
+                               Foreground="{x:Bind cvt:Converter.ActorRankBadgeForeground(Rank)}"
+                               Text="{x:Bind cvt:Converter.RankToText(Rank)}"/>
                 </Border>
-
 
                 <!--  1: 演员头像  -->
                 <PersonPicture Grid.Column="1"

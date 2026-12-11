@@ -128,9 +128,9 @@ internal sealed class UserSpaceDeleteCoordinator(
         CancellationToken ct
     )
     {
-        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+        PhoenixContentType contentType = subTab?.Value is PhoenixContentType t
             ? t
-            : HistoryContentType.Drama;
+            : PhoenixContentType.Drama;
 
         (string targetId, string? videoId, bool isLocal) = item switch
         {
@@ -163,9 +163,9 @@ internal sealed class UserSpaceDeleteCoordinator(
         CancellationToken ct
     )
     {
-        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+        PhoenixContentType contentType = subTab?.Value is PhoenixContentType t
             ? t
-            : HistoryContentType.Drama;
+            : PhoenixContentType.Drama;
 
         string targetId = item switch
         {

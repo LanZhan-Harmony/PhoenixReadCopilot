@@ -462,7 +462,7 @@ internal static class HistoryProgressFormatter
 
         return totalDuration > TimeSpan.Zero
             ? FormatHelper.FormatDuration(totalDuration)
-            : Resources.ShortVideo;
+            : string.Empty;
     }
 
     public static string FormatBookStatusBadge(

@@ -180,61 +180,64 @@ internal sealed partial class RankPageViewModel(
             return;
         }
 
-        // 取消正在进行的请求
-        _cancellationTokenSource?.Cancel();
-        _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = null;
-        IsVideoLoading = false;
+        CancelPendingLoad();
 
-        // 立即清空当前显示列表，防止界面残留或不同榜单互相串数据
-        Videos.Clear();
-        Actors.Clear();
-
-        SelectedSection = vm;
-        _settings.RankPageLastSelectedSectionId = vm.Type.ToString();
-        IsLeaderboardSection = vm.LeaderboardType.HasValue;
-        IsActorLeaderboard = vm.IsActorLeaderboard;
-
-        string cacheKey = GetCacheKey(vm, CurrentChannel);
-        if (IsActorLeaderboard)
+        try
         {
-            if (
-                _actorCache.TryGetValue(cacheKey, out List<ActorItemViewModel>? cacheActors)
-                && cacheActors.Count > 0
-            )
-            {
-                foreach (ActorItemViewModel actor in cacheActors)
-                {
-                    Actors.Add(actor);
-                }
+            // 立即清空当前显示列表，防止界面残留或不同榜单互相串数据
+            Videos.Clear();
+            Actors.Clear();
 
-                VideoListUpdated?.Invoke(this, EventArgs.Empty);
+            SelectedSection = vm;
+            _settings.RankPageLastSelectedSectionId = vm.Type.ToString();
+            IsLeaderboardSection = vm.LeaderboardType.HasValue;
+            IsActorLeaderboard = vm.IsActorLeaderboard;
+
+            string cacheKey = GetCacheKey(vm, CurrentChannel);
+            if (IsActorLeaderboard)
+            {
+                if (
+                    _actorCache.TryGetValue(cacheKey, out List<ActorItemViewModel>? cacheActors)
+                    && cacheActors.Count > 0
+                )
+                {
+                    foreach (ActorItemViewModel actor in cacheActors)
+                    {
+                        Actors.Add(actor);
+                    }
+
+                    VideoListUpdated?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    ResetPagination(vm);
+                    await LoadVideosAsync();
+                }
             }
             else
             {
-                ResetPagination(vm);
-                await LoadVideosAsync();
+                if (
+                    _videoCache.TryGetValue(cacheKey, out List<RankDramaItemViewModel>? cacheVideos)
+                    && cacheVideos.Count > 0
+                )
+                {
+                    foreach (RankDramaItemViewModel video in cacheVideos)
+                    {
+                        Videos.Add(video);
+                    }
+
+                    VideoListUpdated?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    ResetPagination(vm);
+                    await LoadVideosAsync();
+                }
             }
         }
-        else
+        catch (Exception ex)
         {
-            if (
-                _videoCache.TryGetValue(cacheKey, out List<RankDramaItemViewModel>? cacheVideos)
-                && cacheVideos.Count > 0
-            )
-            {
-                foreach (RankDramaItemViewModel video in cacheVideos)
-                {
-                    Videos.Add(video);
-                }
-
-                VideoListUpdated?.Invoke(this, EventArgs.Empty);
-            }
-            else
-            {
-                ResetPagination(vm);
-                await LoadVideosAsync();
-            }
+            _logger.ZLogError(ex, $"切换榜单分区时出错. Section: {vm.Type}");
         }
     }
 
@@ -250,11 +253,7 @@ internal sealed partial class RankPageViewModel(
             return;
         }
 
-        // 取消正在进行的请求
-        _cancellationTokenSource?.Cancel();
-        _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = null;
-        IsVideoLoading = false;
+        CancelPendingLoad();
 
         // 立即清空当前列表
         Videos.Clear();
@@ -322,9 +321,20 @@ internal sealed partial class RankPageViewModel(
         {
             if (requestId == _currentRequestId)
             {
-                _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-                    IsVideoLoading = false
-                );
+                if (_dispatcherQueue.HasThreadAccess)
+                {
+                    IsVideoLoading = false;
+                }
+                else
+                {
+                    _dispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (requestId == _currentRequestId)
+                        {
+                            IsVideoLoading = false;
+                        }
+                    });
+                }
             }
         }
     }
@@ -332,10 +342,7 @@ internal sealed partial class RankPageViewModel(
     [RelayCommand]
     private async Task RefreshVideoAsync()
     {
-        _cancellationTokenSource?.Cancel();
-        _cancellationTokenSource?.Dispose();
-        _cancellationTokenSource = null;
-        IsVideoLoading = false;
+        CancelPendingLoad();
 
         Videos.Clear();
         Actors.Clear();
@@ -348,6 +355,15 @@ internal sealed partial class RankPageViewModel(
         }
 
         await LoadVideosAsync();
+    }
+
+    private void CancelPendingLoad()
+    {
+        _currentRequestId++;
+        _cancellationTokenSource?.Cancel();
+        _cancellationTokenSource?.Dispose();
+        _cancellationTokenSource = null;
+        IsVideoLoading = false;
     }
 
     private void ResetPagination(RankSectionItemViewModel section)

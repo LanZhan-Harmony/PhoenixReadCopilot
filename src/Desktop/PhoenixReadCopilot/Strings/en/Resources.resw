@@ -17,15 +17,6 @@
     <resheader name="version">2.0</resheader>
     <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
     <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
-    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
-    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
-    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
-        <value>[base64 mime encoded serialized .NET Framework object]</value>
-    </data>
-    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
-        <comment>This is a comment</comment>
-    </data>
                 
     There are any number of "resheader" rows that contain simple 
     name/value pairs.
@@ -161,9 +152,6 @@
   </data>
   <data name="Billion" xml:space="preserve">
     <value>B</value>
-  </data>
-  <data name="BottomDanmaku" xml:space="preserve">
-    <value>Bottom danmaku</value>
   </data>
   <data name="BottomProgressVisible" xml:space="preserve">
     <value>Show bottom progress bar</value>
@@ -477,9 +465,6 @@
   <data name="Screenshot" xml:space="preserve">
     <value>Screenshot</value>
   </data>
-  <data name="ScrollDanmaku" xml:space="preserve">
-    <value>Scrolling danmaku</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Search</value>
   </data>
@@ -531,18 +516,6 @@
   <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
     <value>Jump duration in seconds when pressing the Left or Right arrow key</value>
   </data>
-  <data name="SortByDanmaku" xml:space="preserve">
-    <value>Most danmaku</value>
-  </data>
-  <data name="SortByDefault" xml:space="preserve">
-    <value>Default</value>
-  </data>
-  <data name="SortByNewest" xml:space="preserve">
-    <value>Newest</value>
-  </data>
-  <data name="SortByPlay" xml:space="preserve">
-    <value>Most viewed</value>
-  </data>
   <data name="SourceNotSupported" xml:space="preserve">
     <value>Unsupported source</value>
   </data>
@@ -584,9 +557,6 @@
   </data>
   <data name="Top" xml:space="preserve">
     <value>Pin</value>
-  </data>
-  <data name="TopDanmaku" xml:space="preserve">
-    <value>Top danmaku</value>
   </data>
   <data name="UnfixContent" xml:space="preserve">
     <value>Unpin</value>
@@ -755,9 +725,6 @@
   <data name="UserWorks" xml:space="preserve">
     <value>Works</value>
   </data>
-  <data name="UserCollections" xml:space="preserve">
-    <value>Collections</value>
-  </data>
   <data name="UserReviews" xml:space="preserve">
     <value>Reviews</value>
   </data>
@@ -856,9 +823,6 @@
   </data>
   <data name="DramaReviews" xml:space="preserve">
     <value>Reviews</value>
-  </data>
-  <data name="Collections" xml:space="preserve">
-    <value>Collections</value>
   </data>
   <data name="UnsupportedContentTip" xml:space="preserve">
     <value>Novels, comics, and audiobooks are not supported yet</value>
@@ -979,9 +943,6 @@
   </data>
   <data name="Book" xml:space="preserve">
     <value>Books</value>
-  </data>
-  <data name="EpisodeCount" xml:space="preserve">
-    <value>ep.</value>
   </data>
   <data name="MyRatingLabel" xml:space="preserve">
     <value>My rating:</value>
@@ -1145,6 +1106,12 @@
   <data name="RatingCountFormat" xml:space="preserve">
     <value>{0} ratings</value>
   </data>
+  <data name="CommentCountFormat" xml:space="preserve">
+    <value>{0} comments</value>
+  </data>
+  <data name="CommentCountSingularFormat" xml:space="preserve">
+    <value>{0} comment</value>
+  </data>
   <data name="CastRoleActed" xml:space="preserve">
     <value>Cast</value>
   </data>
@@ -1193,9 +1160,6 @@
   <data name="Today" xml:space="preserve">
     <value>Today</value>
   </data>
-  <data name="ChapterUnit" xml:space="preserve">
-    <value>ch.</value>
-  </data>
   <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
     <value>Please sign in to favorite</value>
   </data>
@@ -1207,9 +1171,6 @@
   </data>
   <data name="GetVerificationCode" xml:space="preserve">
     <value>Get code</value>
-  </data>
-  <data name="QrCodeExpired" xml:space="preserve">
-    <value>QR code expired, please refresh</value>
   </data>
   <data name="InvalidPhoneNumberTip" xml:space="preserve">
     <value>Please enter a valid 11-digit phone number</value>
@@ -1325,26 +1286,11 @@
   <data name="ItemDownloadFailedWithReasonFormat" xml:space="preserve">
     <value>{0} download failed: {1}</value>
   </data>
-  <data name="PreparingEpisodeDownloadFormat" xml:space="preserve">
-    <value>Preparing to download {0} episodes...</value>
-  </data>
   <data name="FetchPlaybackSourceFailed" xml:space="preserve">
     <value>Unable to fetch video playback source</value>
   </data>
-  <data name="DownloadedEpisodesProgressFormat" xml:space="preserve">
-    <value>Downloaded {0}/{1} episodes</value>
-  </data>
   <data name="WriteVideoFileFailed" xml:space="preserve">
     <value>Failed to write video file</value>
-  </data>
-  <data name="AllEpisodesDownloadedFormat" xml:space="preserve">
-    <value>All {0} episodes downloaded!</value>
-  </data>
-  <data name="PartialEpisodesDownloadFailedFormat" xml:space="preserve">
-    <value>{0}/{1} episodes succeeded; episode {2} failed.</value>
-  </data>
-  <data name="KeptCompletedEpisodesCleanedFormat" xml:space="preserve">
-    <value>Kept {0} completed episodes; incomplete files cleaned up.</value>
   </data>
   <data name="CoverDownloadFailedFormat" xml:space="preserve">
     <value>Cover download failed: {0}</value>
@@ -1382,20 +1328,8 @@
   <data name="DownloadingDanmakuForItemFormat" xml:space="preserve">
     <value>Downloading danmaku: {0}</value>
   </data>
-  <data name="PreparingDanmakuDownloadFormat" xml:space="preserve">
-    <value>Preparing danmaku for {0} episodes...</value>
-  </data>
-  <data name="ProcessedEpisodesProgressFormat" xml:space="preserve">
-    <value>Processed {0}/{1} episodes</value>
-  </data>
-  <data name="SavedDanmakuEpisodesFormat" xml:space="preserve">
-    <value>Saved danmaku for {0}/{1} episodes.</value>
-  </data>
   <data name="DanmakuDownloadCancelledFormat" xml:space="preserve">
     <value>Danmaku download cancelled: {0}</value>
-  </data>
-  <data name="KeptDownloadedDanmakuCleanedFormat" xml:space="preserve">
-    <value>Kept danmaku for {0} episodes; incomplete files cleaned up.</value>
   </data>
   <data name="CurrentVideo" xml:space="preserve">
     <value>Current video</value>
@@ -1453,33 +1387,6 @@
   </data>
   <data name="ConfirmBatchDeleteItemsSingularFormat" xml:space="preserve">
     <value>Are you sure you want to delete the {0} selected item?</value>
-  </data>
-  <data name="PreparingEpisodeDownloadSingularFormat" xml:space="preserve">
-    <value>Preparing to download {0} episode...</value>
-  </data>
-  <data name="DownloadedEpisodesProgressSingularFormat" xml:space="preserve">
-    <value>Downloaded {0}/{1} episode</value>
-  </data>
-  <data name="AllEpisodesDownloadedSingularFormat" xml:space="preserve">
-    <value>{0} episode downloaded!</value>
-  </data>
-  <data name="PartialEpisodesDownloadFailedSingularFormat" xml:space="preserve">
-    <value>{0}/{1} episode succeeded; episode {2} failed.</value>
-  </data>
-  <data name="KeptCompletedEpisodesCleanedSingularFormat" xml:space="preserve">
-    <value>Kept {0} completed episode; incomplete files cleaned up.</value>
-  </data>
-  <data name="PreparingDanmakuDownloadSingularFormat" xml:space="preserve">
-    <value>Preparing danmaku for {0} episode...</value>
-  </data>
-  <data name="ProcessedEpisodesProgressSingularFormat" xml:space="preserve">
-    <value>Processed {0}/{1} episode</value>
-  </data>
-  <data name="SavedDanmakuEpisodesSingularFormat" xml:space="preserve">
-    <value>Saved danmaku for {0}/{1} episode.</value>
-  </data>
-  <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
-    <value>Kept danmaku for {0} episode; incomplete files cleaned up.</value>
   </data>
   <data name="SwitchToOnlinePlayback" xml:space="preserve">
     <value>Play Online</value>

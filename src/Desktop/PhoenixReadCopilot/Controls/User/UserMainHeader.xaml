@@ -98,20 +98,24 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="8">
-            <Button Padding="11,10,11,11"
-                    AutomationProperties.Name="{x:Bind strings:Resources.ClearSearch}"
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.ClearSearch}"
                     Command="{x:Bind ViewModel.ClearSearchCommand}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.ClearSearch}"
                     Visibility="{x:Bind ViewModel.IsSearchActive, Mode=OneWay}">
-                <ic:SymbolIcon VerticalAlignment="Center"
-                               FontSize="12"
-                               Symbol="Dismiss"/>
-            </Button>
-            <Button AutomationProperties.Name="{x:Bind strings:Resources.Refresh}" Command="{x:Bind ViewModel.RefreshCommand}">
                 <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                          IconSize="12"
+                                          IconSize="14"
                                           IconTextSpacing="6"
-                                          Symbol="ArrowSync"
+                                          Symbol="Dismiss"
+                                          Text="{x:Bind strings:Resources.ClearSearch}"
+                                          TextSize="14"/>
+            </Button>
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
+                    Command="{x:Bind ViewModel.RefreshCommand}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.Refresh}">
+                <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                          IconSize="14"
+                                          IconTextSpacing="6"
+                                          Symbol="ArrowClockwise"
                                           Text="{x:Bind strings:Resources.Refresh}"
                                           TextSize="14"/>
             </Button>

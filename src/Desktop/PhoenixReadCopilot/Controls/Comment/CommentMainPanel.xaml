@@ -49,8 +49,8 @@
                       SelectedItem="{x:Bind ViewModel.SortType, Mode=OneWay}"
                       SelectionChanged="OnSortChanged">
                 <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="api:CommentSortOrder">
-                        <TextBlock Text="{x:Bind cvt:Converter.CommentSortOrderToText((api:CommentSortOrder))}"/>
+                    <DataTemplate x:DataType="api:SortOrder">
+                        <TextBlock Text="{x:Bind cvt:Converter.SortOrderToText((api:SortOrder))}"/>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>

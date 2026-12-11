@@ -317,33 +317,33 @@ internal sealed partial class UserSpacePageViewModel
     private static void AddLibraryContentSubTabs(UserSpaceSectionItemViewModel section)
     {
         section.SubTabs.Add(
-            new UserSpaceSubTabItemViewModel("Drama", Resources.Drama, HistoryContentType.Drama)
+            new UserSpaceSubTabItemViewModel("Drama", Resources.Drama, PhoenixContentType.Drama)
         );
         section.SubTabs.Add(
             new UserSpaceSubTabItemViewModel(
                 "VideoAlbum",
                 Resources.VideoAlbum,
-                HistoryContentType.VideoAlbum
+                PhoenixContentType.VideoAlbum
             )
         );
         section.SubTabs.Add(
             new UserSpaceSubTabItemViewModel(
                 "ShortVideo",
                 Resources.ShortVideo,
-                HistoryContentType.ShortVideo
+                PhoenixContentType.ShortVideo
             )
         );
         section.SubTabs.Add(
-            new UserSpaceSubTabItemViewModel("Post", Resources.Post, HistoryContentType.Post)
+            new UserSpaceSubTabItemViewModel("Post", Resources.Post, PhoenixContentType.Post)
         );
         section.SubTabs.Add(
-            new UserSpaceSubTabItemViewModel("Book", Resources.Book, HistoryContentType.Novel)
+            new UserSpaceSubTabItemViewModel("Book", Resources.Book, PhoenixContentType.Book)
         );
         section.SubTabs.Add(
             new UserSpaceSubTabItemViewModel(
                 "Audiobook",
                 Resources.Audiobook,
-                HistoryContentType.Audiobook
+                PhoenixContentType.Audiobook
             )
         );
         section.SelectedSubTab = section.SubTabs[0];
@@ -505,9 +505,9 @@ internal sealed partial class UserSpacePageViewModel
                 );
                 worksSection.SubTabs.Add(
                     new UserSpaceSubTabItemViewModel(
-                        "Collection",
-                        Resources.UserCollections,
-                        UserWorkSubTab.Collection
+                        "VideoAlbum",
+                        Resources.VideoAlbum,
+                        UserWorkSubTab.VideoAlbum
                     )
                 );
                 worksSection.SelectedSubTab = worksSection.SubTabs[0];
@@ -590,9 +590,9 @@ internal sealed partial class UserSpacePageViewModel
                         );
                         worksSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
-                                "Collection",
-                                Resources.Collections,
-                                UserWorkSubTab.Collection
+                                "VideoAlbum",
+                                Resources.VideoAlbum,
+                                UserWorkSubTab.VideoAlbum
                             )
                         );
                         worksSection.SubTabs.Add(

@@ -18,7 +18,7 @@ public sealed class FavoriteService : IFavoriteService
     private readonly ILogger<FavoriteService> _logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
-    private readonly Dictionary<HistoryContentType, object> _buckets = [];
+    private readonly Dictionary<PhoenixContentType, object> _buckets = [];
     private readonly FavoriteBucket<Comic> _comicBucket;
     private string? _cachedUserKey;
 
@@ -53,13 +53,13 @@ public sealed class FavoriteService : IFavoriteService
         _pathService = pathService;
         _logger = logger;
 
-        _buckets[HistoryContentType.Drama] = new FavoriteBucket<Drama>(
+        _buckets[PhoenixContentType.Drama] = new FavoriteBucket<Drama>(
             d => d.Id,
             "drama.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json => StorageModelMapper.DeserializeList<StoredDrama, Drama>(json, x => x.ToApi())
         );
-        _buckets[HistoryContentType.VideoAlbum] = new FavoriteBucket<VideoAlbum>(
+        _buckets[PhoenixContentType.VideoAlbum] = new FavoriteBucket<VideoAlbum>(
             a => a.Id,
             "video_album.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
@@ -68,7 +68,7 @@ public sealed class FavoriteService : IFavoriteService
                     x.ToApi()
                 )
         );
-        _buckets[HistoryContentType.ShortVideo] = new FavoriteBucket<ShortVideo>(
+        _buckets[PhoenixContentType.ShortVideo] = new FavoriteBucket<ShortVideo>(
             s => !string.IsNullOrWhiteSpace(s.VideoId) ? s.VideoId : s.Id,
             "short_video.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
@@ -77,19 +77,19 @@ public sealed class FavoriteService : IFavoriteService
                     x.ToApi()
                 )
         );
-        _buckets[HistoryContentType.Post] = new FavoriteBucket<Post>(
+        _buckets[PhoenixContentType.Post] = new FavoriteBucket<Post>(
             p => p.Id,
             "post.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json => StorageModelMapper.DeserializeList<StoredPost, Post>(json, x => x.ToApi())
         );
-        _buckets[HistoryContentType.Novel] = new FavoriteBucket<Novel>(
+        _buckets[PhoenixContentType.Book] = new FavoriteBucket<Novel>(
             n => n.Id,
             "book.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
             json => StorageModelMapper.DeserializeList<StoredBook, Novel>(json, x => x.ToNovel())
         );
-        _buckets[HistoryContentType.Audiobook] = new FavoriteBucket<Audiobook>(
+        _buckets[PhoenixContentType.Audiobook] = new FavoriteBucket<Audiobook>(
             a => a.Id,
             "audiobook.json",
             items => StorageModelMapper.SerializeList(items, x => x.ToStored()),
@@ -111,7 +111,7 @@ public sealed class FavoriteService : IFavoriteService
             try
             {
                 await EnsureLoadedLockedAsync<Drama>(
-                    HistoryContentType.Drama,
+                    PhoenixContentType.Drama,
                     CancellationToken.None
                 );
             }
@@ -201,11 +201,11 @@ public sealed class FavoriteService : IFavoriteService
         return Path.Combine(targetDir, fileName);
     }
 
-    private FavoriteBucket<T> GetBucket<T>(HistoryContentType type)
+    private FavoriteBucket<T> GetBucket<T>(PhoenixContentType type)
         where T : class => (FavoriteBucket<T>)_buckets[type];
 
     private async Task<FavoriteBucket<T>> EnsureLoadedLockedAsync<T>(
-        HistoryContentType type,
+        PhoenixContentType type,
         CancellationToken cancellationToken
     )
         where T : class
@@ -273,7 +273,7 @@ public sealed class FavoriteService : IFavoriteService
     }
 
     /// <inheritdoc/>
-    public bool IsFavorited(string id, HistoryContentType type = HistoryContentType.Drama)
+    public bool IsFavorited(string id, PhoenixContentType type = PhoenixContentType.Drama)
     {
         if (string.IsNullOrWhiteSpace(id))
         {
@@ -282,17 +282,17 @@ public sealed class FavoriteService : IFavoriteService
 
         return type switch
         {
-            HistoryContentType.Drama => IsFavoritedSync<Drama>(type, id),
-            HistoryContentType.VideoAlbum => IsFavoritedSync<VideoAlbum>(type, id),
-            HistoryContentType.ShortVideo => IsFavoritedSync<ShortVideo>(type, id),
-            HistoryContentType.Post => IsFavoritedSync<Post>(type, id),
-            HistoryContentType.Novel => IsFavoritedSync<Novel>(type, id),
-            HistoryContentType.Audiobook => IsFavoritedSync<Audiobook>(type, id),
+            PhoenixContentType.Drama => IsFavoritedSync<Drama>(type, id),
+            PhoenixContentType.VideoAlbum => IsFavoritedSync<VideoAlbum>(type, id),
+            PhoenixContentType.ShortVideo => IsFavoritedSync<ShortVideo>(type, id),
+            PhoenixContentType.Post => IsFavoritedSync<Post>(type, id),
+            PhoenixContentType.Book => IsFavoritedSync<Novel>(type, id),
+            PhoenixContentType.Audiobook => IsFavoritedSync<Audiobook>(type, id),
             _ => false,
         };
     }
 
-    private bool IsFavoritedSync<T>(HistoryContentType type, string id)
+    private bool IsFavoritedSync<T>(PhoenixContentType type, string id)
         where T : class
     {
         FavoriteBucket<T> bucket = GetBucket<T>(type);
@@ -334,7 +334,7 @@ public sealed class FavoriteService : IFavoriteService
     /// <inheritdoc/>
     public async Task<bool> IsFavoritedAsync(
         string id,
-        HistoryContentType type = HistoryContentType.Drama,
+        PhoenixContentType type = PhoenixContentType.Drama,
         CancellationToken cancellationToken = default
     )
     {
@@ -348,22 +348,22 @@ public sealed class FavoriteService : IFavoriteService
         {
             return type switch
             {
-                HistoryContentType.Drama => (
+                PhoenixContentType.Drama => (
                     await EnsureLoadedLockedAsync<Drama>(type, cancellationToken)
                 ).Ids.Contains(id),
-                HistoryContentType.VideoAlbum => (
+                PhoenixContentType.VideoAlbum => (
                     await EnsureLoadedLockedAsync<VideoAlbum>(type, cancellationToken)
                 ).Ids.Contains(id),
-                HistoryContentType.ShortVideo => (
+                PhoenixContentType.ShortVideo => (
                     await EnsureLoadedLockedAsync<ShortVideo>(type, cancellationToken)
                 ).Ids.Contains(id),
-                HistoryContentType.Post => (
+                PhoenixContentType.Post => (
                     await EnsureLoadedLockedAsync<Post>(type, cancellationToken)
                 ).Ids.Contains(id),
-                HistoryContentType.Novel => (
+                PhoenixContentType.Book => (
                     await EnsureLoadedLockedAsync<Novel>(type, cancellationToken)
                 ).Ids.Contains(id),
-                HistoryContentType.Audiobook => (
+                PhoenixContentType.Audiobook => (
                     await EnsureLoadedLockedAsync<Audiobook>(type, cancellationToken)
                 ).Ids.Contains(id),
                 _ => false,
@@ -378,7 +378,7 @@ public sealed class FavoriteService : IFavoriteService
     /// <inheritdoc/>
     public void SyncFavoritedState(
         string id,
-        HistoryContentType type,
+        PhoenixContentType type,
         bool isFavorited,
         object? metadata = null
     )
@@ -393,7 +393,7 @@ public sealed class FavoriteService : IFavoriteService
 
     private async Task SyncFavoritedStateAsync(
         string id,
-        HistoryContentType type,
+        PhoenixContentType type,
         bool isFavorited,
         object? metadata
     )
@@ -424,7 +424,7 @@ public sealed class FavoriteService : IFavoriteService
         CancellationToken cancellationToken = default
     ) =>
         GetFullListFavoritesAsync(
-            HistoryContentType.Drama,
+            PhoenixContentType.Drama,
             FetchHydratedDramaFavoritesAsync,
             MergeDrama,
             cancellationToken
@@ -435,7 +435,7 @@ public sealed class FavoriteService : IFavoriteService
         CancellationToken cancellationToken = default
     ) =>
         GetFullListFavoritesAsync(
-            HistoryContentType.VideoAlbum,
+            PhoenixContentType.VideoAlbum,
             FetchHydratedVideoAlbumFavoritesAsync,
             MergeVideoAlbum,
             cancellationToken
@@ -446,7 +446,7 @@ public sealed class FavoriteService : IFavoriteService
         CancellationToken cancellationToken = default
     ) =>
         GetFullListFavoritesAsync(
-            HistoryContentType.ShortVideo,
+            PhoenixContentType.ShortVideo,
             FetchHydratedShortVideoFavoritesAsync,
             MergeShortVideo,
             cancellationToken
@@ -457,7 +457,7 @@ public sealed class FavoriteService : IFavoriteService
         CancellationToken cancellationToken = default
     ) =>
         GetFullListFavoritesAsync(
-            HistoryContentType.Novel,
+            PhoenixContentType.Book,
             ct =>
                 FetchHydratedBatchAsync(
                     _apiClient.GetNovelFavoritesAsync,
@@ -553,7 +553,7 @@ public sealed class FavoriteService : IFavoriteService
         CancellationToken cancellationToken = default
     ) =>
         GetFullListFavoritesAsync(
-            HistoryContentType.Audiobook,
+            PhoenixContentType.Audiobook,
             ct =>
                 FetchHydratedBatchAsync(
                     _apiClient.GetAudiobookFavoritesAsync,
@@ -794,7 +794,7 @@ public sealed class FavoriteService : IFavoriteService
                 try
                 {
                     FavoriteBucket<Post> bucket = await EnsureLoadedLockedAsync<Post>(
-                        HistoryContentType.Post,
+                        PhoenixContentType.Post,
                         cancellationToken
                     );
                     if (offset == 0)
@@ -843,7 +843,7 @@ public sealed class FavoriteService : IFavoriteService
         try
         {
             FavoriteBucket<Post> bucket = await EnsureLoadedLockedAsync<Post>(
-                HistoryContentType.Post,
+                PhoenixContentType.Post,
                 cancellationToken
             );
             int safeCount = Math.Max(1, count);
@@ -864,7 +864,7 @@ public sealed class FavoriteService : IFavoriteService
     }
 
     private async Task<IReadOnlyList<T>> GetFullListFavoritesAsync<T>(
-        HistoryContentType type,
+        PhoenixContentType type,
         Func<CancellationToken, Task<IReadOnlyList<T>>> onlineFetcher,
         Func<T, T, T> merger,
         CancellationToken cancellationToken
@@ -1001,7 +1001,7 @@ public sealed class FavoriteService : IFavoriteService
     }
 
     private Task UpdateLocalBucketLockedAsync(
-        HistoryContentType type,
+        PhoenixContentType type,
         string id,
         bool isFavorite,
         object? metadata,
@@ -1009,42 +1009,42 @@ public sealed class FavoriteService : IFavoriteService
     ) =>
         type switch
         {
-            HistoryContentType.Drama => UpdateBucketLockedAsync(
+            PhoenixContentType.Drama => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
                 metadata as Drama ?? new Drama { Id = id },
                 ct
             ),
-            HistoryContentType.VideoAlbum => UpdateBucketLockedAsync(
+            PhoenixContentType.VideoAlbum => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
                 metadata as VideoAlbum ?? new VideoAlbum { Id = id },
                 ct
             ),
-            HistoryContentType.ShortVideo => UpdateBucketLockedAsync(
+            PhoenixContentType.ShortVideo => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
                 metadata as ShortVideo ?? new ShortVideo { Id = id, VideoId = id },
                 ct
             ),
-            HistoryContentType.Post => UpdateBucketLockedAsync(
+            PhoenixContentType.Post => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
                 metadata as Post ?? new Post { Id = id },
                 ct
             ),
-            HistoryContentType.Novel => UpdateBucketLockedAsync(
+            PhoenixContentType.Book => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
                 metadata as Novel ?? new Novel { Id = id },
                 ct
             ),
-            HistoryContentType.Audiobook => UpdateBucketLockedAsync(
+            PhoenixContentType.Audiobook => UpdateBucketLockedAsync(
                 type,
                 id,
                 isFavorite,
@@ -1055,7 +1055,7 @@ public sealed class FavoriteService : IFavoriteService
         };
 
     private async Task UpdateBucketLockedAsync<T>(
-        HistoryContentType type,
+        PhoenixContentType type,
         string id,
         bool isFavorite,
         T? itemToSave,
@@ -1133,7 +1133,7 @@ public sealed class FavoriteService : IFavoriteService
             try
             {
                 ResetCachesLocked();
-                await EnsureLoadedLockedAsync<Drama>(HistoryContentType.Drama, cancellationToken);
+                await EnsureLoadedLockedAsync<Drama>(PhoenixContentType.Drama, cancellationToken);
             }
             finally
             {

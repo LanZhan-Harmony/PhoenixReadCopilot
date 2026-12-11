@@ -18,13 +18,13 @@ internal sealed partial class UserSpacePageViewModel
         CancellationToken ct
     )
     {
-        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+        PhoenixContentType contentType = subTab?.Value is PhoenixContentType t
             ? t
-            : HistoryContentType.Drama;
+            : PhoenixContentType.Drama;
 
         switch (contentType)
         {
-            case HistoryContentType.Drama:
+            case PhoenixContentType.Drama:
             {
                 bool isFirstPage = _offset == 0;
                 HistoryPage<Drama> page = await _historyService.GetDramaHistoryAsync(
@@ -110,7 +110,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.VideoAlbum:
+            case PhoenixContentType.VideoAlbum:
             {
                 bool isFirstPage = _offset == 0;
                 HistoryPage<VideoAlbum> page = await _historyService.GetVideoAlbumHistoryAsync(
@@ -179,7 +179,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.ShortVideo:
+            case PhoenixContentType.ShortVideo:
             {
                 bool isFirstPage = _offset == 0;
                 HistoryPage<ShortVideo> page = await _historyService.GetShortVideoHistoryAsync(
@@ -250,7 +250,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.Post:
+            case PhoenixContentType.Post:
             {
                 bool isFirstPage = _offset == 0;
                 HistoryPage<Post> page = await _historyService.GetPostHistoryAsync(30, _offset, ct);
@@ -307,7 +307,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.Novel:
+            case PhoenixContentType.Book:
             {
                 HistoryPage<BookHistoryItem> page = await _historyService.GetBookHistoryAsync(
                     30,
@@ -336,7 +336,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.Audiobook:
+            case PhoenixContentType.Audiobook:
             {
                 HistoryPage<Audiobook> page = await _historyService.GetAudiobookHistoryAsync(
                     30,
@@ -395,13 +395,13 @@ internal sealed partial class UserSpacePageViewModel
             return;
         }
 
-        HistoryContentType contentType = subTab?.Value is HistoryContentType t
+        PhoenixContentType contentType = subTab?.Value is PhoenixContentType t
             ? t
-            : HistoryContentType.Drama;
+            : PhoenixContentType.Drama;
 
         switch (contentType)
         {
-            case HistoryContentType.Drama:
+            case PhoenixContentType.Drama:
             {
                 IReadOnlyList<Drama> items = await _favoriteService.GetDramaFavoritesAsync(ct);
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
@@ -417,7 +417,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
             }
-            case HistoryContentType.VideoAlbum:
+            case PhoenixContentType.VideoAlbum:
             {
                 IReadOnlyList<VideoAlbum> items =
                     await _favoriteService.GetVideoAlbumFavoritesAsync(ct);
@@ -434,7 +434,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
             }
-            case HistoryContentType.ShortVideo:
+            case PhoenixContentType.ShortVideo:
             {
                 IReadOnlyList<ShortVideo> items =
                     await _favoriteService.GetShortVideoFavoritesAsync(ct);
@@ -456,7 +456,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
             }
-            case HistoryContentType.Post:
+            case PhoenixContentType.Post:
             {
                 PostFavoritePage page = await _favoriteService.GetPostFavoritesAsync(
                     _offset,
@@ -477,7 +477,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = page.HasMore;
                 break;
             }
-            case HistoryContentType.Novel:
+            case PhoenixContentType.Book:
             {
                 Task<IReadOnlyList<Novel>> novelTask = _favoriteService.GetNovelFavoritesAsync(ct);
                 Task<IReadOnlyList<Comic>> comicTask = _favoriteService.GetComicFavoritesAsync(ct);
@@ -500,7 +500,7 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
             }
-            case HistoryContentType.Audiobook:
+            case PhoenixContentType.Audiobook:
             {
                 IReadOnlyList<Audiobook> items = await _favoriteService.GetAudiobookFavoritesAsync(
                     ct

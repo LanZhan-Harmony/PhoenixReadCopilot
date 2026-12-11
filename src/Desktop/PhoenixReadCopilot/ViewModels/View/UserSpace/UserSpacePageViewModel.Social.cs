@@ -197,10 +197,15 @@ internal sealed partial class UserSpacePageViewModel
 
         foreach (CircleItem item in page.Items)
         {
-            bool isVideo = item.Value is ShortVideo;
-            if (isVideo == wantVideo)
+            if (wantVideo && item.Value is ShortVideo sv)
             {
-                CircleFeeds.Add(new CircleFeedItemViewModel(item));
+                ShortVideos.Add(
+                    new UserShortVideoItemViewModel(sv, getPlaylistVideos: BuildShortVideoPlaylist)
+                );
+            }
+            else if (!wantVideo && item.Value is Post post)
+            {
+                Posts.Add(new UserPostItemViewModel(post));
             }
         }
 

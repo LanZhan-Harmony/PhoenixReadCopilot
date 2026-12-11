@@ -21,7 +21,7 @@ internal interface IUserSpaceContentItem
 internal sealed partial class UserSpaceSectionItemViewModel : ViewModelBase, IUserSpaceContentItem
 {
     /// <summary>
-    /// Section 唯一标识（例如 Works, Collections, Reviews, History, Favorite, ViewLater, Likes, Reservation, Circle, Follows, Fans）.
+    /// Section 唯一标识（例如 Works, Reviews, History, Favorite, ViewLater, Likes, Reservation, Circle, Follows, Fans）.
     /// </summary>
     public string Id { get; init; }
 

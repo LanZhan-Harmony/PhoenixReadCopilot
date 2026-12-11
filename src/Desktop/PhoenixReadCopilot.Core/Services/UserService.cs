@@ -217,7 +217,7 @@ public sealed class UserService(
             return page;
         }
 
-        Dictionary<string, Drama> detailMap = new(StringComparer.Ordinal);
+        Dictionary<string, Drama> detailMap = [with(StringComparer.Ordinal)];
         try
         {
             foreach (string[] chunk in dramaIds.Chunk(50))
@@ -246,7 +246,7 @@ public sealed class UserService(
             return page;
         }
 
-        List<UserWork> hydrated = new(page.Items.Count);
+        List<UserWork> hydrated = [with(page.Items.Count)];
         foreach (UserWork work in page.Items)
         {
             if (work.Value is Drama orig && detailMap.TryGetValue(orig.Id, out Drama? full))

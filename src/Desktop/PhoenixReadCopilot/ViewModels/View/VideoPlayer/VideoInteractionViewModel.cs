@@ -110,13 +110,13 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         }
 
         IsFavorited =
-            _favoriteService.IsFavorited(video.VideoId, HistoryContentType.ShortVideo)
+            _favoriteService.IsFavorited(video.VideoId, PhoenixContentType.ShortVideo)
             || video.IsCollected;
         if (video.IsCollected)
         {
             _favoriteService.SyncFavoritedState(
                 video.VideoId,
-                HistoryContentType.ShortVideo,
+                PhoenixContentType.ShortVideo,
                 true,
                 video
             );
@@ -128,7 +128,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     /// </summary>
     public async Task RefreshFavoriteStateAsync(
         string id,
-        HistoryContentType contentType,
+        PhoenixContentType contentType,
         CancellationToken cancellationToken
     )
     {
@@ -161,12 +161,12 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     /// <summary>
     /// 获取当前媒体对应的收藏内容类型.
     /// </summary>
-    public HistoryContentType GetFavoriteContentType() =>
+    public PhoenixContentType GetFavoriteContentType() =>
         _metadata.CurrentMediaType switch
         {
-            MediaType.VideoAlbum => HistoryContentType.VideoAlbum,
-            MediaType.ShortVideo => HistoryContentType.ShortVideo,
-            _ => HistoryContentType.Drama,
+            MediaType.VideoAlbum => PhoenixContentType.VideoAlbum,
+            MediaType.ShortVideo => PhoenixContentType.ShortVideo,
+            _ => PhoenixContentType.Drama,
         };
 
     /// <summary>
@@ -535,7 +535,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                 return;
             }
 
-            HistoryContentType favType = GetFavoriteContentType();
+            PhoenixContentType favType = GetFavoriteContentType();
             string favId =
                 _metadata.CurrentMediaType == MediaType.ShortVideo
                     ? _metadata.CurrentVideoId

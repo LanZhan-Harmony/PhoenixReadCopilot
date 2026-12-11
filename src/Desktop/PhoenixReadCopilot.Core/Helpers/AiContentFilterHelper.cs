@@ -103,7 +103,7 @@ public static class AiContentFilterHelper
             {
                 if (filtered is null)
                 {
-                    filtered = new List<T>(items.Count - 1);
+                    filtered = [with(items.Count - 1)];
                     for (int j = 0; j < i; j++)
                     {
                         filtered.Add(items[j]);

@@ -21,8 +21,15 @@
                                ElementClearing="ResultRepeater_OnElementClearing"
                                ElementPrepared="ResultRepeater_OnElementPrepared"
                                ItemTemplate="{x:Bind ItemTemplate, Mode=OneWay}"
-                               ItemsSource="{x:Bind ViewModel.ItemsSource, Mode=OneWay}"
-                               Layout="{StaticResource VideoLayout}"/>
+                               ItemsSource="{x:Bind ViewModel.ItemsSource, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout ItemsStretch="Uniform"
+                                           MinColumnSpacing="4"
+                                           MinItemHeight="320"
+                                           MinItemWidth="180"
+                                           MinRowSpacing="4"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
             </ScrollViewer>
         </components:RevealFocusPanel>
 

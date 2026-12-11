@@ -196,7 +196,7 @@ internal sealed partial class ArticlePageViewModel(
             _likeService.SyncLikedState(postId, LikeType.Post, detailedPost.IsLiked);
             _favoriteService.SyncFavoritedState(
                 postId,
-                HistoryContentType.Post,
+                PhoenixContentType.Post,
                 detailedPost.IsCollected,
                 detailedPost
             );
@@ -281,7 +281,7 @@ internal sealed partial class ArticlePageViewModel(
         CommentMainViewModel.SetCommentCount(post.CommentCount);
         IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
         IsFavorited =
-            post.IsCollected || _favoriteService.IsFavorited(post.Id, HistoryContentType.Post);
+            post.IsCollected || _favoriteService.IsFavorited(post.Id, PhoenixContentType.Post);
         IsFollowed =
             !string.IsNullOrEmpty(post.Author.Id) && _followService.IsFollowing(post.Author.Id);
 

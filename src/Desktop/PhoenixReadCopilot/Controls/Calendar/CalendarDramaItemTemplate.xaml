@@ -94,11 +94,11 @@
                 <!--  信息与操作区域  -->
                 <Grid Grid.Row="1"
                       Padding="10,0,10,8"
-                      RowSpacing="6">
+                      RowSpacing="4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!--  标题  -->
