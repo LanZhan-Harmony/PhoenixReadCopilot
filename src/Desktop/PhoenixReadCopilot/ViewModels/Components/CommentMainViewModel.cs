@@ -31,6 +31,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     private CommentItemViewModel? _replyItem;
     private int _loadGeneration;
     private long _commentCount;
+    private CancellationTokenSource? _loadCts;
 
     [ObservableProperty]
     public partial CommentReplyViewModel? TopItem { get; set; }
@@ -77,6 +78,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// 列表已更新.
     /// </summary>
     public event EventHandler? ListUpdated;
+
+    /// <summary>
+    /// 评论总数已从服务端或本地操作更新.
+    /// </summary>
+    public event EventHandler<long>? CommentCountChanged;
 
     /// <summary>
     /// 请求滚动到评论列表顶部.
@@ -147,6 +153,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     }
 
     /// <summary>
+    /// 判断当前是否已绑定到指定评论目标.
+    /// </summary>
+    public bool IsTargetActive(CommentTarget target) => TargetEquals(_target, target);
+
+    /// <summary>
     /// 预设评论分区标题.
     /// </summary>
     public void SetTitle(string title)
@@ -160,7 +171,9 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// <summary>
     /// 设置评论总数展示文本.
     /// </summary>
-    public void SetCommentCount(long count)
+    public void SetCommentCount(long count) => SetCommentCount(count, notify: false);
+
+    private void SetCommentCount(long count, bool notify)
     {
         _commentCount = Math.Max(0, count);
         CommentCountText =
@@ -172,6 +185,11 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                     FormatHelper.FormatCount(_commentCount)
                 )
                 : string.Empty;
+
+        if (notify)
+        {
+            CommentCountChanged?.Invoke(this, _commentCount);
+        }
     }
 
     /// <summary>
@@ -233,15 +251,21 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         CommentTarget target = _target;
         string targetId = Id;
         SortOrder sortType = SortType;
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = new CancellationTokenSource();
+        CancellationToken cancellationToken = _loadCts.Token;
 
         try
         {
             IsLoading = true;
+            bool isFirstPage = string.IsNullOrEmpty(_cursor);
             CommentPage page = await _commentService.GetCommentsAsync(
                 target,
                 count: 20,
                 cursor: _cursor,
-                sort: sortType
+                sort: sortType,
+                cancellationToken: cancellationToken
             );
 
             if (
@@ -256,9 +280,9 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
             _cursor = page.Cursor;
             _preventLoadMore = !page.HasMore;
-            if (string.IsNullOrEmpty(CommentCountText) && page.Total > 0)
+            if (isFirstPage && (page.Total > 0 || page.Items.Count == 0))
             {
-                SetCommentCount(page.Total);
+                SetCommentCount(page.Total, notify: true);
             }
             TopItem = null;
 
@@ -293,6 +317,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
             ListUpdated?.Invoke(this, EventArgs.Empty);
         }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"加载评论列表失败");
@@ -364,7 +389,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
                 Comments.Insert(0, replyVm);
                 IsEmpty = false;
-                SetCommentCount(_commentCount + 1);
+                SetCommentCount(_commentCount + 1, notify: true);
 
                 _notificationService?.ShowInAppNotification(
                     Resources.CommentPublishedSucceed,
@@ -451,7 +476,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
 
                 if (_commentCount > 0)
                 {
-                    SetCommentCount(_commentCount - 1);
+                    SetCommentCount(_commentCount - 1, notify: true);
                 }
 
                 IsEmpty = TopItem is null && Comments.Count == 0;
@@ -511,6 +536,9 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     public void Clear()
     {
         _loadGeneration++;
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
         IsLoading = false;
         TopItem?.Clear();
         if (Comments is not null)

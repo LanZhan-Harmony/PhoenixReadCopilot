@@ -12,27 +12,42 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// <summary>
 /// 播放器侧边栏分区视图模型（信息、分集、短剧评价、评论、相关推荐）.
 /// </summary>
-internal sealed partial class VideoPlayerSectionsViewModel(
-    VideoPlayerMetadataViewModel metadata,
-    VideoPlayerPlaylistViewModel playlist,
-    CommentMainViewModel comments,
-    DramaReviewSectionDetailViewModel dramaReviews,
-    IDramaService dramaService,
-    ISettingsService settingsService,
-    ILogger<VideoPlayerSectionsViewModel> logger
-) : ViewModelBase
+internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
 {
-    private readonly VideoPlayerMetadataViewModel _metadata = metadata;
-    private readonly VideoPlayerPlaylistViewModel _playlist = playlist;
-    private readonly CommentMainViewModel _comments = comments;
-    private readonly DramaReviewSectionDetailViewModel _dramaReviews = dramaReviews;
-    private readonly IDramaService _dramaService = dramaService;
-    private readonly ISettingsService _settingsService = settingsService;
-    private readonly ILogger<VideoPlayerSectionsViewModel> _logger = logger;
+    private readonly VideoPlayerMetadataViewModel _metadata;
+    private readonly VideoPlayerPlaylistViewModel _playlist;
+    private readonly CommentMainViewModel _comments;
+    private readonly DramaReviewSectionDetailViewModel _dramaReviews;
+    private readonly IContentService _contentService;
+    private readonly ISettingsService _settingsService;
+    private readonly ILogger<VideoPlayerSectionsViewModel> _logger;
 
     private VideoPlayerRelatedWorksSectionViewModel? _relatedWorksSection;
     private VideoPlayerGuessYouLikeSectionViewModel? _guessYouLikeSection;
     private bool _hasManualSectionSelection;
+
+    public VideoPlayerSectionsViewModel(
+        VideoPlayerMetadataViewModel metadata,
+        VideoPlayerPlaylistViewModel playlist,
+        CommentMainViewModel comments,
+        DramaReviewSectionDetailViewModel dramaReviews,
+        IContentService contentService,
+        ISettingsService settingsService,
+        ILogger<VideoPlayerSectionsViewModel> logger
+    )
+    {
+        _metadata = metadata;
+        _playlist = playlist;
+        _comments = comments;
+        _dramaReviews = dramaReviews;
+        _contentService = contentService;
+        _settingsService = settingsService;
+        _logger = logger;
+
+        _comments.CommentCountChanged += OnCommentsCountChanged;
+    }
+
+    private void OnCommentsCountChanged(object? sender, long count) => _metadata.CommentCount = count;
 
     /// <summary>
     /// 分区列表已初始化.
@@ -75,6 +90,7 @@ internal sealed partial class VideoPlayerSectionsViewModel(
                     SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
+                _ = _comments.TryFirstLoadAsync();
             }
             else
             {
@@ -82,13 +98,13 @@ internal sealed partial class VideoPlayerSectionsViewModel(
             }
 
             _relatedWorksSection = new VideoPlayerRelatedWorksSectionViewModel(
-                _dramaService,
+                _contentService,
                 _logger
             );
             _relatedWorksSection.Initialize(mediaId);
 
             _guessYouLikeSection = new VideoPlayerGuessYouLikeSectionViewModel(
-                _dramaService,
+                _contentService,
                 _logger
             );
             _guessYouLikeSection.Initialize(mediaId);
@@ -107,6 +123,7 @@ internal sealed partial class VideoPlayerSectionsViewModel(
                     SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
+                _ = _comments.TryFirstLoadAsync();
             }
             else
             {
@@ -123,6 +140,7 @@ internal sealed partial class VideoPlayerSectionsViewModel(
                 SortOrder.Hot,
                 Strings.Resources.Comments
             );
+            _ = _comments.TryFirstLoadAsync();
             sections.Add(_comments);
         }
 
@@ -147,21 +165,22 @@ internal sealed partial class VideoPlayerSectionsViewModel(
     public void InitializeDramaReviews(string dramaId) => _dramaReviews.Initialize(dramaId);
 
     /// <summary>
-    /// 初始化或切换评论区目标.
+    /// 初始化或切换评论区目标并预加载首页评论.
     /// </summary>
-    public void UpdateComments(CommentTarget target, string title, bool loadIfSelected = false)
+    public void UpdateComments(CommentTarget target, string title)
     {
-        _comments.Initialize(target, SortOrder.Hot, title);
-        if (loadIfSelected && SelectedSection == _comments)
+        if (!_comments.IsTargetActive(target))
         {
-            _ = _comments.TryFirstLoadAsync();
+            _metadata.CommentCount = 0;
+            _comments.Initialize(target, SortOrder.Hot, title);
         }
-    }
+        else
+        {
+            _comments.SetTitle(title);
+        }
 
-    /// <summary>
-    /// 更新评论总数展示.
-    /// </summary>
-    public void UpdateCommentCount(long count) => _comments.SetCommentCount(count);
+        _ = _comments.TryFirstLoadAsync();
+    }
 
     /// <summary>
     /// 如有需要则插入分集列表分区.

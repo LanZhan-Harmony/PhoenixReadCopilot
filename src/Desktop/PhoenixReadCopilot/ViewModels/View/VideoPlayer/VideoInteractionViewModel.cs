@@ -111,8 +111,8 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
         IsFavorited =
             _favoriteService.IsFavorited(video.Id, PhoenixContentType.ShortVideo)
-            || video.IsCollected;
-        if (video.IsCollected)
+            || video.IsFavorited;
+        if (video.IsFavorited)
         {
             _favoriteService.SyncFavoritedState(
                 video.Id,

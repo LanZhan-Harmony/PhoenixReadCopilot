@@ -142,7 +142,8 @@
                                                      Duration="0:0:0.26"/>
                     </animations:Implicit.ShowAnimations>
                 </Grid>
-                <components:ShimmerLayout HorizontalAlignment="Stretch"
+                <components:ShimmerLayout x:Name="InitialShimmer"
+                                          HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch"
                                           IsActive="{x:Bind ViewModel.IsInitialLoading, Mode=OneWay}"
                                           Visibility="{x:Bind ViewModel.IsInitialLoading, Mode=OneWay}">

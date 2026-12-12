@@ -15,14 +15,14 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// </summary>
 internal sealed partial class VideoPlayerPlaylistViewModel(
     VideoPlayerMetadataViewModel metadata,
-    IDramaService dramaService,
+    IContentService contentService,
     ISettingsService settingsService,
     DispatcherQueue dispatcherQueue,
     ILogger<VideoPlayerPlaylistViewModel> logger
 ) : ViewModelBase
 {
     private readonly VideoPlayerMetadataViewModel _metadata = metadata;
-    private readonly IDramaService _dramaService = dramaService;
+    private readonly IContentService _contentService = contentService;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
     private readonly ILogger<VideoPlayerPlaylistViewModel> _logger = logger;
@@ -320,7 +320,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
     {
         try
         {
-            Drama? drama = await _dramaService.GetPlaybackEndRecommendationAsync(
+            Drama? drama = await _contentService.GetPlaybackEndRecommendationAsync(
                 mediaId,
                 isVideoAlbum,
                 cancellationToken

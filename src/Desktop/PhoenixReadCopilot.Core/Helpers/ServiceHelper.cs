@@ -50,7 +50,7 @@ public static class ServiceHelper
         services.AddSingleton<ICommentService, CommentService>();
         services.AddSingleton<IDanmakuService, DanmakuService>();
         services.AddSingleton<IDownloadService, DownloadService>();
-        services.AddSingleton<IDramaService, DramaService>();
+        services.AddSingleton<IContentService, ContentService>();
         services.AddSingleton<IFavoriteService, FavoriteService>();
         services.AddSingleton<IFilterService, FilterService>();
         services.AddSingleton<IFollowService, FollowService>();

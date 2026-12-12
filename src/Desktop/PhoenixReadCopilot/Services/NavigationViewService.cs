@@ -46,6 +46,8 @@ internal sealed class NavigationViewService : INavigationViewService
             FooterItems.Add(item);
         }
 
+        RestoreInitialSelection();
+
         _settings.PropertyChanged += OnSettingsPropertyChanged;
     }
 
@@ -194,31 +196,33 @@ internal sealed class NavigationViewService : INavigationViewService
         _navigationView?.SelectedItem = item;
     }
 
-    private IReadOnlyList<AppNavigationItemViewModel> CreateMenuItems()
+    private void RestoreInitialSelection()
     {
-        string? lastSelectedPage = string.IsNullOrEmpty(_settings.LastSelectedFeaturePage)
-            ? typeof(HomePage).FullName
+        string lastSelectedPage = string.IsNullOrEmpty(_settings.LastSelectedFeaturePage)
+            ? typeof(HomePage).FullName ?? string.Empty
             : _settings.LastSelectedFeaturePage;
 
-        List<AppNavigationItemViewModel> list =
+        AppNavigationItemViewModel? initialItem =
+            MenuItems.FirstOrDefault(p => p.PageKey == lastSelectedPage && p.IsVisible)
+            ?? FooterItems.FirstOrDefault(p => p.PageKey == lastSelectedPage && p.IsVisible)
+            ?? MenuItems.FirstOrDefault(p => p.IsVisible)
+            ?? FooterItems.FirstOrDefault(p => p.IsVisible);
+
+        if (initialItem is not null)
+        {
+            initialItem.IsSelected = true;
+        }
+    }
+
+    private IReadOnlyList<AppNavigationItemViewModel> CreateMenuItems()
+    {
+        return
         [
             GetItem<HomePage>(Resources.Home, Symbol.Home),
             GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar),
             GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar),
             GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch),
         ];
-
-        foreach (AppNavigationItemViewModel item in list)
-        {
-            item.IsSelected = item.PageKey == lastSelectedPage && item.IsVisible;
-        }
-
-        if (!list.Any(p => p.IsSelected) && list.Any(p => p.IsVisible))
-        {
-            list.First(p => p.IsVisible).IsSelected = true;
-        }
-
-        return list;
     }
 
     private IReadOnlyList<AppNavigationItemViewModel> CreateFooterItems()

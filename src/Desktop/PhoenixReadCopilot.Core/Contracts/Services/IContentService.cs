@@ -3,9 +3,9 @@ using PhoenixReadApi;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
-/// 短剧、视频合集与短视频业务服务接口.
+/// 短剧、视频合集、短视频与图文帖子内容业务服务接口.
 /// </summary>
-public interface IDramaService
+public interface IContentService
 {
     /// <summary>
     /// 获取单部短剧的完整详情及分集列表.
@@ -13,30 +13,6 @@ public interface IDramaService
     Task<DramaDetails> GetDramaDetailsAsync(
         string dramaId,
         bool forceRefresh = false,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 批量获取多部短剧的基础元数据信息.
-    /// </summary>
-    Task<IReadOnlyList<Drama>> GetBatchDramaDetailsAsync(
-        IEnumerable<string> dramaIds,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 批量获取多部短剧的完整详情及分集列表.
-    /// </summary>
-    Task<IReadOnlyList<DramaDetails>> GetBatchDramaDetailsWithEpisodesAsync(
-        IEnumerable<string> dramaIds,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 获取短剧的所有季数.
-    /// </summary>
-    Task<IReadOnlyList<DramaSeason>> GetDramaSeasonsAsync(
-        string dramaId,
         CancellationToken cancellationToken = default
     );
 
@@ -97,16 +73,6 @@ public interface IDramaService
     /// </summary>
     Task<IReadOnlyList<ShortVideo>> GetDramaTrailersAsync(
         IEnumerable<string> trailerVideoIds,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// 点赞或取消点赞指定短剧的分集.
-    /// </summary>
-    Task<PhoenixOperationResult> SetDramaEpisodeLikeAsync(
-        string dramaId,
-        string videoId,
-        bool active = true,
         CancellationToken cancellationToken = default
     );
 }

@@ -280,6 +280,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DisplayTitle = album.Title;
         Description = album.Description;
         CoverUri = UriHelper.TryCreateAbsolute(album.CoverUrl);
+        FavoriteCount = album.FavoriteCount;
         HeatCountText = FormatHelper.FormatCount(album.Heat);
         IsAiGenerated = album.IsAiGenerated;
         PublishRelativeTime = FormatCreatedTime(album.CreatedAtUnixSeconds);
@@ -321,10 +322,6 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void ApplyDramaEpisodeStats(Episode episode)
     {
         LikeCount = episode.LikeCount;
-        if (episode.CommentCount > 0)
-        {
-            CommentCount = episode.CommentCount;
-        }
     }
 
     /// <summary>
@@ -333,7 +330,6 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void ApplyShortVideoStats(ShortVideo video)
     {
         LikeCount = video.LikeCount;
-        CommentCount = video.CommentCount;
         if (video.PlayCount > 0)
         {
             PlayCount = video.PlayCount;

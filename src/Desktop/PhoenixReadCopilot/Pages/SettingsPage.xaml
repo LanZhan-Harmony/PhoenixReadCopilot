@@ -298,7 +298,7 @@
 
                 <community:SettingsCard Description="{x:Bind strings:Resources.HideAiGeneratedContentDescription}" Header="{x:Bind strings:Resources.HideAiGeneratedContent}">
                     <community:SettingsCard.HeaderIcon>
-                        <ic:SymbolIcon Symbol="Filter"/>
+                        <ic:SymbolIcon Symbol="Bot"/>
                     </community:SettingsCard.HeaderIcon>
                     <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.HideAiGeneratedContent, Mode=TwoWay}"/>
                 </community:SettingsCard>

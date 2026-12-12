@@ -31,6 +31,29 @@ internal sealed partial class RootLayout : UserControl
     public RootLayout()
     {
         InitializeComponent();
+        ApplyInitialShimmerStyle();
+    }
+
+    private void ApplyInitialShimmerStyle()
+    {
+        AppNavigationItemViewModel? selectedItem =
+            _navigationViewService.MenuItems.FirstOrDefault(p => p.IsSelected)
+            ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
+
+        string styleKey = selectedItem?.PageKey switch
+        {
+            string key when key == typeof(HomePage).FullName => "HomeShimmerStyle",
+            string key when key == typeof(SettingsPage).FullName => "SettingsShimmerStyle",
+            _ => "NormalShimmerStyle",
+        };
+
+        if (
+            Application.Current.Resources.TryGetValue(styleKey, out object? resource)
+            && resource is Style style
+        )
+        {
+            InitialShimmer.Style = style;
+        }
     }
 
     /// <summary>
@@ -208,9 +231,9 @@ internal sealed partial class RootLayout : UserControl
         }
         _navigationViewService.Initialize(NavView);
 
-        AppNavigationItemViewModel? selectedItem = _navigationViewService.MenuItems.FirstOrDefault(
-            p => p.IsSelected
-        );
+        AppNavigationItemViewModel? selectedItem =
+            _navigationViewService.MenuItems.FirstOrDefault(p => p.IsSelected)
+            ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
         if (selectedItem is not null)
         {
             NavView.SelectedItem = selectedItem;

@@ -35,7 +35,7 @@ internal sealed partial class IconTextBlock : Control
         nameof(Symbol),
         typeof(Symbol),
         typeof(IconTextBlock),
-        new PropertyMetadata(default(Symbol))
+        new PropertyMetadata(Symbol.History)
     );
 
     /// <summary>

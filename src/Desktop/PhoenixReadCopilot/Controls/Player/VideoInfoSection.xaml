@@ -58,7 +58,6 @@
             <InfoBar Title="{x:Bind strings:Resources.AiGeneratedWarningTitle}"
                      IsClosable="False"
                      IsOpen="True"
-                     Message="{x:Bind strings:Resources.AiGeneratedWarningMessage}"
                      Severity="Warning"
                      Visibility="{x:Bind ViewModel.Metadata.IsAiGenerated, Mode=OneWay}"/>
 

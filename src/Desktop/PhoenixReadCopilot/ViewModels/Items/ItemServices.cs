@@ -43,7 +43,7 @@ internal static class ItemServices
     public static readonly ICommentService Comment =
         Ioc.Default.GetRequiredService<ICommentService>();
 
-    public static readonly IDramaService Drama = Ioc.Default.GetRequiredService<IDramaService>();
+    public static readonly IContentService Content = Ioc.Default.GetRequiredService<IContentService>();
 
     public static AccountViewModel Account = Ioc.Default.GetRequiredService<AccountViewModel>();
 

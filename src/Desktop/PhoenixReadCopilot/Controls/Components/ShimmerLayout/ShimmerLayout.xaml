@@ -3,15 +3,201 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:lab="using:CommunityToolkit.Labs.WinUI"
                     xmlns:local="using:PhoenixReadCopilot.Controls.Components">
-    <Style TargetType="local:ShimmerLayout">
+
+    <Style x:Key="HomeShimmerStyle" TargetType="local:ShimmerLayout">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:ShimmerLayout">
-                    <Grid Padding="16"
-                          ColumnSpacing="24"
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="470"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!--  顶部轮播骨架区  -->
+                        <Grid Grid.Row="0"
+                              Padding="24,24,24,34"
+                              RowSpacing="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!--  “为您推荐”标题占位  -->
+                            <lab:Shimmer Grid.Row="0"
+                                         Width="180"
+                                         Height="50"
+                                         HorizontalAlignment="Center"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+
+                            <!--  轮播海报卡片占位  -->
+                            <Grid Grid.Row="1" ColumnSpacing="30">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="1.15*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <lab:Shimmer Grid.Column="0"
+                                             Margin="0,16"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             CornerRadius="{StaticResource OverlayCornerRadius}"
+                                             IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                                <lab:Shimmer Grid.Column="1"
+                                             Margin="0,12"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             CornerRadius="{StaticResource OverlayCornerRadius}"
+                                             IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                                <lab:Shimmer Grid.Column="2"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             CornerRadius="{StaticResource OverlayCornerRadius}"
+                                             IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                                <lab:Shimmer Grid.Column="3"
+                                             Margin="0,12"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             CornerRadius="{StaticResource OverlayCornerRadius}"
+                                             IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                                <lab:Shimmer Grid.Column="4"
+                                             Margin="0,16"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             CornerRadius="{StaticResource OverlayCornerRadius}"
+                                             IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            </Grid>
+                        </Grid>
+
+                        <!--  推荐 / 上新切换标签占位  -->
+                        <StackPanel Grid.Row="1"
+                                    HorizontalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="12">
+                            <lab:Shimmer Width="80"
+                                         Height="36"
+                                         CornerRadius="18"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Width="80"
+                                         Height="36"
+                                         CornerRadius="18"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                        </StackPanel>
+
+                        <!--  短剧网格卡片占位  -->
+                        <Grid Grid.Row="2"
+                              Margin="22,12,22,0"
+                              ColumnSpacing="16"
+                              RowSpacing="50">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!--  第一行  -->
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="0"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="1"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="2"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="3"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="4"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="5"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+
+                            <!--  第二行  -->
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="0"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="1"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="2"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="3"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="4"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="5"
+                                         Height="240"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NormalShimmerStyle" TargetType="local:ShimmerLayout">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:ShimmerLayout">
+                    <Grid Padding="10,8,16,0"
+                          ColumnSpacing="34"
                           RowSpacing="24">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="56"/>
+                            <RowDefinition Height="40"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
@@ -26,8 +212,8 @@
 
                         <StackPanel Grid.Row="1"
                                     Grid.Column="0"
-                                    Spacing="12">
-                            <lab:Shimmer Height="40"
+                                    Spacing="10">
+                            <lab:Shimmer Height="30"
                                          HorizontalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
@@ -50,66 +236,86 @@
 
                         <Grid Grid.Row="1"
                               Grid.Column="1"
-                              ColumnSpacing="20"
-                              RowSpacing="20">
+                              ColumnSpacing="8"
+                              RowSpacing="10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <lab:Shimmer HorizontalAlignment="Stretch"
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="0"
+                                         Height="340"
+                                         HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                             <lab:Shimmer Grid.Row="0"
                                          Grid.Column="1"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                             <lab:Shimmer Grid.Row="0"
                                          Grid.Column="2"
+                                         Height="340"
+                                         HorizontalAlignment="Stretch"
+                                         VerticalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="3"
+                                         Height="340"
+                                         HorizontalAlignment="Stretch"
+                                         VerticalAlignment="Stretch"
+                                         CornerRadius="{StaticResource OverlayCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Grid.Row="0"
+                                         Grid.Column="4"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                             <lab:Shimmer Grid.Row="1"
                                          Grid.Column="0"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                             <lab:Shimmer Grid.Row="1"
                                          Grid.Column="1"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
                             <lab:Shimmer Grid.Row="1"
                                          Grid.Column="2"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="2"
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="3"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
                                          IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="2"
-                                         Grid.Column="1"
-                                         HorizontalAlignment="Stretch"
-                                         VerticalAlignment="Stretch"
-                                         CornerRadius="{StaticResource OverlayCornerRadius}"
-                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
-                            <lab:Shimmer Grid.Row="2"
-                                         Grid.Column="2"
+                            <lab:Shimmer Grid.Row="1"
+                                         Grid.Column="4"
+                                         Height="340"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
                                          CornerRadius="{StaticResource OverlayCornerRadius}"
@@ -178,4 +384,66 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style x:Key="SettingsShimmerStyle" TargetType="local:ShimmerLayout">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:ShimmerLayout">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="56"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!--  设置分组卡片占位  -->
+                        <StackPanel Grid.Row="2"
+                                    Padding="16,58,16,24"
+                                    Spacing="2">
+                            <lab:Shimmer Height="75"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Height="75"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Height="75"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+
+                            <!--  分组 2：库  -->
+                            <lab:Shimmer Height="75"
+                                         Margin="0,45,0,0"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+
+                            <!--  分组 3：个性化  -->
+                            <lab:Shimmer Height="69"
+                                         Margin="0,45,0,0"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Height="69"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Height="75"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                            <lab:Shimmer Height="75"
+                                         HorizontalAlignment="Stretch"
+                                         CornerRadius="{StaticResource ControlCornerRadius}"
+                                         IsActive="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=IsActive}"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource NormalShimmerStyle}" TargetType="local:ShimmerLayout"/>
 </ResourceDictionary>

@@ -19,7 +19,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     VideoPlayerMetadataViewModel metadata,
     VideoPlayerPlaylistViewModel playlist,
     IPlaybackMediaService playbackMediaService,
-    IDramaService dramaService,
+    IContentService contentService,
     ISettingsService settingsService,
     ILogger<VideoPlayerMediaViewModel> logger
 ) : ViewModelBase
@@ -27,7 +27,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     private readonly VideoPlayerMetadataViewModel _metadata = metadata;
     private readonly VideoPlayerPlaylistViewModel _playlist = playlist;
     private readonly IPlaybackMediaService _playbackMediaService = playbackMediaService;
-    private readonly IDramaService _dramaService = dramaService;
+    private readonly IContentService _contentService = contentService;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<VideoPlayerMediaViewModel> _logger = logger;
 
@@ -275,12 +275,16 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// </summary>
     public void PreloadNextEpisodeMedia(CancellationToken pageToken)
     {
+        PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
         if (_metadata.IsLocalMode)
         {
+            if (nextEpisode is not null)
+            {
+                PreloadNextLocalEpisodeMedia(nextEpisode);
+            }
             return;
         }
 
-        PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
         if (nextEpisode is null)
         {
             if (
@@ -376,6 +380,62 @@ internal sealed partial class VideoPlayerMediaViewModel(
     }
 
     /// <summary>
+    /// 后台预加载本地下一集 FFmpeg 媒体源.
+    /// </summary>
+    private void PreloadNextLocalEpisodeMedia(PlayerPartItem nextEpisode)
+    {
+        if (_metadata.LocalEntry is not { } localEntry || Player is not FFmpegPlayerViewModel ffmpegVm)
+        {
+            return;
+        }
+
+        LocalEpisodeMetadata? nextLocalEp = localEntry.AvailableEpisodes.FirstOrDefault(e =>
+            e.Index == nextEpisode.Number
+        );
+        if (nextLocalEp is null)
+        {
+            return;
+        }
+
+        string nextFilePath = Path.Combine(localEntry.FolderPath, nextLocalEp.FileName);
+        if (!File.Exists(nextFilePath))
+        {
+            return;
+        }
+
+        string nextUrl = new Uri(Path.GetFullPath(nextFilePath)).AbsoluteUri;
+        if (ffmpegVm.HasPreloadedUrl(nextUrl))
+        {
+            return;
+        }
+
+        CancelPreload();
+        _preloadCancellationTokenSource = new CancellationTokenSource();
+        CancellationToken token = _preloadCancellationTokenSource.Token;
+
+        _ = Task.Run(
+            async () =>
+            {
+                try
+                {
+                    await Task.Delay(100, token);
+                    if (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    if (Player is FFmpegPlayerViewModel currentFfmpegVm)
+                    {
+                        await currentFfmpegVm.PreloadSourceAsync(nextUrl, null, null);
+                    }
+                }
+                catch { }
+            },
+            token
+        );
+    }
+
+    /// <summary>
     /// 探测当前本地播放内容是否可在线播放，若可播放则返回对应的在线播放参数.
     /// </summary>
     public async Task<PlayableMedia?> TryResolveOnlinePlayableAsync(
@@ -397,7 +457,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             {
                 case MediaType.Drama:
                 {
-                    DramaDetails details = await _dramaService.GetDramaDetailsAsync(
+                    DramaDetails details = await _contentService.GetDramaDetailsAsync(
                         mediaId,
                         cancellationToken: cancellationToken
                     );
@@ -443,7 +503,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
                 case MediaType.VideoAlbum:
                 {
-                    VideoAlbumDetails details = await _dramaService.GetVideoAlbumDetailsAsync(
+                    VideoAlbumDetails details = await _contentService.GetVideoAlbumDetailsAsync(
                         mediaId,
                         cancellationToken: cancellationToken
                     );
@@ -514,7 +574,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         return null;
                     }
 
-                    ShortVideo details = await _dramaService.GetShortVideoDetailsAsync(
+                    ShortVideo details = await _contentService.GetShortVideoDetailsAsync(
                         targetVid,
                         forceRefresh: false,
                         cancellationToken: cancellationToken

@@ -38,21 +38,22 @@ internal sealed partial class FFmpegPlayerViewModel(
     private FFmpegMediaSource? _ffmpegSource;
     private IRandomAccessStream? _localStream;
     private FFmpegMediaSource? _preloadedSource;
+    private IRandomAccessStream? _preloadedLocalStream;
     private string? _preloadedUrl;
     private readonly SemaphoreSlim _preloadLock = new(1, 1);
     private bool _isDisposed;
     private bool _hasEnded;
 
     /// <summary>
-    /// 后台预加载下一集 FFmpeg 媒体源 (提前进行网络探测与解密初始化，实现 0 秒无缝秒播).
+    /// 后台预加载下一集 FFmpeg 媒体源 (提前进行网络探测与解密初始化，或预打开本地文件流，实现 0 秒无缝秒切).
     /// </summary>
     public async Task PreloadSourceAsync(string videoUrl, string? decryptionKey, string? referer)
     {
         if (
-            string.IsNullOrEmpty(videoUrl)
+            _isDisposed
+            || string.IsNullOrEmpty(videoUrl)
             || videoUrl == _preloadedUrl
             || videoUrl == _videoUrl
-            || TryGetLocalFilePath(videoUrl, out _)
         )
         {
             return;
@@ -61,18 +62,58 @@ internal sealed partial class FFmpegPlayerViewModel(
         await _preloadLock.WaitAsync();
         try
         {
-            if (videoUrl == _preloadedUrl)
+            if (_isDisposed || videoUrl == _preloadedUrl)
             {
                 return;
             }
 
             DisposePreloadedSource();
 
-            MediaSourceConfig config = CreateMediaSourceConfig(decryptionKey, referer);
-            FFmpegMediaSource source = await FFmpegMediaSource.CreateFromUriAsync(videoUrl, config);
-            _preloadedSource = source;
-            _preloadedUrl = videoUrl;
-            _logger.ZLogInformation($"下一集 FFmpegMediaSource 后台预加载就绪.");
+            if (TryGetLocalFilePath(videoUrl, out string localPath))
+            {
+                StorageFile file = await StorageFile.GetFileFromPathAsync(localPath);
+                IRandomAccessStream stream = await file.OpenReadAsync();
+                try
+                {
+                    FFmpegMediaSource source = await FFmpegMediaSource.CreateFromStreamAsync(
+                        stream,
+                        CreateLocalMediaSourceConfig()
+                    );
+                    if (_isDisposed)
+                    {
+                        source.Dispose();
+                        stream.Dispose();
+                        return;
+                    }
+
+                    _preloadedLocalStream = stream;
+                    _preloadedSource = source;
+                    _preloadedUrl = videoUrl;
+                    _logger.ZLogInformation($"下一集本地 FFmpegMediaSource 后台预加载就绪.");
+                }
+                catch
+                {
+                    stream.Dispose();
+                    throw;
+                }
+            }
+            else
+            {
+                MediaSourceConfig config = CreateMediaSourceConfig(decryptionKey, referer);
+                FFmpegMediaSource source = await FFmpegMediaSource.CreateFromUriAsync(
+                    videoUrl,
+                    config
+                );
+                if (_isDisposed)
+                {
+                    source.Dispose();
+                    return;
+                }
+
+                _preloadedSource = source;
+                _preloadedUrl = videoUrl;
+                _logger.ZLogInformation($"下一集 FFmpegMediaSource 后台预加载就绪.");
+            }
         }
         catch (Exception ex)
         {
@@ -86,11 +127,32 @@ internal sealed partial class FFmpegPlayerViewModel(
     }
 
     /// <summary>
+    /// 检查指定媒体地址是否已完成预载且尚未消费.
+    /// </summary>
+    public bool HasPreloadedUrl(string videoUrl)
+    {
+        if (string.IsNullOrEmpty(videoUrl) || !_preloadLock.Wait(0))
+        {
+            return false;
+        }
+
+        try
+        {
+            return _preloadedSource is not null && _preloadedUrl == videoUrl;
+        }
+        finally
+        {
+            _preloadLock.Release();
+        }
+    }
+
+    /// <summary>
     /// 检查并消费已预载的媒体源.
     /// </summary>
     public bool TryConsumePreloadedSource(
         string videoUrl,
-        [NotNullWhen(true)] out FFmpegMediaSource? source
+        [NotNullWhen(true)] out FFmpegMediaSource? source,
+        out IRandomAccessStream? localStream
     )
     {
         _preloadLock.Wait();
@@ -99,12 +161,15 @@ internal sealed partial class FFmpegPlayerViewModel(
             if (_preloadedSource is not null && _preloadedUrl == videoUrl)
             {
                 source = _preloadedSource;
+                localStream = _preloadedLocalStream;
                 _preloadedSource = null;
+                _preloadedLocalStream = null;
                 _preloadedUrl = null;
                 return true;
             }
 
             source = null;
+            localStream = null;
             return false;
         }
         finally
@@ -127,8 +192,19 @@ internal sealed partial class FFmpegPlayerViewModel(
             }
             catch { }
             _preloadedSource = null;
-            _preloadedUrl = null;
         }
+
+        if (_preloadedLocalStream is not null)
+        {
+            try
+            {
+                _preloadedLocalStream.Dispose();
+            }
+            catch { }
+            _preloadedLocalStream = null;
+        }
+
+        _preloadedUrl = null;
     }
 
     /// <summary>
@@ -680,23 +756,19 @@ internal sealed partial class FFmpegPlayerViewModel(
         if (
             Player is not null
             && !string.IsNullOrEmpty(_videoUrl)
-            && TryConsumePreloadedSource(_videoUrl, out FFmpegMediaSource? preloaded)
+            && TryConsumePreloadedSource(
+                _videoUrl,
+                out FFmpegMediaSource? preloaded,
+                out IRandomAccessStream? preloadedLocalStream
+            )
         )
         {
             try
             {
-                if (_ffmpegSource is not null)
-                {
-                    try
-                    {
-                        _ffmpegSource.PlaybackSession = null;
-                        _ffmpegSource.Dispose();
-                    }
-                    catch { }
-                    _ffmpegSource = null;
-                }
+                DisposeActiveSourceAndStream();
 
                 _ffmpegSource = preloaded;
+                _localStream = preloadedLocalStream;
                 if (_ffmpegSource.Duration > TimeSpan.Zero)
                 {
                     Duration = Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
@@ -715,6 +787,7 @@ internal sealed partial class FFmpegPlayerViewModel(
             catch (Exception ex)
             {
                 _logger.ZLogWarning(ex, $"无缝应用预载源失败，回退常规加载流程.");
+                preloadedLocalStream?.Dispose();
             }
         }
 
@@ -747,16 +820,7 @@ internal sealed partial class FFmpegPlayerViewModel(
                 catch { }
             }
 
-            if (_ffmpegSource is not null)
-            {
-                try
-                {
-                    _ffmpegSource.PlaybackSession = null;
-                    _ffmpegSource.Dispose();
-                }
-                catch { }
-                _ffmpegSource = null;
-            }
+            DisposeActiveSourceAndStream();
 
             try
             {
@@ -892,6 +956,11 @@ internal sealed partial class FFmpegPlayerViewModel(
         }
         catch { }
 
+        DisposeActiveSourceAndStream();
+    }
+
+    private void DisposeActiveSourceAndStream()
+    {
         if (_ffmpegSource is not null)
         {
             try

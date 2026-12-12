@@ -19,22 +19,22 @@
             <!--  登录项：仅在未登录时显示  -->
             <MenuFlyoutItem Click="OnSignInFlyoutItemClick"
                             Text="{x:Bind strings:Resources.SignIn}"
-                            Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}">
+                            Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsAuthenticated), Mode=OneWay}">
                 <MenuFlyoutItem.Icon>
                     <ic:SymbolIcon Symbol="Person"/>
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}"/>
+            <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsAuthenticated), Mode=OneWay}"/>
 
             <!--  用户卡片：仅在已登录时显示  -->
-            <MenuFlyoutItem Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}">
+            <MenuFlyoutItem Visibility="{x:Bind ViewModel.IsAuthenticated, Mode=OneWay}">
                 <MenuFlyoutItem.Template>
                     <ControlTemplate>
                         <local:AccountCard Width="300"/>
                     </ControlTemplate>
                 </MenuFlyoutItem.Template>
             </MenuFlyoutItem>
-            <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}"/>
+            <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.IsAuthenticated, Mode=OneWay}"/>
 
             <!--  我的关注  -->
             <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFollowsCommand}"
@@ -51,13 +51,13 @@
                             IsEnabled="{x:Bind cvt:Converter.LongCountToBool(ViewModel.FollowerCount), Mode=OneWay}"
                             KeyboardAcceleratorTextOverride="{x:Bind cvt:Converter.LongCountToText(ViewModel.FollowerCount), Mode=OneWay}"
                             Text="{x:Bind strings:Resources.MyFans}"
-                            Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}">
+                            Visibility="{x:Bind ViewModel.IsAuthenticated, Mode=OneWay}">
                 <MenuFlyoutItem.Icon>
                     <ic:SymbolIcon Symbol="PeopleCommunity"/>
                 </MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
 
-            <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.MyProfile), Mode=OneWay}"/>
+            <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.IsAuthenticated, Mode=OneWay}"/>
 
             <!--  其它项：始终显示  -->
             <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFavoriteCommand}" Text="{x:Bind strings:Resources.Favorite}">
@@ -91,8 +91,8 @@
             <Grid Width="28" Height="28">
                 <PersonPicture Width="28"
                                Height="28"
-                               DisplayName="{x:Bind ViewModel.MyProfile.User.Name, Mode=OneWay}"
-                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.MyProfile.User.AvatarUri, 28), Mode=OneWay}"/>
+                               DisplayName="{x:Bind ViewModel.DisplayName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 28), Mode=OneWay}"/>
             </Grid>
         </Button>
     </Grid>

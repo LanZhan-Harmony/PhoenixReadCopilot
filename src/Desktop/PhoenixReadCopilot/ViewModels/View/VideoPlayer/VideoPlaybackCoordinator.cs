@@ -112,10 +112,8 @@ internal sealed class VideoPlaybackCoordinator(
             _session.Subtitle?.ResetData(_session.Metadata.DramaId, ep.VideoId);
             _session.SectionsVm.UpdateComments(
                 CommentTarget.FromEpisode(_session.Metadata.DramaId, ep.VideoId),
-                Strings.Resources.EpisodeComments,
-                loadIfSelected: true
+                Strings.Resources.EpisodeComments
             );
-            _session.SectionsVm.UpdateCommentCount(ep.CommentCount);
             _ = _session.Subtitle?.InitializeAsync();
         }
         else if (part.ShortVideo is { } sv)
@@ -137,10 +135,8 @@ internal sealed class VideoPlaybackCoordinator(
                 CommentTarget.FromShortVideo(part.VideoId),
                 _session.Metadata.CurrentMediaType == MediaType.VideoAlbum
                     ? Strings.Resources.EpisodeComments
-                    : Strings.Resources.Comments,
-                loadIfSelected: true
+                    : Strings.Resources.Comments
             );
-            _session.SectionsVm.UpdateCommentCount(sv.CommentCount);
             CancellationToken token = _getPageToken();
             if (token != CancellationToken.None)
             {

@@ -40,6 +40,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly DownloadFolderWatcher _downloadWatcher = new();
     private long _currentRequestId;
     private string _userId = string.Empty;
+    private object? _lastNavigationParameter;
     private UserProfile? _phoenixProfile;
     private string _worksCursor = string.Empty;
     private string _circleCursor = string.Empty;
@@ -269,6 +270,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public async Task InitializeAsync(object? parameter)
     {
         _isUninitializing = false;
+        _lastNavigationParameter = parameter;
         long requestId = ++_currentRequestId;
         _loadingCts?.Cancel();
         _loadingCts = new CancellationTokenSource();
@@ -399,7 +401,27 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated) =>
-        _dispatcherQueue.TryEnqueue(() => IsAnonymous = IsMe && !isAuthenticated);
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (_isUninitializing)
+            {
+                return;
+            }
+
+            if (
+                IsMe
+                || (
+                    isAuthenticated
+                    && string.Equals(_userId, _authService.CurrentUser?.Id, StringComparison.Ordinal)
+                )
+            )
+            {
+                _ = InitializeAsync(_lastNavigationParameter);
+                return;
+            }
+
+            IsAnonymous = IsMe && !isAuthenticated;
+        });
 
     public void SelectSection(UserSpaceSectionItemViewModel? section) =>
         _ = SelectSectionAsync(section);

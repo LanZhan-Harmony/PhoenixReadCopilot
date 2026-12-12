@@ -63,7 +63,7 @@ d:\code\WinUI\PhoenixReadCopilot\
 ### 2.1 Services 与 Helpers 的职责边界
 
 - **`Services/`（业务服务层）**：
-  - **依赖注入管理**：由 DI 容器统一托管，必须抽象接口（如 `ISettingsService`、`IDramaService`）；
+  - **依赖注入管理**：由 DI 容器统一托管，必须抽象接口（如 `ISettingsService`、`IFavoriteService`）；
   - **有状态与生命周期**：负责本地持久化、设置读写、会话管理、数据请求调度等核心业务逻辑。
 - **`Helpers/`（通用无状态辅助类）**：
   - **静态无状态**：以静态类（`static class`）为主（如 `ColorHelper`、`JsonAotSerializer`、`ServiceHelper`）；

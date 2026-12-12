@@ -160,7 +160,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
 
         if (!string.IsNullOrEmpty(Drama.Id))
         {
-            _ = ItemServices.Drama.GetDramaDetailsAsync(Drama.Id);
+            _ = ItemServices.Content.GetDramaDetailsAsync(Drama.Id);
         }
 
         PlayerDisplayMode preferDisplayMode = ItemServices.Settings.DefaultPlayerDisplayMode;

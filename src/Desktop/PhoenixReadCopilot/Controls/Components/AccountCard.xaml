@@ -17,8 +17,8 @@
         <Grid VerticalAlignment="Top">
             <PersonPicture Width="48"
                            Height="48"
-                           DisplayName="{x:Bind ViewModel.MyProfile.User.Name, Mode=OneWay}"
-                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.MyProfile.User.AvatarUri, 48), Mode=OneWay}"/>
+                           DisplayName="{x:Bind ViewModel.DisplayName, Mode=OneWay}"
+                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 48), Mode=OneWay}"/>
         </Grid>
 
         <StackPanel Grid.Column="1"
@@ -28,17 +28,17 @@
                 <TextBlock HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                           Text="{x:Bind ViewModel.MyProfile.User.Name, Mode=OneWay}"
+                           Text="{x:Bind ViewModel.DisplayName, Mode=OneWay}"
                            TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <TextBlock x:Name="IntroduceBlock"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Style="{StaticResource CaptionTextBlockStyle}"
-                       Text="{x:Bind ViewModel.MyProfile.Introduce, Mode=OneWay}"
+                       Text="{x:Bind ViewModel.Introduce, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"
                        TextWrapping="NoWrap">
                 <ToolTipService.ToolTip>
-                    <ToolTip Content="{x:Bind ViewModel.MyProfile.Introduce, Mode=OneWay}" IsEnabled="{x:Bind IntroduceBlock.IsTextTrimmed, Mode=OneWay}"/>
+                    <ToolTip Content="{x:Bind ViewModel.Introduce, Mode=OneWay}" IsEnabled="{x:Bind IntroduceBlock.IsTextTrimmed, Mode=OneWay}"/>
                 </ToolTipService.ToolTip>
             </TextBlock>
             <HyperlinkButton Margin="-4,-2,0,0"

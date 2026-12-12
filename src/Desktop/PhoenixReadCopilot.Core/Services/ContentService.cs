@@ -7,19 +7,19 @@ using ZLogger;
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
-/// 短剧、视频合集与短视频业务服务实现.
+/// 短剧、视频合集、短视频与图文帖子内容业务服务实现.
 /// </summary>
-public sealed class DramaService(
+public sealed class ContentService(
     PhoenixReadApiClient apiClient,
     ILikeService likeService,
     ISettingsService settingsService,
-    ILogger<DramaService> logger
-) : IDramaService
+    ILogger<ContentService> logger
+) : IContentService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly ILikeService _likeService = likeService;
     private readonly ISettingsService _settingsService = settingsService;
-    private readonly ILogger<DramaService> _logger = logger;
+    private readonly ILogger<ContentService> _logger = logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private readonly Dictionary<
@@ -73,66 +73,6 @@ public sealed class DramaService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.ZLogError(ex, $"获取短剧详情失败: dramaId={dramaId}");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<Drama>> GetBatchDramaDetailsAsync(
-        IEnumerable<string> dramaIds,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentNullException.ThrowIfNull(dramaIds);
-
-        try
-        {
-            return await _apiClient.GetBatchDramaDetailsAsync(dramaIds, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogError(ex, $"批量获取短剧基础信息失败.");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<DramaDetails>> GetBatchDramaDetailsWithEpisodesAsync(
-        IEnumerable<string> dramaIds,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentNullException.ThrowIfNull(dramaIds);
-
-        try
-        {
-            return await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(
-                dramaIds,
-                cancellationToken
-            );
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogError(ex, $"批量获取短剧完整分集详情失败.");
-            throw;
-        }
-    }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<DramaSeason>> GetDramaSeasonsAsync(
-        string dramaId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-
-        try
-        {
-            return await _apiClient.GetDramaSeasonsAsync(dramaId, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.ZLogError(ex, $"获取短剧季列表失败: dramaId={dramaId}");
             throw;
         }
     }
@@ -332,25 +272,6 @@ public sealed class DramaService(
             _logger.ZLogError(ex, $"获取短剧预告短视频失败.");
             throw;
         }
-    }
-
-    /// <inheritdoc/>
-    public Task<PhoenixOperationResult> SetDramaEpisodeLikeAsync(
-        string dramaId,
-        string videoId,
-        bool active = true,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
-
-        return _likeService.SetDramaEpisodeLikeAsync(
-            dramaId,
-            videoId,
-            active,
-            cancellationToken: cancellationToken
-        );
     }
 
     private async Task<T?> TryGetCacheAsync<T>(

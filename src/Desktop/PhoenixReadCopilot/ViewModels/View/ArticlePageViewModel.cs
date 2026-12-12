@@ -20,7 +20,7 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// 红果圈图文详情视图模型（支持图文浏览历史、点赞、收藏、关注与评论回复）.
 /// </summary>
 internal sealed partial class ArticlePageViewModel(
-    IDramaService dramaService,
+    IContentService contentService,
     IFollowService followService,
     ILikeService likeService,
     IFavoriteService favoriteService,
@@ -34,7 +34,7 @@ internal sealed partial class ArticlePageViewModel(
     CommentMainViewModel commentMainViewModel
 ) : ViewModelBase
 {
-    private readonly IDramaService _dramaService = dramaService;
+    private readonly IContentService _contentService = contentService;
     private readonly IFollowService _followService = followService;
     private readonly ILikeService _likeService = likeService;
     private readonly IFavoriteService _favoriteService = favoriteService;
@@ -191,13 +191,13 @@ internal sealed partial class ArticlePageViewModel(
         IsLoading = true;
         try
         {
-            Post detailedPost = await _dramaService.GetPostDetailsAsync(postId);
+            Post detailedPost = await _contentService.GetPostDetailsAsync(postId);
             ApplyPost(detailedPost);
             _likeService.SyncLikedState(postId, LikeType.Post, detailedPost.IsLiked);
             _favoriteService.SyncFavoritedState(
                 postId,
                 PhoenixContentType.Post,
-                detailedPost.IsCollected,
+                detailedPost.IsFavorited,
                 detailedPost
             );
             _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
@@ -281,7 +281,7 @@ internal sealed partial class ArticlePageViewModel(
         CommentMainViewModel.SetCommentCount(post.CommentCount);
         IsLiked = post.IsLiked || _likeService.IsLiked(post.Id, LikeType.Post);
         IsFavorited =
-            post.IsCollected || _favoriteService.IsFavorited(post.Id, PhoenixContentType.Post);
+            post.IsFavorited || _favoriteService.IsFavorited(post.Id, PhoenixContentType.Post);
         IsFollowed =
             !string.IsNullOrEmpty(post.Author.Id) && _followService.IsFollowing(post.Author.Id);
 
@@ -541,7 +541,7 @@ internal sealed partial class ArticlePageViewModel(
         IsCheckingOnlineReading = true;
         try
         {
-            Post onlinePost = await _dramaService.GetPostDetailsAsync(_postId);
+            Post onlinePost = await _contentService.GetPostDetailsAsync(_postId);
             if (string.IsNullOrEmpty(onlinePost.Id))
             {
                 _notificationService.ShowInAppNotification(

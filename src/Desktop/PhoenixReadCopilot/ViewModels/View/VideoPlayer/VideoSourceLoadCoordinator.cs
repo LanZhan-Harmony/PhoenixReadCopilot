@@ -69,7 +69,7 @@ internal sealed class VideoSourceLoadCoordinator(
     {
         try
         {
-            ShortVideo details = await _session.DramaService.GetShortVideoDetailsAsync(
+            ShortVideo details = await _session.ContentService.GetShortVideoDetailsAsync(
                 videoId,
                 forceRefresh: false,
                 cancellationToken: pageToken
@@ -160,7 +160,7 @@ internal sealed class VideoSourceLoadCoordinator(
 
         _session.SectionsVm.StartBackgroundRecommendations(pageToken);
 
-        DramaDetails details = await _session.DramaService.GetDramaDetailsAsync(
+        DramaDetails details = await _session.ContentService.GetDramaDetailsAsync(
             dramaId,
             cancellationToken: pageToken
         );
@@ -193,7 +193,6 @@ internal sealed class VideoSourceLoadCoordinator(
             ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
         _session.Playlist.SetCurrentPart(initialPart);
         _session.Metadata.UpdateDisplayTitle(initialPart.Title, initialPart.Number);
-        _session.SectionsVm.UpdateCommentCount(initialPart.Episode?.CommentCount ?? 0);
 
         _session.SectionsVm.InitializeDramaReviews(dramaId);
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
@@ -229,7 +228,7 @@ internal sealed class VideoSourceLoadCoordinator(
             _ = _session.Media.InitializeMediaByVideoIdAsync(albumId, initialVideoId, pageToken);
         }
 
-        VideoAlbumDetails details = await _session.DramaService.GetVideoAlbumDetailsAsync(
+        VideoAlbumDetails details = await _session.ContentService.GetVideoAlbumDetailsAsync(
             albumId,
             cancellationToken: pageToken
         );
@@ -268,7 +267,6 @@ internal sealed class VideoSourceLoadCoordinator(
             ?? throw new InvalidOperationException("该视频合集暂无可播放视频.");
         _session.Playlist.SetCurrentPart(initialPart);
         _session.Metadata.UpdateDisplayTitle(initialPart.Title, initialPart.Number);
-        _session.SectionsVm.UpdateCommentCount(initialPart.ShortVideo?.CommentCount ?? 0);
 
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
         _initializeLoops();
@@ -316,7 +314,7 @@ internal sealed class VideoSourceLoadCoordinator(
         IReadOnlyList<ShortVideo>? playlist = playable.ShortVideoPlaylist;
         if (playable.TrailerVideoIds is { Count: > 0 } trailerIds)
         {
-            IReadOnlyList<ShortVideo> trailers = await _session.DramaService.GetDramaTrailersAsync(
+            IReadOnlyList<ShortVideo> trailers = await _session.ContentService.GetDramaTrailersAsync(
                 trailerIds,
                 pageToken
             );
@@ -375,15 +373,11 @@ internal sealed class VideoSourceLoadCoordinator(
         );
         _session.SectionsVm.UpdateComments(
             CommentTarget.FromShortVideo(videoId),
-            Strings.Resources.Comments,
-            loadIfSelected: true
-        );
-        _session.SectionsVm.UpdateCommentCount(
-            _session.Metadata.CurrentShortVideo?.CommentCount ?? 0
+            Strings.Resources.Comments
         );
         _ = _session.Media.InitializeMediaByVideoIdAsync(videoId, videoId, pageToken);
 
-        ShortVideo details = await _session.DramaService.GetShortVideoDetailsAsync(
+        ShortVideo details = await _session.ContentService.GetShortVideoDetailsAsync(
             videoId,
             forceRefresh: false,
             cancellationToken: pageToken
@@ -403,7 +397,6 @@ internal sealed class VideoSourceLoadCoordinator(
             }
         );
         _session.Metadata.ApplyShortVideoView(details);
-        _session.SectionsVm.UpdateCommentCount(details.CommentCount);
         _session.Interaction.SyncLikeState(details.Id, details);
         _session.Interaction.SyncShortVideoFavoriteState(details);
         _syncPlayerTitleAndHeight();
@@ -486,7 +479,6 @@ internal sealed class VideoSourceLoadCoordinator(
             _session.Metadata.ApplyShortVideoStats(video);
         }
         _session.Interaction.SyncLikeState(video.Id, video);
-        _session.SectionsVm.UpdateCommentCount(video.CommentCount);
         _session.Interaction.SyncShortVideoFavoriteState(video);
     }
 }

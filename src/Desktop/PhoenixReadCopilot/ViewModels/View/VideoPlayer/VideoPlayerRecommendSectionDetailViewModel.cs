@@ -15,11 +15,11 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// 播放器侧栏推荐短剧列表基类（供"关联作品"与"猜你喜欢"共同复用）.
 /// </summary>
 internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
-    IDramaService dramaService,
+    IContentService contentService,
     ILogger logger
 ) : ViewModelBase, IPlayerSectionDetailViewModel
 {
-    protected readonly IDramaService DramaService = dramaService;
+    protected readonly IContentService ContentService = contentService;
     protected readonly ILogger Logger = logger;
 
     private string _dramaId = string.Empty;
@@ -166,9 +166,9 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
 /// 短剧侧栏：关联作品（仅筛选 Drama）.
 /// </summary>
 internal sealed partial class VideoPlayerRelatedWorksSectionViewModel(
-    IDramaService dramaService,
+    IContentService contentService,
     ILogger logger
-) : VideoPlayerRecommendSectionViewModelBase(dramaService, logger)
+) : VideoPlayerRecommendSectionViewModelBase(contentService, logger)
 {
     public override string Title => Resources.RelatedWorks;
 
@@ -177,7 +177,7 @@ internal sealed partial class VideoPlayerRelatedWorksSectionViewModel(
         CancellationToken cancellationToken
     )
     {
-        IReadOnlyList<RelatedWorkItem> works = await DramaService.GetDramaRelatedWorksAsync(
+        IReadOnlyList<RelatedWorkItem> works = await ContentService.GetDramaRelatedWorksAsync(
             dramaId,
             cancellationToken
         );
@@ -189,9 +189,9 @@ internal sealed partial class VideoPlayerRelatedWorksSectionViewModel(
 /// 短剧侧栏：猜你喜欢（仅筛选 Drama，支持滚动分页）.
 /// </summary>
 internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
-    IDramaService dramaService,
+    IContentService contentService,
     ILogger logger
-) : VideoPlayerRecommendSectionViewModelBase(dramaService, logger)
+) : VideoPlayerRecommendSectionViewModelBase(contentService, logger)
 {
     private int _offset;
     private string _cellId = string.Empty;
@@ -214,7 +214,7 @@ internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
         CancellationToken cancellationToken
     )
     {
-        RecommendationFeedPage page = await DramaService.GetDramaGuessYouLikeAsync(
+        RecommendationFeedPage page = await ContentService.GetDramaGuessYouLikeAsync(
             dramaId,
             offset: _offset,
             cellId: _cellId,

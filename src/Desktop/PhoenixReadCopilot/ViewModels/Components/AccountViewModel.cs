@@ -29,6 +29,15 @@ internal sealed partial class AccountViewModel : ViewModelBase
     public partial UserDetailProfile? MyProfile { get; set; }
 
     [ObservableProperty]
+    public partial bool IsAuthenticated { get; set; }
+
+    [ObservableProperty]
+    public partial string DisplayName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AvatarUrl { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial bool IsInitializing { get; set; }
 
     [ObservableProperty]
@@ -67,10 +76,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
     {
         if (!isAuthenticated)
         {
-            MyProfile = null;
-            FollowingCount = 0;
-            FollowerCount = 0;
-            Introduce = string.Empty;
+            ClearProfile();
         }
         else if (_authService.CurrentUser is { } info)
         {
@@ -95,19 +101,30 @@ internal sealed partial class AccountViewModel : ViewModelBase
             }
             else
             {
-                MyProfile = null;
+                ClearProfile();
             }
         }
         catch (Exception ex)
         {
             _logger.ZLogWarning(ex, $"获取已登录用户信息失败，进入未登录状态");
-            MyProfile = null;
+            ClearProfile();
         }
         finally
         {
             _lifecycleService.IsInitialLoading = false;
             IsInitializing = false;
         }
+    }
+
+    private void ClearProfile()
+    {
+        MyProfile = null;
+        IsAuthenticated = false;
+        DisplayName = string.Empty;
+        AvatarUrl = string.Empty;
+        FollowingCount = 0;
+        FollowerCount = 0;
+        Introduce = string.Empty;
     }
 
     private void ApplyAuthenticatedUser(AuthenticatedUser info)
@@ -142,6 +159,9 @@ internal sealed partial class AccountViewModel : ViewModelBase
                 : (info.IsVip ? Resources.VipMemberBadge : Resources.DefaultUserNickname),
             IsVip = info.IsVip,
         };
+        IsAuthenticated = true;
+        DisplayName = MyProfile.User.Name;
+        AvatarUrl = info.AvatarUrl ?? string.Empty;
         Introduce = MyProfile.Introduce;
     }
 
@@ -186,7 +206,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
     private async Task SignOutAsync()
     {
         await _authService.LogoutAsync();
-        MyProfile = null;
+        ClearProfile();
     }
 
     [RelayCommand]

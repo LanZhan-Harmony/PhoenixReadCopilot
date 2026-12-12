@@ -21,7 +21,7 @@ internal sealed class VideoPlayerSession
     public PlaybackProgressReporter ProgressReporter { get; }
     public DanmakuViewModel Danmaku { get; }
     public SubtitleViewModel Subtitle { get; }
-    public IDramaService DramaService { get; }
+    public IContentService ContentService { get; }
 
     private readonly PinnerViewModel _pinnerViewModel;
     private readonly INotificationService _notificationService;
@@ -37,7 +37,7 @@ internal sealed class VideoPlayerSession
         INavigationService navigationService,
         PinnerViewModel pinnerViewModel,
         DispatcherQueue dispatcherQueue,
-        IDramaService dramaService,
+        IContentService contentService,
         IHistoryService historyService,
         IPlaybackMediaService playbackMediaService,
         IFavoriteService favoriteService,
@@ -47,7 +47,7 @@ internal sealed class VideoPlayerSession
         IReservationService reservationService
     )
     {
-        DramaService = dramaService;
+        ContentService = contentService;
         _pinnerViewModel = pinnerViewModel;
         _notificationService = notificationService;
         Danmaku = danmaku;
@@ -68,7 +68,7 @@ internal sealed class VideoPlayerSession
         );
         Playlist = new VideoPlayerPlaylistViewModel(
             Metadata,
-            dramaService,
+            contentService,
             settingsService,
             dispatcherQueue,
             loggerFactory.CreateLogger<VideoPlayerPlaylistViewModel>()
@@ -77,7 +77,7 @@ internal sealed class VideoPlayerSession
             Metadata,
             Playlist,
             playbackMediaService,
-            dramaService,
+            contentService,
             settingsService,
             loggerFactory.CreateLogger<VideoPlayerMediaViewModel>()
         );
@@ -86,7 +86,7 @@ internal sealed class VideoPlayerSession
             Playlist,
             comments,
             dramaReviews,
-            dramaService,
+            contentService,
             settingsService,
             loggerFactory.CreateLogger<VideoPlayerSectionsViewModel>()
         );

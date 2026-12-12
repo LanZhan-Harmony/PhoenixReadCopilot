@@ -220,7 +220,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 
         if (!string.IsNullOrEmpty(Drama.Id))
         {
-            _ = ItemServices.Drama.GetDramaDetailsAsync(Drama.Id);
+            _ = ItemServices.Content.GetDramaDetailsAsync(Drama.Id);
         }
 
         PlayerDisplayMode preferDisplayMode = ItemServices.Settings.DefaultPlayerDisplayMode;
@@ -335,7 +335,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
         string? videoId = InitialEpisodeId;
         if (string.IsNullOrEmpty(videoId))
         {
-            DramaDetails details = await ItemServices.Drama.GetDramaDetailsAsync(Drama.Id);
+            DramaDetails details = await ItemServices.Content.GetDramaDetailsAsync(Drama.Id);
             videoId = details.Episodes.FirstOrDefault()?.VideoId;
         }
 
