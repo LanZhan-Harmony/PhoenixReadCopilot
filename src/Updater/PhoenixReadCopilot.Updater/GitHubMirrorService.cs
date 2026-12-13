@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Updater.Models;
 
 namespace PhoenixReadCopilot.Updater;
@@ -8,7 +9,7 @@ namespace PhoenixReadCopilot.Updater;
 /// <summary>
 /// GitHub 镜像加速服务，从 github.akams.cn 获取镜像节点列表，并通过测速选择最快的节点下载.
 /// </summary>
-internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = null)
+internal sealed class GitHubMirrorService(HttpClient http)
 {
     private const string MirrorApiUrl = "https://api.akams.cn/github";
     private const string OfficialGitHub = "https://github.com";
@@ -25,7 +26,6 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
     ];
 
     private readonly HttpClient _http = http;
-    private readonly TextWriter _log = log ?? Console.Out;
 
     /// <summary>
     /// 选择最快的可用镜像节点，并通过该镜像下载文件.
@@ -43,7 +43,7 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
     )
     {
         List<MirrorNode> nodes = await GetMirrorNodesAsync(ct);
-        await _log.WriteLineAsync($"获取到 {nodes.Count} 个镜像节点，开始测速...", ct);
+        Logger.Log($"获取到 {nodes.Count} 个镜像节点，开始测速...");
 
         // 使用 HEAD 请求测速
         nodes = await SpeedTestAsync(nodes, originalDownloadUrl, ct);
@@ -52,11 +52,11 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
         {
             if (node.Latency >= 0)
             {
-                await _log.WriteLineAsync($"  {node.Name} ({node.Url}): {node.Latency}ms", ct);
+                Logger.Log($"  {node.Name} ({node.Url}): {node.Latency}ms");
             }
             else
             {
-                await _log.WriteLineAsync($"  {node.Name} ({node.Url}): 不可用", ct);
+                Logger.Log($"  {node.Name} ({node.Url}): 不可用");
             }
         }
 
@@ -69,24 +69,24 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
             }
 
             string downloadUrl = BuildMirrorDownloadUrl(node.Url, originalDownloadUrl);
-            await _log.WriteLineAsync($"尝试从 {node.Name} 下载: {downloadUrl}", ct);
+            Logger.Log($"尝试从 {node.Name} 下载: {downloadUrl}");
 
             try
             {
                 await DownloadFileAsync(downloadUrl, destPath, progress, ct);
-                await _log.WriteLineAsync($"下载完成 (通过 {node.Name}).", ct);
+                Logger.Log($"下载完成 (通过 {node.Name}).");
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                await _log.WriteLineAsync(
+                Logger.Log(
                     $"从 {node.Name} 下载失败: {ex.Message}，尝试下一个节点...",
-                    ct
+                    LogLevel.Warning
                 );
             }
         }
 
-        await _log.WriteLineAsync("所有镜像节点均下载失败.", ct);
+        Logger.Log("所有镜像节点均下载失败.", LogLevel.Error);
         return false;
     }
 
@@ -109,9 +109,9 @@ internal sealed class GitHubMirrorService(HttpClient http, TextWriter? log = nul
         }
         catch (Exception ex)
         {
-            await _log.WriteLineAsync(
+            Logger.Log(
                 $"从镜像 API 获取节点失败: {ex.Message}，使用内置备用列表.",
-                ct
+                LogLevel.Warning
             );
             foreach (string url in FallbackMirrors)
             {

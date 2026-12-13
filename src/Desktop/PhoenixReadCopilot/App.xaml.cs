@@ -7,7 +7,6 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Windows;
-using WinUI3Package;
 using ZLogger;
 
 namespace PhoenixReadCopilot;

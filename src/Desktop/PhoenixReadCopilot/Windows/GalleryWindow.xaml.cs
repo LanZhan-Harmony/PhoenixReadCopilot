@@ -18,6 +18,7 @@ namespace PhoenixReadCopilot.Windows;
 /// </summary>
 internal sealed partial class GalleryWindow : WindowEx, ITipWindow
 {
+    private readonly WindowContextMenu _windowContextMenu;
     private readonly IWindowService _windowService;
     private readonly AppSettings _settings;
 
@@ -36,6 +37,7 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         MinWidth = 500;
         MinHeight = 500;
         SetTitleBar(TitleBar);
+        _windowContextMenu = new WindowContextMenu(this);
 
         MainFrame.Navigate(typeof(GalleryPage), (image, list ?? [image]));
         _windowService.RegisterWindow(this);

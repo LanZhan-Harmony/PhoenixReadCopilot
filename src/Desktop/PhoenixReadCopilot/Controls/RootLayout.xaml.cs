@@ -36,9 +36,9 @@ internal sealed partial class RootLayout : UserControl
 
     private void ApplyInitialShimmerStyle()
     {
-        AppNavigationItemViewModel? selectedItem =
-            _navigationViewService.MenuItems.FirstOrDefault(p => p.IsSelected)
-            ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
+        AppNavigationItemViewModel? selectedItem = _navigationViewService.MenuItems.FirstOrDefault(
+            p => p.IsSelected
+        ) ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
 
         string styleKey = selectedItem?.PageKey switch
         {
@@ -231,9 +231,9 @@ internal sealed partial class RootLayout : UserControl
         }
         _navigationViewService.Initialize(NavView);
 
-        AppNavigationItemViewModel? selectedItem =
-            _navigationViewService.MenuItems.FirstOrDefault(p => p.IsSelected)
-            ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
+        AppNavigationItemViewModel? selectedItem = _navigationViewService.MenuItems.FirstOrDefault(
+            p => p.IsSelected
+        ) ?? _navigationViewService.FooterItems.FirstOrDefault(p => p.IsSelected);
         if (selectedItem is not null)
         {
             NavView.SelectedItem = selectedItem;

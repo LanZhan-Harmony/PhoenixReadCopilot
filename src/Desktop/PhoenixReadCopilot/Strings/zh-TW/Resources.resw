@@ -1190,8 +1190,8 @@
   <data name="GetVerificationCode" xml:space="preserve">
     <value>取得驗證碼</value>
   </data>
-  <data name="InvalidPhoneNumberTip" xml:space="preserve">
-    <value>請輸入正確的 11 位手機號碼</value>
+  <data name="InvalidPhoneNumberTipFormat" xml:space="preserve">
+    <value>請輸入正確的 {0} 位手機號碼</value>
   </data>
   <data name="SmsCodeRequiredTip" xml:space="preserve">
     <value>請輸入收到的簡訊驗證碼</value>
@@ -1447,9 +1447,6 @@
   </data>
   <data name="AiGeneratedWarningTitle" xml:space="preserve">
     <value>含 AI 生成内容</value>
-  </data>
-  <data name="AiGeneratedWarningMessage" xml:space="preserve">
-    <value>目前內容由 AI 生成，請注意甄別。</value>
   </data>
   <data name="PublishTime" xml:space="preserve">
     <value>發佈時間</value>

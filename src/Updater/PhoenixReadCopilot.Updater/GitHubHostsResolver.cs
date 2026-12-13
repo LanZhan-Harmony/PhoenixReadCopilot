@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using Microsoft.Extensions.Logging;
 
 namespace PhoenixReadCopilot.Updater;
 
@@ -21,7 +22,6 @@ internal static class GitHubHostsResolver
     /// </summary>
     internal static async Task<Dictionary<string, IPAddress>> FetchHostsMapAsync(
         HttpClient http,
-        TextWriter? log = null,
         CancellationToken ct = default
     )
     {
@@ -50,16 +50,13 @@ internal static class GitHubHostsResolver
 
                 if (map.Count > 0)
                 {
-                    await log?.WriteLineAsync(
-                        $"已从 {url} 获取到 {map.Count} 条 GitHub hosts 映射.",
-                        cts.Token
-                    );
+                    Logger.Log($"已从 {url} 获取到 {map.Count} 条 GitHub hosts 映射.");
                     return map;
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                await log?.WriteLineAsync($"获取 hosts ({url}) 失败: {ex.Message}", ct);
+                Logger.Log($"获取 hosts ({url}) 失败: {ex.Message}", LogLevel.Warning);
             }
         }
 

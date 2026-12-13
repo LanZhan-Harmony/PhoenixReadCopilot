@@ -24,9 +24,6 @@ internal sealed partial class HeaderAccountControl : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e) => _ = ViewModel.InitializeAsync();
 
-    private void OnFlyoutOpened(object sender, object e) =>
-        _ = ViewModel.UpdateCommunityInformationAsync();
-
     private void OnAvatarButtonClick(object sender, RoutedEventArgs e)
     {
         AccountFlyout.ShowAt(AvatarButton);

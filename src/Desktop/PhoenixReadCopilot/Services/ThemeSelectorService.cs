@@ -107,6 +107,8 @@ internal sealed class ThemeSelectorService(
         {
             root.RequestedTheme = targetTheme;
         }
+
+        UpdateWindowTitleBar(window, targetTheme);
     }
 
     private void OnWindowRegistered(object? sender, Window window)
@@ -129,7 +131,24 @@ internal sealed class ThemeSelectorService(
 
     private void OnWindowActualThemeChanged(FrameworkElement sender, object args)
     {
+        foreach (Window window in _subscribedWindows)
+        {
+            if (ReferenceEquals(window.Content, sender))
+            {
+                UpdateWindowTitleBar(window, sender.ActualTheme);
+                break;
+            }
+        }
+
         NotifyIfEffectiveThemeChanged();
+    }
+
+    private static void UpdateWindowTitleBar(Window window, ElementTheme theme)
+    {
+        if (window.ExtendsContentIntoTitleBar && window.AppWindow?.TitleBar is { } titleBar)
+        {
+            TitleBarHelper.UpdateTitleBar(window, titleBar, theme);
+        }
     }
 
     private void NotifyIfEffectiveThemeChanged()

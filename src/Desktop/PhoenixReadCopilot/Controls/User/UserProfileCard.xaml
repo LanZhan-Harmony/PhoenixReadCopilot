@@ -202,13 +202,11 @@
                           Command="{x:Bind ViewModel.ToggleFollowCommand}"
                           CornerRadius="16"
                           IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}">
-                <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"
-                                          IconSize="13"
+                <components:IconTextBlock IconSize="13"
                                           IconTextSpacing="6"
                                           IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
                                           Symbol="Heart"
-                                          Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowed), Mode=OneWay}"
-                                          TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"/>
+                                          Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowed), Mode=OneWay}"/>
             </ToggleButton>
 
             <Button Grid.Column="1"

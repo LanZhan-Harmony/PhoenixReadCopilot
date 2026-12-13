@@ -1,6 +1,7 @@
 using System.Reflection;
-using System.Runtime.InteropServices;
 using Windows.ApplicationModel;
+using Windows.Win32;
+using Windows.Win32.Foundation;
 
 namespace PhoenixReadCopilot.Helpers;
 
@@ -9,12 +10,6 @@ namespace PhoenixReadCopilot.Helpers;
 /// </summary>
 internal static partial class RuntimeHelper
 {
-    [LibraryImport("kernel32.dll", SetLastError = true)]
-    private static partial int GetCurrentPackageFullName(
-        ref int packageFullNameLength,
-        nint packageFullName
-    );
-
     /// <summary>
     /// 是否运行在 MSIX 打包环境下.
     /// </summary>
@@ -22,8 +17,9 @@ internal static partial class RuntimeHelper
     {
         get
         {
-            int length = 0;
-            return GetCurrentPackageFullName(ref length, nint.Zero) != 15700; // APPMODEL_ERROR_NO_PACKAGE = 15700
+            uint length = 0;
+            return PInvoke.GetCurrentPackageFullName(ref length, [])
+                != WIN32_ERROR.APPMODEL_ERROR_NO_PACKAGE;
         }
     }
 

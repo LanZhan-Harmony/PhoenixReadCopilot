@@ -653,6 +653,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
             );
         string targetDir = GetWorkFolderPath(MediaType.Post, title, post.Id);
 
+        _notificationService.ShowSystemNotification(
+            title: "DownloadingItemFormat".GetLocalized(title),
+            message: title
+        );
+
         try
         {
             Directory.CreateDirectory(targetDir);
@@ -735,10 +740,12 @@ public sealed class DownloadService : IDownloadService, IDisposable
                 cancellationToken
             );
 
-            _notificationService.ShowInAppNotification(
-                "DownloadPostSucceed".GetLocalized(),
-                NotificationType.Success
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemCompletedFormat".GetLocalized(title),
+                message: "DownloadPostSucceed".GetLocalized(),
+                folderPath: targetDir
             );
+            OpenFolderIfConfigured(targetDir);
             return targetDir;
         }
         catch (OperationCanceledException)
@@ -748,9 +755,9 @@ public sealed class DownloadService : IDownloadService, IDisposable
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"下载图文失败: {post.Id}");
-            _notificationService.ShowInAppNotification(
-                "DownloadPostFailed".GetLocalized(),
-                NotificationType.Error
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemFailedFormat".GetLocalized(title),
+                message: "ItemDownloadFailedWithReasonFormat".GetLocalized(title, ex.Message)
             );
             return null;
         }

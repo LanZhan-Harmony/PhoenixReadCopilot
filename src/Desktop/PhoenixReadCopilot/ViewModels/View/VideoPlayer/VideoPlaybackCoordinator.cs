@@ -302,10 +302,7 @@ internal sealed class VideoPlaybackCoordinator(
 
     private void OnSpeedChanged(double speed)
     {
-        if (_session.Danmaku is not null)
-        {
-            _session.Danmaku.ExtraSpeed = speed;
-        }
+        _session.Danmaku?.ExtraSpeed = speed;
     }
 
     private void OnMediaEnded()

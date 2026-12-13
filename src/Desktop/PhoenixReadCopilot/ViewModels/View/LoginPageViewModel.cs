@@ -230,7 +230,7 @@ internal sealed partial class LoginWindowViewModel(
         string phone = PhoneNumber.Trim();
         if (!IsValidPhoneNumber(phone))
         {
-            ErrorTip = Resources.InvalidPhoneNumberTip;
+            ErrorTip = GetInvalidPhoneNumberTip();
             return;
         }
 
@@ -256,6 +256,12 @@ internal sealed partial class LoginWindowViewModel(
         }
     }
 
+    private (int MinLength, int MaxLength) GetPhoneLengthRange() =>
+        (
+            SelectedRegion is { MinLength: > 0 } ? SelectedRegion.MinLength : 11,
+            SelectedRegion is { MaxLength: > 0 } ? SelectedRegion.MaxLength : 11
+        );
+
     private bool IsValidPhoneNumber(string phone)
     {
         if (string.IsNullOrWhiteSpace(phone) || !phone.All(char.IsAsciiDigit))
@@ -263,9 +269,15 @@ internal sealed partial class LoginWindowViewModel(
             return false;
         }
 
-        int minLen = SelectedRegion is { MinLength: > 0 } ? SelectedRegion.MinLength : 11;
-        int maxLen = SelectedRegion is { MaxLength: > 0 } ? SelectedRegion.MaxLength : 11;
+        (int minLen, int maxLen) = GetPhoneLengthRange();
         return phone.Length >= minLen && phone.Length <= maxLen;
+    }
+
+    private string GetInvalidPhoneNumberTip()
+    {
+        (int minLen, int maxLen) = GetPhoneLengthRange();
+        string lengthRange = minLen == maxLen ? minLen.ToString() : $"{minLen}-{maxLen}";
+        return string.Format(Resources.InvalidPhoneNumberTipFormat, lengthRange);
     }
 
     private void StartCountdown(int seconds)
@@ -292,7 +304,7 @@ internal sealed partial class LoginWindowViewModel(
 
         if (!IsValidPhoneNumber(phone))
         {
-            ErrorTip = Resources.InvalidPhoneNumberTip;
+            ErrorTip = GetInvalidPhoneNumberTip();
             return;
         }
 

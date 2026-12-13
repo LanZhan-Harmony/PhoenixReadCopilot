@@ -31,7 +31,7 @@ public sealed class AppUpdateService(
     private readonly IDialogService _dialogService = dialogService;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly INotificationService _notificationService = notificationService;
-    private readonly GitHubUpdater _updater = new();
+    private readonly GitHubUpdater _updater = new(logger: logger);
 
     /// <summary>
     /// 在应用启动时调用，异步检查更新并在发现新版本（且未被忽略）时弹出提示.

@@ -9,18 +9,13 @@ using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
-[TemplatePart(Name = RootGridPartName, Type = typeof(Grid))]
-[TemplatePart(Name = IconPartName, Type = typeof(FluentSymbolIcon))]
-[TemplatePart(Name = TextPartName, Type = typeof(TextBlock))]
-internal sealed partial class IconTextBlock : Control
+/// <summary>
+/// 图标与文本组合展示控件（继承自 <see cref="Grid"/>，未指定前景色时可透传父容器的文本前景色）.
+/// </summary>
+public sealed partial class IconTextBlock : Grid
 {
-    private const string RootGridPartName = "PART_RootGrid";
-    private const string IconPartName = "PART_Icon";
-    private const string TextPartName = "PART_Text";
-
-    private Grid? _rootGrid;
-    private FluentSymbolIcon? _iconPart;
-    private TextBlock? _textPart;
+    private readonly FluentSymbolIcon _iconPart;
+    private readonly TextBlock _textPart;
 
     /// <summary>
     /// 图标.
@@ -35,11 +30,14 @@ internal sealed partial class IconTextBlock : Control
         nameof(Symbol),
         typeof(Symbol),
         typeof(IconTextBlock),
-        new PropertyMetadata(Symbol.History)
+        new PropertyMetadata(
+            Symbol.History,
+            (d, e) => ((IconTextBlock)d)._iconPart.Symbol = (Symbol)e.NewValue
+        )
     );
 
     /// <summary>
-    /// 图标填充类型
+    /// 图标填充类型.
     /// </summary>
     public IconVariant IconVarient
     {
@@ -51,15 +49,18 @@ internal sealed partial class IconTextBlock : Control
         nameof(IconVarient),
         typeof(IconVariant),
         typeof(IconTextBlock),
-        new PropertyMetadata(IconVariant.Regular)
+        new PropertyMetadata(
+            IconVariant.Regular,
+            (d, e) => ((IconTextBlock)d)._iconPart.IconVariant = (IconVariant)e.NewValue
+        )
     );
 
     /// <summary>
     /// 文本.
     /// </summary>
-    public string Text
+    public string? Text
     {
-        get => (string)GetValue(TextProperty);
+        get => (string?)GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
 
@@ -67,11 +68,27 @@ internal sealed partial class IconTextBlock : Control
         nameof(Text),
         typeof(string),
         typeof(IconTextBlock),
-        new PropertyMetadata(null)
+        new PropertyMetadata(null, OnTextChanged)
     );
 
     /// <summary>
-    /// 图标画刷. 若未设置则回退使用 <see cref="Control.Foreground"/>.
+    /// 统一前景色（图标与文字画刷未单独指定时使用）. 若未设置则继承父容器的前景色.
+    /// </summary>
+    public Brush? Foreground
+    {
+        get => (Brush?)GetValue(ForegroundProperty);
+        set => SetValue(ForegroundProperty, value);
+    }
+
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
+        nameof(Foreground),
+        typeof(Brush),
+        typeof(IconTextBlock),
+        new PropertyMetadata(null, OnBrushPropertyChanged)
+    );
+
+    /// <summary>
+    /// 图标画刷. 若未设置则回退使用 <see cref="Foreground"/> 或继承父容器前景色.
     /// </summary>
     public Brush? IconBrush
     {
@@ -87,7 +104,7 @@ internal sealed partial class IconTextBlock : Control
     );
 
     /// <summary>
-    /// 文字画刷. 若未设置则回退使用 <see cref="Control.Foreground"/>.
+    /// 文字画刷. 若未设置则回退使用 <see cref="Foreground"/> 或继承父容器前景色.
     /// </summary>
     public Brush? TextBrush
     {
@@ -115,7 +132,10 @@ internal sealed partial class IconTextBlock : Control
         nameof(TextTrimming),
         typeof(TextTrimming),
         typeof(IconTextBlock),
-        new PropertyMetadata(TextTrimming.CharacterEllipsis)
+        new PropertyMetadata(
+            TextTrimming.CharacterEllipsis,
+            (d, e) => ((IconTextBlock)d)._textPart.TextTrimming = (TextTrimming)e.NewValue
+        )
     );
 
     /// <summary>
@@ -131,7 +151,10 @@ internal sealed partial class IconTextBlock : Control
         nameof(IconSize),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(10d)
+        new PropertyMetadata(
+            10d,
+            (d, e) => ((IconTextBlock)d)._iconPart.FontSize = (double)e.NewValue
+        )
     );
 
     /// <summary>
@@ -147,11 +170,14 @@ internal sealed partial class IconTextBlock : Control
         nameof(TextSize),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(12d)
+        new PropertyMetadata(
+            12d,
+            (d, e) => ((IconTextBlock)d)._textPart.FontSize = (double)e.NewValue
+        )
     );
 
     /// <summary>
-    /// 文字字重
+    /// 文字字重.
     /// </summary>
     public FontWeight TextWeight
     {
@@ -163,7 +189,10 @@ internal sealed partial class IconTextBlock : Control
         nameof(TextWeight),
         typeof(FontWeight),
         typeof(IconTextBlock),
-        new PropertyMetadata(FontWeights.Normal)
+        new PropertyMetadata(
+            FontWeights.Normal,
+            (d, e) => ((IconTextBlock)d)._textPart.FontWeight = (FontWeight)e.NewValue
+        )
     );
 
     /// <summary>
@@ -179,7 +208,10 @@ internal sealed partial class IconTextBlock : Control
         nameof(IconTextSpacing),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(4d)
+        new PropertyMetadata(
+            4d,
+            (d, e) => ((IconTextBlock)d).ColumnSpacing = (double)e.NewValue
+        )
     );
 
     /// <summary>
@@ -200,20 +232,40 @@ internal sealed partial class IconTextBlock : Control
 
     public IconTextBlock()
     {
-        DefaultStyleKey = typeof(IconTextBlock);
-        RegisterPropertyChangedCallback(ForegroundProperty, (s, e) =>
-            ((IconTextBlock)s).UpdateBrushes()
-        );
-    }
+        VerticalAlignment = VerticalAlignment.Center;
+        ColumnSpacing = IconTextSpacing;
+        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-    protected override void OnApplyTemplate()
-    {
-        base.OnApplyTemplate();
-        _rootGrid = GetTemplateChild(RootGridPartName) as Grid;
-        _iconPart = GetTemplateChild(IconPartName) as FluentSymbolIcon;
-        _textPart = GetTemplateChild(TextPartName) as TextBlock;
+        _iconPart = new FluentSymbolIcon
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            FontSize = IconSize,
+            IconVariant = IconVarient,
+            Symbol = Symbol,
+        };
+
+        _textPart = new TextBlock
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            FontSize = TextSize,
+            FontWeight = TextWeight,
+            TextTrimming = TextTrimming,
+        };
+
+        Children.Add(_iconPart);
+        Children.Add(_textPart);
+
         UpdateLayoutOrder();
         UpdateBrushes();
+    }
+
+    private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is IconTextBlock control)
+        {
+            control.UpdateText();
+        }
     }
 
     private static void OnIsReversedChanged(
@@ -238,20 +290,24 @@ internal sealed partial class IconTextBlock : Control
         }
     }
 
+    private void UpdateText()
+    {
+        string? text = Text;
+        _textPart.Text = text ?? string.Empty;
+        ToolTipService.SetToolTip(_textPart, string.IsNullOrEmpty(text) ? null : text);
+    }
+
     private void UpdateLayoutOrder()
     {
-        if (_iconPart is not null && _textPart is not null)
-        {
-            Grid.SetColumn(_iconPart, IsReversed ? 1 : 0);
-            Grid.SetColumn(_textPart, IsReversed ? 0 : 1);
-        }
+        SetColumn(_iconPart, IsReversed ? 1 : 0);
+        SetColumn(_textPart, IsReversed ? 0 : 1);
 
-        if (_rootGrid is { ColumnDefinitions.Count: 2 })
+        if (ColumnDefinitions.Count == 2)
         {
-            _rootGrid.ColumnDefinitions[0].Width = IsReversed
+            ColumnDefinitions[0].Width = IsReversed
                 ? new GridLength(1, GridUnitType.Star)
                 : GridLength.Auto;
-            _rootGrid.ColumnDefinitions[1].Width = IsReversed
+            ColumnDefinitions[1].Width = IsReversed
                 ? GridLength.Auto
                 : new GridLength(1, GridUnitType.Star);
         }
@@ -259,7 +315,24 @@ internal sealed partial class IconTextBlock : Control
 
     private void UpdateBrushes()
     {
-        _iconPart?.Foreground = IconBrush ?? Foreground;
-        _textPart?.Foreground = TextBrush ?? Foreground;
+        Brush? iconBrush = IconBrush ?? Foreground;
+        if (iconBrush is not null)
+        {
+            _iconPart.Foreground = iconBrush;
+        }
+        else
+        {
+            _iconPart.ClearValue(FluentSymbolIcon.ForegroundProperty);
+        }
+
+        Brush? textBrush = TextBrush ?? Foreground;
+        if (textBrush is not null)
+        {
+            _textPart.Foreground = textBrush;
+        }
+        else
+        {
+            _textPart.ClearValue(TextBlock.ForegroundProperty);
+        }
     }
 }

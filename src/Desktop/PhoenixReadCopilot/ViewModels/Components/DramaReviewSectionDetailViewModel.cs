@@ -179,6 +179,10 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             {
                 IsLiked = next;
                 LikeCount += next ? 1 : -1;
+                _notificationService.ShowInAppNotification(
+                    next ? Strings.Resources.LikeSucceed : Strings.Resources.UnlikeSucceed,
+                    NotificationType.Success
+                );
             }
             else
             {

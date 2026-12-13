@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Updater.Enums;
 using PhoenixReadCopilot.Updater.Models;
 
@@ -45,17 +46,15 @@ public static class UpdateApplier
         AppRelease release,
         string targetDirectory,
         IProgress<(long Downloaded, long Total)>? progress = null,
-        TextWriter? log = null,
         CancellationToken ct = default
     )
     {
-        log ??= Console.Out;
         targetDirectory = Path.GetFullPath(targetDirectory);
 
         string exePath = Environment.ProcessPath ?? string.Empty;
         if (string.IsNullOrEmpty(exePath))
         {
-            await log.WriteLineAsync("无法确定当前可执行文件路径.", ct);
+            Logger.Log("无法确定当前可执行文件路径.", LogLevel.Error);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
                 ErrorMessage: "无法确定当前可执行文件路径。"
@@ -66,7 +65,7 @@ public static class UpdateApplier
         string relExe = Path.GetRelativePath(targetDirectory, Path.GetFullPath(exePath));
         if (relExe.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relExe))
         {
-            await log.WriteLineAsync("当前可执行文件不在目标目录内.", ct);
+            Logger.Log("当前可执行文件不在目标目录内.", LogLevel.Error);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
                 ErrorMessage: "当前可执行文件不在目标目录内。"
@@ -81,7 +80,7 @@ public static class UpdateApplier
         Directory.CreateDirectory(stagingDir);
 
         string zipPath = Path.Combine(stagingDir, release.Asset.Name);
-        await log.WriteLineAsync($"下载更新包到 {zipPath}...", ct);
+        Logger.Log($"下载更新包到 {zipPath}...");
 
         bool downloaded;
         try
@@ -109,12 +108,12 @@ public static class UpdateApplier
         string extractDir = Path.Combine(stagingDir, "extracted");
         try
         {
-            await log.WriteLineAsync("解压更新包...", ct);
+            Logger.Log("解压更新包...");
             await ZipFile.ExtractToDirectoryAsync(zipPath, extractDir, ct);
         }
         catch (Exception ex)
         {
-            await log.WriteLineAsync($"解压失败: {ex.Message}", ct);
+            Logger.Log($"解压失败: {ex.Message}", LogLevel.Error);
             TryDeleteDirectory(stagingDir);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
@@ -136,7 +135,7 @@ public static class UpdateApplier
         string stagedExe = Path.Combine(sourceDir, relExe);
         if (!File.Exists(stagedExe))
         {
-            await log.WriteLineAsync($"新版本中未找到可执行文件: {relExe}", ct);
+            Logger.Log($"新版本中未找到可执行文件: {relExe}", LogLevel.Error);
             TryDeleteDirectory(stagingDir);
             return new PrepareUpdateResult(
                 UpdateOutcome.Failed,
@@ -153,10 +152,9 @@ public static class UpdateApplier
     /// <summary>
     /// 启动已准备就绪的新版本可执行文件执行目录替换.
     /// </summary>
-    public static bool LaunchHandoff(StagedUpdateInfo staged, TextWriter? log = null)
+    public static bool LaunchHandoff(StagedUpdateInfo staged)
     {
-        log ??= Console.Out;
-        log.WriteLine("启动新版本进行替换...");
+        Logger.Log("启动新版本进行替换...");
         ProcessStartInfo psi = new()
         {
             FileName = staged.StagedExe,
@@ -184,17 +182,9 @@ public static class UpdateApplier
     /// <param name="sourceDir">解压后的新版本目录.</param>
     /// <param name="oldPid">旧进程 PID (等待其退出).</param>
     /// <param name="relaunch">替换完成后是否重新启动应用.</param>
-    /// <param name="log">日志输出.</param>
     /// <returns>退出代码 (0=成功, 1=失败).</returns>
-    public static int ApplySwap(
-        string destDir,
-        string sourceDir,
-        int oldPid,
-        bool relaunch = true,
-        TextWriter? log = null
-    )
+    public static int ApplySwap(string destDir, string sourceDir, int oldPid, bool relaunch = true)
     {
-        log ??= Console.Out;
         destDir = Path.GetFullPath(destDir);
         sourceDir = Path.GetFullPath(sourceDir);
 
@@ -215,14 +205,14 @@ public static class UpdateApplier
         }
 
         // 等待旧进程退出
-        WaitForExit(oldPid, log);
+        WaitForExit(oldPid);
 
         try
         {
             // 删除目标目录中的文件和非保留目录
             if (Directory.Exists(destDir))
             {
-                log.WriteLine($"清理目标目录 (保留 {string.Join(", ", PreservedDirectories)})...");
+                Logger.Log($"清理目标目录 (保留 {string.Join(", ", PreservedDirectories)})...");
 
                 // 删除目标目录中所有文件
                 foreach (string file in Directory.GetFiles(destDir))
@@ -233,7 +223,10 @@ public static class UpdateApplier
                     }
                     catch (Exception ex)
                     {
-                        log.WriteLine($"删除文件失败 {Path.GetFileName(file)}: {ex.Message}");
+                        Logger.Log(
+                            $"删除文件失败 {Path.GetFileName(file)}: {ex.Message}",
+                            LogLevel.Warning
+                        );
                     }
                 }
 
@@ -243,7 +236,7 @@ public static class UpdateApplier
                     string dirName = Path.GetFileName(dir);
                     if (PreservedDirectories.Contains(dirName))
                     {
-                        log.WriteLine($"保留目录: {dirName}");
+                        Logger.Log($"保留目录: {dirName}");
                         continue;
                     }
 
@@ -253,7 +246,7 @@ public static class UpdateApplier
                     }
                     catch (Exception ex)
                     {
-                        log.WriteLine($"删除目录失败 {dirName}: {ex.Message}");
+                        Logger.Log($"删除目录失败 {dirName}: {ex.Message}", LogLevel.Warning);
                     }
                 }
             }
@@ -263,14 +256,14 @@ public static class UpdateApplier
             }
 
             // 复制新版本文件到目标目录 (不覆盖保留目录)
-            log.WriteLine("复制新版本文件...");
+            Logger.Log("复制新版本文件...");
             CopyDirectorySelective(sourceDir, destDir);
 
-            log.WriteLine($"更新完成: {destDir}");
+            Logger.Log($"更新完成: {destDir}");
         }
         catch (Exception ex)
         {
-            log.WriteLine($"替换失败: {ex.Message}");
+            Logger.Log($"替换失败: {ex.Message}", LogLevel.Error);
             return 1;
         }
 
@@ -280,7 +273,7 @@ public static class UpdateApplier
             string launchExe = Path.Combine(destDir, relExe);
             if (File.Exists(launchExe))
             {
-                log.WriteLine("重新启动应用...");
+                Logger.Log("重新启动应用...");
                 Process.Start(new ProcessStartInfo { FileName = launchExe });
             }
         }
@@ -376,7 +369,7 @@ public static class UpdateApplier
         catch { }
     }
 
-    private static void WaitForExit(int oldPid, TextWriter log)
+    private static void WaitForExit(int oldPid)
     {
         if (oldPid <= 0)
         {
@@ -386,10 +379,10 @@ public static class UpdateApplier
         try
         {
             using Process old = Process.GetProcessById(oldPid);
-            log.WriteLine($"等待旧进程 (PID {oldPid}) 退出...");
+            Logger.Log($"等待旧进程 (PID {oldPid}) 退出...");
             if (!old.WaitForExit(30_000))
             {
-                log.WriteLine("旧进程超时未退出，尝试强制替换.");
+                Logger.Log("旧进程超时未退出，尝试强制替换.", LogLevel.Warning);
             }
         }
         catch (ArgumentException)

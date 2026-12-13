@@ -17,11 +17,12 @@
     <WebView2EnableCsWinRTProjectionExcludeCoreRef>true</WebView2EnableCsWinRTProjectionExcludeCoreRef>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
+    <LangVersion>preview</LangVersion>
     <MvvmToolkitEnableINotifyPropertyChangingSupport>false</MvvmToolkitEnableINotifyPropertyChangingSupport>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
-    <NoWarn>$(NoWarn);CsWinRT1032</NoWarn>
+    <NoWarn>$(NoWarn);CsWinRT1032;Cs8305</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -32,7 +33,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-
+  
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
@@ -111,8 +112,8 @@
 
   <!-- Publish Properties -->
   <PropertyGroup>
-    <!--<PublishAot>True</PublishAot>-->
-    <!--<UseOptimizedPublish>True</UseOptimizedPublish>-->
+    <!--<PublishAot>true</PublishAot>-->
+    <!--<UseOptimizedPublish>true</UseOptimizedPublish>-->
     <!--<OptimizationPreference>Speed</OptimizationPreference>-->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Updater.Enums;
 using PhoenixReadCopilot.Updater.Models;
 
@@ -28,15 +29,18 @@ public sealed class GitHubUpdater
     private readonly HttpClient _http;
     private readonly GitHubMirrorService _mirrorService;
     private readonly string _architecture;
-    private readonly TextWriter _log;
 
     /// <param name="http">可选的预配置 <see cref="HttpClient"/>.</param>
-    /// <param name="log">日志输出.</param>
-    public GitHubUpdater(HttpClient? http = null, TextWriter? log = null)
+    /// <param name="logger">可选的日志记录器.</param>
+    public GitHubUpdater(HttpClient? http = null, ILogger? logger = null)
     {
+        if (logger is not null)
+        {
+            Logger.SetLogger(logger);
+        }
+
         _http = http ?? CreateDefaultHttpClient();
-        _log = log ?? Console.Out;
-        _mirrorService = new GitHubMirrorService(_http, _log);
+        _mirrorService = new GitHubMirrorService(_http);
         _architecture = GetCurrentArchitecture();
     }
 
@@ -48,41 +52,37 @@ public sealed class GitHubUpdater
         CancellationToken ct = default
     )
     {
-        await _log.WriteLineAsync(
-            $"检查更新 (当前版本 {currentVersion}, 架构 {_architecture})...",
-            ct
-        );
+        Logger.Log($"检查更新 (当前版本 {currentVersion}, 架构 {_architecture})...");
 
         (List<GitHubRelease>? releases, string? error) = await FetchReleasesAsync(ct)
             .ConfigureAwait(false);
         if (releases is null)
         {
-            await _log.WriteLineAsync($"无法获取版本信息: {error}", ct);
+            Logger.Log($"无法获取版本信息: {error}", LogLevel.Warning);
             return new UpdateCheckResult(UpdateCheckStatus.Failed, ErrorMessage: error);
         }
 
         if (releases.Count == 0)
         {
-            await _log.WriteLineAsync("仓库暂无任何发布版本.", ct);
+            Logger.Log("仓库暂无任何发布版本.");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
         AppRelease? newest = FindNewestRelease(releases);
         if (newest is null)
         {
-            await _log.WriteLineAsync($"未找到适用于 {_architecture} 架构的版本.", ct);
+            Logger.Log($"未找到适用于 {_architecture} 架构的版本.");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
         if (newest.Version <= currentVersion)
         {
-            await _log.WriteLineAsync($"已是最新版本 (远程最新 {newest.Version}).", ct);
+            Logger.Log($"已是最新版本 (远程最新 {newest.Version}).");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
-        await _log.WriteLineAsync(
-            $"发现新版本: {newest.Version} (当前 {currentVersion}){(newest.IsPrerelease ? " [预发布]" : "")}.",
-            ct
+        Logger.Log(
+            $"发现新版本: {newest.Version} (当前 {currentVersion}){(newest.IsPrerelease ? " [预发布]" : "")}."
         );
         return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, newest);
     }
@@ -103,7 +103,7 @@ public sealed class GitHubUpdater
         CancellationToken ct = default
     )
     {
-        await _log.WriteLineAsync($"开始下载更新 {release.Version}...", ct);
+        Logger.Log($"开始下载更新 {release.Version}...");
         return await _mirrorService
             .DownloadWithFastestMirrorAsync(release.Asset.DownloadUrl, destPath, progress, ct)
             .ConfigureAwait(false);
@@ -129,7 +129,7 @@ public sealed class GitHubUpdater
         }
 
         // 2. 直连失败，尝试通过镜像节点代理 GitHub API
-        await _log.WriteLineAsync("直连 GitHub API 失败，尝试通过镜像节点获取...", ct);
+        Logger.Log("直连 GitHub API 失败，尝试通过镜像节点获取...");
         foreach (string mirror in GitHubMirrorService.FallbackMirrors)
         {
             string mirrorApiUrl = $"{mirror.TrimEnd('/')}/{apiUrl}";
@@ -142,7 +142,7 @@ public sealed class GitHubUpdater
                 .ConfigureAwait(false);
             if (mirrored is not null)
             {
-                await _log.WriteLineAsync($"已通过镜像 {mirror} 成功获取 Release 列表.", ct);
+                Logger.Log($"已通过镜像 {mirror} 成功获取 Release 列表.");
                 return (mirrored, null);
             }
 
@@ -153,9 +153,9 @@ public sealed class GitHubUpdater
         }
 
         // 3. 镜像也失败，尝试通过 GitHub520 hosts 绕过 DNS 污染直连
-        await _log.WriteLineAsync("镜像获取 Release 失败，尝试通过 GitHub520 hosts 直连...", ct);
+        Logger.Log("镜像获取 Release 失败，尝试通过 GitHub520 hosts 直连...");
         Dictionary<string, IPAddress> hostsMap = await GitHubHostsResolver
-            .FetchHostsMapAsync(_http, _log, ct)
+            .FetchHostsMapAsync(_http, ct)
             .ConfigureAwait(false);
         if (hostsMap.Count > 0)
         {
@@ -169,7 +169,7 @@ public sealed class GitHubUpdater
                 .ConfigureAwait(false);
             if (viaHosts is not null)
             {
-                await _log.WriteLineAsync("已通过 GitHub520 hosts 成功获取 Release 列表.", ct);
+                Logger.Log("已通过 GitHub520 hosts 成功获取 Release 列表.");
                 return (viaHosts, null);
             }
 
@@ -205,7 +205,7 @@ public sealed class GitHubUpdater
             if (!resp.IsSuccessStatusCode)
             {
                 string msg = $"HTTP {(int)resp.StatusCode} ({resp.StatusCode})";
-                await _log.WriteLineAsync($"请求 {url} 返回 {msg}.", cts.Token);
+                Logger.Log($"请求 {url} 返回 {msg}.", LogLevel.Warning);
                 return (null, msg);
             }
 
@@ -222,7 +222,7 @@ public sealed class GitHubUpdater
         }
         catch (Exception ex)
         {
-            await _log.WriteLineAsync($"请求 {url} 失败: {ex.Message}", cts.Token);
+            Logger.Log($"请求 {url} 失败: {ex.Message}", LogLevel.Warning);
             return (null, ex.Message);
         }
     }

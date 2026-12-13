@@ -5,6 +5,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Updater;
@@ -20,6 +21,7 @@ namespace PhoenixReadCopilot.Windows;
 /// </summary>
 public sealed partial class UpdateWindow : WindowEx
 {
+    private readonly WindowContextMenu _windowContextMenu;
     private readonly IWindowService _windowService =
         Ioc.Default.GetRequiredService<IWindowService>();
     private readonly IThemeSelectorService _themeSelectorService =
@@ -53,6 +55,7 @@ public sealed partial class UpdateWindow : WindowEx
         this.CenterOnScreen();
         AppWindow.SetIcon("Assets/Logo/UpdaterIcon.ico");
         SetTitleBar(TitleBar);
+        _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
 
         AppWindow.Closing += OnAppWindowClosing;

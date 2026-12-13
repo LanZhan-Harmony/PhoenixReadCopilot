@@ -202,16 +202,14 @@ internal sealed class NavigationViewService : INavigationViewService
             ? typeof(HomePage).FullName ?? string.Empty
             : _settings.LastSelectedFeaturePage;
 
-        AppNavigationItemViewModel? initialItem =
-            MenuItems.FirstOrDefault(p => p.PageKey == lastSelectedPage && p.IsVisible)
+        AppNavigationItemViewModel? initialItem = MenuItems.FirstOrDefault(p =>
+            p.PageKey == lastSelectedPage && p.IsVisible
+        )
             ?? FooterItems.FirstOrDefault(p => p.PageKey == lastSelectedPage && p.IsVisible)
             ?? MenuItems.FirstOrDefault(p => p.IsVisible)
             ?? FooterItems.FirstOrDefault(p => p.IsVisible);
 
-        if (initialItem is not null)
-        {
-            initialItem.IsSelected = true;
-        }
+        initialItem?.IsSelected = true;
     }
 
     private IReadOnlyList<AppNavigationItemViewModel> CreateMenuItems()

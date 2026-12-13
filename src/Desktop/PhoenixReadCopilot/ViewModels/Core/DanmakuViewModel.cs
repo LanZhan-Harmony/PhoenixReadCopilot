@@ -215,6 +215,7 @@ internal sealed partial class DanmakuViewModel(
     /// </summary>
     public void ShowFrozenFrame(byte[] pixels, int width, int height)
     {
+        IsPaused = true;
         RequestShowFrozenFrame?.Invoke(this, (pixels, width, height));
     }
 
@@ -367,46 +368,64 @@ internal sealed partial class DanmakuViewModel(
         IsLoading = true;
         try
         {
-            string xml = await File.ReadAllTextAsync(xmlFilePath, token);
+            List<DanmakuCoreItem> danmakus = await Task.Run(
+                async () =>
+                {
+                    string xml = await File.ReadAllTextAsync(xmlFilePath, token);
+                    if (token.IsCancellationRequested)
+                    {
+                        return [];
+                    }
+
+                    XDocument doc = XDocument.Parse(xml);
+                    List<DanmakuCoreItem> items = [];
+                    int idx = 0;
+                    foreach (XElement elem in doc.Descendants("d"))
+                    {
+                        if (token.IsCancellationRequested)
+                        {
+                            return [];
+                        }
+
+                        string? p = elem.Attribute("p")?.Value;
+                        string text = elem.Value;
+                        if (string.IsNullOrWhiteSpace(p) || string.IsNullOrWhiteSpace(text))
+                        {
+                            continue;
+                        }
+
+                        string[] parts = p.Split(',');
+                        if (
+                            double.TryParse(
+                                parts[0],
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                out double sec
+                            )
+                        )
+                        {
+                            items.Add(
+                                new DanmakuCoreItem
+                                {
+                                    Id = (++idx).ToString(),
+                                    Text = text,
+                                    StartMs = (uint)Math.Max(0, sec * 1000.0),
+                                    Mode = DanmakuMode.Rolling,
+                                    TextColor = Microsoft.UI.Colors.White,
+                                    BaseFontSize = 24,
+                                    HasOutline = true,
+                                }
+                            );
+                        }
+                    }
+
+                    return items;
+                },
+                token
+            );
+
             if (token.IsCancellationRequested)
             {
                 return;
-            }
-
-            XDocument doc = XDocument.Parse(xml);
-            List<DanmakuCoreItem> danmakus = [];
-            int idx = 0;
-            foreach (XElement elem in doc.Descendants("d"))
-            {
-                string? p = elem.Attribute("p")?.Value;
-                string text = elem.Value;
-                if (string.IsNullOrWhiteSpace(p) || string.IsNullOrWhiteSpace(text))
-                {
-                    continue;
-                }
-
-                string[] parts = p.Split(',');
-                if (
-                    double.TryParse(
-                        parts[0],
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        out double sec
-                    )
-                )
-                {
-                    danmakus.Add(
-                        new DanmakuCoreItem
-                        {
-                            Id = (++idx).ToString(),
-                            Text = text,
-                            StartMs = (uint)Math.Max(0, sec * 1000.0),
-                            Mode = DanmakuMode.Rolling,
-                            TextColor = Microsoft.UI.Colors.White,
-                            BaseFontSize = 24,
-                            HasOutline = true,
-                        }
-                    );
-                }
             }
 
             _loadedVideoId = _videoId;

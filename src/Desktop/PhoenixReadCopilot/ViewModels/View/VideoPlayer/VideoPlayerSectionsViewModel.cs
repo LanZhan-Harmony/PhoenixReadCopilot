@@ -47,7 +47,8 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
         _comments.CommentCountChanged += OnCommentsCountChanged;
     }
 
-    private void OnCommentsCountChanged(object? sender, long count) => _metadata.CommentCount = count;
+    private void OnCommentsCountChanged(object? sender, long count) =>
+        _metadata.CommentCount = count;
 
     /// <summary>
     /// 分区列表已初始化.

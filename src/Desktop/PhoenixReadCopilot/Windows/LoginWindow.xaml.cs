@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.ViewModels.View;
 using WinUIEx;
@@ -13,6 +14,7 @@ namespace PhoenixReadCopilot.Windows;
 /// </summary>
 internal sealed partial class LoginWindow : WindowEx
 {
+    private readonly WindowContextMenu _windowContextMenu;
     private readonly IWindowService _windowService =
         Ioc.Default.GetRequiredService<IWindowService>();
     private readonly IAuthenticationService _authService =
@@ -37,6 +39,7 @@ internal sealed partial class LoginWindow : WindowEx
         this.CenterOnScreen();
         AppWindow.SetIcon("Assets/Logo/Icon.ico");
         SetTitleBar(TitleBar);
+        _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
 
         _ = ViewModel.InitializeAsync(QRCodeImage);

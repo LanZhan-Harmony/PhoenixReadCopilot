@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -24,6 +25,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
     private readonly INavigationService _navService;
     private readonly ILogger<AccountViewModel> _logger;
     private readonly IAppLifecycleService _lifecycleService;
+    private readonly DispatcherQueue _dispatcherQueue;
 
     [ObservableProperty]
     public partial UserDetailProfile? MyProfile { get; set; }
@@ -57,7 +59,8 @@ internal sealed partial class AccountViewModel : ViewModelBase
         IUserService userService,
         INavigationService navService,
         IAppLifecycleService lifecycleService,
-        ILogger<AccountViewModel> logger
+        ILogger<AccountViewModel> logger,
+        DispatcherQueue dispatcherQueue
     )
     {
         _authService = authService;
@@ -68,21 +71,29 @@ internal sealed partial class AccountViewModel : ViewModelBase
         _navService = navService;
         _lifecycleService = lifecycleService;
         _logger = logger;
+        _dispatcherQueue = dispatcherQueue;
 
         _authService.StateChanged += OnAuthStateChanged;
+        _followService.FollowChanged += OnFollowChanged;
     }
 
-    private void OnAuthStateChanged(object? sender, bool isAuthenticated)
-    {
-        if (!isAuthenticated)
+    private void OnFollowChanged(object? sender, EventArgs e) =>
+        _dispatcherQueue.TryEnqueue(() => _ = UpdateCommunityInformationAsync());
+
+    private void OnAuthStateChanged(object? sender, bool isAuthenticated) =>
+        _dispatcherQueue.TryEnqueue(() =>
         {
-            ClearProfile();
-        }
-        else if (_authService.CurrentUser is { } info)
-        {
-            ApplyAuthenticatedUser(info);
-        }
-    }
+            if (!isAuthenticated)
+            {
+                ClearProfile();
+            }
+            else if (_authService.CurrentUser is { } info)
+            {
+                ApplyAuthenticatedUser(info);
+            }
+
+            _ = UpdateCommunityInformationAsync();
+        });
 
     public async Task InitializeAsync()
     {
@@ -103,6 +114,8 @@ internal sealed partial class AccountViewModel : ViewModelBase
             {
                 ClearProfile();
             }
+
+            _ = UpdateCommunityInformationAsync();
         }
         catch (Exception ex)
         {

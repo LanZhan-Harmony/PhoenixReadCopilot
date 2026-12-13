@@ -208,12 +208,23 @@ internal abstract partial class PlayerViewModelBase(
         _isClosed = false;
         if (_smtc is null)
         {
-            nint currentWindow = _windowService.ActiveWindow?.GetWindowHandle() ?? 0;
-            _smtc = SystemMediaTransportControlsInterop.GetForWindow(currentWindow);
-            _smtc.IsEnabled = true;
-            _smtc.IsPlayEnabled = true;
-            _smtc.IsPauseEnabled = true;
-            _smtc.ButtonPressed += OnSystemControlsButtonPressedAsync;
+            nint currentWindow = AttachedWindow?.GetWindowHandle() ?? 0;
+            if (currentWindow != 0)
+            {
+                try
+                {
+                    _smtc = SystemMediaTransportControlsInterop.GetForWindow(currentWindow);
+                    _smtc.IsEnabled = true;
+                    _smtc.IsPlayEnabled = true;
+                    _smtc.IsPauseEnabled = true;
+                    _smtc.ButtonPressed += OnSystemControlsButtonPressedAsync;
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"初始化 SMTC 失败，句柄: {currentWindow}");
+                    _smtc = null;
+                }
+            }
 
             // 独立窗口播放时默认全窗口播放.
             PlayerDisplayMode defaultDisplay = _settings.DefaultPlayerDisplayMode;

@@ -5,7 +5,6 @@
                   xmlns:animations="using:CommunityToolkit.WinUI.Animations"
                   xmlns:cvt="using:PhoenixReadCopilot.Converters"
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                  xmlns:essential="using:WinUI3Package"
                   xmlns:lab="using:CommunityToolkit.Labs.WinUI"
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                   xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -14,10 +13,6 @@
                   mc:Ignorable="d">
 
     <Grid>
-        <Grid.Resources>
-            <essential:ModernStandardWindowContextMenu x:Name="Menu" Window="{x:Bind}"/>
-        </Grid.Resources>
-
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -73,7 +68,8 @@
                         </Image>
                     </Grid>
 
-                    <lab:Shimmer Grid.Row="0" x:Name="QRLoadingShimmer"
+                    <lab:Shimmer x:Name="QRLoadingShimmer"
+                                 Grid.Row="0"
                                  Width="190"
                                  Height="190"
                                  HorizontalAlignment="Center"
@@ -114,12 +110,11 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <ComboBox MinWidth="95"
-                              MaxWidth="120"
+                    <ComboBox MaxWidth="95"
                               ItemsSource="{x:Bind ViewModel.Regions, Mode=OneWay}"
                               SelectedItem="{x:Bind ViewModel.SelectedRegion, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="api:LoginRegion" xmlns:api="using:PhoenixReadApi">
+                            <DataTemplate xmlns:api="using:PhoenixReadApi" x:DataType="api:LoginRegion">
                                 <TextBlock TextTrimming="CharacterEllipsis">
                                     <Run Text="+"/><Run Text="{x:Bind Code}"/><Run Text=" "/><Run Text="{x:Bind Name}"/>
                                 </TextBlock>

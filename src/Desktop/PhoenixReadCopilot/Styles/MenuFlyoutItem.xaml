@@ -17,7 +17,6 @@
             <Setter.Value>
                 <ControlTemplate TargetType="MenuFlyoutItem">
                     <Grid x:Name="LayoutRoot"
-                          MinWidth="208"
                           Margin="{StaticResource MenuFlyoutItemMargin}"
                           Padding="{TemplateBinding Padding}"
                           Background="{TemplateBinding Background}"

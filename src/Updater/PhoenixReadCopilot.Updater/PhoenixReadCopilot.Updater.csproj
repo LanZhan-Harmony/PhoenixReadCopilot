@@ -9,5 +9,6 @@
 
   <ItemGroup>
     <PackageReference Include="Semver" />
+    <PackageReference Include="ZLogger" />
   </ItemGroup>
 </Project>

@@ -108,12 +108,10 @@
                               CornerRadius="16"
                               IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}"
                               Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
-                    <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"
-                                              IconSize="12"
+                    <components:IconTextBlock IconSize="12"
                                               IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
                                               Symbol="Heart"
-                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"
-                                              TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFollowed), Mode=OneWay}"/>
+                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
                 </ToggleButton>
             </Grid>
 
@@ -148,24 +146,20 @@
                                       Command="{x:Bind ViewModel.ToggleLikeCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsLiked, Mode=OneWay}">
-                            <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsLiked), Mode=OneWay}"
-                                                      IconSize="13"
+                            <components:IconTextBlock IconSize="13"
                                                       IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
                                                       Symbol="ThumbLike"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"
-                                                      TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsLiked), Mode=OneWay}"/>
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
                         </ToggleButton>
                         <ToggleButton Height="30"
                                       Padding="10,0"
                                       Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
                                       CornerRadius="15"
                                       IsChecked="{x:Bind ViewModel.IsFavorited, Mode=OneWay}">
-                            <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFavorited), Mode=OneWay}"
-                                                      IconSize="13"
+                            <components:IconTextBlock IconSize="13"
                                                       IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
                                                       Symbol="Star"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"
-                                                      TextBrush="{x:Bind cvt:Converter.BoolToBrush(ViewModel.IsFavorited), Mode=OneWay}"/>
+                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
                         </ToggleButton>
                         <Button Height="30"
                                 Padding="10,0"
@@ -287,7 +281,8 @@
         </Grid>
 
         <!--  加载动画  -->
-        <components:LoadingWidget Grid.ColumnSpan="3" Grid.Column="0"
+        <components:LoadingWidget Grid.Column="0"
+                                  Grid.ColumnSpan="3"
                                   Text="{x:Bind strings:Resources.LoadingAndWait}"
                                   Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>

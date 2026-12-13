@@ -211,6 +211,10 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             {
                 IsLiked = state;
                 _metadata.LikeCount = Math.Max(0, _metadata.LikeCount + (state ? 1 : -1));
+                string tip = state
+                    ? Strings.Resources.LikeSucceed
+                    : Strings.Resources.UnlikeSucceed;
+                _notificationService.ShowInAppNotification(tip, NotificationType.Success);
             }
             else
             {

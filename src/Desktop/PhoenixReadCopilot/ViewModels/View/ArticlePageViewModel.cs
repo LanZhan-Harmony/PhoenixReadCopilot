@@ -322,15 +322,6 @@ internal sealed partial class ArticlePageViewModel(
             return;
         }
 
-        if (!_authService.IsAuthenticated)
-        {
-            _notificationService.ShowInAppNotification(
-                Resources.LoginRequiredBeforeLike,
-                NotificationType.Warning
-            );
-            return;
-        }
-
         bool next = !IsLiked;
         try
         {
@@ -344,6 +335,10 @@ internal sealed partial class ArticlePageViewModel(
             {
                 IsLiked = next;
                 LikeCount = Math.Max(0, LikeCount + (next ? 1 : -1));
+                _notificationService.ShowInAppNotification(
+                    next ? Resources.LikeSucceed : Resources.UnlikeSucceed,
+                    NotificationType.Success
+                );
             }
             else
             {
@@ -364,15 +359,6 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (string.IsNullOrEmpty(_postId))
         {
-            return;
-        }
-
-        if (!_authService.IsAuthenticated)
-        {
-            _notificationService.ShowInAppNotification(
-                Resources.LoginRequiredBeforeFavorite,
-                NotificationType.Warning
-            );
             return;
         }
 

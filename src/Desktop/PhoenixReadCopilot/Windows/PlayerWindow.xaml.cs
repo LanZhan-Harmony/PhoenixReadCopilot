@@ -24,7 +24,9 @@ namespace PhoenixReadCopilot.Windows;
 /// </summary>
 internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWindow
 {
+    private readonly WindowContextMenu _windowContextMenu;
     private readonly IWindowService _windowService;
+    private readonly IGlobalKeyboardHookService _keyboardHookService;
     private readonly AppSettings _settings;
 
     private const int WindowMinWidth = 640;
@@ -36,6 +38,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     {
         _settings = Ioc.Default.GetRequiredService<ISettingsService>().Settings;
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();
+        _keyboardHookService = Ioc.Default.GetRequiredService<IGlobalKeyboardHookService>();
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
@@ -44,6 +47,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         MinWidth = WindowMinWidth;
         MinHeight = WindowMinHeight;
+        _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
         _inputActivationListener = InputActivationListener.GetForWindowId(AppWindow.Id);
         _inputActivationListener.InputActivationChanged += OnInputActivationChanged;
@@ -136,7 +140,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         Closed -= OnClosed;
 
         _windowService.UnregisterWindow(this);
-        GlobalHook.Stop();
+        _keyboardHookService.Stop();
         SaveCurrentWindowStats();
     }
 
@@ -148,15 +152,15 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         bool isDeactivated = sender.State == InputActivationState.Deactivated;
         if (isDeactivated)
         {
-            GlobalHook.KeyDown -= OnWindowKeyDown;
-            GlobalHook.KeyUp -= OnWindowKeyUp;
-            GlobalHook.Stop();
+            _keyboardHookService.KeyDown -= OnWindowKeyDown;
+            _keyboardHookService.KeyUp -= OnWindowKeyUp;
+            _keyboardHookService.Stop();
         }
         else
         {
-            GlobalHook.Start();
-            GlobalHook.KeyDown += OnWindowKeyDown;
-            GlobalHook.KeyUp += OnWindowKeyUp;
+            _keyboardHookService.Start();
+            _keyboardHookService.KeyDown += OnWindowKeyDown;
+            _keyboardHookService.KeyUp += OnWindowKeyUp;
         }
     }
 

@@ -168,13 +168,11 @@
                                             <ToggleButton VerticalAlignment="Center"
                                                           Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
                                                           IsChecked="{x:Bind IsLiked, Mode=OneWay}">
-                                                <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.BoolToBrush(IsLiked), Mode=OneWay}"
-                                                                          IconSize="12"
+                                                <components:IconTextBlock IconSize="12"
                                                                           IconTextSpacing="8"
                                                                           IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
                                                                           Symbol="ThumbLike"
-                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"
-                                                                          TextBrush="{x:Bind cvt:Converter.BoolToBrush(IsLiked), Mode=OneWay}"/>
+                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
                                             </ToggleButton>
 
                                             <!--  回复条数链接  -->

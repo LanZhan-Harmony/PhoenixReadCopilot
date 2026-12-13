@@ -13,7 +13,6 @@
 
     <UserControl.Resources>
         <MenuFlyout x:Name="AccountFlyout"
-                    Opened="OnFlyoutOpened"
                     Placement="BottomEdgeAlignedRight"
                     ShouldConstrainToRootBounds="False">
             <!--  登录项：仅在未登录时显示  -->

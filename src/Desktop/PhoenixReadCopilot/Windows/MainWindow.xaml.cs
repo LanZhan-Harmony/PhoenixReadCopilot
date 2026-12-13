@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
@@ -15,7 +13,6 @@ using Windows.Graphics;
 using Windows.System;
 using Windows.Win32;
 using Windows.Win32.Foundation;
-using Windows.Win32.UI.WindowsAndMessaging;
 using WinUIEx;
 
 namespace PhoenixReadCopilot.Windows;
@@ -25,8 +22,10 @@ namespace PhoenixReadCopilot.Windows;
 /// </summary>
 internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWindow
 {
+    private readonly WindowContextMenu _windowContextMenu;
     private readonly ISettingsService _settingsService;
     private readonly IWindowService _windowService;
+    private readonly IGlobalKeyboardHookService _keyboardHookService;
     private AppSettings _settings => _settingsService.Settings;
 
     private const int WindowMinWidth = 640;
@@ -39,6 +38,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
     {
         _settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();
+        _keyboardHookService = Ioc.Default.GetRequiredService<IGlobalKeyboardHookService>();
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(RootLayout.GetMainTitleBar());
@@ -49,6 +49,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         MinHeight = WindowMinHeight;
         // Closing 需先于各窗口服务的注销处理器订阅，以便“关闭时隐藏”取消关闭后服务跳过资源释放。
         AppWindow.Closing += OnAppWindowClosing;
+        _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
         _inputActivationListener = InputActivationListener.GetForWindowId(AppWindow.Id);
         _inputActivationListener.InputActivationChanged += OnInputActivationChanged;
@@ -122,15 +123,15 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         bool isDeactivated = sender.State == InputActivationState.Deactivated;
         if (isDeactivated)
         {
-            GlobalHook.KeyDown -= OnWindowKeyDown;
-            GlobalHook.KeyUp -= OnWindowKeyUp;
-            GlobalHook.Stop();
+            _keyboardHookService.KeyDown -= OnWindowKeyDown;
+            _keyboardHookService.KeyUp -= OnWindowKeyUp;
+            _keyboardHookService.Stop();
         }
         else
         {
-            GlobalHook.Start();
-            GlobalHook.KeyDown += OnWindowKeyDown;
-            GlobalHook.KeyUp += OnWindowKeyUp;
+            _keyboardHookService.Start();
+            _keyboardHookService.KeyDown += OnWindowKeyDown;
+            _keyboardHookService.KeyUp += OnWindowKeyUp;
         }
     }
 
@@ -197,7 +198,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         Closed -= OnClosed;
 
         _windowService.UnregisterWindow(this);
-        GlobalHook.Stop();
+        _keyboardHookService.Stop();
         Application.Current?.Exit();
     }
 
@@ -311,74 +312,4 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
             }
         }
     }
-}
-
-internal static class GlobalHook
-{
-    private const int WM_KEYDOWN = 0x0100;
-    private const int WM_KEYUP = 0x0101;
-
-    private static readonly HOOKPROC _procKeyboard = HookKeyboardCallback;
-    private static UnhookWindowsHookExSafeHandle _keyboardHookID = new();
-    public static event EventHandler<PlayerKeyboardEventArgs>? KeyDown;
-    public static event EventHandler<PlayerKeyboardEventArgs>? KeyUp;
-
-    public static void Start()
-    {
-        _keyboardHookID = SetHook(_procKeyboard, WINDOWS_HOOK_ID.WH_KEYBOARD_LL);
-    }
-
-    public static void Stop()
-    {
-        PInvoke.UnhookWindowsHookEx(new HHOOK(_keyboardHookID.DangerousGetHandle()));
-    }
-
-    private static UnhookWindowsHookExSafeHandle SetHook(HOOKPROC proc, WINDOWS_HOOK_ID hookId)
-    {
-        using Process curProcess = Process.GetCurrentProcess();
-        using ProcessModule? curModule = curProcess.MainModule;
-        return PInvoke.SetWindowsHookEx(
-            hookId,
-            proc,
-            PInvoke.GetModuleHandle(curModule?.ModuleName),
-            0
-        );
-    }
-
-    private static LRESULT HookKeyboardCallback(int nCode, WPARAM wParam, LPARAM lParam)
-    {
-        if (nCode >= 0 && wParam.Value == WM_KEYDOWN)
-        {
-            int vkCode = Marshal.ReadInt32(lParam);
-            bool isCtrlPressed = (PInvoke.GetKeyState((int)VirtualKey.Control) & 0x8000) != 0;
-            PlayerKeyboardEventArgs args = new(vkCode, isCtrlPressed);
-            KeyDown?.Invoke(null, args);
-            if (args.Handled)
-            {
-                return new LRESULT(1);
-            }
-        }
-        else if (nCode >= 0 && wParam.Value == WM_KEYUP)
-        {
-            int vkCode = Marshal.ReadInt32(lParam);
-            bool isCtrlPressed = (PInvoke.GetKeyState((int)VirtualKey.Control) & 0x8000) != 0;
-            PlayerKeyboardEventArgs args = new(vkCode, isCtrlPressed);
-            KeyUp?.Invoke(null, args);
-            if (args.Handled)
-            {
-                return new LRESULT(1);
-            }
-        }
-
-        return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
-    }
-}
-
-internal sealed class PlayerKeyboardEventArgs(int keyCode, bool isControlPressed)
-{
-    internal VirtualKey Key { get; } = (VirtualKey)keyCode;
-
-    internal bool IsControlPressed { get; } = isControlPressed;
-
-    internal bool Handled { get; set; }
 }

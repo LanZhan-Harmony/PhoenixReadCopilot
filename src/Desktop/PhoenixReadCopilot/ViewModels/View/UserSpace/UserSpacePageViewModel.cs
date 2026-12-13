@@ -412,7 +412,11 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 IsMe
                 || (
                     isAuthenticated
-                    && string.Equals(_userId, _authService.CurrentUser?.Id, StringComparison.Ordinal)
+                    && string.Equals(
+                        _userId,
+                        _authService.CurrentUser?.Id,
+                        StringComparison.Ordinal
+                    )
                 )
             )
             {

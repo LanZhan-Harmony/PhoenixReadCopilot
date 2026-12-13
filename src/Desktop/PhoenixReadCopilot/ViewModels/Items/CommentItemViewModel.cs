@@ -217,6 +217,10 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
             {
                 IsLiked = state;
                 LikeCount += state ? 1 : -1;
+                ItemServices.Notification.ShowInAppNotification(
+                    state ? Strings.Resources.LikeSucceed : Strings.Resources.UnlikeSucceed,
+                    NotificationType.Success
+                );
             }
         }
         catch (Exception ex)

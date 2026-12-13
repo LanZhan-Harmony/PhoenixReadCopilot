@@ -384,7 +384,10 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// </summary>
     private void PreloadNextLocalEpisodeMedia(PlayerPartItem nextEpisode)
     {
-        if (_metadata.LocalEntry is not { } localEntry || Player is not FFmpegPlayerViewModel ffmpegVm)
+        if (
+            _metadata.LocalEntry is not { } localEntry
+            || Player is not FFmpegPlayerViewModel ffmpegVm
+        )
         {
             return;
         }

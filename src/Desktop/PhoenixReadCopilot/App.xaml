@@ -23,7 +23,6 @@
                 <ResourceDictionary Source="ms-appx:///Controls/Components/CoverImage/CoverImage.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/EmotePanel/EmotePanel.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/EmptyHolder/EmptyHolder.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/IconTextBlock/IconTextBlock.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/LoadingWidget/LoadingWidget.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/NavigationView/NavigationView.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/ShimmerLayout/ShimmerLayout.xaml"/>
@@ -35,6 +34,7 @@
                 <ResourceDictionary Source="ms-appx:///Controls/Components/TopNavigationItem/TopNavigationItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/UXRadioButtons/UXRadioButtons.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/VisibilityToggleButton/VisibilityToggleButton.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/WindowContextMenu/WindowContextMenuStyle.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <x:Double x:Key="WindowNarrowMinWidth">850</x:Double>

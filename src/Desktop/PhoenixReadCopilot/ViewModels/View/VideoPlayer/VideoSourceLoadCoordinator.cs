@@ -314,10 +314,8 @@ internal sealed class VideoSourceLoadCoordinator(
         IReadOnlyList<ShortVideo>? playlist = playable.ShortVideoPlaylist;
         if (playable.TrailerVideoIds is { Count: > 0 } trailerIds)
         {
-            IReadOnlyList<ShortVideo> trailers = await _session.ContentService.GetDramaTrailersAsync(
-                trailerIds,
-                pageToken
-            );
+            IReadOnlyList<ShortVideo> trailers =
+                await _session.ContentService.GetDramaTrailersAsync(trailerIds, pageToken);
             if (pageToken.IsCancellationRequested)
             {
                 return;
