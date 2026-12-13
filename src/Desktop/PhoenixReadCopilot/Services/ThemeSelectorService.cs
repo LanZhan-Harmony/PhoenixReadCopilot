@@ -4,7 +4,6 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Helpers;
-using ZLogger;
 
 namespace PhoenixReadCopilot.Services;
 
@@ -157,9 +156,6 @@ internal sealed class ThemeSelectorService(
         if (currentIsDark != _lastIsDarkTheme)
         {
             _lastIsDarkTheme = currentIsDark;
-            _logger.ZLogInformation(
-                $"[ThemeSelectorService] Effective theme changed: IsDark={currentIsDark}"
-            );
             ThemeChanged?.Invoke(this, currentIsDark);
         }
     }

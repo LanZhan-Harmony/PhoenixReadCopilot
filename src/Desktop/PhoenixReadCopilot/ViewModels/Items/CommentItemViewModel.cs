@@ -46,6 +46,11 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public string Text { get; init; } = string.Empty;
 
     /// <summary>
+    /// 发布时间戳（Unix 秒）.
+    /// </summary>
+    public long CreatedAtUnixSeconds { get; init; }
+
+    /// <summary>
     /// 发布的相对时间.
     /// </summary>
     public string RelativeTime { get; init; } = string.Empty;
@@ -133,6 +138,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         UserName = comment.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = comment.Author?.Id ?? string.Empty;
 
+        CreatedAtUnixSeconds = comment.CreatedAtUnixSeconds;
         (RelativeTime, ActualTime) = FormatTimestamp(comment.CreatedAtUnixSeconds);
         AvatarUri = TryCreateUri(comment.Author?.AvatarUrl);
         Content = new EmoteText(comment.Text, BuildPictures(comment.Images));
@@ -167,6 +173,7 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         UserName = reply.Author?.Name ?? Strings.Resources.AnonymousViewer;
         UserId = reply.Author?.Id ?? string.Empty;
 
+        CreatedAtUnixSeconds = reply.CreatedAtUnixSeconds;
         (RelativeTime, ActualTime) = FormatTimestamp(reply.CreatedAtUnixSeconds);
         AvatarUri = TryCreateUri(reply.Author?.AvatarUrl);
         Content = new EmoteText(reply.Text, BuildPictures(reply.Images));

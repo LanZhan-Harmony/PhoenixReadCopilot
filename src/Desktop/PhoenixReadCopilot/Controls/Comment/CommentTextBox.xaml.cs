@@ -9,6 +9,27 @@ using PhoenixReadCopilot.Helpers;
 namespace PhoenixReadCopilot.Controls.Comment;
 
 /// <summary>
+/// 评论输入框模式.
+/// </summary>
+internal enum CommentInputMode
+{
+    /// <summary>
+    /// 评论.
+    /// </summary>
+    Comment,
+
+    /// <summary>
+    /// 回复.
+    /// </summary>
+    Reply,
+
+    /// <summary>
+    /// 剧评.
+    /// </summary>
+    DramaReview,
+}
+
+/// <summary>
 /// 评论输入框.
 /// </summary>
 internal sealed partial class CommentTextBox : UserControl
@@ -78,6 +99,24 @@ internal sealed partial class CommentTextBox : UserControl
             new PropertyMetadata(null)
         );
 
+    /// <summary>
+    /// 输入框模式.
+    /// </summary>
+    public CommentInputMode InputMode
+    {
+        get => (CommentInputMode)GetValue(InputModeProperty);
+        set => SetValue(InputModeProperty, value);
+    }
+
+    public static readonly DependencyProperty InputModeProperty = DependencyProperty.Register(
+        nameof(InputMode),
+        typeof(CommentInputMode),
+        typeof(CommentTextBox),
+        new PropertyMetadata(CommentInputMode.Comment, (d, _) =>
+            ((CommentTextBox)d).UpdateLoginState()
+        )
+    );
+
     public CommentTextBox()
     {
         InitializeComponent();
@@ -96,9 +135,16 @@ internal sealed partial class CommentTextBox : UserControl
         IAuthenticationService? authService = Ioc.Default.GetService<IAuthenticationService>();
         bool isAuthenticated = authService?.IsAuthenticated ?? false;
         ReplyBox.IsEnabled = isAuthenticated;
-        ReplyBox.PlaceholderText = isAuthenticated
-            ? Strings.Resources.ReplyPlaceholderText
-            : Strings.Resources.LoginRequiredToComment;
+        EmoteButton.IsEnabled = isAuthenticated;
+        ReplyBox.PlaceholderText = (InputMode, isAuthenticated) switch
+        {
+            (CommentInputMode.DramaReview, true) => Strings.Resources.DramaReviewPlaceholder,
+            (CommentInputMode.DramaReview, false) => Strings.Resources.LoginRequiredToReview,
+            (CommentInputMode.Reply, true) => Strings.Resources.ReplyInputPlaceholder,
+            (CommentInputMode.Reply, false) => Strings.Resources.LoginRequiredToReply,
+            (_, true) => Strings.Resources.ReplyPlaceholderText,
+            (_, false) => Strings.Resources.LoginRequiredToComment,
+        };
     }
 
     private async void OnReplySubmittedAsync(

@@ -29,6 +29,7 @@ internal abstract partial class PlayerViewModelBase(
     ISettingsService settingsService,
     IWindowService windowService,
     INotificationService notificationService,
+    IStatisticsService statisticsService,
     ILogger<PlayerViewModelBase> logger,
     DispatcherQueue dispatcherQueue
 ) : ViewModelBase
@@ -37,6 +38,7 @@ internal abstract partial class PlayerViewModelBase(
     protected readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
     protected readonly IWindowService _windowService = windowService;
     protected readonly INotificationService _notificationService = notificationService;
+    protected readonly IStatisticsService _statisticsService = statisticsService;
 
     protected readonly AppSettings _settings = settingsService.Settings;
 
@@ -739,6 +741,7 @@ internal abstract partial class PlayerViewModelBase(
             await OnTakeScreenshotAsync(path);
             if (File.Exists(path))
             {
+                _ = _statisticsService.RecordActionAsync(StatisticsActionType.Screenshot);
                 StorageFile file = await StorageFile.GetFileFromPathAsync(path);
                 bool shouldCopyToClipboard = _settings.CopyAfterScreenshot;
                 if (shouldCopyToClipboard)

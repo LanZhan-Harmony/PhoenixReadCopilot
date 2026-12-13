@@ -43,22 +43,9 @@ internal sealed class GitHubMirrorService(HttpClient http)
     )
     {
         List<MirrorNode> nodes = await GetMirrorNodesAsync(ct);
-        Logger.Log($"获取到 {nodes.Count} 个镜像节点，开始测速...");
 
         // 使用 HEAD 请求测速
         nodes = await SpeedTestAsync(nodes, originalDownloadUrl, ct);
-
-        foreach (MirrorNode node in nodes)
-        {
-            if (node.Latency >= 0)
-            {
-                Logger.Log($"  {node.Name} ({node.Url}): {node.Latency}ms");
-            }
-            else
-            {
-                Logger.Log($"  {node.Name} ({node.Url}): 不可用");
-            }
-        }
 
         // 尝试从最快的节点下载，失败则 fallback 到下一个
         foreach (MirrorNode node in nodes)
@@ -69,12 +56,10 @@ internal sealed class GitHubMirrorService(HttpClient http)
             }
 
             string downloadUrl = BuildMirrorDownloadUrl(node.Url, originalDownloadUrl);
-            Logger.Log($"尝试从 {node.Name} 下载: {downloadUrl}");
 
             try
             {
                 await DownloadFileAsync(downloadUrl, destPath, progress, ct);
-                Logger.Log($"下载完成 (通过 {node.Name}).");
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

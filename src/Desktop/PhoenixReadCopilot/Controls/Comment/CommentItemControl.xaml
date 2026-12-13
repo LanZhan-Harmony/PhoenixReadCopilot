@@ -24,7 +24,7 @@
             <MenuFlyout>
                 <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}" Text="{x:Bind strings:Resources.Delete}">
                     <MenuFlyoutItem.Icon>
-                        <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                        <ic:SymbolIcon Symbol="Dismiss"/>
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
             </MenuFlyout>
@@ -100,7 +100,7 @@
                                  Grid.Column="1"
                                  HorizontalAlignment="Left"
                                  Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
-                                 Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReplyCount), Mode=OneWay}">
+                                 Visibility="{x:Bind cvt:Converter.BoolAndLongCountToVisibility(IsMoreEnabled, ViewModel.ReplyCount), Mode=OneWay}">
                     <comp:IconTextBlock IconSize="12"
                                         IsReversed="True"
                                         Symbol="ChevronRight"
@@ -119,7 +119,7 @@
                             <MenuFlyout>
                                 <MenuFlyoutItem Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}" Text="{x:Bind strings:Resources.Delete}">
                                     <MenuFlyoutItem.Icon>
-                                        <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                                        <ic:SymbolIcon Symbol="Dismiss"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
                             </MenuFlyout>
@@ -132,7 +132,7 @@
                             Style="{StaticResource SmallIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}"
                             Visibility="{x:Bind IsMoreEnabled}">
-                        <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
+                        <ic:SymbolIcon FontSize="12" Symbol="ArrowReply"/>
                     </Button>
                 </StackPanel>
             </Grid>

@@ -80,7 +80,6 @@ public static class UpdateApplier
         Directory.CreateDirectory(stagingDir);
 
         string zipPath = Path.Combine(stagingDir, release.Asset.Name);
-        Logger.Log($"下载更新包到 {zipPath}...");
 
         bool downloaded;
         try
@@ -108,7 +107,6 @@ public static class UpdateApplier
         string extractDir = Path.Combine(stagingDir, "extracted");
         try
         {
-            Logger.Log("解压更新包...");
             await ZipFile.ExtractToDirectoryAsync(zipPath, extractDir, ct);
         }
         catch (Exception ex)
@@ -154,7 +152,6 @@ public static class UpdateApplier
     /// </summary>
     public static bool LaunchHandoff(StagedUpdateInfo staged)
     {
-        Logger.Log("启动新版本进行替换...");
         ProcessStartInfo psi = new()
         {
             FileName = staged.StagedExe,
@@ -212,8 +209,6 @@ public static class UpdateApplier
             // 删除目标目录中的文件和非保留目录
             if (Directory.Exists(destDir))
             {
-                Logger.Log($"清理目标目录 (保留 {string.Join(", ", PreservedDirectories)})...");
-
                 // 删除目标目录中所有文件
                 foreach (string file in Directory.GetFiles(destDir))
                 {
@@ -236,7 +231,6 @@ public static class UpdateApplier
                     string dirName = Path.GetFileName(dir);
                     if (PreservedDirectories.Contains(dirName))
                     {
-                        Logger.Log($"保留目录: {dirName}");
                         continue;
                     }
 
@@ -256,10 +250,7 @@ public static class UpdateApplier
             }
 
             // 复制新版本文件到目标目录 (不覆盖保留目录)
-            Logger.Log("复制新版本文件...");
             CopyDirectorySelective(sourceDir, destDir);
-
-            Logger.Log($"更新完成: {destDir}");
         }
         catch (Exception ex)
         {
@@ -273,7 +264,6 @@ public static class UpdateApplier
             string launchExe = Path.Combine(destDir, relExe);
             if (File.Exists(launchExe))
             {
-                Logger.Log("重新启动应用...");
                 Process.Start(new ProcessStartInfo { FileName = launchExe });
             }
         }
@@ -379,7 +369,6 @@ public static class UpdateApplier
         try
         {
             using Process old = Process.GetProcessById(oldPid);
-            Logger.Log($"等待旧进程 (PID {oldPid}) 退出...");
             if (!old.WaitForExit(30_000))
             {
                 Logger.Log("旧进程超时未退出，尝试强制替换.", LogLevel.Warning);

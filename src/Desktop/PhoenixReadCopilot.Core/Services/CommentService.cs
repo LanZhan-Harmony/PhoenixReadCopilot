@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -11,11 +12,13 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class CommentService(
     PhoenixReadApiClient apiClient,
     IAuthenticationService authService,
+    IStatisticsService statisticsService,
     ILogger<CommentService> logger
 ) : ICommentService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly IAuthenticationService _authService = authService;
+    private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly ILogger<CommentService> _logger = logger;
 
     /// <inheritdoc/>
@@ -60,7 +63,18 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SendDramaReviewAsync(dramaId, rating, text, cancellationToken);
+            DramaReview review = await _apiClient.SendDramaReviewAsync(
+                dramaId,
+                rating,
+                text,
+                cancellationToken
+            );
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.DramaReviewSent,
+                1,
+                cancellationToken
+            );
+            return review;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -142,7 +156,13 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SendCommentAsync(target, text, cancellationToken);
+            Comment comment = await _apiClient.SendCommentAsync(target, text, cancellationToken);
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.CommentSent,
+                1,
+                cancellationToken
+            );
+            return comment;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -170,13 +190,19 @@ public sealed class CommentService(
 
         try
         {
-            return await _apiClient.SendCommentReplyAsync(
+            CommentReply reply = await _apiClient.SendCommentReplyAsync(
                 target,
                 commentId,
                 text,
                 replyToUserId,
                 cancellationToken
             );
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.CommentSent,
+                1,
+                cancellationToken
+            );
+            return reply;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

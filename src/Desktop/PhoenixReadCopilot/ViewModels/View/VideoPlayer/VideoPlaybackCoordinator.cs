@@ -57,11 +57,13 @@ internal sealed class VideoPlaybackCoordinator(
             }
         };
 
+        _session.StatisticsTracker.Attach(_player);
         _player.SetProgressAction(OnProgressChanged);
         _player.SetStateAction(OnStateChanged);
         _player.SetEndAction(OnMediaEnded);
         _player.SetReloadAction(ReloadPart);
         _player.SetSpeedAction(OnSpeedChanged);
+        _player.SetWindowStateChangeAction(() => _session.StatisticsTracker.OnConfigChanged());
         _player.SetLoopTypeAction(value => _session.Playlist.CurrentLoop = value);
         _player.SetPlayNextAction(() => _ = PlayNextVideoAsync());
         _player.SetPlayPreviousAction(() => _ = PlayPreviousVideoAsync());
@@ -77,6 +79,7 @@ internal sealed class VideoPlaybackCoordinator(
             return;
         }
 
+        _session.StatisticsTracker.OnPartChanging();
         CaptureFrozenFrameForDanmaku();
         _player.ReleaseCurrentSource();
 
@@ -270,6 +273,7 @@ internal sealed class VideoPlaybackCoordinator(
 
         _session.Danmaku?.UpdatePosition(progress);
         _session.Subtitle?.UpdatePosition(progress);
+        _session.StatisticsTracker.OnProgressTick();
     }
 
     private void OnStateChanged(PlayerState state)
@@ -281,6 +285,8 @@ internal sealed class VideoPlaybackCoordinator(
         {
             return;
         }
+
+        _session.StatisticsTracker.OnStateChanged(state);
 
         if (state == PlayerState.Playing)
         {
@@ -303,12 +309,14 @@ internal sealed class VideoPlaybackCoordinator(
     private void OnSpeedChanged(double speed)
     {
         _session.Danmaku?.ExtraSpeed = speed;
+        _session.StatisticsTracker.OnConfigChanged();
     }
 
     private void OnMediaEnded()
     {
         _dispatcherQueue.TryEnqueue(async () =>
         {
+            _session.StatisticsTracker.OnMediaEnded();
             CaptureFrozenFrameForDanmaku();
             _session.Subtitle.ClearSubtitle();
             _ = ReportProgressIfValidAsync(_player.Duration);

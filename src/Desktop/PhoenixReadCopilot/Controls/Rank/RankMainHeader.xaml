@@ -36,8 +36,7 @@
                 VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                 Command="{x:Bind ViewModel.RefreshVideoCommand}">
-            <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                      IconSize="14"
+            <components:IconTextBlock IconSize="13"
                                       IconTextSpacing="8"
                                       Symbol="ArrowClockwise"
                                       Text="{x:Bind strings:Resources.Refresh}"

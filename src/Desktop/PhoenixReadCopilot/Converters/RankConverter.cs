@@ -1,4 +1,3 @@
-using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
@@ -14,24 +13,28 @@ internal static partial class Converter
     private static readonly Color _bronzeRankColor = Color.FromArgb(0xFF, 0xD9, 0x77, 0x06);
 
     /// <summary>
-    /// 演员榜单排名徽章背景画刷.
+    /// 是否为榜单前三名的可见性.
     /// </summary>
-    public static Brush? ActorRankBadgeBackground(int rank) =>
+    public static Visibility TopThreeRankToVisibility(int rank) =>
+        rank is >= 1 and <= 3 ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// 是否为前三名之外排名的可见性.
+    /// </summary>
+    public static Visibility OtherRankToVisibility(int rank) =>
+        rank is >= 1 and <= 3 ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>
+    /// 榜单前三名金/银/铜徽章背景画刷.
+    /// </summary>
+    public static Brush? TopRankBadgeBackground(int rank) =>
         rank switch
         {
             1 => ColorToBrush(_goldRankColor),
             2 => ColorToBrush(_silverRankColor),
             3 => ColorToBrush(_bronzeRankColor),
-            _ => Application.Current.Resources["SubtleFillColorSecondaryBrush"] as Brush,
+            _ => null,
         };
-
-    /// <summary>
-    /// 演员榜单排名徽章前景画刷.
-    /// </summary>
-    public static Brush? ActorRankBadgeForeground(int rank) =>
-        rank is >= 1 and <= 3
-            ? ColorToBrush(Colors.White)
-            : Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush;
 
     /// <summary>
     /// 演员榜单排名数字字号.
@@ -43,18 +46,6 @@ internal static partial class Converter
     /// </summary>
     public static FontWeight ActorRankBadgeFontWeight(int rank) =>
         rank is >= 1 and <= 3 ? FontWeights.Bold : FontWeights.SemiBold;
-
-    /// <summary>
-    /// 短剧榜单排名徽章背景画刷.
-    /// </summary>
-    public static Brush? DramaRankBadgeBackground(int rank) =>
-        rank switch
-        {
-            1 => ColorToBrush(_goldRankColor),
-            2 => ColorToBrush(_silverRankColor),
-            3 => ColorToBrush(_bronzeRankColor),
-            _ => Application.Current.Resources["AccentFillColorDefaultBrush"] as Brush,
-        };
 
     /// <summary>
     /// 短剧榜单排名数字字重.

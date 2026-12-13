@@ -52,8 +52,6 @@ public sealed class GitHubUpdater
         CancellationToken ct = default
     )
     {
-        Logger.Log($"检查更新 (当前版本 {currentVersion}, 架构 {_architecture})...");
-
         (List<GitHubRelease>? releases, string? error) = await FetchReleasesAsync(ct)
             .ConfigureAwait(false);
         if (releases is null)
@@ -64,26 +62,20 @@ public sealed class GitHubUpdater
 
         if (releases.Count == 0)
         {
-            Logger.Log("仓库暂无任何发布版本.");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
         AppRelease? newest = FindNewestRelease(releases);
         if (newest is null)
         {
-            Logger.Log($"未找到适用于 {_architecture} 架构的版本.");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
         if (newest.Version <= currentVersion)
         {
-            Logger.Log($"已是最新版本 (远程最新 {newest.Version}).");
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
 
-        Logger.Log(
-            $"发现新版本: {newest.Version} (当前 {currentVersion}){(newest.IsPrerelease ? " [预发布]" : "")}."
-        );
         return new UpdateCheckResult(UpdateCheckStatus.UpdateAvailable, newest);
     }
 
@@ -103,7 +95,6 @@ public sealed class GitHubUpdater
         CancellationToken ct = default
     )
     {
-        Logger.Log($"开始下载更新 {release.Version}...");
         return await _mirrorService
             .DownloadWithFastestMirrorAsync(release.Asset.DownloadUrl, destPath, progress, ct)
             .ConfigureAwait(false);
@@ -129,7 +120,6 @@ public sealed class GitHubUpdater
         }
 
         // 2. 直连失败，尝试通过镜像节点代理 GitHub API
-        Logger.Log("直连 GitHub API 失败，尝试通过镜像节点获取...");
         foreach (string mirror in GitHubMirrorService.FallbackMirrors)
         {
             string mirrorApiUrl = $"{mirror.TrimEnd('/')}/{apiUrl}";
@@ -153,7 +143,6 @@ public sealed class GitHubUpdater
         }
 
         // 3. 镜像也失败，尝试通过 GitHub520 hosts 绕过 DNS 污染直连
-        Logger.Log("镜像获取 Release 失败，尝试通过 GitHub520 hosts 直连...");
         Dictionary<string, IPAddress> hostsMap = await GitHubHostsResolver
             .FetchHostsMapAsync(_http, ct)
             .ConfigureAwait(false);
@@ -169,7 +158,6 @@ public sealed class GitHubUpdater
                 .ConfigureAwait(false);
             if (viaHosts is not null)
             {
-                Logger.Log("已通过 GitHub520 hosts 成功获取 Release 列表.");
                 return (viaHosts, null);
             }
 

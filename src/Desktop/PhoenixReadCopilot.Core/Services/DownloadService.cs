@@ -23,6 +23,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
     private readonly INotificationService _notificationService;
     private readonly IPlaybackMediaService _playbackMediaService;
     private readonly IDanmakuService _danmakuService;
+    private readonly IStatisticsService _statisticsService;
     private readonly HttpClient _httpClient;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _activeDownloads = new();
 
@@ -32,6 +33,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
         INotificationService notificationService,
         IPlaybackMediaService playbackMediaService,
         IDanmakuService danmakuService,
+        IStatisticsService statisticsService,
         IHttpClientFactory httpClientFactory
     )
     {
@@ -40,6 +42,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
         _notificationService = notificationService;
         _playbackMediaService = playbackMediaService;
         _danmakuService = danmakuService;
+        _statisticsService = statisticsService;
         _httpClient = httpClientFactory.CreateClient("PhoenixReadClient");
         _notificationService.CancelDownloadRequested += OnCancelDownloadRequested;
     }
@@ -164,6 +167,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
                     title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
                     message: "ItemDownloadCompletedExclaimFormat".GetLocalized(itemLabel),
                     folderPath: targetDir
+                );
+                await _statisticsService.RecordActionAsync(
+                    StatisticsActionType.DownloadCompleted,
+                    1,
+                    ct
                 );
                 OpenFolderIfConfigured(targetDir);
             }
@@ -298,6 +306,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
                         );
 
                         int done = Interlocked.Increment(ref completedCount);
+                        await _statisticsService.RecordActionAsync(
+                            StatisticsActionType.DownloadCompleted,
+                            1,
+                            itemCt
+                        );
                         _notificationService.UpdateProgressNotification(
                             tag: tag,
                             headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
@@ -744,6 +757,11 @@ public sealed class DownloadService : IDownloadService, IDisposable
                 title: "DownloadItemCompletedFormat".GetLocalized(title),
                 message: "DownloadPostSucceed".GetLocalized(),
                 folderPath: targetDir
+            );
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.DownloadCompleted,
+                1,
+                cancellationToken
             );
             OpenFolderIfConfigured(targetDir);
             return targetDir;

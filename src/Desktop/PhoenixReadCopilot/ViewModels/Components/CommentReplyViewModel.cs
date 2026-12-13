@@ -61,9 +61,9 @@ internal sealed partial class CommentReplyViewModel(
     public event EventHandler? ListUpdated;
 
     /// <summary>
-    /// 请求滚动到回复列表顶部.
+    /// 请求滚动到回复列表底部.
     /// </summary>
-    public event EventHandler? ScrollToTopRequested;
+    public event EventHandler? ScrollToBottomRequested;
 
     /// <summary>
     /// 评论回复列表.
@@ -108,7 +108,7 @@ internal sealed partial class CommentReplyViewModel(
                     continue;
                 }
 
-                Comments.Add(
+                InsertReplyInOrder(
                     new CommentItemViewModel(
                         item,
                         _target,
@@ -190,8 +190,7 @@ internal sealed partial class CommentReplyViewModel(
             );
             CommentReply replyToInsert = EnsureReplyAuthor(created);
 
-            Comments.Insert(
-                0,
+            Comments.Add(
                 new CommentItemViewModel(
                     replyToInsert,
                     _target,
@@ -209,7 +208,7 @@ internal sealed partial class CommentReplyViewModel(
                 NotificationType.Success
             );
             ResetReplyTarget();
-            ScrollToTopRequested?.Invoke(this, EventArgs.Empty);
+            ScrollToBottomRequested?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
@@ -280,6 +279,20 @@ internal sealed partial class CommentReplyViewModel(
                 NotificationType.Error
             );
         }
+    }
+
+    private void InsertReplyInOrder(CommentItemViewModel item)
+    {
+        int index = 0;
+        while (
+            index < Comments.Count
+            && Comments[index].CreatedAtUnixSeconds <= item.CreatedAtUnixSeconds
+        )
+        {
+            index++;
+        }
+
+        Comments.Insert(index, item);
     }
 
     private CommentReply EnsureReplyAuthor(CommentReply reply)

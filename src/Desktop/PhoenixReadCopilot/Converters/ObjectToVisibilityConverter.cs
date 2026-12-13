@@ -23,6 +23,12 @@ internal static partial class Converter
         count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
+    /// 启用且数量大于 0 时转换为可见性.
+    /// </summary>
+    public static Visibility BoolAndLongCountToVisibility(bool isEnabled, long count) =>
+        isEnabled && count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
     /// 数量大于 0 时转换为可见性.
     /// </summary>
     public static Visibility DoubleCountToVisibility(double count) =>

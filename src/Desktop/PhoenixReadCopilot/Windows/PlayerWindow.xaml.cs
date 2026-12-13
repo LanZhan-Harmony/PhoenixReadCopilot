@@ -27,6 +27,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     private readonly WindowContextMenu _windowContextMenu;
     private readonly IWindowService _windowService;
     private readonly IGlobalKeyboardHookService _keyboardHookService;
+    private readonly IStatisticsService _statisticsService;
     private readonly AppSettings _settings;
 
     private const int WindowMinWidth = 640;
@@ -37,6 +38,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     public PlayerWindow()
     {
         _settings = Ioc.Default.GetRequiredService<ISettingsService>().Settings;
+        _statisticsService = Ioc.Default.GetRequiredService<IStatisticsService>();
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();
         _keyboardHookService = Ioc.Default.GetRequiredService<IGlobalKeyboardHookService>();
         InitializeComponent();
@@ -132,7 +134,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         _isFirstActivated = false;
     }
 
-    private void OnClosed(object sender, WindowEventArgs e)
+    private async void OnClosed(object sender, WindowEventArgs e)
     {
         ClosePlayer();
 
@@ -142,6 +144,11 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         _windowService.UnregisterWindow(this);
         _keyboardHookService.Stop();
         SaveCurrentWindowStats();
+        try
+        {
+            await _statisticsService.FlushAsync();
+        }
+        catch { }
     }
 
     private void OnInputActivationChanged(

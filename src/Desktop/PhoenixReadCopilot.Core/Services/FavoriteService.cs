@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
@@ -15,6 +16,7 @@ public sealed class FavoriteService : IFavoriteService
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
     private readonly IMediaMetadataCacheService _metadataCache;
+    private readonly IStatisticsService _statisticsService;
     private readonly ILogger<FavoriteService> _logger;
 
     private readonly UserScopedJsonStore<StoredUserItemIndex> _dramaStore;
@@ -35,12 +37,14 @@ public sealed class FavoriteService : IFavoriteService
         IAuthenticationService authService,
         IPathService pathService,
         IMediaMetadataCacheService metadataCache,
+        IStatisticsService statisticsService,
         ILogger<FavoriteService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
         _metadataCache = metadataCache;
+        _statisticsService = statisticsService;
         _logger = logger;
 
         _dramaStore = CreateStore(authService, pathService, logger, "drama.json");
@@ -421,9 +425,17 @@ public sealed class FavoriteService : IFavoriteService
             target.ContentType,
             metadata
         );
-        if (store is not null)
+        bool changed =
+            store is not null
+            && await MutateIndexAsync(store, target.TargetId, isFavorite, cancellationToken);
+
+        if (isFavorite && changed)
         {
-            await MutateIndexAsync(store, target.TargetId, isFavorite, cancellationToken);
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.Favorite,
+                1,
+                cancellationToken
+            );
         }
 
         FavoriteChanged?.Invoke(this, EventArgs.Empty);
@@ -574,7 +586,7 @@ public sealed class FavoriteService : IFavoriteService
         }
     }
 
-    private static Task MutateIndexAsync(
+    private static Task<bool> MutateIndexAsync(
         UserScopedJsonStore<StoredUserItemIndex> store,
         string id,
         bool isFavorite,

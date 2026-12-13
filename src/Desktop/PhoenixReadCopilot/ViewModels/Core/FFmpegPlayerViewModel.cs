@@ -23,6 +23,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     ISettingsService settingsService,
     IWindowService windowService,
     INotificationService notificationService,
+    IStatisticsService statisticsService,
     ILogger<FFmpegPlayerViewModel> logger,
     DispatcherQueue dispatcherQueue
 )
@@ -30,6 +31,7 @@ internal sealed partial class FFmpegPlayerViewModel(
         settingsService,
         windowService,
         notificationService,
+        statisticsService,
         logger,
         dispatcherQueue
     )
@@ -89,7 +91,6 @@ internal sealed partial class FFmpegPlayerViewModel(
                     _preloadedLocalStream = stream;
                     _preloadedSource = source;
                     _preloadedUrl = videoUrl;
-                    _logger.ZLogInformation($"下一集本地 FFmpegMediaSource 后台预加载就绪.");
                 }
                 catch
                 {
@@ -112,7 +113,6 @@ internal sealed partial class FFmpegPlayerViewModel(
 
                 _preloadedSource = source;
                 _preloadedUrl = videoUrl;
-                _logger.ZLogInformation($"下一集 FFmpegMediaSource 后台预加载就绪.");
             }
         }
         catch (Exception ex)
@@ -781,7 +781,6 @@ internal sealed partial class FFmpegPlayerViewModel(
                     Player?.Play();
                 }
 
-                _logger.ZLogInformation($"命中下一集后台预载源，实现 0 秒无缝瞬播！");
                 return;
             }
             catch (Exception ex)

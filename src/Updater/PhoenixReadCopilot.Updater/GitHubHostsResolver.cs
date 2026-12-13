@@ -50,7 +50,6 @@ internal static class GitHubHostsResolver
 
                 if (map.Count > 0)
                 {
-                    Logger.Log($"已从 {url} 获取到 {map.Count} 条 GitHub hosts 映射.");
                     return map;
                 }
             }

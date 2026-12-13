@@ -92,7 +92,6 @@
     </PackageReference>
     <PackageReference Include="ReswPlus" />
     <PackageReference Include="System.Drawing.Common" />
-    <PackageReference Include="WinUIEssential.WinUI3" />
     <PackageReference Include="WinUIEx" />
   </ItemGroup>
   <ItemGroup>

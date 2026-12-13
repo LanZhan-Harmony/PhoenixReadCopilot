@@ -221,13 +221,6 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         await LoadVideosAsync();
     }
 
-    [RelayCommand]
-    private void PlayCuratedList()
-    {
-        DramaItemViewModel? first = CurrentVideos.FirstOrDefault();
-        first?.Play();
-    }
-
     /// <summary>
     /// 加载当前分区的下一页短剧数据.
     /// </summary>

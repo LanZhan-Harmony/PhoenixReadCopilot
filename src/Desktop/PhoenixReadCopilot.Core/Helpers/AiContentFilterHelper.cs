@@ -110,9 +110,9 @@ public static class AiContentFilterHelper
                     }
                 }
             }
-            else if (filtered is not null)
+            else
             {
-                filtered.Add(item);
+                filtered?.Add(item);
             }
         }
 

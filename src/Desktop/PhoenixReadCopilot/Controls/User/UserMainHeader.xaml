@@ -102,8 +102,7 @@
                     Command="{x:Bind ViewModel.ClearSearchCommand}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.ClearSearch}"
                     Visibility="{x:Bind ViewModel.IsSearchActive, Mode=OneWay}">
-                <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                          IconSize="14"
+                <components:IconTextBlock IconSize="13"
                                           IconTextSpacing="6"
                                           Symbol="Dismiss"
                                           Text="{x:Bind strings:Resources.ClearSearch}"
@@ -112,8 +111,7 @@
             <Button AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                     Command="{x:Bind ViewModel.RefreshCommand}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.Refresh}">
-                <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                          IconSize="14"
+                <components:IconTextBlock IconSize="13"
                                           IconTextSpacing="6"
                                           Symbol="ArrowClockwise"
                                           Text="{x:Bind strings:Resources.Refresh}"

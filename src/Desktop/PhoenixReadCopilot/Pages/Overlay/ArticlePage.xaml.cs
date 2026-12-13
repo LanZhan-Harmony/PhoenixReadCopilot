@@ -43,6 +43,10 @@ internal sealed partial class ArticlePage : Page
         }
     }
 
+    /// <inheritdoc/>
+    protected override void OnNavigatingFrom(NavigatingCancelEventArgs e) =>
+        _ = ViewModel.CleanAsync();
+
     private void OnImageFlipViewSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (

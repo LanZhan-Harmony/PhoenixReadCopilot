@@ -133,6 +133,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             );
         }
 
+        await _session.StatisticsTracker.EndCurrentPartAsync();
+        _session.StatisticsTracker.EnsureFlusherRegistered();
         Player.ReleaseCurrentSource();
         ClearView();
         Player.CancelNotification();
@@ -146,6 +148,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Player.IsPlayerDataLoading = true;
 
         Metadata.ApplyInitialPlayableData(playable);
+        _session.StatisticsTracker.SyncPlayableMetadata(playable);
         SyncPlayerTitleAndHeight();
         Media.InitialProgress = playable.InitialPositionMs is > 0
             ? (int)(playable.InitialPositionMs.Value / 1000L)
@@ -231,6 +234,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             );
         }
 
+        await _session.StatisticsTracker.CloseAsync();
         ClearView();
         Subtitle?.ClearAll();
         Danmaku.ClearAll();
@@ -306,6 +310,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
     private void BeforeOpenInNewWindow()
     {
+        _session.StatisticsTracker.OnPartChanging();
         if (Player.Position > 0)
         {
             _ = _playbackCoordinator.ReportProgressIfValidAsync(Player.Position);

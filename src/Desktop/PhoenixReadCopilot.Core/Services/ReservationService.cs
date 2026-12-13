@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
@@ -15,6 +16,7 @@ public sealed class ReservationService : IReservationService
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
     private readonly IMediaMetadataCacheService _metadataCache;
+    private readonly IStatisticsService _statisticsService;
     private readonly ILogger<ReservationService> _logger;
     private readonly UserScopedJsonStore<StoredReservationIndex> _store;
 
@@ -28,12 +30,14 @@ public sealed class ReservationService : IReservationService
         IAuthenticationService authService,
         IPathService pathService,
         IMediaMetadataCacheService metadataCache,
+        IStatisticsService statisticsService,
         ILogger<ReservationService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
         _metadataCache = metadataCache;
+        _statisticsService = statisticsService;
         _logger = logger;
         _store = new UserScopedJsonStore<StoredReservationIndex>(
             authService,
@@ -290,6 +294,7 @@ public sealed class ReservationService : IReservationService
             );
         }
 
+        bool newlyReserved = false;
         await _store.MutateAsync(
             (items, _) =>
             {
@@ -313,6 +318,7 @@ public sealed class ReservationService : IReservationService
                     }
                     else
                     {
+                        newlyReserved = true;
                         items.Insert(0, entry);
                     }
                     return true;
@@ -324,6 +330,15 @@ public sealed class ReservationService : IReservationService
             },
             cancellationToken
         );
+
+        if (isReserved && newlyReserved)
+        {
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.Reservation,
+                1,
+                cancellationToken
+            );
+        }
 
         ReservationChanged?.Invoke(this, EventArgs.Empty);
         return true;

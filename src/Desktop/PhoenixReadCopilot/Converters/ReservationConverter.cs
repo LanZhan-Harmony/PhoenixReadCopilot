@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Strings;
 using Symbol = FluentIcons.Common.Symbol;
 
@@ -14,12 +13,6 @@ internal static partial class Converter
         isReserved ? Symbol.CheckmarkCircle : Symbol.CalendarClock;
 
     /// <summary>
-    /// 预约按钮图标（未预约 / 已预约，使用 Checkmark）.
-    /// </summary>
-    public static Symbol ReservationCheckActionSymbol(bool isReserved) =>
-        isReserved ? Symbol.Checkmark : Symbol.CalendarClock;
-
-    /// <summary>
     /// 预约按钮文案（未预约 / 已预约）.
     /// </summary>
     public static string ReservationActionText(bool isReserved) =>
@@ -31,12 +24,4 @@ internal static partial class Converter
     public static Style? ReservationActionStyle(bool isReserved) =>
         Application.Current.Resources[isReserved ? "DefaultButtonStyle" : "AccentButtonStyle"]
         as Style;
-
-    /// <summary>
-    /// 预约按钮内容前景画刷（仅已预约状态覆盖）.
-    /// </summary>
-    public static Brush? ReservationActionContentBrush(bool isReserved) =>
-        Application.Current.Resources[
-            isReserved ? "AccentTextFillColorPrimaryBrush" : "TextOnAccentFillColorPrimaryBrush"
-        ] as Brush;
 }

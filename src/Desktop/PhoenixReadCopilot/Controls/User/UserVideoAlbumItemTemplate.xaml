@@ -39,7 +39,7 @@
                                     Text="{x:Bind DeleteMenuText, Mode=OneWay}"
                                     Visibility="{x:Bind CanManage, Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
-                            <ic:SymbolIcon Symbol="Delete"/>
+                            <ic:SymbolIcon Symbol="Dismiss"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyout>

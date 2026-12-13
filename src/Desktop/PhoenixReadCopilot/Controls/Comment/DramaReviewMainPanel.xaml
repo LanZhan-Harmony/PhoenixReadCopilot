@@ -3,18 +3,23 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:api="using:PhoenixReadApi"
-             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ic="using:FluentIcons.WinUI"
-             xmlns:items="using:PhoenixReadCopilot.ViewModels.Components"
              xmlns:local="using:PhoenixReadCopilot.Controls.Comment"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              Loaded="OnLoaded"
              Unloaded="OnUnloaded"
              mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <local:DramaReviewItemTemplate/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <Grid Padding="0,12" RowSpacing="12">
         <Grid.RowDefinitions>
@@ -90,136 +95,7 @@
                           Style="{StaticResource PageScrollViewerStyle}"
                           ViewChanged="OnViewChanged">
                 <StackPanel Margin="12,0">
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.Reviews, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="items:DramaReviewItemViewModel">
-                                <Grid Margin="0,0,0,4"
-                                      Padding="12"
-                                      HorizontalAlignment="Stretch"
-                                      VerticalAlignment="Stretch"
-                                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                      BorderBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                      BorderThickness="1"
-                                      ColumnSpacing="12"
-                                      ContextRequested="OnReviewItemContextRequested"
-                                      CornerRadius="{StaticResource ControlCornerRadius}">
-                                    <Grid.ContextFlyout>
-                                        <MenuFlyout>
-                                            <MenuFlyoutItem Command="{x:Bind DeleteCommand}" Text="{x:Bind strings:Resources.Delete}">
-                                                <MenuFlyoutItem.Icon>
-                                                    <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
-                                                </MenuFlyoutItem.Icon>
-                                            </MenuFlyoutItem>
-                                        </MenuFlyout>
-                                    </Grid.ContextFlyout>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!--  左侧头像  -->
-                                    <StackPanel>
-                                        <Button VerticalAlignment="Top" Style="{StaticResource AvatarButtonStyle}">
-                                            <PersonPicture Width="40"
-                                                           Height="40"
-                                                           DisplayName="{x:Bind UserName, Mode=OneWay}"
-                                                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40), Mode=OneWay}"/>
-                                        </Button>
-                                    </StackPanel>
-
-                                    <!--  右侧内容区域（3行：用户名+时间、评语文本、点赞行）  -->
-                                    <Grid Grid.Column="1" RowSpacing="8">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <!--  第一行：用户名与发布时间  -->
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock FontWeight="Bold"
-                                                       Style="{StaticResource BodyTextBlockStyle}"
-                                                       Text="{x:Bind UserName, Mode=OneWay}"/>
-                                            <TextBlock Grid.Column="2"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                                       Style="{StaticResource CaptionTextBlockStyle}"
-                                                       Text="{x:Bind RelativeTime, Mode=OneWay}"
-                                                       ToolTipService.ToolTip="{x:Bind ActualTime, Mode=OneWay}"/>
-                                        </Grid>
-
-                                        <!--  第二行：正文内容  -->
-                                        <Grid Grid.Row="1">
-                                            <comp:EmoteTextBlock HorizontalAlignment="Left" Text="{x:Bind Content, Mode=OneWay}"/>
-                                        </Grid>
-
-                                        <!--  第三行：点赞、回复数、回复按钮  -->
-                                        <Grid Grid.Row="2" ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <ToggleButton VerticalAlignment="Center"
-                                                          Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
-                                                          IsChecked="{x:Bind IsLiked, Mode=OneWay}">
-                                                <components:IconTextBlock IconSize="12"
-                                                                          IconTextSpacing="8"
-                                                                          IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
-                                                                          Symbol="ThumbLike"
-                                                                          Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
-                                            </ToggleButton>
-
-                                            <!--  回复条数链接  -->
-                                            <StackPanel Grid.Column="1"
-                                                        HorizontalAlignment="Left"
-                                                        Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ReplyCount), Mode=OneWay}">
-                                                <HyperlinkButton Command="{x:Bind ShowMoreCommand, Mode=OneWay}">
-                                                    <comp:IconTextBlock IconSize="12"
-                                                                        IsReversed="True"
-                                                                        Symbol="ChevronRight"
-                                                                        Text="{x:Bind cvt:Converter.ReplyCommentText(ReplyCount), Mode=OneWay}"/>
-                                                </HyperlinkButton>
-                                            </StackPanel>
-
-                                            <!--  更多操作与回复按钮  -->
-                                            <StackPanel Grid.Column="2"
-                                                        VerticalAlignment="Center"
-                                                        Orientation="Horizontal"
-                                                        Spacing="4">
-                                                <Button VerticalAlignment="Center"
-                                                        Style="{StaticResource SmallIconButtonStyle}"
-                                                        ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}"
-                                                        Visibility="{x:Bind CanDelete, Mode=OneWay}">
-                                                    <Button.Flyout>
-                                                        <MenuFlyout>
-                                                            <MenuFlyoutItem Command="{x:Bind DeleteCommand}" Text="{x:Bind strings:Resources.Delete}">
-                                                                <MenuFlyoutItem.Icon>
-                                                                    <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
-                                                                </MenuFlyoutItem.Icon>
-                                                            </MenuFlyoutItem>
-                                                        </MenuFlyout>
-                                                    </Button.Flyout>
-                                                    <ic:SymbolIcon FontSize="12" Symbol="MoreHorizontal"/>
-                                                </Button>
-                                                <Button VerticalAlignment="Center"
-                                                        Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
-                                                        Style="{StaticResource SmallIconButtonStyle}"
-                                                        ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}">
-                                                    <ic:SymbolIcon FontSize="12" Symbol="CommentMention"/>
-                                                </Button>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ItemsControl ItemTemplate="{StaticResource DramaReviewItemTemplate}" ItemsSource="{x:Bind ViewModel.Reviews, Mode=OneWay}"/>
                 </StackPanel>
             </ScrollViewer>
 
@@ -242,14 +118,10 @@
         <!--  底部发送剧评区域（带评分星级与统一的 CommentTextBox）  -->
         <Border Grid.Row="2"
                 Margin="12,0"
-                Padding="8"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                CornerRadius="{StaticResource ControlCornerRadius}"
                 Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}">
             <StackPanel Spacing="6">
                 <!--  评分星级  -->
-                <StackPanel Margin="4,2,0,2"
-                            VerticalAlignment="Center"
+                <StackPanel VerticalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="8">
                     <TextBlock VerticalAlignment="Center"
@@ -271,7 +143,10 @@
 
                 <!--  输入框与发送按钮  -->
                 <local:CommentTextBox x:Name="ReviewCommentBox"
-                                      IsEnabled="{x:Bind ViewModel.CanSendReview, Mode=OneWay}"
+                                      InputMode="DramaReview"
+                                      IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsSending), Mode=OneWay}"
+                                      ReplyTip="{x:Bind ViewModel.ReplyTarget, Mode=OneWay}"
+                                      ResetSelectedCommand="{x:Bind ViewModel.ResetReplyTargetCommand, Mode=OneWay}"
                                       SendCommand="{x:Bind ViewModel.SendReviewCommand, Mode=OneWay}"/>
             </StackPanel>
         </Border>

@@ -320,17 +320,11 @@ internal sealed partial class DanmakuViewModel(
 
                 CurrentDanmakus = danmakus;
                 CanShowDanmaku = true;
-                _logger.ZLogInformation(
-                    $"[Danmaku] 成功获取弹幕: IsShortVideo={currentIsShortVideo}, 剧集={currentLoadingDramaId}, 分集={currentLoadingVideoId}, 弹幕条数={danmakus.Count}"
-                );
                 ListAdded?.Invoke(this, danmakus);
             }
             else
             {
                 CurrentDanmakus = [];
-                _logger.ZLogInformation(
-                    $"[Danmaku] 请求完成，视频 {currentLoadingVideoId} 弹幕数量为 0."
-                );
             }
         }
         catch (OperationCanceledException)

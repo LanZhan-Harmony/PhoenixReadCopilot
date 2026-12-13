@@ -46,17 +46,27 @@
                                        Symbol="VideoShort"/>
 
                 <!--  合集 / 时长角标  -->
-                <Border Grid.Row="0"
-                        Margin="12"
-                        Padding="4"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Bottom"
-                        Background="{x:Bind cvt:Converter.SearchVideoBadgeBackground(IsAlbum)}"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-                    <TextBlock Foreground="White"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Text="{x:Bind BadgeText}"/>
-                </Border>
+                <Grid Grid.Row="0"
+                      Margin="12"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Bottom">
+                    <Border Padding="4"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}"
+                            CornerRadius="{StaticResource ControlCornerRadius}"
+                            Visibility="{x:Bind IsAlbum}">
+                        <TextBlock Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Text="{x:Bind BadgeText}"/>
+                    </Border>
+                    <Border Padding="4"
+                            Background="#99000000"
+                            CornerRadius="{StaticResource ControlCornerRadius}"
+                            Visibility="{x:Bind cvt:Converter.InvertVisibility(IsAlbum)}">
+                        <TextBlock Foreground="White"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Text="{x:Bind BadgeText}"/>
+                    </Border>
+                </Grid>
 
                 <!--  信息与元数据  -->
                 <Grid Grid.Row="1"

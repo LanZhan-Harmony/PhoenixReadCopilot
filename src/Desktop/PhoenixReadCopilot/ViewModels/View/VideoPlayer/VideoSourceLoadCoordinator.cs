@@ -91,6 +91,7 @@ internal sealed class VideoSourceLoadCoordinator(
 
                 _session.Metadata.CurrentShortVideo = details;
                 ApplyShortVideoAndSync(details);
+                _session.StatisticsTracker.SyncShortVideoMetadata(details);
 
                 if (details.Author is { } author && !string.IsNullOrEmpty(author.Name))
                 {
@@ -170,6 +171,7 @@ internal sealed class VideoSourceLoadCoordinator(
         }
 
         _session.Metadata.DramaDetails = details;
+        _session.StatisticsTracker.SyncDramaMetadata(details);
         _session.Playlist.SetParts([
             .. details.Episodes.Select(ep => new PlayerPartItem(
                 ep.VideoId,
@@ -238,6 +240,7 @@ internal sealed class VideoSourceLoadCoordinator(
         }
 
         _session.Metadata.AlbumDetails = details;
+        _session.StatisticsTracker.SyncAlbumMetadata(details);
         _session.Metadata.ApplyVideoAlbumView(details.Album);
         _session.Metadata.ApplyTotalDuration(
             TimeSpan.FromTicks(details.Videos.Sum(v => Math.Max(0, v.Duration.Ticks)))
@@ -339,6 +342,7 @@ internal sealed class VideoSourceLoadCoordinator(
             {
                 _session.Metadata.CurrentShortVideo = initialSv;
                 _session.Metadata.ApplyShortVideoView(initialSv);
+                _session.StatisticsTracker.SyncShortVideoMetadata(initialSv);
             }
 
             _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
@@ -386,6 +390,7 @@ internal sealed class VideoSourceLoadCoordinator(
         }
 
         _session.Metadata.CurrentShortVideo = details;
+        _session.StatisticsTracker.SyncShortVideoMetadata(details);
         _session.Playlist.SetCurrentPart(
             initialPart with
             {
@@ -406,6 +411,7 @@ internal sealed class VideoSourceLoadCoordinator(
     private async Task InitializeLocalPageAsync(LocalLibraryEntry entry, string? initialEpisodeId)
     {
         _session.Metadata.ApplyLocalMetadata(entry.Metadata);
+        _session.StatisticsTracker.SyncLocalMetadata(entry);
         _syncPlayerTitleAndHeight();
 
         List<PlayerPartItem> parts =

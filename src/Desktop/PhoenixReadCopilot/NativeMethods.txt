@@ -1,32 +1,56 @@
 // Functions
 CallNextHookEx
+ChangeWindowMessageFilterEx
+CoCreateInstance
+CoTaskMemFree
 DefSubclassProc
+EnumThreadWindows
 GetActiveWindow
+GetClassLongPtr
+GetClassName
 GetCurrentPackageFullName
+GetCurrentThreadId
 GetDpiForWindow
 GetKeyState
 GetMenuItemCount
 GetMenuString
 GetModuleHandle
 GetSystemMenu
+GetSystemMetrics
+GetSystemMetricsForDpi
 GetWindowLong
+GetWindowRect
 IsIconic
 IsZoomed
+LoadCursor
+RegisterWindowMessage
 RemoveWindowSubclass
 SendMessage
-SetWindowSubclass
+SetClassLongPtr
+SetWinEventHook
 SetWindowsHookEx
+SetWindowSubclass
+UnhookWinEvent
 UnhookWindowsHookEx
+
+// Interfaces
+ID2D1DeviceContext
+IDesktopWallpaper
 
 // Structs & Delegates
 HOOKPROC
 STYLESTRUCT
+WINDOWPOS
 
 // Enums
+OBJECT_IDENTIFIER
+SYSTEM_PARAMETERS_INFO_ACTION
 VIRTUAL_KEY
 WINDOW_STYLE
 
 // Constants
+EVENT_OBJECT_CREATE
+IDC_ARROW
 SC_CLOSE
 SC_KEYMENU
 SC_MAXIMIZE
@@ -35,42 +59,17 @@ SC_MOVE
 SC_RESTORE
 SC_SIZE
 SIZE_MAXIMIZED
+WA_INACTIVE
+WINEVENT_OUTOFCONTEXT
+WM_ACTIVATE
 WM_CONTEXTMENU
+WM_DISPLAYCHANGE
+WM_DPICHANGED
 WM_NCDESTROY
 WM_NCRBUTTONDOWN
 WM_NCRBUTTONUP
+WM_SETTINGCHANGE
 WM_SIZE
 WM_STYLECHANGED
 WM_SYSCOMMAND
-
-
-GetCurrentThreadId
-EnumThreadWindows
-GetClassName
-GetClassLongPtr
-SetClassLongPtr
-LoadCursor
-IDC_ARROW
-SetWinEventHook
-UnhookWinEvent
-EVENT_OBJECT_CREATE
-WINEVENT_OUTOFCONTEXT
-OBJECT_IDENTIFIER
-
-GetWindowRect
-GetSystemMetrics
-GetSystemMetricsForDpi
-RegisterWindowMessage
-ChangeWindowMessageFilterEx
-CoCreateInstance
-CoTaskMemFree
-IDesktopWallpaper
-WINDOWPOS
-SYSTEM_PARAMETERS_INFO_ACTION
 WM_WINDOWPOSCHANGING
-WM_DPICHANGED
-WM_ACTIVATE
-WA_INACTIVE
-WM_SETTINGCHANGE
-WM_DISPLAYCHANGE
-ID2D1DeviceContext

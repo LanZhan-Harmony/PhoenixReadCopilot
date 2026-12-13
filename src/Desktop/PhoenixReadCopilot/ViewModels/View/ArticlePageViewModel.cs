@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Core.Models.Statistics;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
@@ -28,6 +29,7 @@ internal sealed partial class ArticlePageViewModel(
     IDownloadService downloadService,
     IShareService shareService,
     IAuthenticationService authService,
+    IStatisticsService statisticsService,
     INavigationService navigationService,
     ILogger<ArticlePageViewModel> logger,
     INotificationService notificationService,
@@ -42,11 +44,14 @@ internal sealed partial class ArticlePageViewModel(
     private readonly IDownloadService _downloadService = downloadService;
     private readonly IShareService _shareService = shareService;
     private readonly IAuthenticationService _authService = authService;
+    private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly INavigationService _navigationService = navigationService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
     private readonly INotificationService _notificationService = notificationService;
 
     private string _postId = string.Empty;
+    private long _postEnteredTickMs;
+    private bool _postReadCounted;
 
     [ObservableProperty]
     public partial CommentMainViewModel CommentMainViewModel { get; set; } = commentMainViewModel;
@@ -154,6 +159,8 @@ internal sealed partial class ArticlePageViewModel(
 
     public async Task InitializeAsync(object parameter)
     {
+        await CommitPostReadSessionAsync();
+
         if (parameter is LocalLibraryEntry localEntry)
         {
             InitializeLocalPost(localEntry);
@@ -184,6 +191,8 @@ internal sealed partial class ArticlePageViewModel(
         }
 
         _postId = postId;
+        _postEnteredTickMs = Environment.TickCount64;
+        _postReadCounted = false;
         OnPropertyChanged(nameof(CanSwitchToOnlineReading));
         CommentMainViewModel.Initialize(CommentTarget.FromPost(postId));
         _ = CommentMainViewModel.TryFirstLoadAsync();
@@ -201,6 +210,7 @@ internal sealed partial class ArticlePageViewModel(
                 detailedPost
             );
             _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
+            RecordPostReadStart(detailedPost);
             _ = RefreshDownloadedStateAsync(postId);
         }
         catch (Exception ex)
@@ -209,6 +219,7 @@ internal sealed partial class ArticlePageViewModel(
             if (initialPost is not null)
             {
                 _ = _historyService.ReportPostHistoryAsync(postId, initialPost);
+                RecordPostReadStart(initialPost);
             }
         }
         finally
@@ -220,6 +231,8 @@ internal sealed partial class ArticlePageViewModel(
     private void InitializeLocalPost(LocalLibraryEntry localEntry)
     {
         _postId = localEntry.Metadata.MediaId;
+        _postEnteredTickMs = Environment.TickCount64;
+        _postReadCounted = false;
         IsLocalMode = true;
         IsDownloaded = true;
         IsLoading = false;
@@ -248,8 +261,76 @@ internal sealed partial class ArticlePageViewModel(
         if (!string.IsNullOrEmpty(_postId))
         {
             _ = _historyService.ReportPostHistoryAsync(_postId, localPost, reportOnline: false);
+            RecordPostReadStart(localPost);
         }
     }
+
+    /// <summary>
+    /// 离开图文页面时结算图文停留阅读时长.
+    /// </summary>
+    public Task CleanAsync() => CommitPostReadSessionAsync();
+
+    private void RecordPostReadStart(Post post)
+    {
+        if (string.IsNullOrWhiteSpace(post.Id) || _postReadCounted)
+        {
+            return;
+        }
+
+        _postReadCounted = true;
+        _ = _statisticsService.RecordPostReadAsync(
+            post.Id,
+            readSeconds: 0,
+            countAsRead: true,
+            BuildPostMediaInfo(post, IsLocalMode)
+        );
+    }
+
+    private async Task CommitPostReadSessionAsync()
+    {
+        string postId = _postId;
+        long enteredTick = _postEnteredTickMs;
+        if (string.IsNullOrWhiteSpace(postId) || enteredTick <= 0)
+        {
+            return;
+        }
+
+        _postEnteredTickMs = 0;
+        long elapsedSeconds = (Environment.TickCount64 - enteredTick) / 1000L;
+        if (elapsedSeconds < 2)
+        {
+            return;
+        }
+
+        Post? post = Post;
+        await _statisticsService.RecordPostReadAsync(
+            postId,
+            readSeconds: elapsedSeconds,
+            countAsRead: !_postReadCounted,
+            post is not null ? BuildPostMediaInfo(post, IsLocalMode) : null
+        );
+        _postReadCounted = true;
+    }
+
+    private static StatisticsMediaInfo BuildPostMediaInfo(Post post, bool isLocalMode) =>
+        new()
+        {
+            Key = StatisticsMediaInfo.BuildKey(MediaType.Post, post.Id),
+            MediaType = MediaType.Post,
+            MediaId = post.Id,
+            Title = !string.IsNullOrWhiteSpace(post.Title)
+                ? post.Title
+                : (
+                    !string.IsNullOrWhiteSpace(post.PureText)
+                        ? post.PureText[..Math.Min(40, post.PureText.Length)]
+                        : string.Empty
+                ),
+            CoverUrl = isLocalMode
+                ? (post.Images.FirstOrDefault()?.Url ?? string.Empty)
+                : string.Empty,
+            AuthorId = post.Author.Id,
+            AuthorName = post.Author.Name,
+        };
 
     private async Task RefreshDownloadedStateAsync(string postId)
     {

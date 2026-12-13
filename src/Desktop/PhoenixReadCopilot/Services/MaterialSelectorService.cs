@@ -112,10 +112,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             AttachWindow(window);
         }
 
-        _logger.ZLogInformation(
-            $"[MaterialSelectorService] Initialized. OSVersion={Environment.OSVersion.Version}, IsWindows10={IsWindows10}, MicaSupported={MicaController.IsSupported()}, AcrylicSupported={DesktopAcrylicController.IsSupported()}, Material={Material}, IsFallbackEnabled={IsFallbackEnabled}."
-        );
-
         AppearanceChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -125,10 +121,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
         {
             return;
         }
-
-        _logger.ZLogInformation(
-            $"[MaterialSelectorService] SetMaterial: {Material} -> {material} (force={force})."
-        );
 
         _appearanceDebouncer.Cancel();
         Settings.BackdropMaterial = material;
@@ -188,8 +180,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
 
     public void ResetMaterial()
     {
-        _logger.ZLogInformation($"[MaterialSelectorService] ResetMaterial invoked.");
-
         _appearanceDebouncer.Cancel();
         Settings.IsBackdropFallbackEnabled = true;
         Settings.UseCustomBackdropAppearance = false;
@@ -293,9 +283,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             string windowName = session.Window.GetType().Name;
             BackdropMaterialType effectiveMaterial = ResolveSupportedMaterial(Material);
             bool useTenMica = ShouldUseTenMica(effectiveMaterial);
-            _logger.ZLogInformation(
-                $"[MaterialSelectorService] ApplyMaterialToSession: Window={windowName}, Requested={Material}, Effective={effectiveMaterial}, UseTenMica={useTenMica}, IsWindows10={IsWindows10}."
-            );
 
             ISystemBackdropControllerWithTargets? controller = useTenMica
                 ? null
@@ -307,9 +294,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
                 ApplyAppearanceToSession(session);
                 controller.AddSystemBackdropTarget(session.Target);
                 controller.SetSystemBackdropConfiguration(session.Configuration);
-                _logger.ZLogInformation(
-                    $"[MaterialSelectorService] Applied controller {controller.GetType().Name} to {windowName}."
-                );
                 return;
             }
 
@@ -319,9 +303,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             );
             session.CustomBackdrop = customBackdrop;
             session.Window.SystemBackdrop = customBackdrop;
-            _logger.ZLogInformation(
-                $"[MaterialSelectorService] Applied custom backdrop {customBackdrop.GetType().Name} to {windowName}."
-            );
         }
         catch (Exception ex)
         {
@@ -436,31 +417,17 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
 
     private BackdropMaterialType ResolveSupportedMaterial(BackdropMaterialType material)
     {
-        if (material == BackdropMaterialType.Mica)
+        if (material is BackdropMaterialType.Mica or BackdropMaterialType.MicaAlt)
         {
             if (IsWindows10)
             {
-                _logger.ZLogInformation(
-                    $"[MaterialSelectorService] Windows 10 detected (Build {Environment.OSVersion.Version.Build}), routing Mica to TenMicaBackdrop."
-                );
                 return material;
             }
 
             if (!MicaController.IsSupported())
             {
                 _logger.ZLogWarning(
-                    $"[MaterialSelectorService] Mica is not supported on this system, falling back to Pure."
-                );
-                return BackdropMaterialType.Pure;
-            }
-        }
-        else if (material == BackdropMaterialType.MicaAlt)
-        {
-            // Win10 下支持使用原生 MicaController，非 Win10 系统依然校验系统支持性
-            if (!IsWindows10 && !MicaController.IsSupported())
-            {
-                _logger.ZLogWarning(
-                    $"[MaterialSelectorService] MicaAlt is not supported on this system, falling back to Pure."
+                    $"[MaterialSelectorService] {material} is not supported on this system, falling back to Pure."
                 );
                 return BackdropMaterialType.Pure;
             }
@@ -486,7 +453,7 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
     private static bool IsWindows10 => !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
 
     private static bool ShouldUseTenMica(BackdropMaterialType material) =>
-        IsWindows10 && material == BackdropMaterialType.Mica;
+        IsWindows10 && material is BackdropMaterialType.Mica or BackdropMaterialType.MicaAlt;
 
     private static float GetTenMicaTintOpacity(bool isDarkTheme, byte tintAlpha) =>
         (isDarkTheme ? 0.8f : 0.5f) * (tintAlpha / 255f);
@@ -524,9 +491,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             );
             Color fallbackColor = GetOpaqueTintColor();
             bool hasRoot = window.Content is FrameworkElement;
-            _logger.ZLogInformation(
-                $"[MaterialSelectorService] Creating TenMicaBackdrop: EnableWhenInactive={!IsFallbackEnabled}, LuminosityOpacity={LuminosityOpacity / 100f:F2}, TintColor={tintColor}, TintOpacity={tintOpacity:F2}, FallbackColor={fallbackColor}, HasRoot={hasRoot}."
-            );
 
             TenMicaBackdrop tenMica = new()
             {
@@ -684,10 +648,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
             (_, uint defaultTintColor) = GetDefaultAppearance(Material, isDarkTheme);
             Settings.BackdropTintColor = defaultTintColor;
         }
-
-        _logger.ZLogInformation(
-            $"[MaterialSelectorService] OnThemeChanged: IsDark={isDarkTheme}, Material={Material}, UseCustomAppearance={Settings.UseCustomBackdropAppearance}, LuminosityOpacity={LuminosityOpacity}, TintColor={TintColor}."
-        );
 
         foreach (WindowBackdropSession session in _sessions.Values)
         {

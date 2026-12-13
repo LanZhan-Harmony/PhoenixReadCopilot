@@ -6,9 +6,7 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
-using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
@@ -406,23 +404,6 @@ internal sealed partial class RankPageViewModel(
         (Resources.ChannelFemale, AudienceChannel.Female),
         (Resources.ChannelMale, AudienceChannel.Male),
     ];
-
-    [RelayCommand]
-    private void PlayCuratedList()
-    {
-        RankDramaItemViewModel? first = Videos.FirstOrDefault();
-        if (first is not null)
-        {
-            _navigationService.NavigateToOver(
-                typeof(VideoPlayerPage),
-                PlayableMedia.FromDrama(
-                    first.Drama,
-                    first.InitialEpisodeId,
-                    first.InitialPositionMs
-                )
-            );
-        }
-    }
 
     private async Task LoadDramaLeaderboardAsync(
         ShortDramaLeaderboardType type,

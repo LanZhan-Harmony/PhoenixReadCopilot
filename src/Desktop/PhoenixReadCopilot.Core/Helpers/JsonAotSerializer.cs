@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -9,6 +10,7 @@ using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.Playback;
 using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Core.Models.Statistics;
 using PhoenixReadCopilot.Core.Models.Storage;
 
 namespace PhoenixReadCopilot.Core.Helpers;
@@ -117,14 +119,27 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(List<StoredUser>))]
 [JsonSerializable(typeof(StoredUserRelationItem))]
 [JsonSerializable(typeof(List<StoredUserRelationItem>))]
+[JsonSerializable(typeof(StatisticsCatalog))]
+[JsonSerializable(typeof(StatisticsMediaInfo))]
+[JsonSerializable(typeof(MonthlyStatistics))]
+[JsonSerializable(typeof(DailyStatistics))]
+[JsonSerializable(typeof(DailyMediaStats))]
+[JsonSerializable(typeof(StatisticsOverview))]
 public sealed partial class SourceGenerationContext : JsonSerializerContext;
 
 public static class JsonAotSerializer
 {
+    private static readonly SourceGenerationContext Context = new(
+        new JsonSerializerOptions(SourceGenerationContext.Default.Options)
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        }
+    );
+
     private static class TypeCache<T>
     {
         internal static readonly JsonTypeInfo<T> Info =
-            SourceGenerationContext.Default.GetTypeInfo(typeof(T)) as JsonTypeInfo<T>
+            Context.GetTypeInfo(typeof(T)) as JsonTypeInfo<T>
             ?? throw new ArgumentException(
                 $"{typeof(T)} is not declared in the SourceGenerationContext attributes."
             );

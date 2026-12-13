@@ -22,18 +22,32 @@
                 </Grid.ColumnDefinitions>
 
                 <!--  0: 排名徽章  -->
-                <Border Width="36"
-                        Height="26"
-                        HorizontalAlignment="Center"
-                        Background="{x:Bind cvt:Converter.ActorRankBadgeBackground(Rank)}"
-                        CornerRadius="6">
-                    <TextBlock HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               FontSize="{x:Bind cvt:Converter.ActorRankBadgeFontSize(Rank)}"
-                               FontWeight="{x:Bind cvt:Converter.ActorRankBadgeFontWeight(Rank)}"
-                               Foreground="{x:Bind cvt:Converter.ActorRankBadgeForeground(Rank)}"
-                               Text="{x:Bind cvt:Converter.RankToText(Rank)}"/>
-                </Border>
+                <Grid HorizontalAlignment="Center">
+                    <Border Width="36"
+                            Height="26"
+                            Background="{x:Bind cvt:Converter.TopRankBadgeBackground(Rank)}"
+                            CornerRadius="6"
+                            Visibility="{x:Bind cvt:Converter.TopThreeRankToVisibility(Rank)}">
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontSize="{x:Bind cvt:Converter.ActorRankBadgeFontSize(Rank)}"
+                                   FontWeight="{x:Bind cvt:Converter.ActorRankBadgeFontWeight(Rank)}"
+                                   Foreground="White"
+                                   Text="{x:Bind cvt:Converter.RankToText(Rank)}"/>
+                    </Border>
+                    <Border Width="36"
+                            Height="26"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            CornerRadius="6"
+                            Visibility="{x:Bind cvt:Converter.OtherRankToVisibility(Rank)}">
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontSize="{x:Bind cvt:Converter.ActorRankBadgeFontSize(Rank)}"
+                                   FontWeight="{x:Bind cvt:Converter.ActorRankBadgeFontWeight(Rank)}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="{x:Bind cvt:Converter.RankToText(Rank)}"/>
+                    </Border>
+                </Grid>
 
                 <!--  1: 演员头像  -->
                 <PersonPicture Grid.Column="1"

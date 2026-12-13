@@ -1,55 +1,38 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<UserControl
-    x:Class="PhoenixReadCopilot.Controls.Rank.RankSideHeader"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
-    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:strings="using:PhoenixReadCopilot.Strings"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
+<UserControl x:Class="PhoenixReadCopilot.Controls.Rank.RankSideHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             mc:Ignorable="d">
 
-    <Grid Padding="16,0"
-            ColumnSpacing="8">
+    <Grid Padding="16,0" ColumnSpacing="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <TextBlock
-            VerticalAlignment="Center"
-            Style="{StaticResource BodyStrongTextBlockStyle}"
-            Text="{x:Bind strings:Resources.Rank}"/>
-        <HyperlinkButton
-            Grid.Column="1"
-            Padding="4"
-            Command="{x:Bind ViewModel.PlayCuratedListCommand}"
-            FontSize="12">
-            <components:IconTextBlock IconSize="12"
-                                      Symbol="ReceiptPlay"
-                                      Text="{x:Bind strings:Resources.FeaturedRecommend}"
-                                      TextSize="14"/>
-        </HyperlinkButton>
+        <TextBlock VerticalAlignment="Center"
+                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                   Text="{x:Bind strings:Resources.Rank}"/>
 
         <animations:Implicit.ShowAnimations>
-            <animations:TranslationAnimation
-                From="-20,0"
-                To="0,0"
-                Duration="0:0:0.24"/>
-            <animations:OpacityAnimation
-                From="0.0"
-                To="1.0"
-                Duration="0:0:0.2"/>
+            <animations:TranslationAnimation From="-20,0"
+                                             To="0,0"
+                                             Duration="0:0:0.24"/>
+            <animations:OpacityAnimation From="0.0"
+                                         To="1.0"
+                                         Duration="0:0:0.2"/>
         </animations:Implicit.ShowAnimations>
         <animations:Implicit.HideAnimations>
-            <animations:TranslationAnimation
-                From="0,0"
-                To="-20,0"
-                Duration="0:0:0.24"/>
-            <animations:OpacityAnimation
-                From="1.0"
-                To="0.0"
-                Duration="0:0:0.2"/>
+            <animations:TranslationAnimation From="0,0"
+                                             To="-20,0"
+                                             Duration="0:0:0.24"/>
+            <animations:OpacityAnimation From="1.0"
+                                         To="0.0"
+                                         Duration="0:0:0.2"/>
         </animations:Implicit.HideAnimations>
     </Grid>
 </UserControl>

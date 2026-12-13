@@ -1,7 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
 
@@ -84,17 +83,6 @@ internal sealed partial class DramaReviewMainPanel : UserControl
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             ReviewScrollView.ChangeView(null, 0, null)
         );
-    }
-
-    private void OnReviewItemContextRequested(UIElement sender, ContextRequestedEventArgs args)
-    {
-        if (
-            sender
-            is not FrameworkElement { DataContext: DramaReviewItemViewModel { CanDelete: true } }
-        )
-        {
-            args.Handled = true;
-        }
     }
 
     private async void OnReviewListUpdatedAsync(object? sender, EventArgs e)

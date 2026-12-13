@@ -10,7 +10,7 @@ using Symbol = FluentIcons.Common.Symbol;
 namespace PhoenixReadCopilot.Controls.Components;
 
 /// <summary>
-/// 图标与文本组合展示控件（继承自 <see cref="Grid"/>，未指定前景色时可透传父容器的文本前景色）.
+/// 图标与文本组合展示控件.
 /// </summary>
 public sealed partial class IconTextBlock : Grid
 {
@@ -30,9 +30,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(Symbol),
         typeof(Symbol),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            Symbol.History,
-            (d, e) => ((IconTextBlock)d)._iconPart.Symbol = (Symbol)e.NewValue
+        new PropertyMetadata(Symbol.History, (d, e) =>
+            ((IconTextBlock)d)._iconPart.Symbol = (Symbol)e.NewValue
         )
     );
 
@@ -49,9 +48,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(IconVarient),
         typeof(IconVariant),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            IconVariant.Regular,
-            (d, e) => ((IconTextBlock)d)._iconPart.IconVariant = (IconVariant)e.NewValue
+        new PropertyMetadata(IconVariant.Regular, (d, e) =>
+            ((IconTextBlock)d)._iconPart.IconVariant = (IconVariant)e.NewValue
         )
     );
 
@@ -132,9 +130,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(TextTrimming),
         typeof(TextTrimming),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            TextTrimming.CharacterEllipsis,
-            (d, e) => ((IconTextBlock)d)._textPart.TextTrimming = (TextTrimming)e.NewValue
+        new PropertyMetadata(TextTrimming.CharacterEllipsis, (d, e) =>
+            ((IconTextBlock)d)._textPart.TextTrimming = (TextTrimming)e.NewValue
         )
     );
 
@@ -151,9 +148,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(IconSize),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            10d,
-            (d, e) => ((IconTextBlock)d)._iconPart.FontSize = (double)e.NewValue
+        new PropertyMetadata(10d, (d, e) =>
+            ((IconTextBlock)d)._iconPart.FontSize = (double)e.NewValue
         )
     );
 
@@ -170,9 +166,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(TextSize),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            12d,
-            (d, e) => ((IconTextBlock)d)._textPart.FontSize = (double)e.NewValue
+        new PropertyMetadata(12d, (d, e) =>
+            ((IconTextBlock)d)._textPart.FontSize = (double)e.NewValue
         )
     );
 
@@ -189,9 +184,8 @@ public sealed partial class IconTextBlock : Grid
         nameof(TextWeight),
         typeof(FontWeight),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            FontWeights.Normal,
-            (d, e) => ((IconTextBlock)d)._textPart.FontWeight = (FontWeight)e.NewValue
+        new PropertyMetadata(FontWeights.Normal, (d, e) =>
+            ((IconTextBlock)d)._textPart.FontWeight = (FontWeight)e.NewValue
         )
     );
 
@@ -208,10 +202,7 @@ public sealed partial class IconTextBlock : Grid
         nameof(IconTextSpacing),
         typeof(double),
         typeof(IconTextBlock),
-        new PropertyMetadata(
-            4d,
-            (d, e) => ((IconTextBlock)d).ColumnSpacing = (double)e.NewValue
-        )
+        new PropertyMetadata(4d, (d, e) => ((IconTextBlock)d).ColumnSpacing = (double)e.NewValue)
     );
 
     /// <summary>
@@ -235,7 +226,9 @@ public sealed partial class IconTextBlock : Grid
         VerticalAlignment = VerticalAlignment.Center;
         ColumnSpacing = IconTextSpacing;
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        ColumnDefinitions.Add(
+            new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
+        );
 
         _iconPart = new FluentSymbolIcon
         {

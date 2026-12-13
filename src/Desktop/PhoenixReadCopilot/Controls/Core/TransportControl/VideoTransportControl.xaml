@@ -14,7 +14,9 @@
           BorderThickness="1"
           CornerRadius="{StaticResource OverlayCornerRadius}">
 
-        <components:InAppAcrylicVisual CornerRadius="{StaticResource OverlayCornerRadius}" LuminosityOpacity="0.6"/>
+        <components:InAppAcrylicVisual CornerRadius="{StaticResource OverlayCornerRadius}"
+                                       LuminosityOpacity="0.7"
+                                       TintOpacity="0"/>
 
         <Grid Padding="12,8" RowSpacing="4">
             <Grid.RowDefinitions>

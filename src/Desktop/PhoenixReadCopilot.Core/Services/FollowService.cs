@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Storage;
 using ZLogger;
@@ -16,6 +17,7 @@ public sealed class FollowService : IFollowService
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
     private readonly IPathService _pathService;
+    private readonly IStatisticsService _statisticsService;
     private readonly ILogger<FollowService> _logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -30,12 +32,14 @@ public sealed class FollowService : IFollowService
         PhoenixReadApiClient apiClient,
         IAuthenticationService authService,
         IPathService pathService,
+        IStatisticsService statisticsService,
         ILogger<FollowService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
         _pathService = pathService;
+        _statisticsService = statisticsService;
         _logger = logger;
 
         _authService.StateChanged += OnAuthStateChanged;
@@ -208,6 +212,7 @@ public sealed class FollowService : IFollowService
         }
 
         // 2. 双写本地缓存并更新内存状态
+        bool newlyFollowed = false;
         await _lock.WaitAsync(cancellationToken);
         try
         {
@@ -215,7 +220,7 @@ public sealed class FollowService : IFollowService
 
             if (active)
             {
-                _followingIds.Add(userId);
+                newlyFollowed = _followingIds.Add(userId);
                 if (_followingsCache is not null && _followingsCache.All(u => u.User?.Id != userId))
                 {
                     User userModel = user ?? new User { Id = userId, Name = $"用户 {userId}" };
@@ -245,6 +250,15 @@ public sealed class FollowService : IFollowService
         finally
         {
             _lock.Release();
+        }
+
+        if (active && newlyFollowed && result.Succeeded)
+        {
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.Follow,
+                1,
+                cancellationToken
+            );
         }
 
         FollowChanged?.Invoke(this, EventArgs.Empty);

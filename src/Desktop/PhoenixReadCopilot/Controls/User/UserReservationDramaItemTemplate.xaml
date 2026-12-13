@@ -13,17 +13,16 @@
         <Button helper:HoverSelectionHelper.Enable="True"
                 Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
+                DataContextChanged="OnItemDataContextChanged"
                 Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
-                <MenuFlyout ShouldConstrainToRootBounds="False">
+                <MenuFlyout Opening="OnContextFlyoutOpening" ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="WindowPlay"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}"
-                                    Text="{x:Bind strings:Resources.AddToViewLater}"
-                                    Visibility="{x:Bind CanAddToViewLater, Mode=OneWay}">
+                    <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="CalendarAdd"/>
                         </MenuFlyoutItem.Icon>
@@ -33,12 +32,12 @@
                             <ic:SymbolIcon Symbol="Pin"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
-                    <MenuFlyoutSeparator Visibility="{x:Bind CanManage, Mode=OneWay}"/>
+                    <MenuFlyoutSeparator/>
                     <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"
                                     Text="{x:Bind DeleteMenuText, Mode=OneWay}"
                                     Visibility="{x:Bind CanManage, Mode=OneWay}">
                         <MenuFlyoutItem.Icon>
-                            <ic:SymbolIcon Symbol="Delete"/>
+                            <ic:SymbolIcon Symbol="Dismiss"/>
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyout>
@@ -138,12 +137,10 @@
                             Command="{x:Bind ToggleReservationCommand}"
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}">
-                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"
-                                                  IconSize="13"
+                        <components:IconTextBlock IconSize="13"
                                                   IconTextSpacing="6"
-                                                  Symbol="{x:Bind cvt:Converter.ReservationCheckActionSymbol(IsReserved), Mode=OneWay}"
-                                                  Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"
-                                                  TextBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"/>
+                                                  Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(IsReserved), Mode=OneWay}"
+                                                  Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"/>
                     </Button>
                 </Grid>
             </Grid>

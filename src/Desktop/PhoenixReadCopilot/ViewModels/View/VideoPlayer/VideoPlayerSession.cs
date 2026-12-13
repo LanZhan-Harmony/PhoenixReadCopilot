@@ -19,6 +19,7 @@ internal sealed class VideoPlayerSession
     public VideoPlayerSectionsViewModel SectionsVm { get; }
     public VideoPlayerDownloadViewModel Download { get; }
     public PlaybackProgressReporter ProgressReporter { get; }
+    public PlaybackStatisticsTracker StatisticsTracker { get; }
     public DanmakuViewModel Danmaku { get; }
     public SubtitleViewModel Subtitle { get; }
     public IContentService ContentService { get; }
@@ -44,7 +45,8 @@ internal sealed class VideoPlayerSession
         ILikeService likeService,
         IFollowService followService,
         IShareService shareService,
-        IReservationService reservationService
+        IReservationService reservationService,
+        IStatisticsService statisticsService
     )
     {
         ContentService = contentService;
@@ -95,6 +97,13 @@ internal sealed class VideoPlayerSession
             historyService,
             settingsService,
             loggerFactory.CreateLogger<PlaybackProgressReporter>()
+        );
+        StatisticsTracker = new PlaybackStatisticsTracker(
+            Metadata,
+            Playlist,
+            Media,
+            danmaku,
+            statisticsService
         );
     }
 

@@ -22,8 +22,7 @@
                 AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                 Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}"
                 ToolTipService.ToolTip="{x:Bind strings:Resources.Refresh}">
-            <components:IconTextBlock IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                      IconSize="14"
+            <components:IconTextBlock IconSize="13"
                                       IconTextSpacing="6"
                                       Symbol="ArrowClockwise"
                                       Text="{x:Bind strings:Resources.Refresh}"

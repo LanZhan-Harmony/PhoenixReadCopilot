@@ -16,6 +16,7 @@ public sealed class SearchService : ISearchService
     private readonly IAuthenticationService _authService;
     private readonly IPathService _pathService;
     private readonly ISettingsService _settingsService;
+    private readonly IStatisticsService _statisticsService;
     private readonly ILogger<SearchService> _logger;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -31,6 +32,7 @@ public sealed class SearchService : ISearchService
         IAuthenticationService authService,
         IPathService pathService,
         ISettingsService settingsService,
+        IStatisticsService statisticsService,
         ILogger<SearchService> logger
     )
     {
@@ -38,6 +40,7 @@ public sealed class SearchService : ISearchService
         _authService = authService;
         _pathService = pathService;
         _settingsService = settingsService;
+        _statisticsService = statisticsService;
         _logger = logger;
 
         _authService.StateChanged += OnAuthStateChanged;
@@ -302,6 +305,14 @@ public sealed class SearchService : ISearchService
         }
 
         SearchHistoryChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            await _statisticsService.RecordSearchAsync(trimmed, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogWarning(ex, $"记录搜索统计失败: {trimmed}");
+        }
     }
 
     /// <inheritdoc/>

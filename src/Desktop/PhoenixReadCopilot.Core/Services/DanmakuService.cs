@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
@@ -8,10 +9,14 @@ namespace PhoenixReadCopilot.Core.Services;
 /// <summary>
 /// 弹幕服务实现，负责短剧分集与短视频弹幕在线拉取、发送与互动操作.
 /// </summary>
-public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<DanmakuService> logger)
-    : IDanmakuService
+public sealed class DanmakuService(
+    PhoenixReadApiClient apiClient,
+    IStatisticsService statisticsService,
+    ILogger<DanmakuService> logger
+) : IDanmakuService
 {
     private readonly PhoenixReadApiClient _apiClient = apiClient;
+    private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly ILogger<DanmakuService> _logger = logger;
 
     /// <inheritdoc/>
@@ -70,7 +75,7 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
     }
 
     /// <inheritdoc/>
-    public Task<DanmakuItem> SendDramaEpisodeDanmakuAsync(
+    public async Task<DanmakuItem> SendDramaEpisodeDanmakuAsync(
         string dramaId,
         string videoId,
         string text,
@@ -82,17 +87,23 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
-        return _apiClient.SendDramaEpisodeDanmakuAsync(
+        DanmakuItem item = await _apiClient.SendDramaEpisodeDanmakuAsync(
             dramaId,
             videoId,
             text.Trim(),
             Math.Max(0, offsetMs),
             cancellationToken
         );
+        await _statisticsService.RecordActionAsync(
+            StatisticsActionType.DanmakuSent,
+            1,
+            cancellationToken
+        );
+        return item;
     }
 
     /// <inheritdoc/>
-    public Task<DanmakuItem> SendShortVideoDanmakuAsync(
+    public async Task<DanmakuItem> SendShortVideoDanmakuAsync(
         string videoId,
         string text,
         long offsetMs = 0,
@@ -102,12 +113,18 @@ public sealed class DanmakuService(PhoenixReadApiClient apiClient, ILogger<Danma
         ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
-        return _apiClient.SendShortVideoDanmakuAsync(
+        DanmakuItem item = await _apiClient.SendShortVideoDanmakuAsync(
             videoId,
             text.Trim(),
             Math.Max(0, offsetMs),
             cancellationToken
         );
+        await _statisticsService.RecordActionAsync(
+            StatisticsActionType.DanmakuSent,
+            1,
+            cancellationToken
+        );
+        return item;
     }
 
     /// <inheritdoc/>

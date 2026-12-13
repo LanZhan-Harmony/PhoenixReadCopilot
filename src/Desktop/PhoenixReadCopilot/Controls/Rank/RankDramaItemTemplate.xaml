@@ -45,19 +45,30 @@
                                        Source="{x:Bind CoverUri}"/>
 
                 <!--  左上角：排名徽章  -->
-                <Border Grid.Row="0"
-                        Margin="12"
-                        Padding="4"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Background="{x:Bind cvt:Converter.DramaRankBadgeBackground(Rank)}"
-                        CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind cvt:Converter.IntCountToVisibility(Rank)}">
-                    <TextBlock FontSize="11"
-                               FontWeight="{x:Bind cvt:Converter.DramaRankBadgeFontWeight(Rank)}"
-                               Foreground="White"
-                               Text="{x:Bind RankText}"/>
-                </Border>
+                <Grid Grid.Row="0"
+                      Margin="12"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      Visibility="{x:Bind cvt:Converter.IntCountToVisibility(Rank)}">
+                    <Border Padding="4"
+                            Background="{x:Bind cvt:Converter.TopRankBadgeBackground(Rank)}"
+                            CornerRadius="{StaticResource ControlCornerRadius}"
+                            Visibility="{x:Bind cvt:Converter.TopThreeRankToVisibility(Rank)}">
+                        <TextBlock FontSize="11"
+                                   FontWeight="{x:Bind cvt:Converter.DramaRankBadgeFontWeight(Rank)}"
+                                   Foreground="White"
+                                   Text="{x:Bind RankText}"/>
+                    </Border>
+                    <Border Padding="4"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}"
+                            CornerRadius="{StaticResource ControlCornerRadius}"
+                            Visibility="{x:Bind cvt:Converter.OtherRankToVisibility(Rank)}">
+                        <TextBlock FontSize="11"
+                                   FontWeight="{x:Bind cvt:Converter.DramaRankBadgeFontWeight(Rank)}"
+                                   Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                   Text="{x:Bind RankText}"/>
+                    </Border>
+                </Grid>
 
                 <!--  左下角：集数  -->
                 <Border Grid.Row="0"

@@ -48,7 +48,7 @@
                                         Click="OnRemoveItemClick"
                                         Text="{x:Bind strings:Resources.UnfixContent}">
                             <MenuFlyoutItem.Icon>
-                                <ic:SymbolIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}" Symbol="Delete"/>
+                                <ic:SymbolIcon Symbol="Dismiss"/>
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
                     </MenuFlyout>

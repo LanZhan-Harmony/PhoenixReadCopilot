@@ -150,10 +150,7 @@
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}"
                             Visibility="{x:Bind IsUpcoming}">
-                        <components:IconTextBlock IconBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"
-                                                  Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(IsReserved), Mode=OneWay}"
-                                                  Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"
-                                                  TextBrush="{x:Bind cvt:Converter.ReservationActionContentBrush(IsReserved), Mode=OneWay}"/>
+                        <components:IconTextBlock Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(IsReserved), Mode=OneWay}" Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"/>
                     </Button>
                 </Grid>
             </Grid>

@@ -19,6 +19,7 @@ public sealed class LikeService : ILikeService
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IAuthenticationService _authService;
     private readonly IMediaMetadataCacheService _metadataCache;
+    private readonly IStatisticsService _statisticsService;
     private readonly ILogger<LikeService> _logger;
 
     private readonly UserScopedJsonStore<DramaLikeItem> _dramaStore;
@@ -43,12 +44,14 @@ public sealed class LikeService : ILikeService
         IAuthenticationService authService,
         IPathService pathService,
         IMediaMetadataCacheService metadataCache,
+        IStatisticsService statisticsService,
         ILogger<LikeService> logger
     )
     {
         _apiClient = apiClient;
         _authService = authService;
         _metadataCache = metadataCache;
+        _statisticsService = statisticsService;
         _logger = logger;
 
         _dramaStore = new UserScopedJsonStore<DramaLikeItem>(
@@ -255,7 +258,7 @@ public sealed class LikeService : ILikeService
             await _metadataCache.UpsertDramasAsync([drama], cancellationToken);
         }
 
-        await _dramaStore.MutateAsync(
+        bool changed = await _dramaStore.MutateAsync(
             (items, _) =>
             {
                 DramaLikeItem? existing = items.FirstOrDefault(x =>
@@ -305,6 +308,14 @@ public sealed class LikeService : ILikeService
         );
 
         await RebuildDramaVideoIdMapAsync(cancellationToken);
+        if (active && changed)
+        {
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.Like,
+                1,
+                cancellationToken
+            );
+        }
         LikeChanged?.Invoke(this, EventArgs.Empty);
         return new PhoenixOperationResult { Succeeded = true };
     }
@@ -366,9 +377,16 @@ public sealed class LikeService : ILikeService
         }
 
         UserScopedJsonStore<StoredUserItemIndex>? store = ResolveIndexStore(type);
-        if (store is not null)
+        bool changed =
+            store is not null && await MutateIndexAsync(store, id, active, cancellationToken);
+
+        if (active && changed)
         {
-            await MutateIndexAsync(store, id, active, cancellationToken);
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.Like,
+                1,
+                cancellationToken
+            );
         }
 
         LikeChanged?.Invoke(this, EventArgs.Empty);
@@ -883,7 +901,7 @@ public sealed class LikeService : ILikeService
         }
     }
 
-    private static Task MutateIndexAsync(
+    private static Task<bool> MutateIndexAsync(
         UserScopedJsonStore<StoredUserItemIndex> store,
         string id,
         bool active,

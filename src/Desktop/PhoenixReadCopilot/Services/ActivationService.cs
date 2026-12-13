@@ -16,6 +16,7 @@ internal sealed class ActivationService(
     IThemeSelectorService themeSelectorService,
     IMaterialSelectorService materialSelectorService,
     AppUpdateService appUpdateService,
+    IStatisticsService statisticsService,
     ILogger<ActivationService> logger
 ) : IActivationService
 {
@@ -24,7 +25,9 @@ internal sealed class ActivationService(
     private readonly IThemeSelectorService _themeSelectorService = themeSelectorService;
     private readonly IMaterialSelectorService _materialSelectorService = materialSelectorService;
     private readonly AppUpdateService _appUpdateService = appUpdateService;
+    private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly ILogger<ActivationService> _logger = logger;
+    private int _hasRecordedLaunch;
 
     /// <inheritdoc/>
     public async Task ActivateAsync(object activationArgs)
@@ -70,6 +73,10 @@ internal sealed class ActivationService(
     private async Task StartupAsync()
     {
         _ = _appUpdateService.CheckForUpdateOnStartupAsync();
+        if (Interlocked.Exchange(ref _hasRecordedLaunch, 1) == 0)
+        {
+            _ = _statisticsService.RecordAppLaunchAsync();
+        }
         await Task.CompletedTask;
     }
 }

@@ -27,6 +27,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     private readonly ILogger _logger;
     private readonly string _dramaId;
     private readonly Action<DramaReviewItemViewModel>? _showMoreAction;
+    private readonly Action<DramaReviewItemViewModel>? _markReplyTargetAction;
     private readonly Func<DramaReviewItemViewModel, Task>? _deleteAction;
 
     /// <summary>
@@ -42,7 +43,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         INotificationService notificationService,
         ILogger logger,
         Action<DramaReviewItemViewModel>? showMoreAction = null,
-        Func<DramaReviewItemViewModel, Task>? deleteAction = null
+        Func<DramaReviewItemViewModel, Task>? deleteAction = null,
+        Action<DramaReviewItemViewModel>? markReplyTargetAction = null
     )
         : this(
             new Comment
@@ -61,7 +63,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             notificationService,
             logger,
             showMoreAction,
-            deleteAction
+            deleteAction,
+            markReplyTargetAction
         ) { }
 
     public DramaReviewItemViewModel(
@@ -72,7 +75,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         INotificationService notificationService,
         ILogger logger,
         Action<DramaReviewItemViewModel>? showMoreAction = null,
-        Func<DramaReviewItemViewModel, Task>? deleteAction = null
+        Func<DramaReviewItemViewModel, Task>? deleteAction = null,
+        Action<DramaReviewItemViewModel>? markReplyTargetAction = null
     )
     {
         Data = comment;
@@ -83,6 +87,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         _logger = logger;
         _showMoreAction = showMoreAction;
         _deleteAction = deleteAction;
+        _markReplyTargetAction = markReplyTargetAction;
 
         Id = comment.Id;
         Text = comment.Text;
@@ -147,7 +152,9 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         && string.Equals(_authService.CurrentUser.Id, UserId, StringComparison.Ordinal);
     public string RelativeTime { get; }
     public string ActualTime { get; }
-    public long ReplyCount { get; }
+
+    [ObservableProperty]
+    public partial long ReplyCount { get; set; }
 
     [ObservableProperty]
     public partial bool IsLiked { get; set; }
@@ -202,6 +209,9 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     private void ShowMore() => _showMoreAction?.Invoke(this);
 
     [RelayCommand]
+    private void MarkReplyTarget() => _markReplyTargetAction?.Invoke(this);
+
+    [RelayCommand]
     private Task DeleteAsync() =>
         CanDelete && _deleteAction is not null ? _deleteAction(this) : Task.CompletedTask;
 }
@@ -225,9 +235,13 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
 
     private string _cursor = string.Empty;
     private bool _hasMore = true;
+    private DramaReviewItemViewModel? _replyItem;
 
     /// <inheritdoc/>
     public string Title => Strings.Resources.UserReviews;
+
+    [ObservableProperty]
+    public partial string ReplyTarget { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string DramaId { get; set; } = string.Empty;
@@ -373,6 +387,24 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         string formatted = EmojiHelper.FormatEmojiText(content.Trim());
         try
         {
+            if (_replyItem is not null)
+            {
+                await _commentService.SendCommentReplyAsync(
+                    CommentTarget.FromDramaReview(DramaId),
+                    _replyItem.Id,
+                    formatted,
+                    _replyItem.UserId
+                );
+                _replyItem.ReplyCount++;
+
+                _notificationService.ShowInAppNotification(
+                    Strings.Resources.ReplySentSucceed,
+                    NotificationType.Success
+                );
+                ResetReplyTarget();
+                return;
+            }
+
             double sendRating = Math.Clamp(Math.Round(Rating * 2.0) / 2.0, 0.5, 5.0);
             DramaReview created = await _commentService.SendDramaReviewAsync(
                 DramaId,
@@ -390,7 +422,8 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
                     _notificationService,
                     _logger,
                     ShowReviewDetail,
-                    DeleteReviewAsync
+                    DeleteReviewAsync,
+                    SetReplyTarget
                 )
             );
             IsEmpty = false;
@@ -415,6 +448,19 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
             IsSending = false;
             OnPropertyChanged(nameof(CanSendReview));
         }
+    }
+
+    [RelayCommand]
+    private void ResetReplyTarget()
+    {
+        _replyItem = null;
+        ReplyTarget = string.Empty;
+    }
+
+    private void SetReplyTarget(DramaReviewItemViewModel item)
+    {
+        _replyItem = item;
+        ReplyTarget = item?.UserName ?? string.Empty;
     }
 
     [RelayCommand]
@@ -490,7 +536,8 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
                             _notificationService,
                             _logger,
                             ShowReviewDetail,
-                            DeleteReviewAsync
+                            DeleteReviewAsync,
+                            SetReplyTarget
                         )
                     );
                 }
@@ -518,6 +565,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         Reviews.Clear();
         IsEmpty = false;
         SelectedItem = null;
+        ResetReplyTarget();
     }
 
     private async Task DeleteReviewAsync(DramaReviewItemViewModel item)

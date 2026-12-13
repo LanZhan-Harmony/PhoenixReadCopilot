@@ -188,9 +188,6 @@ internal sealed class TenMicaEffectFactory
 
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
         bool updated = wallpaperManager.CheckUpdateNeeded();
-        _logger?.ZLogInformation(
-            $"[TenMicaEffectFactory] CreateEffect: WallpaperUpdated={updated}, MonitorCount={wallpaperManager.Wallpapers.Count}, CustomTint={appearance.CustomTintColor}, CustomLuminosityOpacity={appearance.CustomLuminosityOpacity}, CustomTintOpacity={appearance.CustomTintOpacity}, CustomFallback={customFallbackColor}."
-        );
 
         SystemComposition.CompositionEffectBrush themeCrossFadeBrush =
             _themeCrossFadeEffectFactory!.CreateBrush();

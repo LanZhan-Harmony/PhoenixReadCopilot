@@ -24,6 +24,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
 {
     private readonly WindowContextMenu _windowContextMenu;
     private readonly ISettingsService _settingsService;
+    private readonly IStatisticsService _statisticsService;
     private readonly IWindowService _windowService;
     private readonly IGlobalKeyboardHookService _keyboardHookService;
     private AppSettings _settings => _settingsService.Settings;
@@ -37,6 +38,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
     public MainWindow()
     {
         _settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
+        _statisticsService = Ioc.Default.GetRequiredService<IStatisticsService>();
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();
         _keyboardHookService = Ioc.Default.GetRequiredService<IGlobalKeyboardHookService>();
         InitializeComponent();
@@ -168,7 +170,12 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         e.Cancel = true;
         this.Hide();
         SaveCurrentWindowStats();
-        await _settingsService.FlushAsync();
+        try
+        {
+            await _settingsService.FlushAsync();
+            await _statisticsService.FlushAsync();
+        }
+        catch { }
     }
 
     private async void OnClosed(object sender, WindowEventArgs e)
@@ -182,7 +189,11 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         this.Hide();
 
         SaveCurrentWindowStats();
-        await _settingsService.FlushAsync();
+        try
+        {
+            await _settingsService.FlushAsync();
+        }
+        catch { }
 
         _windowService.IsClosed = true;
         RootLayout.ViewModel.Back();
@@ -193,6 +204,12 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
                 item.Close();
             }
         }
+
+        try
+        {
+            await _statisticsService.FlushAsync();
+        }
+        catch { }
 
         Activated -= OnActivated;
         Closed -= OnClosed;

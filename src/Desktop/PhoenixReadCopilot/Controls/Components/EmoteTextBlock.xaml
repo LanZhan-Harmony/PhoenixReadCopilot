@@ -18,7 +18,6 @@
                        FontFamily="{x:Bind FontFamily, Mode=OneWay}"
                        FontSize="{x:Bind FontSize, Mode=OneWay}"
                        FontWeight="{x:Bind FontWeight, Mode=OneWay}"
-                       Foreground="{x:Bind Foreground, Mode=OneWay}"
                        IsTextSelectionEnabled="True"
                        IsTextTrimmedChanged="OnTextTrimChanged"
                        LineHeight="24"

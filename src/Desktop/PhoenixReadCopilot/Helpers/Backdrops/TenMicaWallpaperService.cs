@@ -254,7 +254,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
         try
         {
             uint count = GetMonitorCount();
-            List<TenMicaWallpaperInfo> updated = new((int)count);
+            List<TenMicaWallpaperInfo> updated = [with((int)count)];
             Color backgroundColor = TenMicaRegistry.GetBackgroundColor();
 
             for (uint i = 0; i < count; i++)
@@ -274,9 +274,6 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
                 _wallpapers.Clear();
                 _wallpapers.AddRange(updated);
                 updateNeeded = true;
-                _logger?.ZLogInformation(
-                    $"[TenMicaWallpaperManager] Wallpapers updated: Count={updated.Count}, BackgroundColor={backgroundColor}."
-                );
             }
 
             return updateNeeded;

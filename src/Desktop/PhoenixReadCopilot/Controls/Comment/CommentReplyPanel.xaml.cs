@@ -48,7 +48,7 @@ internal sealed partial class CommentReplyPanel : UserControl
         if (ViewModel is not null)
         {
             ViewModel.ListUpdated -= OnCommentListUpdatedAsync;
-            ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
+            ViewModel.ScrollToBottomRequested -= OnScrollToBottomRequested;
         }
     }
 
@@ -60,7 +60,7 @@ internal sealed partial class CommentReplyPanel : UserControl
         if (oldValue is not null)
         {
             oldValue.ListUpdated -= OnCommentListUpdatedAsync;
-            oldValue.ScrollToTopRequested -= OnScrollToTopRequested;
+            oldValue.ScrollToBottomRequested -= OnScrollToBottomRequested;
         }
 
         if (newValue is null)
@@ -69,13 +69,13 @@ internal sealed partial class CommentReplyPanel : UserControl
         }
 
         newValue.ListUpdated += OnCommentListUpdatedAsync;
-        newValue.ScrollToTopRequested += OnScrollToTopRequested;
+        newValue.ScrollToBottomRequested += OnScrollToBottomRequested;
     }
 
-    private void OnScrollToTopRequested(object? sender, EventArgs e)
+    private void OnScrollToBottomRequested(object? sender, EventArgs e)
     {
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            CommentScrollView.ChangeView(null, 0, null)
+            CommentScrollView.ChangeView(null, CommentScrollView.ScrollableHeight, null)
         );
     }
 

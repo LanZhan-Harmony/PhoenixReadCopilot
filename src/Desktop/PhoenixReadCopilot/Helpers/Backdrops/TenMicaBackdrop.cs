@@ -79,7 +79,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
     {
         _logger = TenMicaLogHelper.TryGetLogger<TenMicaBackdrop>();
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-        _dispatcherQueue?.EnsureSystemDispatcherQueue();
+        _dispatcherQueue.EnsureSystemDispatcherQueue();
         _factory = TenMicaEffectFactory.GetForCurrentThread();
     }
 
@@ -162,10 +162,6 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         {
             UpdateVirtualScreenOrigin();
 
-            _logger?.ZLogInformation(
-                $"[TenMicaBackdrop] OnTargetConnected: BindThemeTo={BindThemeTo is not null}, XamlRootContent={xamlRoot.Content is not null}, AppWindowId=0x{xamlRoot.ContentIslandEnvironment.AppWindowId.Value:X}, VirtualOrigin=({_virtualScreenX},{_virtualScreenY})."
-            );
-
             bool hadEffect = _effect is not null;
             TenMicaEffect effect = GetOrCreateEffect();
             if (effect.IsFallback)
@@ -219,10 +215,6 @@ public sealed class TenMicaBackdrop : SystemBackdrop
                     TranscodedImageCache: true
                 )
             );
-
-            _logger?.ZLogInformation(
-                $"[TenMicaBackdrop] Connected successfully: HWND=0x{(nuint)hwnd.Value:X}, Subclassed={_isSubclassed}, DPI={_dpi}, BorderPadding={_borderPadding}, WindowRect=({windowRect.left},{windowRect.top},{windowRect.right},{windowRect.bottom}), Theme={_currentTheme}, EnableWhenInactive={_enableWhenInactive}."
-            );
         }
         catch (Exception ex)
         {
@@ -234,11 +226,10 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         }
     }
 
-    protected override unsafe void OnTargetDisconnected(ICompositionSupportsSystemBackdrop connectedTarget)
+    protected override unsafe void OnTargetDisconnected(
+        ICompositionSupportsSystemBackdrop connectedTarget
+    )
     {
-        _logger?.ZLogInformation(
-            $"[TenMicaBackdrop] OnTargetDisconnected: HWND=0x{(nuint)_hwnd.Value:X}."
-        );
         RemoveSubclass();
         _registryWatcher?.Dispose();
         _registryWatcher = null;
@@ -441,9 +432,6 @@ public sealed class TenMicaBackdrop : SystemBackdrop
                     return;
                 }
 
-                self._logger?.ZLogInformation(
-                    $"[TenMicaBackdrop] Wallpaper changed, redrawing TenMica surfaces."
-                );
                 self._factory.Redraw(self.GetAppearanceOptions());
             }
             catch (TenMicaDeviceLostException ex)
@@ -483,9 +471,6 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
             try
             {
-                self._logger?.ZLogInformation(
-                    $"[TenMicaBackdrop] Display changed, resetting device surfaces."
-                );
                 try
                 {
                     self.ResetAfterDeviceChange();
@@ -570,10 +555,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
             ApplyThemeAndFallback();
 
-            if (_target is not null)
-            {
-                _target.SystemBackdrop = _effect.InactiveBrush;
-            }
+            _target?.SystemBackdrop = _effect.InactiveBrush;
         }
         catch (Exception ex)
         {

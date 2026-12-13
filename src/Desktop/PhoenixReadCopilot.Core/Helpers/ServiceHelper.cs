@@ -64,6 +64,7 @@ public static class ServiceHelper
         services.AddSingleton<ISearchService, SearchService>();
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IShareService, ShareService>();
+        services.AddSingleton<IStatisticsService, StatisticsService>();
         services.AddSingleton<ISubtitleService, SubtitleService>();
         services.AddSingleton<IUserService, UserService>();
         services.AddSingleton<IViewLaterService, ViewLaterService>();

@@ -13,8 +13,7 @@
     <Style x:Key="PlayerShortVideoPlaylistItemStyle"
            BasedOn="{StaticResource GridRepeaterItemStyle}"
            TargetType="Button">
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -62,8 +61,7 @@
     </Style>
 
     <DataTemplate x:Key="PlayerShortVideoPlaylistItemTemplate" x:DataType="view:ShortVideoPlaylistItemViewModel">
-        <Button BorderBrush="{x:Bind cvt:Converter.BoolToAccentBorderBrush(IsPlaying), Mode=OneWay}"
-                Command="{x:Bind SelectCommand}"
+        <Button Command="{x:Bind SelectCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource PlayerShortVideoPlaylistItemStyle}">
             <Button.ContextFlyout>
@@ -94,7 +92,7 @@
                 <!--  封面容器  -->
                 <components:CoverImage x:Name="CoverImage"
                                        Grid.Row="0"
-                                       Margin="4"
+                                       Margin="6,6,6,4"
                                        CornerRadius="5"
                                        Source="{x:Bind CoverUri}"
                                        Symbol="VideoShort"/>
@@ -167,6 +165,14 @@
                                                   Visibility="{x:Bind cvt:Converter.LongCountToVisibility(LikeCount)}"/>
                     </Grid>
                 </Grid>
+
+                <!--  当前播放项强调边框  -->
+                <Border Grid.RowSpan="2"
+                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                        BorderThickness="2"
+                        CornerRadius="{StaticResource OverlayCornerRadius}"
+                        IsHitTestVisible="False"
+                        Visibility="{x:Bind IsPlaying, Mode=OneWay}"/>
             </Grid>
         </Button>
     </DataTemplate>

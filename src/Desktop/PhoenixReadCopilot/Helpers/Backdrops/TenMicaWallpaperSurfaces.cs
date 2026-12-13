@@ -96,13 +96,6 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         CanvasDevice canvasDevice = GetOrCreateCanvasDevice();
         _graphicsDevice ??= CreateSystemCompositionGraphicsDevice(compositor, canvasDevice);
 
-        if (rebuildBlur)
-        {
-            _logger?.ZLogInformation(
-                $"[TenMicaWallpaperSurfaces] DrawToSurface: IsLight={isLight}, VirtualSize={virtualWidth}x{virtualHeight}, Wallpapers={wallpaperManager.Wallpapers.Count}."
-            );
-        }
-
         try
         {
             SystemComposition.CompositionDrawingSurface surface;
@@ -268,10 +261,6 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
             ds.DrawImage(finalBlend);
         }
 
-        _logger?.ZLogInformation(
-            $"[TenMicaWallpaperSurfaces] Surface pixels (IsLight={isLight}, BaseRgb={baseRgb}, LumAlpha={luminosityAlpha}, TintAlpha={tintAlpha}): Combined=[{SamplePixels(_combinedWallpaperTarget, virtualWidth, virtualHeight)}], Blurred=[{SamplePixels(_blurredWallpaperTarget, virtualWidth, virtualHeight)}], Output=[{SamplePixels(_themeOutputTarget, virtualWidth, virtualHeight)}]."
-        );
-
         BlitRenderTargetToSystemSurface(_themeOutputTarget!, surface, _logger);
     }
 
@@ -420,9 +409,6 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
                 D2D1_INTERPOLATION_MODE.D2D1_INTERPOLATION_MODE_NEAREST_NEIGHBOR,
                 D2D1_COMPOSITE_MODE.D2D1_COMPOSITE_MODE_SOURCE_COPY
             );
-            logger?.ZLogInformation(
-                $"[TenMicaWallpaperSurfaces] BlitRenderTargetToSystemSurface: Offset=({offset.X},{offset.Y}), SourceSize={sourceTarget.SizeInPixels.Width}x{sourceTarget.SizeInPixels.Height}, DestSize={destinationSurface.Size.Width}x{destinationSurface.Size.Height}."
-            );
         }
         finally
         {
@@ -545,9 +531,6 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
 
             float bmpW = bitmap.SizeInPixels.Width;
             float bmpH = bitmap.SizeInPixels.Height;
-            logger?.ZLogInformation(
-                $"[TenMicaWallpaperSurfaces] Drawing Span wallpaper: Path={first.Path}, BitmapSize={bmpW}x{bmpH}."
-            );
             float scale = Math.Max(virtualWidth / bmpW, virtualHeight / bmpH);
             float destW = bmpW * scale;
             float destH = bmpH * scale;
@@ -582,9 +565,6 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
 
             float bmpW = bitmap.SizeInPixels.Width;
             float bmpH = bitmap.SizeInPixels.Height;
-            logger?.ZLogInformation(
-                $"[TenMicaWallpaperSurfaces] Drawing wallpaper: Position={position}, Path={info.Path}, BitmapSize={bmpW}x{bmpH}, MonitorRect=({left},{top},{width},{height})."
-            );
 
             switch (position)
             {

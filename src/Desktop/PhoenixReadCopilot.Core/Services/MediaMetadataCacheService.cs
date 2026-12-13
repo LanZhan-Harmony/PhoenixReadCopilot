@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -12,6 +13,8 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
 {
     private const int BatchChunkSize = 40;
+    private const int MaxSyncFetchCount = BatchChunkSize * 2;
+    private const long UrlExpirationBufferSeconds = 300;
 
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IPathService _pathService;
@@ -29,7 +32,8 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
         string filePath,
         Func<TApi, string> apiIdSelector,
         Func<TApi, TStored> toStored,
-        Func<TStored, TApi> toApi
+        Func<TStored, TApi> toApi,
+        Func<TApi, long, bool> isExpired
     )
         where TApi : class
         where TStored : class
@@ -39,6 +43,7 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
         public Func<TApi, string> ApiIdSelector { get; } = apiIdSelector;
         public Func<TApi, TStored> ToStored { get; } = toStored;
         public Func<TStored, TApi> ToApi { get; } = toApi;
+        public Func<TApi, long, bool> IsExpired { get; } = isExpired;
         public Dictionary<string, TApi>? Map { get; set; }
     }
 
@@ -57,43 +62,54 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
             Path.Combine(root, "Drama", "items.json"),
             d => d.Id,
             d => d.ToStored(),
-            s => s.ToApi()
+            s => s.ToApi(),
+            (d, now) => IsSignedUrlExpired(d.CoverUrl, now)
         );
         _videoAlbumBucket = new CacheBucket<VideoAlbum, StoredVideoAlbum>(
             Path.Combine(root, "VideoAlbum", "items.json"),
             a => a.Id,
             a => a.ToStored(),
-            s => s.ToApi()
+            s => s.ToApi(),
+            (a, now) =>
+                IsSignedUrlExpired(a.CoverUrl, now) || IsSignedUrlExpired(a.Author.AvatarUrl, now)
         );
         _shortVideoBucket = new CacheBucket<ShortVideo, StoredShortVideo>(
             Path.Combine(root, "ShortVideo", "items.json"),
             s => s.Id,
             s => s.ToStored(),
-            s => s.ToApi()
+            s => s.ToApi(),
+            (s, now) =>
+                IsSignedUrlExpired(s.CoverUrl, now) || IsSignedUrlExpired(s.Author.AvatarUrl, now)
         );
         _postBucket = new CacheBucket<Post, StoredPost>(
             Path.Combine(root, "Post", "items.json"),
             p => p.Id,
             p => p.ToStored(),
-            s => s.ToApi()
+            s => s.ToApi(),
+            (p, now) =>
+                IsSignedUrlExpired(p.Images.FirstOrDefault()?.Url, now)
+                || IsSignedUrlExpired(p.Author.AvatarUrl, now)
         );
         _novelBucket = new CacheBucket<Novel, StoredBook>(
             Path.Combine(root, "Novel", "items.json"),
             n => n.Id,
             n => n.ToStored(),
-            s => s.ToNovel()
+            s => s.ToNovel(),
+            (n, now) => IsSignedUrlExpired(n.CoverUrl, now)
         );
         _comicBucket = new CacheBucket<Comic, StoredBook>(
             Path.Combine(root, "Comic", "items.json"),
             c => c.Id,
             c => c.ToStored(),
-            s => s.ToComic()
+            s => s.ToComic(),
+            (c, now) => IsSignedUrlExpired(c.CoverUrl, now)
         );
         _audiobookBucket = new CacheBucket<Audiobook, StoredAudiobook>(
             Path.Combine(root, "Audiobook", "items.json"),
             a => a.Id,
             a => a.ToStored(),
-            s => s.ToApi()
+            s => s.ToApi(),
+            (a, now) => IsSignedUrlExpired(a.CoverUrl, now)
         );
     }
 
@@ -279,21 +295,38 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
             return result;
         }
 
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         List<string> missingIds = [];
 
-        await bucket.Lock.WaitAsync(cancellationToken);
+        await bucket.Lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            Dictionary<string, TApi> map = await EnsureLoadedLockedAsync(bucket, cancellationToken);
+            Dictionary<string, TApi> map = await EnsureLoadedLockedAsync(bucket, cancellationToken)
+                .ConfigureAwait(false);
             foreach (string id in uniqueIds)
             {
-                if (!forceRefresh && map.TryGetValue(id, out TApi? cached))
+                if (
+                    !forceRefresh
+                    && map.TryGetValue(id, out TApi? cached)
+                    && !bucket.IsExpired(cached, now)
+                )
                 {
                     result[id] = cached;
                 }
                 else
                 {
                     missingIds.Add(id);
+                }
+            }
+
+            if (missingIds.Count > MaxSyncFetchCount)
+            {
+                foreach (string deferredId in missingIds.Skip(MaxSyncFetchCount))
+                {
+                    if (map.TryGetValue(deferredId, out TApi? stale))
+                    {
+                        result[deferredId] = stale;
+                    }
                 }
             }
         }
@@ -307,31 +340,19 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
             return result;
         }
 
-        List<TApi> fetched = [];
-        foreach (string[] chunk in missingIds.Chunk(BatchChunkSize))
-        {
-            try
-            {
-                IReadOnlyList<TApi> batch = await batchFetcher(chunk, cancellationToken);
-                if (batch.Count > 0)
-                {
-                    fetched.AddRange(batch);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"批量拉取 {typeof(TApi).Name} 详情失败，回退本地缓存.");
-            }
-        }
+        List<string> syncIds =
+            missingIds.Count > MaxSyncFetchCount ? missingIds[..MaxSyncFetchCount] : missingIds;
+        List<string> backgroundIds =
+            missingIds.Count > MaxSyncFetchCount ? missingIds[MaxSyncFetchCount..] : [];
 
-        await bucket.Lock.WaitAsync(cancellationToken);
+        List<TApi> fetched = await FetchChunksAsync(syncIds, batchFetcher, cancellationToken)
+            .ConfigureAwait(false);
+
+        await bucket.Lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            Dictionary<string, TApi> map = await EnsureLoadedLockedAsync(bucket, cancellationToken);
+            Dictionary<string, TApi> map = await EnsureLoadedLockedAsync(bucket, cancellationToken)
+                .ConfigureAwait(false);
             bool changed = false;
             foreach (TApi item in fetched)
             {
@@ -348,17 +369,15 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
 
             if (changed)
             {
-                await SaveLockedAsync(bucket, cancellationToken);
+                await SaveLockedAsync(bucket, cancellationToken).ConfigureAwait(false);
             }
-            else if (forceRefresh)
+
+            // 未能从网络获取的条目（例如断网或强制刷新失败），回退使用已有本地缓存
+            foreach (string id in syncIds)
             {
-                // 强制刷新失败时回退使用已有本地缓存
-                foreach (string id in missingIds)
+                if (!result.ContainsKey(id) && map.TryGetValue(id, out TApi? fallback))
                 {
-                    if (map.TryGetValue(id, out TApi? fallback))
-                    {
-                        result[id] = fallback;
-                    }
+                    result[id] = fallback;
                 }
             }
         }
@@ -367,7 +386,89 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
             bucket.Lock.Release();
         }
 
+        if (backgroundIds.Count > 0)
+        {
+            _ = RefreshInBackgroundAsync(bucket, backgroundIds, batchFetcher);
+        }
+
         return result;
+    }
+
+    private async Task<List<TApi>> FetchChunksAsync<TApi>(
+        IReadOnlyList<string> ids,
+        Func<IEnumerable<string>, CancellationToken, Task<IReadOnlyList<TApi>>> batchFetcher,
+        CancellationToken cancellationToken
+    )
+    {
+        List<TApi> fetched = [];
+        foreach (string[] chunk in ids.Chunk(BatchChunkSize))
+        {
+            try
+            {
+                IReadOnlyList<TApi> batch = await batchFetcher(chunk, cancellationToken)
+                    .ConfigureAwait(false);
+                if (batch.Count > 0)
+                {
+                    fetched.AddRange(batch);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"批量拉取 {typeof(TApi).Name} 详情失败，回退本地缓存.");
+            }
+        }
+        return fetched;
+    }
+
+    private async Task RefreshInBackgroundAsync<TApi, TStored>(
+        CacheBucket<TApi, TStored> bucket,
+        IReadOnlyList<string> ids,
+        Func<IEnumerable<string>, CancellationToken, Task<IReadOnlyList<TApi>>> batchFetcher
+    )
+        where TApi : class
+        where TStored : class
+    {
+        try
+        {
+            List<TApi> fetched = await FetchChunksAsync(ids, batchFetcher, CancellationToken.None)
+                .ConfigureAwait(false);
+            if (fetched.Count == 0)
+            {
+                return;
+            }
+
+            await bucket.Lock.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+            try
+            {
+                Dictionary<string, TApi> map = await EnsureLoadedLockedAsync(
+                        bucket,
+                        CancellationToken.None
+                    )
+                    .ConfigureAwait(false);
+                foreach (TApi item in fetched)
+                {
+                    string id = bucket.ApiIdSelector(item);
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        map[id] = item;
+                    }
+                }
+
+                await SaveLockedAsync(bucket, CancellationToken.None).ConfigureAwait(false);
+            }
+            finally
+            {
+                bucket.Lock.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"后台静默刷新 {typeof(TApi).Name} 过期缓存失败.");
+        }
     }
 
     private async Task UpsertCoreAsync<TApi, TStored>(
@@ -421,7 +522,8 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
         {
             try
             {
-                string json = await File.ReadAllTextAsync(bucket.FilePath, cancellationToken);
+                string json = await File.ReadAllTextAsync(bucket.FilePath, cancellationToken)
+                    .ConfigureAwait(false);
                 List<TApi> items = StorageModelMapper.DeserializeList(json, bucket.ToApi);
                 foreach (TApi item in items)
                 {
@@ -459,11 +561,58 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
 
             List<TApi> items = bucket.Map is null ? [] : [.. bucket.Map.Values];
             string json = StorageModelMapper.SerializeList(items, bucket.ToStored);
-            await File.WriteAllTextAsync(bucket.FilePath, json, cancellationToken);
+            await File.WriteAllTextAsync(bucket.FilePath, json, cancellationToken)
+                .ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"持久化共享元数据缓存失败: {bucket.FilePath}");
+        }
+    }
+
+    private static bool IsSignedUrlExpired(string? url, long nowUnixSeconds)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> span = url.AsSpan();
+        const string key = "x-expires=";
+        int searchStart = 0;
+
+        while (true)
+        {
+            int idx = span[searchStart..].IndexOf(key, StringComparison.Ordinal);
+            if (idx < 0)
+            {
+                return false;
+            }
+
+            int absIdx = searchStart + idx;
+            if (absIdx > 0 && (span[absIdx - 1] == '?' || span[absIdx - 1] == '&'))
+            {
+                ReadOnlySpan<char> valuePart = span[(absIdx + key.Length)..];
+                int ampIdx = valuePart.IndexOf('&');
+                if (ampIdx >= 0)
+                {
+                    valuePart = valuePart[..ampIdx];
+                }
+
+                if (
+                    long.TryParse(
+                        valuePart,
+                        NumberStyles.Integer,
+                        CultureInfo.InvariantCulture,
+                        out long expires
+                    )
+                )
+                {
+                    return nowUnixSeconds + UrlExpirationBufferSeconds >= expires;
+                }
+            }
+
+            searchStart = absIdx + key.Length;
         }
     }
 

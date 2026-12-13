@@ -21,7 +21,7 @@
                                   Symbol="Comment"
                                   Text="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.CommentCount), Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                  ToolTipService.ToolTip="{x:Bind strings:Resources.ReplyCount}"/>
+                                  ToolTipService.ToolTip="{x:Bind strings:Resources.CommentCount}"/>
         <components:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Fire"

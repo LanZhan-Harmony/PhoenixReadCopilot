@@ -451,13 +451,13 @@
     <value>重新整理</value>
   </data>
   <data name="Reply" xml:space="preserve">
-    <value>評論</value>
+    <value>回覆</value>
   </data>
-  <data name="ReplyCount" xml:space="preserve">
+  <data name="CommentCount" xml:space="preserve">
     <value>評論數</value>
   </data>
   <data name="ReplyPlaceholderText" xml:space="preserve">
-    <value>寫下你的評論吧~</value>
+    <value>寫下你的評論吧</value>
   </data>
   <data name="RequestTimeLineFailed" xml:space="preserve">
     <value>請求時間線內容失敗</value>
@@ -1008,7 +1008,7 @@
     <value>略過登入</value>
   </data>
   <data name="LoginRequiredToComment" xml:space="preserve">
-    <value>請先登入後再發表評論</value>
+    <value>請先登入後再發布評論</value>
   </data>
   <data name="ReplyToUserFormat" xml:space="preserve">
     <value>回覆 @{0} : {1}</value>
@@ -1107,10 +1107,10 @@
     <value>讚好失敗</value>
   </data>
   <data name="DramaReviewPlaceholder" xml:space="preserve">
-    <value>發表你對本劇的評價...</value>
+    <value>寫下你的劇評吧</value>
   </data>
   <data name="LoginRequiredToReview" xml:space="preserve">
-    <value>請先登入後再發表劇評</value>
+    <value>請先登入後再發布劇評</value>
   </data>
   <data name="LoginRequiredBeforeReview" xml:space="preserve">
     <value>請先登入後再發表劇評</value>
@@ -1522,5 +1522,11 @@
   </data>
   <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
     <value>已保留 {0} 個已下載彈幕，未完成檔案已清理。</value>
+  </data>
+  <data name="ReplyInputPlaceholder" xml:space="preserve">
+    <value>寫下你的回覆吧</value>
+  </data>
+  <data name="LoginRequiredToReply" xml:space="preserve">
+    <value>請先登入後再發布回覆</value>
   </data>
 </root>

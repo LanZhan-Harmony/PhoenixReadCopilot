@@ -451,9 +451,9 @@
     <value>Refresh</value>
   </data>
   <data name="Reply" xml:space="preserve">
-    <value>Comments</value>
+    <value>Replys</value>
   </data>
-  <data name="ReplyCount" xml:space="preserve">
+  <data name="CommentCount" xml:space="preserve">
     <value>Comments</value>
   </data>
   <data name="ReplyPlaceholderText" xml:space="preserve">
@@ -1522,5 +1522,11 @@
   </data>
   <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
     <value>Kept danmaku for {0} episode; incomplete files cleaned up.</value>
+  </data>
+  <data name="ReplyInputPlaceholder" xml:space="preserve">
+    <value>Write your reply...</value>
+  </data>
+  <data name="LoginRequiredToReply" xml:space="preserve">
+    <value>Please sign in to post a reply</value>
   </data>
 </root>
