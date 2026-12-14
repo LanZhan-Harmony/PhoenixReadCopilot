@@ -47,6 +47,8 @@ public sealed partial class RevealFocusPanel : Grid
     private ExpressionAnimation? _ellipseCenterExpressionAnimation;
     private ContainerVisual? _backgroundContainer;
     private ContainerVisual? _foregroundContainer;
+    private AmbLight? _sharedAmbLight;
+    private HoverLight? _sharedHoverLight;
 
     private Vector2 _lastMousePosition = InitialMousePosition;
     private bool _isPointerInside;
@@ -56,6 +58,41 @@ public sealed partial class RevealFocusPanel : Grid
 
     private readonly List<AttachedItem> _activeItems = [];
     private readonly List<WeakReference<FrameworkElement>> _attachedElements = [];
+
+    /// <summary>
+    /// 是否为附加的子元素开启共享环境光与悬停聚光灯（默认关闭，建议仅在封面卡片等面板开启）.
+    /// </summary>
+    public bool EnableLight
+    {
+        get => (bool)GetValue(EnableLightProperty);
+        set => SetValue(EnableLightProperty, value);
+    }
+
+    public static DependencyProperty EnableLightProperty { get; } =
+        DependencyProperty.Register(
+            nameof(EnableLight),
+            typeof(bool),
+            typeof(RevealFocusPanel),
+            new PropertyMetadata(false, OnEnableLightChanged)
+        );
+
+    public static DependencyProperty EnableItemLightProperty { get; } =
+        DependencyProperty.RegisterAttached(
+            "EnableItemLight",
+            typeof(bool?),
+            typeof(RevealFocusPanel),
+            new PropertyMetadata(null, OnEnableItemLightChanged)
+        );
+
+    public static void SetEnableItemLight(FrameworkElement element, bool? value)
+    {
+        element.SetValue(EnableItemLightProperty, value);
+    }
+
+    public static bool? GetEnableItemLight(FrameworkElement element)
+    {
+        return (bool?)element.GetValue(EnableItemLightProperty);
+    }
 
     public static DependencyProperty AttachToPanelProperty { get; } =
         DependencyProperty.RegisterAttached(
@@ -508,6 +545,76 @@ public sealed partial class RevealFocusPanel : Grid
 
         _globalPropertySet?.Dispose();
         _globalPropertySet = null;
+
+        if (_sharedAmbLight is not null)
+        {
+            Lights.Remove(_sharedAmbLight);
+            _sharedAmbLight = null;
+        }
+
+        if (_sharedHoverLight is not null)
+        {
+            Lights.Remove(_sharedHoverLight);
+            _sharedHoverLight = null;
+        }
+    }
+
+    private static void OnEnableLightChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is RevealFocusPanel panel)
+        {
+            panel.RefreshItemLights();
+        }
+    }
+
+    private static void OnEnableItemLightChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is FrameworkElement child && AttachedItems.TryGetValue(child, out AttachedItem? item))
+        {
+            item.UpdateLights();
+        }
+    }
+
+    private void RefreshItemLights()
+    {
+        for (int i = _attachedElements.Count - 1; i >= 0; i--)
+        {
+            if (!_attachedElements[i].TryGetTarget(out FrameworkElement? child))
+            {
+                _attachedElements.RemoveAt(i);
+                continue;
+            }
+
+            if (AttachedItems.TryGetValue(child, out AttachedItem? item))
+            {
+                item.UpdateLights();
+            }
+        }
+    }
+
+    private void EnsureSharedLights()
+    {
+        if (_sharedAmbLight is null)
+        {
+            _sharedAmbLight = new AmbLight { AutoTargetConnectedElement = false };
+            Lights.Add(_sharedAmbLight);
+        }
+
+        if (_sharedHoverLight is null)
+        {
+            _sharedHoverLight = new HoverLight
+            {
+                AutoTargetConnectedElement = false,
+                CoordinateSource = this,
+            };
+            Lights.Add(_sharedHoverLight);
+        }
     }
 
     private void OnUpdateMousePosition(object sender, PointerRoutedEventArgs args)
@@ -601,8 +708,6 @@ public sealed partial class RevealFocusPanel : Grid
         private readonly ShapeVisual _borderVisual;
         private readonly ShapeVisual _overlayVisual;
         private readonly CompositionPropertySet _localProperty;
-        private readonly AmbLight _ambLight = new();
-        private readonly HoverLight _hoverLight = new();
         private readonly Action? _unregisterCornerRadius;
         private readonly long _visibilityCallbackToken;
 
@@ -627,6 +732,7 @@ public sealed partial class RevealFocusPanel : Grid
         private bool _isOverlayVisible;
         private bool _isPressed;
         private bool _isDisposed;
+        private bool _hasLightsAttached;
         private int _fadeVersion;
 
         public AttachedItem(FrameworkElement child, RevealFocusPanel panel)
@@ -685,8 +791,7 @@ public sealed partial class RevealFocusPanel : Grid
                 OnVisibilityChanged
             );
 
-            child.Lights.Add(_ambLight);
-            child.Lights.Add(_hoverLight);
+            UpdateLights();
 
             child.Loaded += _onLoaded;
             child.Unloaded += _onUnloaded;
@@ -996,6 +1101,47 @@ public sealed partial class RevealFocusPanel : Grid
             _brush.StartAnimation("EllipseRadius", _panel._revealBrushRadiusBackwardAnimation!);
         }
 
+        public void UpdateLights()
+        {
+            if (_isDisposed || !_childRef.TryGetTarget(out FrameworkElement? child))
+            {
+                return;
+            }
+
+            bool shouldAttachLight =
+                _panel._isEffectsEnabled && (GetEnableItemLight(child) ?? _panel.EnableLight);
+
+            if (shouldAttachLight)
+            {
+                if (_hasLightsAttached)
+                {
+                    return;
+                }
+
+                _panel.EnsureSharedLights();
+                _panel._sharedAmbLight!.AttachTarget(child);
+                _panel._sharedHoverLight!.AttachTarget(child);
+                _hasLightsAttached = true;
+            }
+            else if (_hasLightsAttached)
+            {
+                DetachLights(child);
+            }
+        }
+
+        private void DetachLights(FrameworkElement child)
+        {
+            if (!_hasLightsAttached)
+            {
+                return;
+            }
+
+            _panel._sharedAmbLight?.DetachTarget(child);
+            _panel._sharedHoverLight?.DetachTarget(child);
+
+            _hasLightsAttached = false;
+        }
+
         public void Dispose()
         {
             if (_isDisposed)
@@ -1007,8 +1153,7 @@ public sealed partial class RevealFocusPanel : Grid
 
             if (_childRef.TryGetTarget(out FrameworkElement? child))
             {
-                child.Lights.Remove(_ambLight);
-                child.Lights.Remove(_hoverLight);
+                DetachLights(child);
                 child.UnregisterPropertyChangedCallback(
                     VisibilityProperty,
                     _visibilityCallbackToken

@@ -44,7 +44,10 @@ internal sealed partial class SearchSideBody : UserControl
 
     private void OnSectionButtonClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: ISearchSectionDetailViewModel item } && ViewModel is not null)
+        if (
+            sender is FrameworkElement { DataContext: ISearchSectionDetailViewModel item }
+            && ViewModel is not null
+        )
         {
             ViewModel.SelectSection(item);
             CheckSectionSelection();
@@ -81,10 +84,8 @@ internal sealed partial class SearchSideBody : UserControl
     {
         if (ViewModel is { Sections: { } sections })
         {
-            SelectableButton.SyncRepeaterSelection(
-                SectionRepeater,
-                sections.Count,
-                data => Equals(data, ViewModel.SelectedSection)
+            SelectableButton.SyncRepeaterSelection(SectionRepeater, sections.Count, data =>
+                Equals(data, ViewModel.SelectedSection)
             );
         }
     }

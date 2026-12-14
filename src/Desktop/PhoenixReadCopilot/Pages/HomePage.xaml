@@ -88,7 +88,7 @@
                 </SelectorBar>
 
                 <!--  推荐 / 上新短剧流  -->
-                <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+                <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel" EnableLight="True">
                     <ContentControl x:Name="MainContentControl"
                                     Content="{x:Bind ViewModel.SelectedSection, Mode=OneWay}"
                                     ContentTemplateSelector="{StaticResource HomeSectionSelector}"

@@ -44,7 +44,10 @@ internal sealed partial class RankSideBody : UserControl
 
     private void OnSectionButtonClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: RankSectionItemViewModel item } && ViewModel is not null)
+        if (
+            sender is FrameworkElement { DataContext: RankSectionItemViewModel item }
+            && ViewModel is not null
+        )
         {
             _ = ViewModel.SelectSectionAsync(item);
             CheckSectionSelection();
@@ -84,10 +87,8 @@ internal sealed partial class RankSideBody : UserControl
             return;
         }
 
-        SelectableButton.SyncRepeaterSelection(
-            SectionRepeater,
-            ViewModel.Sections.Count,
-            data => Equals(data, ViewModel.SelectedSection)
+        SelectableButton.SyncRepeaterSelection(SectionRepeater, ViewModel.Sections.Count, data =>
+            Equals(data, ViewModel.SelectedSection)
         );
     }
 }

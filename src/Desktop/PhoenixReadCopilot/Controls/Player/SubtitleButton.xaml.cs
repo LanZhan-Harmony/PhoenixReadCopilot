@@ -83,10 +83,8 @@ internal sealed partial class SubtitleButton : UserControl
             return;
         }
 
-        SelectableButton.SyncRepeaterSelection(
-            SubtitleRepeater,
-            ViewModel.Metas.Count,
-            data => Equals(data, ViewModel.SelectedMeta)
+        SelectableButton.SyncRepeaterSelection(SubtitleRepeater, ViewModel.Metas.Count, data =>
+            Equals(data, ViewModel.SelectedMeta)
         );
     }
 }

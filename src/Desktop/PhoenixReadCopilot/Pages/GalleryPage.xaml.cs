@@ -127,10 +127,8 @@ internal sealed partial class GalleryPage : Page
             return;
         }
 
-        SelectableButton.SyncRepeaterSelection(
-            ImageRepeater,
-            ViewModel.Images.Count,
-            data => Equals(data, ViewModel.SelectedImage)
+        SelectableButton.SyncRepeaterSelection(ImageRepeater, ViewModel.Images.Count, data =>
+            Equals(data, ViewModel.SelectedImage)
         );
     }
 }

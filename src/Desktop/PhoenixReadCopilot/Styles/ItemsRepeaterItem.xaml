@@ -171,9 +171,7 @@
                 <ControlTemplate TargetType="components:SelectableButton">
                     <Grid>
                         <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="CommonStates"
-                                              anim:FluentAnimation.PointerOver="TemplateContent"
-                                              anim:FluentAnimation.Pressed="TemplateContent">
+                            <VisualStateGroup x:Name="CommonStates" anim:FluentAnimation.Pressed="TemplateContent">
                                 <VisualState x:Name="Normal"/>
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
@@ -234,6 +232,7 @@
     <Style x:Key="SideSelectableItemStyle"
            BasedOn="{StaticResource GridRepeaterSelectableItemStyle}"
            TargetType="components:SelectableButton">
+        <Setter Property="anim:FluentAnimation.PointerOver" Value="TemplateContent"/>
         <Setter Property="anim:FluentAnimation.PointerOverAxis" Value="Horizontal"/>
         <Setter Property="anim:FluentAnimation.PointerOverOffset" Value="3"/>
     </Style>

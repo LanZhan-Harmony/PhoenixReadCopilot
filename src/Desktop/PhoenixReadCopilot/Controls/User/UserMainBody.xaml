@@ -234,7 +234,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel" EnableLight="True">
             <ContentControl x:Name="MainContentControl"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch"

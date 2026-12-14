@@ -20,7 +20,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel" EnableLight="True">
             <ScrollViewer x:Name="TimelineScrollView"
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"

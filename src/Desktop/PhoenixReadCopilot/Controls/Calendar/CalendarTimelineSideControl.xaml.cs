@@ -68,16 +68,17 @@ internal sealed partial class CalendarTimelineSideControl : UserControl
             return;
         }
 
-        SelectableButton.SyncRepeaterSelection(
-            TimelineRepeater,
-            ViewModel.Timelines.Count,
-            data => Equals(data, ViewModel.SelectedTimeline)
+        SelectableButton.SyncRepeaterSelection(TimelineRepeater, ViewModel.Timelines.Count, data =>
+            Equals(data, ViewModel.SelectedTimeline)
         );
     }
 
     private void OnTimelineButtonClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is not null && sender is FrameworkElement { DataContext: TimelineItemViewModel item })
+        if (
+            ViewModel is not null
+            && sender is FrameworkElement { DataContext: TimelineItemViewModel item }
+        )
         {
             ViewModel.SelectTimeline(item);
             CheckTimelineSelection();

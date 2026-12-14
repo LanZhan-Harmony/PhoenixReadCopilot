@@ -33,7 +33,10 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
 
     private void OnFormatButtonClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null || sender is not FrameworkElement { DataContext: PlayerFormatItemViewModel format })
+        if (
+            ViewModel is null
+            || sender is not FrameworkElement { DataContext: PlayerFormatItemViewModel format }
+        )
         {
             return;
         }
@@ -55,7 +58,9 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
             RevealFocusPanel.SetAttachToPanel(element, FormatRevealFocusPanel);
             if (element is SelectableButton button)
             {
-                button.IsSelected = IsFormatSelected(button.DataContext as PlayerFormatItemViewModel);
+                button.IsSelected = IsFormatSelected(
+                    button.DataContext as PlayerFormatItemViewModel
+                );
             }
         }
     }
@@ -78,10 +83,8 @@ internal sealed partial class VideoPlayerFormatButton : UserControl
             return;
         }
 
-        SelectableButton.SyncRepeaterSelection(
-            FormatRepeater,
-            ViewModel.Formats.Count,
-            data => IsFormatSelected(data as PlayerFormatItemViewModel)
+        SelectableButton.SyncRepeaterSelection(FormatRepeater, ViewModel.Formats.Count, data =>
+            IsFormatSelected(data as PlayerFormatItemViewModel)
         );
     }
 

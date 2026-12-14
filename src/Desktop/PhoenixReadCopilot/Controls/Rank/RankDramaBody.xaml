@@ -18,7 +18,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+    <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel" EnableLight="True">
         <ScrollViewer x:Name="VideoScrollView"
                       SizeChanged="OnScrollViewSizeChanged"
                       Style="{StaticResource PageScrollViewerStyle}"

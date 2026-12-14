@@ -8,6 +8,7 @@
 
     <DataTemplate x:Key="UserReviewItemTemplate" x:DataType="items:UserReviewItemViewModel">
         <Button Padding="10"
+                components:RevealFocusPanel.EnableItemLight="False"
                 Command="{x:Bind PlayDramaCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource ListRepeaterItemStyle}">

@@ -14,6 +14,7 @@ internal partial class HoverLight : XamlLight
 {
     private static readonly string Id = typeof(HoverLight).FullName!;
 
+    private UIElement? _coordinateElement;
     private ScalarKeyFrameAnimation? _intensityForwardAnimation;
     private ScalarKeyFrameAnimation? _intensityBackwardAnimation;
     private PointerEventHandler? _onPointerEntered;
@@ -22,54 +23,90 @@ internal partial class HoverLight : XamlLight
     private bool _isPointerInside;
     private int _fadeVersion;
 
+    /// <summary>
+    /// 是否在 OnConnected 时自动将宿主元素设为光照目标；共享模式（挂在父面板上）应设为 false.
+    /// </summary>
+    public bool AutoTargetConnectedElement { get; init; } = true;
+
+    /// <summary>
+    /// 共享光照模式下的坐标系与指针事件宿主元素；为 null 时使用连接元素.
+    /// </summary>
+    public UIElement? CoordinateSource { get; init; }
+
+    /// <summary>
+    /// 将指定子元素加入聚光灯照射目标.
+    /// </summary>
+    public void AttachTarget(UIElement element)
+    {
+        AddTargetElement(GetId(), element);
+    }
+
+    /// <summary>
+    /// 将指定子元素从聚光灯照射目标移除.
+    /// </summary>
+    public void DetachTarget(UIElement element)
+    {
+        RemoveTargetElement(GetId(), element);
+    }
+
     protected override void OnConnected(UIElement targetElement)
     {
-        Compositor compositor = CompositionTarget.GetCompositorForCurrentThread();
+        if (CompositionLight is null)
+        {
+            Compositor compositor = CompositionTarget.GetCompositorForCurrentThread();
+            UIElement coordinateElement = CoordinateSource ?? targetElement;
+            _coordinateElement = coordinateElement;
 
-        // Create SpotLight and bind its coordinate space to the target element
-        SpotLight spotLight = compositor.CreateSpotLight();
-        spotLight.CoordinateSpace = ElementCompositionPreview.GetElementVisual(targetElement);
-        spotLight.InnerConeAngleInDegrees = 50f;
-        spotLight.InnerConeColor = Colors.FloralWhite;
-        spotLight.OuterConeAngleInDegrees = 20f;
-        spotLight.ConstantAttenuation = 1f;
-        spotLight.LinearAttenuation = 0.253f;
-        spotLight.QuadraticAttenuation = 0.58f;
-        spotLight.InnerConeIntensity = 0f;
-        spotLight.OuterConeIntensity = 0f;
-        spotLight.IsEnabled = false;
+            // Create SpotLight and bind its coordinate space to the coordinate element
+            SpotLight spotLight = compositor.CreateSpotLight();
+            spotLight.CoordinateSpace = ElementCompositionPreview.GetElementVisual(
+                coordinateElement
+            );
+            spotLight.InnerConeAngleInDegrees = 50f;
+            spotLight.InnerConeColor = Colors.FloralWhite;
+            spotLight.OuterConeAngleInDegrees = 20f;
+            spotLight.ConstantAttenuation = 1f;
+            spotLight.LinearAttenuation = 0.253f;
+            spotLight.QuadraticAttenuation = 0.58f;
+            spotLight.InnerConeIntensity = 0f;
+            spotLight.OuterConeIntensity = 0f;
+            spotLight.IsEnabled = false;
 
-        CompositionLight = spotLight;
+            CompositionLight = spotLight;
 
-        _intensityForwardAnimation = compositor.CreateScalarKeyFrameAnimation();
-        _intensityForwardAnimation.InsertKeyFrame(1f, 1f);
-        _intensityForwardAnimation.Duration = TimeSpan.FromMilliseconds(150);
+            _intensityForwardAnimation = compositor.CreateScalarKeyFrameAnimation();
+            _intensityForwardAnimation.InsertKeyFrame(1f, 1f);
+            _intensityForwardAnimation.Duration = TimeSpan.FromMilliseconds(150);
 
-        _intensityBackwardAnimation = compositor.CreateScalarKeyFrameAnimation();
-        _intensityBackwardAnimation.InsertKeyFrame(1f, 0f);
-        _intensityBackwardAnimation.Duration = TimeSpan.FromMilliseconds(300);
+            _intensityBackwardAnimation = compositor.CreateScalarKeyFrameAnimation();
+            _intensityBackwardAnimation.InsertKeyFrame(1f, 0f);
+            _intensityBackwardAnimation.Duration = TimeSpan.FromMilliseconds(300);
 
-        _onPointerEntered = OnPointerEntered;
-        _onPointerMoved = OnPointerMoved;
-        _onPointerExited = OnPointerExited;
+            _onPointerEntered = OnPointerEntered;
+            _onPointerMoved = OnPointerMoved;
+            _onPointerExited = OnPointerExited;
 
-        targetElement.AddHandler(
-            UIElement.PointerEnteredEvent,
-            _onPointerEntered,
-            handledEventsToo: true
-        );
-        targetElement.AddHandler(
-            UIElement.PointerMovedEvent,
-            _onPointerMoved,
-            handledEventsToo: true
-        );
-        targetElement.AddHandler(
-            UIElement.PointerExitedEvent,
-            _onPointerExited,
-            handledEventsToo: true
-        );
+            coordinateElement.AddHandler(
+                UIElement.PointerEnteredEvent,
+                _onPointerEntered,
+                handledEventsToo: true
+            );
+            coordinateElement.AddHandler(
+                UIElement.PointerMovedEvent,
+                _onPointerMoved,
+                handledEventsToo: true
+            );
+            coordinateElement.AddHandler(
+                UIElement.PointerExitedEvent,
+                _onPointerExited,
+                handledEventsToo: true
+            );
+        }
 
-        AddTargetElement(GetId(), targetElement);
+        if (AutoTargetConnectedElement)
+        {
+            AddTargetElement(GetId(), targetElement);
+        }
     }
 
     private void UpdateLightPosition(UIElement element, PointerRoutedEventArgs e)
@@ -166,25 +203,34 @@ internal partial class HoverLight : XamlLight
 
     protected override void OnDisconnected(UIElement oldElement)
     {
+        if (AutoTargetConnectedElement)
+        {
+            RemoveTargetElement(GetId(), oldElement);
+        }
+
         _isPointerInside = false;
         _fadeVersion++;
 
-        if (_onPointerEntered is not null)
+        if (_coordinateElement is not null)
         {
-            oldElement.RemoveHandler(UIElement.PointerEnteredEvent, _onPointerEntered);
+            if (_onPointerEntered is not null)
+            {
+                _coordinateElement.RemoveHandler(UIElement.PointerEnteredEvent, _onPointerEntered);
+            }
+
+            if (_onPointerMoved is not null)
+            {
+                _coordinateElement.RemoveHandler(UIElement.PointerMovedEvent, _onPointerMoved);
+            }
+
+            if (_onPointerExited is not null)
+            {
+                _coordinateElement.RemoveHandler(UIElement.PointerExitedEvent, _onPointerExited);
+            }
+
+            _coordinateElement = null;
         }
 
-        if (_onPointerMoved is not null)
-        {
-            oldElement.RemoveHandler(UIElement.PointerMovedEvent, _onPointerMoved);
-        }
-
-        if (_onPointerExited is not null)
-        {
-            oldElement.RemoveHandler(UIElement.PointerExitedEvent, _onPointerExited);
-        }
-
-        RemoveTargetElement(GetId(), oldElement);
         CompositionLight?.Dispose();
         CompositionLight = null;
 
