@@ -571,8 +571,7 @@ internal sealed partial class UserSpacePageViewModel
                         UserSpaceSectionItemViewModel worksSection = new(
                             "Works",
                             Resources.UserWorks,
-                            Symbol.VideoClip,
-                            effectiveTotal
+                            Symbol.VideoClip
                         );
                         worksSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
@@ -611,8 +610,7 @@ internal sealed partial class UserSpacePageViewModel
                         UserSpaceSectionItemViewModel circleSection = new(
                             "Circle",
                             Resources.CircleFeed,
-                            Symbol.DesignIdeas,
-                            effectiveTotal
+                            Symbol.DesignIdeas
                         );
                         circleSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
@@ -638,8 +636,7 @@ internal sealed partial class UserSpacePageViewModel
                             new UserSpaceSectionItemViewModel(
                                 "Favorite",
                                 Resources.Favorite,
-                                Symbol.StarLineHorizontal3,
-                                effectiveTotal
+                                Symbol.StarLineHorizontal3
                             )
                         );
                     }
@@ -649,8 +646,7 @@ internal sealed partial class UserSpacePageViewModel
                         UserSpaceSectionItemViewModel likesSection = new(
                             "Likes",
                             Resources.UserLikes,
-                            Symbol.Heart,
-                            effectiveTotal
+                            Symbol.Heart
                         );
                         AddSevenTypeSubTabs(
                             likesSection,

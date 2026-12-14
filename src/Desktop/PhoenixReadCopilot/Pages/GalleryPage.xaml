@@ -178,22 +178,36 @@
               Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
               CornerRadius="{StaticResource OverlayCornerRadius}"
               Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsMenuHide), Mode=OneWay}">
-            <ItemsView x:Name="ImageView"
-                       ItemsSource="{x:Bind ViewModel.Images, Mode=OneWay}"
-                       SelectionChanged="OnImageSelectionChanged">
-                <ItemsView.Layout>
-                    <StackLayout Orientation="Horizontal" Spacing="4"/>
-                </ItemsView.Layout>
-                <ItemsView.ItemTemplate>
-                    <DataTemplate x:DataType="sys:Uri">
-                        <ItemContainer Style="{StaticResource AppItemContainerStyle}">
-                            <components:CoverImage Width="100"
-                                                   Height="80"
-                                                   Source="{x:Bind}"/>
-                        </ItemContainer>
-                    </DataTemplate>
-                </ItemsView.ItemTemplate>
-            </ItemsView>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          HorizontalScrollMode="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          VerticalScrollMode="Disabled">
+                <components:RevealFocusPanel x:Name="ImageRevealFocusPanel">
+                    <ItemsRepeater x:Name="ImageRepeater"
+                                   ElementClearing="ImageRepeater_ElementClearing"
+                                   ElementPrepared="ImageRepeater_ElementPrepared"
+                                   ItemsSource="{x:Bind ViewModel.Images, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Orientation="Horizontal" Spacing="4"/>
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="sys:Uri">
+                                <components:SelectableButton MinWidth="0"
+                                                             MinHeight="0"
+                                                             BorderThickness="0"
+                                                             Click="OnImageButtonClick"
+                                                             DataContext="{x:Bind}"
+                                                             Style="{StaticResource GridRepeaterSelectableItemStyle}">
+                                    <components:CoverImage x:Name="TemplateContent"
+                                                           Width="100"
+                                                           Height="80"
+                                                           Source="{x:Bind}"/>
+                                </components:SelectableButton>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </components:RevealFocusPanel>
+            </ScrollViewer>
 
             <animations:Implicit.ShowAnimations>
                 <animations:TranslationAnimation From="0,20"

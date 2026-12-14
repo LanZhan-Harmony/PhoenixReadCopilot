@@ -38,12 +38,6 @@ internal sealed partial class UserSpaceSectionItemViewModel : ViewModelBase, IUs
     public partial Symbol Symbol { get; set; }
 
     /// <summary>
-    /// 条目总数（若有）.
-    /// </summary>
-    [ObservableProperty]
-    public partial long Count { get; set; }
-
-    /// <summary>
     /// 子分类列表（如全部、剧作、合集、剧评等）.
     /// </summary>
     [ObservableProperty]
@@ -73,14 +67,12 @@ internal sealed partial class UserSpaceSectionItemViewModel : ViewModelBase, IUs
         string id,
         string title,
         Symbol symbol,
-        long count = 0,
         View.UserSpacePageViewModel? pageViewModel = null
     )
     {
         Id = id;
         Title = title;
         Symbol = symbol;
-        Count = count;
         PageViewModel = pageViewModel;
         SubTabs = [];
         SubTabs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasSubTabs));

@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
@@ -13,54 +14,43 @@
              mc:Ignorable="d">
 
     <Grid Margin="12,4,12,12">
-        <ItemsView x:Name="SectionView"
-                   ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}"
-                   ScrollViewer.HorizontalScrollMode="Disabled"
-                   ScrollViewer.VerticalScrollBarVisibility="Auto"
-                   SelectionChanged="OnSectionSelectionChanged"
-                   SelectionMode="Single">
-            <ItemsView.ItemTemplate>
-                <DataTemplate x:DataType="items:UserSpaceSectionItemViewModel">
-                    <ItemContainer Height="40"
-                                   Margin="0,2"
-                                   Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                   Style="{StaticResource AppItemContainerStyle}">
-                        <Grid Padding="12,0" ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <ic:SymbolIcon VerticalAlignment="Center"
-                                           FontSize="16"
-                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                           Symbol="{x:Bind Symbol, Mode=OneWay}"/>
-
-                            <TextBlock Grid.Column="1"
-                                       VerticalAlignment="Center"
-                                       Text="{x:Bind Title, Mode=OneWay}"
-                                       TextTrimming="CharacterEllipsis"/>
-
-                            <!--  数量徽章 (仅在大于0时显示)  -->
-                            <Border Grid.Column="2"
-                                    Padding="6,1"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                    CornerRadius="8"
-                                    Visibility="{x:Bind cvt:Converter.LongCountToVisibility(Count), Mode=OneWay}">
-                                <TextBlock FontSize="10"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="{x:Bind cvt:Converter.LongCountToText(Count), Mode=OneWay}"/>
-                            </Border>
-                        </Grid>
-                    </ItemContainer>
-                </DataTemplate>
-            </ItemsView.ItemTemplate>
-            <ItemsView.Layout>
-                <StackLayout Spacing="4"/>
-            </ItemsView.Layout>
-        </ItemsView>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      HorizontalScrollMode="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <components:RevealFocusPanel x:Name="SectionRevealFocusPanel">
+                <ItemsRepeater x:Name="SectionRepeater"
+                               ElementClearing="SectionRepeater_ElementClearing"
+                               ElementPrepared="SectionRepeater_ElementPrepared"
+                               ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}">
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="items:UserSpaceSectionItemViewModel">
+                            <components:SelectableButton Height="40"
+                                                         MinWidth="0"
+                                                         MinHeight="0"
+                                                         Margin="0,2"
+                                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                         BorderThickness="0"
+                                                         Click="OnSectionButtonClick"
+                                                         DataContext="{x:Bind}"
+                                                         Style="{StaticResource SideSelectableItemStyle}">
+                                <components:IconTextBlock x:Name="TemplateContent"
+                                                          Margin="12,0"
+                                                          VerticalAlignment="Center"
+                                                          IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                          IconSize="16"
+                                                          IconTextSpacing="12"
+                                                          Symbol="{x:Bind Symbol}"
+                                                          Text="{x:Bind Title}"
+                                                          TextSize="14"/>
+                            </components:SelectableButton>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="4"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+            </components:RevealFocusPanel>
+        </ScrollViewer>
 
         <animations:Implicit.ShowAnimations>
             <animations:TranslationAnimation From="-20,0"

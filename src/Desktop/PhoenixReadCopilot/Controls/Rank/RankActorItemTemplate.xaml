@@ -13,7 +13,9 @@
                 Command="{x:Bind ShowUserSpaceCommand}"
                 DataContext="{x:Bind}"
                 Style="{StaticResource ListRepeaterItemStyle}">
-            <Grid VerticalAlignment="Center" ColumnSpacing="16">
+            <Grid x:Name="TemplateContent"
+                  VerticalAlignment="Center"
+                  ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="48"/>
                     <ColumnDefinition Width="Auto"/>

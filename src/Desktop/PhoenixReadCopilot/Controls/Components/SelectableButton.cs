@@ -37,4 +37,22 @@ public partial class SelectableButton : Button
     {
         VisualStateManager.GoToState(this, IsSelected ? "Selected" : "Unselected", useTransitions);
     }
+
+    /// <summary>
+    /// 同步 ItemsRepeater 中已实现元素的选中状态.
+    /// </summary>
+    public static void SyncRepeaterSelection(
+        ItemsRepeater repeater,
+        int itemCount,
+        Func<object?, bool> isSelectedPredicate
+    )
+    {
+        for (int i = 0; i < itemCount; i++)
+        {
+            if (repeater.TryGetElement(i) is SelectableButton button)
+            {
+                button.IsSelected = isSelectedPredicate(button.DataContext);
+            }
+        }
+    }
 }

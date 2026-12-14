@@ -408,6 +408,7 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.Metadata.ApplyShortVideoView(details);
         _session.Interaction.SyncLikeState(details.Id, details);
         _session.Interaction.SyncShortVideoFavoriteState(details);
+        _session.Interaction.SyncRelatedDramaReservationState();
         _syncPlayerTitleAndHeight();
         _player.InitializeSmtc(_session.Metadata.CoverUri, _session.Metadata.Title);
         _session.Playlist.UpdateNextVideoState();
@@ -490,5 +491,6 @@ internal sealed class VideoSourceLoadCoordinator(
         }
         _session.Interaction.SyncLikeState(video.Id, video);
         _session.Interaction.SyncShortVideoFavoriteState(video);
+        _session.Interaction.SyncRelatedDramaReservationState();
     }
 }

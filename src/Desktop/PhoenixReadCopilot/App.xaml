@@ -11,7 +11,6 @@
                 <ResourceDictionary Source="ms-appx:///Styles/ComboBoxItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/CommonStyles.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/DropDownButton.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Styles/ItemContainer.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/ItemsRepeaterItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/MenuFlyoutItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/Overrides.xaml"/>
@@ -29,7 +28,6 @@
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideBottomLoadingWidget/SideBottomLoadingWidget.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideSplitButton/SideSplitButton.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/StatusTip/StatusTip.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/TimelineControl/TimelineControl.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/TipPopup/TipPopup.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/TopNavigationItem/TopNavigationItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/UXRadioButtons/UXRadioButtons.xaml"/>

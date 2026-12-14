@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Models.Subtitle;
 using PhoenixReadCopilot.ViewModels.Core;
 
@@ -28,40 +29,64 @@ internal sealed partial class SubtitleButton : UserControl
         InitializeComponent();
     }
 
-    private void OnMetaChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs args)
+    private void OnMetaButtonClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null)
+        if (ViewModel is null || sender is not FrameworkElement { DataContext: SubtitleMeta meta })
         {
             return;
         }
 
-        if (sender.SelectedItem is SubtitleMeta meta)
+        if (ViewModel.SelectedMeta != meta)
         {
-            if (ViewModel.SelectedMeta != meta)
-            {
-                _ = ViewModel.ChangeSubtitleAsync(meta);
-            }
+            _ = ViewModel.ChangeSubtitleAsync(meta);
         }
         else
         {
             ViewModel.DeselectSubtitle();
         }
+
+        UpdateSelection();
     }
 
-    private void OnFlyoutOpened(object sender, object e)
+    private void SubtitleRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
     {
-        if (ViewModel?.Metas is null || ViewModel.SelectedMeta is null)
+        if (args.Element is FrameworkElement element)
         {
-            SubtitleView.Select(-1);
+            RevealFocusPanel.SetAttachToPanel(element, SubtitleRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel?.SelectedMeta);
+            }
+        }
+    }
+
+    private void SubtitleRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
+        }
+    }
+
+    private void OnFlyoutOpened(object sender, object e) => UpdateSelection();
+
+    private void UpdateSelection()
+    {
+        if (ViewModel?.Metas is null)
+        {
             return;
         }
 
-        int index = ViewModel.Metas.ToList().IndexOf(ViewModel.SelectedMeta);
-        if (index == -1)
-        {
-            return;
-        }
-
-        SubtitleView.Select(index);
+        SelectableButton.SyncRepeaterSelection(
+            SubtitleRepeater,
+            ViewModel.Metas.Count,
+            data => Equals(data, ViewModel.SelectedMeta)
+        );
     }
 }

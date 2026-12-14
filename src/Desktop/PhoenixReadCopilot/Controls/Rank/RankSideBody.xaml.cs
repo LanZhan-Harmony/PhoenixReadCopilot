@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -41,28 +42,52 @@ internal sealed partial class RankSideBody : UserControl
 
     private void OnSectionInitialized(object? sender, EventArgs e) => CheckSectionSelection();
 
-    private void OnSectionSelectionChanged(
-        ItemsView sender,
-        ItemsViewSelectionChangedEventArgs args
-    )
+    private void OnSectionButtonClick(object sender, RoutedEventArgs e)
     {
-        if (sender.SelectedItem is RankSectionItemViewModel item && ViewModel is not null)
+        if (sender is FrameworkElement { DataContext: RankSectionItemViewModel item } && ViewModel is not null)
         {
             _ = ViewModel.SelectSectionAsync(item);
+            CheckSectionSelection();
+        }
+    }
+
+    private void SectionRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, SectionRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel?.SelectedSection);
+            }
+        }
+    }
+
+    private void SectionRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 
     private void CheckSectionSelection()
     {
-        if (ViewModel?.SelectedSection is null)
+        if (ViewModel is null)
         {
             return;
         }
 
-        int index = ViewModel.Sections.IndexOf(ViewModel.SelectedSection);
-        if (index >= 0 && SectionView.SelectedItem != ViewModel.SelectedSection)
-        {
-            SectionView.Select(index);
-        }
+        SelectableButton.SyncRepeaterSelection(
+            SectionRepeater,
+            ViewModel.Sections.Count,
+            data => Equals(data, ViewModel.SelectedSection)
+        );
     }
 }

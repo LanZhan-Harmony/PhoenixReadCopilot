@@ -143,7 +143,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _pageLoadCancellationTokenSource = new CancellationTokenSource();
         CancellationToken pageToken = _pageLoadCancellationTokenSource.Token;
         Metadata.BeginMediaContext(playable);
-        Interaction.SyncTrailerDramaReservationState();
+        Interaction.SyncRelatedDramaReservationState();
         IsPageLoading = true;
         Player.IsPlayerDataLoading = true;
 

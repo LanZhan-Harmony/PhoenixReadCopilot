@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -62,31 +63,50 @@ internal sealed partial class CalendarTimelineSideControl : UserControl
 
     private void CheckTimelineSelection()
     {
-        if (ViewModel?.SelectedTimeline is null)
-        {
-            return;
-        }
-
-        int index = ViewModel.Timelines.IndexOf(ViewModel.SelectedTimeline);
-        if (index >= 0)
-        {
-            TimelineView.Select(index);
-        }
-    }
-
-    private void OnTimelineSelectionChanged(
-        ItemsView sender,
-        ItemsViewSelectionChangedEventArgs args
-    )
-    {
         if (ViewModel is null)
         {
             return;
         }
 
-        if (TimelineView.SelectedItem is TimelineItemViewModel item)
+        SelectableButton.SyncRepeaterSelection(
+            TimelineRepeater,
+            ViewModel.Timelines.Count,
+            data => Equals(data, ViewModel.SelectedTimeline)
+        );
+    }
+
+    private void OnTimelineButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null && sender is FrameworkElement { DataContext: TimelineItemViewModel item })
         {
             ViewModel.SelectTimeline(item);
+            CheckTimelineSelection();
+        }
+    }
+
+    private void TimelineRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, TimelineRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel?.SelectedTimeline);
+            }
+        }
+    }
+
+    private void TimelineRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 }

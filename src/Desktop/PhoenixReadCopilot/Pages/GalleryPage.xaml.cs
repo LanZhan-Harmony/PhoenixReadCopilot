@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -49,14 +50,7 @@ internal sealed partial class GalleryPage : Page
 
         FactoryBlock.Text = 1.ToString("p00");
         ImageScrollView.ZoomTo(0.8f, null);
-        ImageView.ScrollView.VerticalScrollMode = ScrollingScrollMode.Disabled;
-        ImageView.ScrollView.HorizontalScrollMode = ScrollingScrollMode.Auto;
-        ImageView.ScrollView.HorizontalScrollBarVisibility = ScrollingScrollBarVisibility.Auto;
-        if (ViewModel.Images is not null && ViewModel.SelectedImage is not null)
-        {
-            int index = ViewModel.Images.ToList().IndexOf(ViewModel.SelectedImage);
-            ImageView.Select(index);
-        }
+        UpdateImageSelection();
     }
 
     private void OnScrollViewTapped(object sender, TappedRoutedEventArgs e)
@@ -91,11 +85,52 @@ internal sealed partial class GalleryPage : Page
     private void OnSettingToLockScreenClickAsync(object sender, RoutedEventArgs e) =>
         _ = ViewModel?.SetWallPaperOrLockScreenAsync(false);
 
-    private void OnImageSelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs args)
+    private void OnImageButtonClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is not null && sender.SelectedItem is Uri image)
+        if (ViewModel is not null && sender is FrameworkElement { DataContext: Uri image })
         {
             ViewModel.ChangeImage(image);
+            UpdateImageSelection();
         }
+    }
+
+    private void ImageRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, ImageRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel?.SelectedImage);
+            }
+        }
+    }
+
+    private void ImageRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
+        }
+    }
+
+    private void UpdateImageSelection()
+    {
+        if (ViewModel?.Images is null)
+        {
+            return;
+        }
+
+        SelectableButton.SyncRepeaterSelection(
+            ImageRepeater,
+            ViewModel.Images.Count,
+            data => Equals(data, ViewModel.SelectedImage)
+        );
     }
 }

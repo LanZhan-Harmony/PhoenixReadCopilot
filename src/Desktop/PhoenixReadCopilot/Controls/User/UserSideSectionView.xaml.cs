@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -102,25 +103,11 @@ internal sealed partial class UserSideSectionView : UserControl
         try
         {
             _isUpdating = true;
-            if (ViewModel.SelectedSection is not null)
-            {
-                int index = ViewModel.Sections.IndexOf(ViewModel.SelectedSection);
-                if (index >= 0)
-                {
-                    if (!SectionView.IsSelected(index))
-                    {
-                        SectionView.Select(index);
-                    }
-                }
-                else
-                {
-                    SectionView.DeselectAll();
-                }
-            }
-            else
-            {
-                SectionView.DeselectAll();
-            }
+            SelectableButton.SyncRepeaterSelection(
+                SectionRepeater,
+                ViewModel.Sections.Count,
+                data => Equals(data, ViewModel.SelectedSection)
+            );
         }
         finally
         {
@@ -128,19 +115,42 @@ internal sealed partial class UserSideSectionView : UserControl
         }
     }
 
-    private void OnSectionSelectionChanged(
-        ItemsView sender,
-        ItemsViewSelectionChangedEventArgs args
-    )
+    private void OnSectionButtonClick(object sender, RoutedEventArgs e)
     {
         if (_isUpdating)
         {
             return;
         }
 
-        if (sender.SelectedItem is UserSpaceSectionItemViewModel item)
+        if (sender is FrameworkElement { DataContext: UserSpaceSectionItemViewModel item })
         {
             ViewModel?.SelectSection(item);
+        }
+    }
+
+    private void SectionRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, SectionRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel?.SelectedSection);
+            }
+        }
+    }
+
+    private void SectionRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
         }
     }
 }

@@ -93,18 +93,16 @@ public sealed class SearchService : ISearchService
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        SearchPage<Drama> page = await _apiClient.SearchDramasAsync(
+        return await _apiClient.SearchDramasAsync(
             keyword,
             offset,
             count,
+            _settingsService.Settings.HideAiGeneratedContent
+                ? DramaSearchFilter.LiveDrama
+                : DramaSearchFilter.All,
             searchId,
             passback,
             cancellationToken
-        );
-        return AiContentFilterHelper.Filter(
-            page,
-            AiContentFilterHelper.IsAllowed,
-            _settingsService
         );
     }
 

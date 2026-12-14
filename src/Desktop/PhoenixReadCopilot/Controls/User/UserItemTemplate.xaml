@@ -25,7 +25,7 @@
                     </MenuFlyoutItem>
                 </MenuFlyout>
             </Button.ContextFlyout>
-            <Grid ColumnSpacing="8">
+            <Grid x:Name="TemplateContent" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>

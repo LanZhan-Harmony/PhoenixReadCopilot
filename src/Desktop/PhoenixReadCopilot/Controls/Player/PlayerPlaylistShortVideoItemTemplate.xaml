@@ -15,6 +15,7 @@
            TargetType="components:SelectableButton">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}"/>
+        <Setter Property="anim:FluentAnimation.PointerOverOffset" Value="3"/>
     </Style>
 
     <DataTemplate x:Key="PlayerShortVideoPlaylistItemTemplate" x:DataType="view:ShortVideoPlaylistItemViewModel">

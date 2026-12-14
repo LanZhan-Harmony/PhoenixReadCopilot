@@ -51,22 +51,37 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public ShortVideo? CurrentShortVideo { get; set; }
 
+    private Drama? _fallbackRelatedDrama;
+
     /// <summary>
-    /// 预告短视频关联的待播短剧.
+    /// 短视频关联的短剧（可预约待播剧或已上线可播放剧）.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(HasTrailerDrama),
-        nameof(TrailerDramaTitle),
-        nameof(TrailerDramaCoverUri)
+        nameof(HasRelatedDrama),
+        nameof(RelatedDramaTitle),
+        nameof(RelatedDramaCoverUri),
+        nameof(CanReserveRelatedDrama),
+        nameof(CanPlayRelatedDrama)
     )]
-    public partial Drama? TrailerDrama { get; set; }
+    public partial Drama? RelatedDrama { get; set; }
 
-    public bool HasTrailerDrama => !IsLocalMode && TrailerDrama is not null;
+    public bool HasRelatedDrama =>
+        !IsLocalMode && CurrentMediaType == MediaType.ShortVideo && RelatedDrama is not null;
 
-    public string TrailerDramaTitle => TrailerDrama?.Title ?? string.Empty;
+    public string RelatedDramaTitle => RelatedDrama?.Title ?? string.Empty;
 
-    public Uri? TrailerDramaCoverUri => UriHelper.TryCreateAbsolute(TrailerDrama?.CoverUrl);
+    public Uri? RelatedDramaCoverUri => UriHelper.TryCreateAbsolute(RelatedDrama?.CoverUrl);
+
+    public bool CanReserveRelatedDrama =>
+        HasRelatedDrama
+        && RelatedDrama is { } drama
+        && (
+            drama.Status == ReleaseStatus.Upcoming
+            || (drama.EpisodeCount == 0 && drama.Status == ReleaseStatus.Unknown)
+        );
+
+    public bool CanPlayRelatedDrama => HasRelatedDrama && !CanReserveRelatedDrama;
 
     /// <summary>
     /// 当前合集作者.
@@ -161,11 +176,15 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DramaId = playable.MediaId;
         LocalEntry = playable.LocalEntry;
         IsLocalMode = playable.LocalEntry is not null;
-        TrailerDrama =
+        _fallbackRelatedDrama =
             !IsLocalMode
             && playable.Type == MediaType.ShortVideo
             && playable.TrailerVideoIds is { Count: > 0 }
                 ? playable.Drama
+                : null;
+        RelatedDrama =
+            !IsLocalMode && playable.Type == MediaType.ShortVideo
+                ? (playable.ShortVideo?.RelatedDramas.FirstOrDefault() ?? _fallbackRelatedDrama)
                 : null;
     }
 
@@ -313,6 +332,10 @@ internal sealed partial class VideoPlayerMetadataViewModel(
 
         // 合集和短视频不显示演职人员，仅展示作者栏
         Credits = [];
+        if (CurrentMediaType == MediaType.ShortVideo)
+        {
+            RelatedDrama = video.RelatedDramas.FirstOrDefault() ?? _fallbackRelatedDrama;
+        }
         ApplyShortVideoStats(video);
     }
 
@@ -395,7 +418,8 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DramaDetails = null;
         AlbumDetails = null;
         CurrentShortVideo = null;
-        TrailerDrama = null;
+        _fallbackRelatedDrama = null;
+        RelatedDrama = null;
         AlbumAuthor = null;
         Title = string.Empty;
         DisplayTitle = string.Empty;

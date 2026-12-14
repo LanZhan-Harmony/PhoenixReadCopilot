@@ -5,7 +5,9 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Pages;
+using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.ViewModels.Items;
 using Windows.ApplicationModel.DataTransfer;
 using ZLogger;
@@ -39,10 +41,10 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     public partial List<PlayerFavoriteFolderViewModel>? FavoriteFolders { get; set; }
 
     [ObservableProperty]
-    public partial bool IsTrailerDramaReserved { get; set; }
+    public partial bool IsRelatedDramaReserved { get; set; }
 
     [ObservableProperty]
-    public partial bool IsTrailerDramaReserving { get; set; }
+    public partial bool IsRelatedDramaReserving { get; set; }
 
     public VideoInteractionViewModel(
         VideoPlayerMetadataViewModel metadata,
@@ -551,39 +553,51 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         });
     }
 
-    public void SyncTrailerDramaReservationState()
+    public void SyncRelatedDramaReservationState()
     {
-        Drama? drama = _metadata.TrailerDrama;
-        IsTrailerDramaReserved =
+        Drama? drama = _metadata.RelatedDrama;
+        IsRelatedDramaReserved =
             drama is not null
             && !string.IsNullOrEmpty(drama.Id)
             && _reservationService.IsReserved(drama.Id);
     }
 
     [RelayCommand]
-    private async Task ToggleTrailerDramaReservationAsync()
+    private void PlayRelatedDrama()
     {
-        Drama? drama = _metadata.TrailerDrama;
-        if (IsTrailerDramaReserving || drama is null || string.IsNullOrEmpty(drama.Id))
+        Drama? drama = _metadata.RelatedDrama;
+        if (drama is null || string.IsNullOrEmpty(drama.Id))
         {
             return;
         }
 
-        IsTrailerDramaReserving = true;
+        _navigationService.NavigateToOver(typeof(VideoPlayerPage), PlayableMedia.FromDrama(drama));
+    }
+
+    [RelayCommand]
+    private async Task ToggleRelatedDramaReservationAsync()
+    {
+        Drama? drama = _metadata.RelatedDrama;
+        if (IsRelatedDramaReserving || drama is null || string.IsNullOrEmpty(drama.Id))
+        {
+            return;
+        }
+
+        IsRelatedDramaReserving = true;
         try
         {
-            bool targetActive = !IsTrailerDramaReserved;
+            bool targetActive = !IsRelatedDramaReserved;
             bool success = await _reservationService.SetReservationAsync(
                 drama.Id,
                 targetActive,
                 title: drama.Title,
-                coverUri: _metadata.TrailerDramaCoverUri,
+                coverUri: _metadata.RelatedDramaCoverUri,
                 trailerVideoIds: drama.TrailerVideoIds
             );
 
             if (success)
             {
-                IsTrailerDramaReserved = targetActive;
+                IsRelatedDramaReserved = targetActive;
                 string msg = targetActive
                     ? Strings.Resources.ReserveSucceed
                     : Strings.Resources.CancelReserveSucceed;
@@ -599,7 +613,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"预约预告关联短剧失败: dramaId={drama.Id}");
+            _logger.ZLogError(ex, $"预约关联短剧失败: dramaId={drama.Id}");
             _notificationService.ShowInAppNotification(
                 Strings.Resources.ReserveFailed,
                 NotificationType.Error
@@ -607,7 +621,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         }
         finally
         {
-            IsTrailerDramaReserving = false;
+            IsRelatedDramaReserving = false;
         }
     }
 
@@ -617,7 +631,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         {
             if (!_disposed)
             {
-                SyncTrailerDramaReservationState();
+                SyncRelatedDramaReservationState();
             }
         });
     }

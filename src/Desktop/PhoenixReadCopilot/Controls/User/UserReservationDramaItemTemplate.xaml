@@ -62,8 +62,7 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Background="#B0000000"
-                        CornerRadius="{StaticResource ControlCornerRadius}"
-                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ShowCheckBox), Mode=OneWay}">
+                        CornerRadius="{StaticResource ControlCornerRadius}">
                     <TextBlock FontSize="11"
                                FontWeight="SemiBold"
                                Foreground="White"
