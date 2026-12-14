@@ -33,32 +33,17 @@
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <StackPanel>
-            <Button x:Name="UserButton"
-                    VerticalAlignment="Top"
-                    Command="{x:Bind ViewModel.ShowUserSpaceCommand, Mode=OneWay}"
-                    Style="{StaticResource AvatarButtonStyle}">
-                <Grid>
-                    <PersonPicture Width="40"
-                                   Height="40"
-                                   DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AvatarUri, 40), Mode=OneWay}"/>
-                </Grid>
-            </Button>
-            <Border x:Name="TopContainer"
-                    Margin="0,12,0,0"
-                    Padding="2"
-                    HorizontalAlignment="Center"
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    Visibility="{x:Bind ViewModel.IsTop, Mode=OneWay}">
-                <TextBlock HorizontalAlignment="Center"
-                           FontSize="10"
-                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                           Text="{x:Bind strings:Resources.Top}"/>
-            </Border>
-        </StackPanel>
+        <Button x:Name="UserButton"
+                VerticalAlignment="Top"
+                Command="{x:Bind ViewModel.ShowUserSpaceCommand, Mode=OneWay}"
+                Style="{StaticResource AvatarButtonStyle}">
+            <Grid>
+                <PersonPicture Width="40"
+                               Height="40"
+                               DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AvatarUri, 40), Mode=OneWay}"/>
+            </Grid>
+        </Button>
         <Grid Grid.Column="1" RowSpacing="8">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

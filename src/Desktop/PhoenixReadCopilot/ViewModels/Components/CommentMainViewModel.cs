@@ -34,9 +34,6 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     private CancellationTokenSource? _loadCts;
 
     [ObservableProperty]
-    public partial CommentReplyViewModel? TopItem { get; set; }
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     public partial CommentReplyViewModel? SelectedItem { get; set; }
 
@@ -284,7 +281,6 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
             {
                 SetCommentCount(page.Total, notify: true);
             }
-            TopItem = null;
 
             foreach (Comment item in page.Items)
             {
@@ -328,7 +324,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
             if (generation == _loadGeneration)
             {
                 IsLoading = false;
-                IsEmpty = TopItem is null && Comments.Count == 0;
+                IsEmpty = Comments.Count == 0;
             }
         }
     }
@@ -464,11 +460,6 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                     Comments.Remove(targetVm);
                 }
 
-                if (TopItem?.Data == item || TopItem?.Data.Id == item.Id)
-                {
-                    TopItem = null;
-                }
-
                 if (SelectedItem?.Data == item || SelectedItem?.Data.Id == item.Id)
                 {
                     SelectedItem = null;
@@ -479,7 +470,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
                     SetCommentCount(_commentCount - 1, notify: true);
                 }
 
-                IsEmpty = TopItem is null && Comments.Count == 0;
+                IsEmpty = Comments.Count == 0;
                 _notificationService?.ShowInAppNotification(
                     Resources.CommentDeletedSucceed,
                     NotificationType.Success
@@ -540,7 +531,6 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         _loadCts?.Dispose();
         _loadCts = null;
         IsLoading = false;
-        TopItem?.Clear();
         if (Comments is not null)
         {
             foreach (CommentReplyViewModel item in Comments)
@@ -562,7 +552,6 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         Id = string.Empty;
         _target = null;
         IsEmpty = false;
-        TopItem = null;
         SelectedItem = null;
         _commentCount = 0;
         CommentCountText = string.Empty;

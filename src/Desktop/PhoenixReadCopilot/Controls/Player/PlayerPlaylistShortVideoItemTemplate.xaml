@@ -11,60 +11,18 @@
                     xmlns:view="using:PhoenixReadCopilot.ViewModels.View">
 
     <Style x:Key="PlayerShortVideoPlaylistItemStyle"
-           BasedOn="{StaticResource GridRepeaterItemStyle}"
-           TargetType="Button">
+           BasedOn="{StaticResource GridRepeaterSelectableItemStyle}"
+           TargetType="components:SelectableButton">
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <ContentPresenter x:Name="ContentPresenter"
-                                      Padding="{TemplateBinding Padding}"
-                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                      Background="{TemplateBinding Background}"
-                                      BorderBrush="{TemplateBinding BorderBrush}"
-                                      BorderThickness="{TemplateBinding BorderThickness}"
-                                      Content="{TemplateBinding Content}"
-                                      ContentTemplate="{TemplateBinding ContentTemplate}"
-                                      ContentTransitions="{TemplateBinding ContentTransitions}"
-                                      Control.IsTemplateFocusTarget="True"
-                                      CornerRadius="{TemplateBinding CornerRadius}"
-                                      FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
-                                      FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
-                                      FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
-                                      FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
-                                      FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
-                                      Foreground="{TemplateBinding Foreground}">
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="CommonStates"
-                                              anim:FluentAnimation.PointerOver="TemplateContent"
-                                              anim:FluentAnimation.Pressed="TemplateContent">
-                                <VisualState x:Name="Normal"/>
-                                <VisualState x:Name="PointerOver">
-                                    <VisualState.Setters>
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource GridViewItemForegroundPointerOver}"/>
-                                        <Setter Target="ContentPresenter.Background" Value="{ThemeResource GridViewItemBackgroundPointerOver}"/>
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Pressed">
-                                    <VisualState.Setters>
-                                        <Setter Target="ContentPresenter.Background" Value="{ThemeResource GridViewItemBackgroundPressed}"/>
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Disabled"/>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
-                    </ContentPresenter>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}"/>
     </Style>
 
     <DataTemplate x:Key="PlayerShortVideoPlaylistItemTemplate" x:DataType="view:ShortVideoPlaylistItemViewModel">
-        <Button Command="{x:Bind SelectCommand}"
-                DataContext="{x:Bind}"
-                Style="{StaticResource PlayerShortVideoPlaylistItemStyle}">
-            <Button.ContextFlyout>
+        <components:SelectableButton Command="{x:Bind SelectCommand}"
+                                     DataContext="{x:Bind}"
+                                     IsSelected="{x:Bind IsPlaying, Mode=OneWay}"
+                                     Style="{StaticResource PlayerShortVideoPlaylistItemStyle}">
+            <components:SelectableButton.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
                         <MenuFlyoutItem.Icon>
@@ -82,7 +40,7 @@
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
                 </MenuFlyout>
-            </Button.ContextFlyout>
+            </components:SelectableButton.ContextFlyout>
             <Grid x:Name="TemplateContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -166,14 +124,7 @@
                     </Grid>
                 </Grid>
 
-                <!--  当前播放项强调边框  -->
-                <Border Grid.RowSpan="2"
-                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                        BorderThickness="2"
-                        CornerRadius="{StaticResource OverlayCornerRadius}"
-                        IsHitTestVisible="False"
-                        Visibility="{x:Bind IsPlaying, Mode=OneWay}"/>
             </Grid>
-        </Button>
+        </components:SelectableButton>
     </DataTemplate>
 </ResourceDictionary>

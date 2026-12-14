@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -40,7 +41,7 @@ internal sealed partial class VideoPartsSection : UserControl
             return;
         }
 
-        UpdateSelection();
+        ViewModel.SyncPartSelection();
         ScrollToCurrentAsync();
     }
 
@@ -62,16 +63,16 @@ internal sealed partial class VideoPartsSection : UserControl
         }
 
         newValue.PartChanged += OnPartChanged;
-        UpdateSelection();
+        newValue.SyncPartSelection();
         ScrollToCurrentAsync();
     }
 
-    private void OnPartSelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs args)
+    private void OnPartButtonClick(object sender, RoutedEventArgs e)
     {
         if (
             IsLoaded
             && ViewModel is not null
-            && sender.SelectedItem is PlayerPartItem part
+            && sender is FrameworkElement { DataContext: PlayerPartItem part }
             && part != ViewModel.SelectedPart
         )
         {
@@ -79,19 +80,29 @@ internal sealed partial class VideoPartsSection : UserControl
         }
     }
 
-    private void OnPartChanged(object? sender, EventArgs e) => UpdateSelection();
-
-    private void UpdateSelection()
+    private void PartsRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
     {
-        if (ViewModel is { SelectedPart: { } part })
+        if (args.Element is FrameworkElement element)
         {
-            int index = ViewModel.Parts.IndexOf(part);
-            if (index >= 0)
-            {
-                View.Select(index);
-            }
+            RevealFocusPanel.SetAttachToPanel(element, PartsRevealFocusPanel);
         }
     }
+
+    private void PartsRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
+        }
+    }
+
+    private void OnPartChanged(object? sender, EventArgs e) => ScrollToCurrentAsync();
 
     private async void ScrollToCurrentAsync()
     {
@@ -103,10 +114,12 @@ internal sealed partial class VideoPartsSection : UserControl
                 await Task.Delay(200);
                 try
                 {
-                    View.StartBringItemIntoView(
-                        index,
-                        new BringIntoViewOptions { AnimationDesired = true }
-                    );
+                    if (PartsRepeater.GetOrCreateElement(index) is FrameworkElement element)
+                    {
+                        element.StartBringIntoView(
+                            new BringIntoViewOptions { AnimationDesired = true }
+                        );
+                    }
                 }
                 catch { }
             }

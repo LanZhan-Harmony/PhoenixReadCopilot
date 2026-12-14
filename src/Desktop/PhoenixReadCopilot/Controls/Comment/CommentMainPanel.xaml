@@ -67,21 +67,18 @@
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
                           ViewChanged="OnViewChanged">
-                <StackPanel Margin="12,0">
-                    <local:CommentItemControl Margin="0,0,0,4"
-                                              ShowMoreCommand="{x:Bind ViewModel.TopItem.ShowMoreCommand, Mode=OneWay}"
-                                              ViewModel="{x:Bind ViewModel.TopItem.Data, Mode=OneWay}"
-                                              Visibility="{x:Bind cvt:Converter.ObjectToVisibility(ViewModel.TopItem), Mode=OneWay}"/>
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.Comments, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="components1:CommentReplyViewModel">
-                                <local:CommentItemControl Margin="0,2"
-                                                          ShowMoreCommand="{x:Bind ShowMoreCommand}"
-                                                          ViewModel="{x:Bind Data}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                <ItemsRepeater Margin="12,0" ItemsSource="{x:Bind ViewModel.Comments, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout/>
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="components1:CommentReplyViewModel">
+                            <local:CommentItemControl Margin="0,2"
+                                                      ShowMoreCommand="{x:Bind ShowMoreCommand}"
+                                                      ViewModel="{x:Bind Data}"/>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
             </ScrollViewer>
             <components:EmptyHolder Description="{x:Bind strings:Resources.NoComment}"
                                     Symbol="Comment"

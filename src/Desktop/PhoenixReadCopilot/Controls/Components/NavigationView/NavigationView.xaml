@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:anim="using:PhoenixReadCopilot.Helpers.Animations"
                     xmlns:animations="using:CommunityToolkit.WinUI.Animations"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:local="using:PhoenixReadCopilot.Controls.Components"
@@ -541,9 +542,10 @@
                           Background="Transparent"
                           Control.IsTemplateFocusTarget="True"
                           CornerRadius="{TemplateBinding CornerRadius}">
-
                         <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="PointerStates">
+                            <VisualStateGroup x:Name="PointerStates"
+                                              anim:FluentAnimation.PointerOver="ContentGrid"
+                                              anim:FluentAnimation.Pressed="ContentGrid">
                                 <VisualState x:Name="Normal"/>
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
@@ -694,5 +696,6 @@
             </Setter.Value>
         </Setter>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
+        <Setter Property="anim:FluentAnimation.PointerOverOffset" Value="-2"/>
     </Style>
 </ResourceDictionary>

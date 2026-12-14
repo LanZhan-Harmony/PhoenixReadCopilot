@@ -59,9 +59,20 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock FontWeight="Bold"
+                    <TextBlock VerticalAlignment="Center"
+                               FontWeight="Bold"
                                Style="{StaticResource BodyTextBlockStyle}"
                                Text="{x:Bind UserName, Mode=OneWay}"/>
+                    <Viewbox Grid.Column="1"
+                             Height="18"
+                             HorizontalAlignment="Left"
+                             VerticalAlignment="Center"
+                             Visibility="{x:Bind HasRating, Mode=OneWay}">
+                        <RatingControl IsClearEnabled="False"
+                                       IsReadOnly="True"
+                                       MaxRating="5"
+                                       Value="{x:Bind StarRating, Mode=OneWay}"/>
+                    </Viewbox>
                     <TextBlock Grid.Column="2"
                                VerticalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"

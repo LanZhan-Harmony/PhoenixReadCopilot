@@ -94,9 +94,13 @@
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
                           ViewChanged="OnViewChanged">
-                <StackPanel Margin="12,0">
-                    <ItemsControl ItemTemplate="{StaticResource DramaReviewItemTemplate}" ItemsSource="{x:Bind ViewModel.Reviews, Mode=OneWay}"/>
-                </StackPanel>
+                <ItemsRepeater Margin="12,0"
+                               ItemTemplate="{StaticResource DramaReviewItemTemplate}"
+                               ItemsSource="{x:Bind ViewModel.Reviews, Mode=OneWay}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
             </ScrollViewer>
 
             <components:EmptyHolder Description="{x:Bind strings:Resources.NoDramaReview}"

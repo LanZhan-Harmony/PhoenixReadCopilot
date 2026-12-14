@@ -64,7 +64,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
             logger,
             showMoreAction,
             deleteAction,
-            markReplyTargetAction
+            markReplyTargetAction,
+            review.Rating
         ) { }
 
     public DramaReviewItemViewModel(
@@ -76,7 +77,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         ILogger logger,
         Action<DramaReviewItemViewModel>? showMoreAction = null,
         Func<DramaReviewItemViewModel, Task>? deleteAction = null,
-        Action<DramaReviewItemViewModel>? markReplyTargetAction = null
+        Action<DramaReviewItemViewModel>? markReplyTargetAction = null,
+        int rating = 0
     )
     {
         Data = comment;
@@ -133,6 +135,7 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
                 ]
                 : null;
         Content = new EmoteText(comment.Text, pictures);
+        StarRating = rating > 0 ? Math.Clamp(rating / 2.0, 0.5, 5.0) : 0.0;
     }
 
     public string Id { get; }
@@ -152,6 +155,8 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
         && string.Equals(_authService.CurrentUser.Id, UserId, StringComparison.Ordinal);
     public string RelativeTime { get; }
     public string ActualTime { get; }
+    public double StarRating { get; }
+    public bool HasRating => StarRating > 0;
 
     [ObservableProperty]
     public partial long ReplyCount { get; set; }

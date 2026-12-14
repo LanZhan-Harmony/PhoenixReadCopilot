@@ -12,6 +12,46 @@
       xmlns:strings="using:PhoenixReadCopilot.Strings"
       mc:Ignorable="d">
 
+    <Page.Resources>
+        <DataTemplate x:Key="RelatedDramaTemplate" x:DataType="api:Drama">
+            <Border Margin="0,4"
+                    Padding="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="36"
+                            Height="48"
+                            CornerRadius="4">
+                        <Image Stretch="UniformToFill">
+                            <Image.Source>
+                                <BitmapImage DecodePixelType="Logical"
+                                             DecodePixelWidth="36"
+                                             UriSource="{x:Bind cvt:Converter.StringToUri(CoverUrl)}"/>
+                            </Image.Source>
+                        </Image>
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               FontWeight="SemiBold"
+                               Text="{x:Bind Title}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <Button Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Click="OnPlayDramaButtonClick"
+                            Content="{x:Bind strings:Resources.PlayNow}"
+                            Tag="{x:Bind}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="3*"/>
@@ -229,47 +269,13 @@
                     </Button>
 
                     <!--  关联短剧胶囊卡片  -->
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.RelatedDramas, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.RelatedDramas.Count), Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="api:Drama">
-                                <Border Margin="0,4"
-                                        Padding="10"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource ControlCornerRadius}">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Width="36"
-                                                Height="48"
-                                                CornerRadius="4">
-                                            <Image Stretch="UniformToFill">
-                                                <Image.Source>
-                                                    <BitmapImage DecodePixelType="Logical"
-                                                                 DecodePixelWidth="36"
-                                                                 UriSource="{x:Bind cvt:Converter.StringToUri(CoverUrl)}"/>
-                                                </Image.Source>
-                                            </Image>
-                                        </Border>
-                                        <TextBlock Grid.Column="1"
-                                                   VerticalAlignment="Center"
-                                                   FontWeight="SemiBold"
-                                                   Text="{x:Bind Title}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <Button Grid.Column="2"
-                                                VerticalAlignment="Center"
-                                                Click="OnPlayDramaButtonClick"
-                                                Content="{x:Bind strings:Resources.PlayNow}"
-                                                Tag="{x:Bind}"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ItemsRepeater ItemTemplate="{StaticResource RelatedDramaTemplate}"
+                                   ItemsSource="{x:Bind ViewModel.RelatedDramas, Mode=OneWay}"
+                                   Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.RelatedDramas.Count), Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
 
                     <!--  3. 评论区：复用完整能力的 CommentMainPanel（支持最热/最新排序、点赞、楼中楼回复浮层与输入回复）  -->
                     <comment:CommentMainPanel Margin="-12,0"

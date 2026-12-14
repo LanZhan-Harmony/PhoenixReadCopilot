@@ -35,7 +35,11 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel(
     /// <inheritdoc/>
     public string Title { get; } = Resources.Parts;
 
-    public Task TryFirstLoadAsync() => Task.CompletedTask;
+    public Task TryFirstLoadAsync()
+    {
+        SyncPartSelection();
+        return Task.CompletedTask;
+    }
 
     public void SelectPart(PlayerPartItem part)
     {
@@ -53,6 +57,20 @@ internal sealed partial class VideoPlayerPartSectionDetailViewModel(
         {
             SelectedPart = Parts.FirstOrDefault(p => p.VideoId == part.VideoId);
             RaisePartChanged();
+        }
+    }
+
+    partial void OnSelectedPartChanged(PlayerPartItem? oldValue, PlayerPartItem? newValue)
+    {
+        oldValue?.IsSelected = false;
+        newValue?.IsSelected = true;
+    }
+
+    internal void SyncPartSelection()
+    {
+        foreach (PlayerPartItem item in Parts)
+        {
+            item.IsSelected = ReferenceEquals(item, SelectedPart);
         }
     }
 

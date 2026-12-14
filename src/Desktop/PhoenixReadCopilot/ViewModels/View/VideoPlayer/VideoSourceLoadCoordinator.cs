@@ -392,11 +392,17 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.Metadata.CurrentShortVideo = details;
         _session.StatisticsTracker.SyncShortVideoMetadata(details);
         _session.Playlist.SetCurrentPart(
-            initialPart with
+            new PlayerPartItem(
+                initialPart.VideoId,
+                initialPart.Number,
+                details.Title,
+                details.Duration,
+                initialPart.IsVertical,
+                initialPart.Episode,
+                details
+            )
             {
-                Title = details.Title,
-                Duration = details.Duration,
-                ShortVideo = details,
+                IsSelected = initialPart.IsSelected,
             }
         );
         _session.Metadata.ApplyShortVideoView(details);

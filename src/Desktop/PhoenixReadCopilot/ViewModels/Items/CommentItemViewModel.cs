@@ -86,11 +86,6 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     public bool IsReply { get; init; }
 
     /// <summary>
-    /// 是否为置顶评论.
-    /// </summary>
-    public bool IsTop { get; init; }
-
-    /// <summary>
     /// 数据本身引用.
     /// </summary>
     public CommentItemViewModel Data => this;
@@ -130,7 +125,6 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         _markReplyTargetAction = markReplyTargetAction;
         _deleteAction = deleteAction;
 
-        IsTop = false;
         IsLiked = false;
         LikeCount = comment.LikeCount;
         ReplyCount = comment.ReplyCount;
@@ -165,7 +159,6 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
         _markReplyTargetAction = markReplyTargetAction;
         _deleteAction = deleteAction;
 
-        IsTop = false;
         IsLiked = false;
         LikeCount = reply.LikeCount;
         ReplyCount = 0;
