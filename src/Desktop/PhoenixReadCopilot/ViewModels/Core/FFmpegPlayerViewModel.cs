@@ -537,6 +537,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 
         _isDisposed = true;
         _element?.SetMediaPlayer(null);
+        _element = null;
 
         if (Player is not null)
         {

@@ -132,6 +132,9 @@
   <data name="AddViewLaterSucceed" xml:space="preserve">
     <value>已添加到稍后再看列表</value>
   </data>
+  <data name="AlreadyInViewLater" xml:space="preserve">
+    <value>该条目已在稍后再看列表中</value>
+  </data>
   <data name="Calendar" xml:space="preserve">
     <value>上新日历</value>
   </data>

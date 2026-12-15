@@ -30,7 +30,7 @@ public interface IViewLaterService
     /// <summary>
     /// 添加短剧到稍后再看.
     /// </summary>
-    Task AddAsync(
+    Task<bool> AddAsync(
         Drama drama,
         ViewLaterType type = ViewLaterType.Drama,
         CancellationToken cancellationToken = default
@@ -39,7 +39,11 @@ public interface IViewLaterService
     /// <summary>
     /// 添加指定类型实体到稍后再看.
     /// </summary>
-    Task AddItemAsync<T>(T item, ViewLaterType type, CancellationToken cancellationToken = default)
+    Task<bool> AddItemAsync<T>(
+        T item,
+        ViewLaterType type,
+        CancellationToken cancellationToken = default
+    )
         where T : notnull;
 
     /// <summary>

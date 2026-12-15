@@ -132,6 +132,9 @@
   <data name="AddViewLaterSucceed" xml:space="preserve">
     <value>Added to Watch Later</value>
   </data>
+  <data name="AlreadyInViewLater" xml:space="preserve">
+    <value>This item is already in Watch Later</value>
+  </data>
   <data name="Calendar" xml:space="preserve">
     <value>Calendar</value>
   </data>

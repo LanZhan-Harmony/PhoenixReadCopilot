@@ -129,14 +129,14 @@ public sealed class ViewLaterService : IViewLaterService
     }
 
     /// <inheritdoc/>
-    public Task AddAsync(
+    public Task<bool> AddAsync(
         Drama drama,
         ViewLaterType type = ViewLaterType.Drama,
         CancellationToken cancellationToken = default
     ) => AddItemAsync(drama, type, cancellationToken);
 
     /// <inheritdoc/>
-    public async Task AddItemAsync<T>(
+    public async Task<bool> AddItemAsync<T>(
         T item,
         ViewLaterType type,
         CancellationToken cancellationToken = default
@@ -230,18 +230,22 @@ public sealed class ViewLaterService : IViewLaterService
                 _logger.ZLogWarning(
                     $"AddItemAsync 传入了不匹配的类型: type={type}, T={typeof(T).Name}"
                 );
-                return;
+                return false;
         }
 
         if (store is null || string.IsNullOrWhiteSpace(id))
         {
-            return;
+            return false;
         }
 
         bool changed = await store.MutateAsync(
-            (items, _) =>
+            (items, ids) =>
             {
-                items.RemoveAll(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase));
+                if (ids.Contains(id))
+                {
+                    return false;
+                }
+
                 items.Insert(
                     0,
                     new StoredUserItemIndex
@@ -259,6 +263,8 @@ public sealed class ViewLaterService : IViewLaterService
         {
             ViewLaterChanged?.Invoke(this, EventArgs.Empty);
         }
+
+        return changed;
     }
 
     /// <inheritdoc/>

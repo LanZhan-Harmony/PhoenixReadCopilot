@@ -370,25 +370,8 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     }
 
     [RelayCommand]
-    private async Task AddToViewLaterAsync()
-    {
-        try
-        {
-            await ItemServices.ViewLater.AddAsync(Drama);
-            ItemServices.Notification.ShowInAppNotification(
-                Resources.AddViewLaterSucceed,
-                NotificationType.Success
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"添加稍后再看失败");
-            ItemServices.Notification.ShowInAppNotification(
-                Resources.AddViewLaterFailed,
-                NotificationType.Error
-            );
-        }
-    }
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(Drama, ViewLaterType.Drama, _logger);
 
     [RelayCommand]
     private void Pin()

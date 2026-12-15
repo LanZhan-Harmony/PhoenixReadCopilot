@@ -444,6 +444,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     {
         try
         {
+            bool added;
             switch (_metadata.CurrentMediaType)
             {
                 case MediaType.Drama:
@@ -453,15 +454,14 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                         return;
                     }
 
-                    Drama drama =
-                        _metadata.DramaDetails?.Drama
+                    Drama drama = _metadata.DramaDetails?.Drama
                         ?? new Drama
                         {
                             Id = _metadata.DramaId,
                             Title = _metadata.Title,
                             CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
                         };
-                    await _viewLaterService.AddItemAsync(drama, ViewLaterType.Drama);
+                    added = await _viewLaterService.AddItemAsync(drama, ViewLaterType.Drama);
                     break;
                 }
 
@@ -472,15 +472,14 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                         return;
                     }
 
-                    VideoAlbum album =
-                        _metadata.AlbumDetails?.Album
+                    VideoAlbum album = _metadata.AlbumDetails?.Album
                         ?? new VideoAlbum
                         {
                             Id = _metadata.DramaId,
                             Title = _metadata.Title,
                             CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
                         };
-                    await _viewLaterService.AddItemAsync(album, ViewLaterType.VideoAlbum);
+                    added = await _viewLaterService.AddItemAsync(album, ViewLaterType.VideoAlbum);
                     break;
                 }
 
@@ -491,7 +490,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                         return;
                     }
 
-                    await _viewLaterService.AddItemAsync(sv, ViewLaterType.ShortVideo);
+                    added = await _viewLaterService.AddItemAsync(sv, ViewLaterType.ShortVideo);
                     break;
                 }
 
@@ -500,8 +499,10 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             }
 
             _notificationService.ShowInAppNotification(
-                Strings.Resources.AddViewLaterSucceed,
-                NotificationType.Success
+                added
+                    ? Strings.Resources.AddViewLaterSucceed
+                    : Strings.Resources.AlreadyInViewLater,
+                added ? NotificationType.Success : NotificationType.Warning
             );
         }
         catch (Exception ex)

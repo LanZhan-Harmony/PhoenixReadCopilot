@@ -34,6 +34,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     private const int WindowMinHeight = 480;
     private readonly InputActivationListener _inputActivationListener;
     private bool _isFirstActivated = true;
+    private bool _isPlayerClosed;
 
     public PlayerWindow()
     {
@@ -53,6 +54,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         _windowService.RegisterWindow(this);
         _inputActivationListener = InputActivationListener.GetForWindowId(AppWindow.Id);
         _inputActivationListener.InputActivationChanged += OnInputActivationChanged;
+        AppWindow.Closing += OnAppWindowClosing;
         Activated += OnActivated;
         Closed += OnClosed;
     }
@@ -134,10 +136,19 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         _isFirstActivated = false;
     }
 
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs e)
+    {
+        ClosePlayer();
+    }
+
     private async void OnClosed(object sender, WindowEventArgs e)
     {
         ClosePlayer();
 
+        AppWindow.Closing -= OnAppWindowClosing;
+        _inputActivationListener.InputActivationChanged -= OnInputActivationChanged;
+        _keyboardHookService.KeyDown -= OnWindowKeyDown;
+        _keyboardHookService.KeyUp -= OnWindowKeyUp;
         Activated -= OnActivated;
         Closed -= OnClosed;
 
@@ -214,6 +225,12 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
 
     private void ClosePlayer()
     {
+        if (_isPlayerClosed)
+        {
+            return;
+        }
+
+        _isPlayerClosed = true;
         if (MainFrame.Content is VideoPlayerPage vPage)
         {
             vPage.ViewModel.Clean();

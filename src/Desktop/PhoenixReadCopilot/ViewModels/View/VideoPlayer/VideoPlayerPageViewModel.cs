@@ -234,14 +234,15 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             );
         }
 
-        await _session.StatisticsTracker.CloseAsync();
-        ClearView();
-        Subtitle?.ClearAll();
-        Danmaku.ClearAll();
         if (Player is not null)
         {
             await Player.CloseAsync();
         }
+
+        await _session.StatisticsTracker.CloseAsync();
+        ClearView();
+        Subtitle?.ClearAll();
+        Danmaku.ClearAll();
     }
 
     public void Clean() => _ = CleanAsync();

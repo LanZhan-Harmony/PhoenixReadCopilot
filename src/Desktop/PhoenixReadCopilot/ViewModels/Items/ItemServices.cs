@@ -54,10 +54,10 @@ internal static class ItemServices
     {
         try
         {
-            await ViewLater.AddItemAsync(item, type);
+            bool added = await ViewLater.AddItemAsync(item, type);
             Notification.ShowInAppNotification(
-                Resources.AddViewLaterSucceed,
-                NotificationType.Success
+                added ? Resources.AddViewLaterSucceed : Resources.AlreadyInViewLater,
+                added ? NotificationType.Success : NotificationType.Warning
             );
         }
         catch (Exception ex)
