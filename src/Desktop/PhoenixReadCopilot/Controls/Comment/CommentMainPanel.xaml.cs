@@ -73,6 +73,11 @@ internal sealed partial class CommentMainPanel : UserControl
             return;
         }
 
+        SubscribeViewModel(ViewModel);
+        if (CommentItemsRepeater.ItemsSource is null)
+        {
+            CommentItemsRepeater.ItemsSource = ViewModel.Comments;
+        }
         CheckSortType();
         CheckCommentCount();
     }
@@ -81,29 +86,45 @@ internal sealed partial class CommentMainPanel : UserControl
     {
         if (ViewModel is not null)
         {
-            ViewModel.ListUpdated -= OnCommentListUpdatedAsync;
-            ViewModel.Initialized -= OnInitialized;
-            ViewModel.ScrollToTopRequested -= OnScrollToTopRequested;
+            UnsubscribeViewModel(ViewModel);
         }
+
+        CommentItemsRepeater.ItemsSource = null;
     }
 
     private void OnViewModelChanged(CommentMainViewModel? oldValue, CommentMainViewModel? newValue)
     {
         if (oldValue is not null)
         {
-            oldValue.ListUpdated -= OnCommentListUpdatedAsync;
-            oldValue.Initialized -= OnInitialized;
-            oldValue.ScrollToTopRequested -= OnScrollToTopRequested;
+            UnsubscribeViewModel(oldValue);
         }
 
         if (newValue is null)
         {
+            CommentItemsRepeater.ItemsSource = null;
             return;
         }
 
-        newValue.Initialized += OnInitialized;
-        newValue.ListUpdated += OnCommentListUpdatedAsync;
-        newValue.ScrollToTopRequested += OnScrollToTopRequested;
+        if (IsLoaded)
+        {
+            SubscribeViewModel(newValue);
+            CommentItemsRepeater.ItemsSource = newValue.Comments;
+        }
+    }
+
+    private void SubscribeViewModel(CommentMainViewModel viewModel)
+    {
+        UnsubscribeViewModel(viewModel);
+        viewModel.Initialized += OnInitialized;
+        viewModel.ListUpdated += OnCommentListUpdatedAsync;
+        viewModel.ScrollToTopRequested += OnScrollToTopRequested;
+    }
+
+    private void UnsubscribeViewModel(CommentMainViewModel viewModel)
+    {
+        viewModel.ListUpdated -= OnCommentListUpdatedAsync;
+        viewModel.Initialized -= OnInitialized;
+        viewModel.ScrollToTopRequested -= OnScrollToTopRequested;
     }
 
     private void OnScrollToTopRequested(object? sender, EventArgs e)

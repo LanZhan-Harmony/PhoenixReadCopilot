@@ -90,7 +90,8 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// <summary>
     /// 评论列表.
     /// </summary>
-    public ObservableCollection<CommentReplyViewModel> Comments { get; } = [];
+    [ObservableProperty]
+    public partial ObservableCollection<CommentReplyViewModel> Comments { get; set; } = [];
 
     /// <summary>
     /// 标识符.
@@ -532,21 +533,18 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         _loadCts?.Dispose();
         _loadCts = null;
         IsLoading = false;
-        if (Comments is not null)
+        foreach (CommentReplyViewModel item in Comments)
         {
-            foreach (CommentReplyViewModel item in Comments)
-            {
-                item.Clear();
-            }
+            item.Clear();
         }
 
         if (_dispatcherQueue.HasThreadAccess)
         {
-            Comments?.Clear();
+            Comments = [];
         }
         else
         {
-            _dispatcherQueue.TryEnqueue(() => Comments?.Clear());
+            _dispatcherQueue.TryEnqueue(() => Comments = []);
         }
         _cursor = string.Empty;
         _preventLoadMore = false;

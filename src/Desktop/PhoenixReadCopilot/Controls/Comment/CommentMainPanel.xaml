@@ -67,7 +67,9 @@
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
                           ViewChanged="OnViewChanged">
-                <ItemsRepeater Margin="12,0" ItemsSource="{x:Bind ViewModel.Comments, Mode=OneWay}">
+                <ItemsRepeater x:Name="CommentItemsRepeater"
+                               Margin="12,0"
+                               ItemsSource="{x:Bind ViewModel.Comments, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <StackLayout/>
                     </ItemsRepeater.Layout>

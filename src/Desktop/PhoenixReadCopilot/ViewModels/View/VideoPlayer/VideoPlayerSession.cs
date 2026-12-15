@@ -46,7 +46,8 @@ internal sealed class VideoPlayerSession
         IFollowService followService,
         IShareService shareService,
         IReservationService reservationService,
-        IStatisticsService statisticsService
+        IStatisticsService statisticsService,
+        IViewLaterService viewLaterService
     )
     {
         ContentService = contentService;
@@ -63,6 +64,7 @@ internal sealed class VideoPlayerSession
             followService,
             shareService,
             reservationService,
+            viewLaterService,
             navigationService,
             notificationService,
             dispatcherQueue,

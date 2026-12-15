@@ -25,6 +25,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     private readonly IFollowService _followService;
     private readonly IShareService _shareService;
     private readonly IReservationService _reservationService;
+    private readonly IViewLaterService _viewLaterService;
     private readonly INavigationService _navigationService;
     private readonly INotificationService _notificationService;
     private readonly DispatcherQueue _dispatcherQueue;
@@ -53,6 +54,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         IFollowService followService,
         IShareService shareService,
         IReservationService reservationService,
+        IViewLaterService viewLaterService,
         INavigationService navigationService,
         INotificationService notificationService,
         DispatcherQueue dispatcherQueue,
@@ -65,6 +67,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         _followService = followService;
         _shareService = shareService;
         _reservationService = reservationService;
+        _viewLaterService = viewLaterService;
         _navigationService = navigationService;
         _notificationService = notificationService;
         _dispatcherQueue = dispatcherQueue;
@@ -441,27 +444,71 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     {
         try
         {
-            FavoriteTarget? target = BuildFavoriteTarget(out object? metadata);
-            if (target is null)
+            switch (_metadata.CurrentMediaType)
             {
-                return;
+                case MediaType.Drama:
+                {
+                    if (string.IsNullOrEmpty(_metadata.DramaId))
+                    {
+                        return;
+                    }
+
+                    Drama drama =
+                        _metadata.DramaDetails?.Drama
+                        ?? new Drama
+                        {
+                            Id = _metadata.DramaId,
+                            Title = _metadata.Title,
+                            CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
+                        };
+                    await _viewLaterService.AddItemAsync(drama, ViewLaterType.Drama);
+                    break;
+                }
+
+                case MediaType.VideoAlbum:
+                {
+                    if (string.IsNullOrEmpty(_metadata.DramaId))
+                    {
+                        return;
+                    }
+
+                    VideoAlbum album =
+                        _metadata.AlbumDetails?.Album
+                        ?? new VideoAlbum
+                        {
+                            Id = _metadata.DramaId,
+                            Title = _metadata.Title,
+                            CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
+                        };
+                    await _viewLaterService.AddItemAsync(album, ViewLaterType.VideoAlbum);
+                    break;
+                }
+
+                case MediaType.ShortVideo:
+                {
+                    if (_metadata.CurrentShortVideo is not { Id.Length: > 0 } sv)
+                    {
+                        return;
+                    }
+
+                    await _viewLaterService.AddItemAsync(sv, ViewLaterType.ShortVideo);
+                    break;
+                }
+
+                default:
+                    return;
             }
 
-            bool success = await _favoriteService.SetFavoriteAsync(target, true, metadata);
-            if (success)
-            {
-                IsFavorited = true;
-                _notificationService.ShowInAppNotification(
-                    Strings.Resources.AddFavoriteSucceed,
-                    NotificationType.Success
-                );
-            }
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.AddViewLaterSucceed,
+                NotificationType.Success
+            );
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"加入收藏列表失败");
+            _logger.ZLogError(ex, $"加入稍后再看失败");
             _notificationService.ShowInAppNotification(
-                Strings.Resources.FavoriteFailed,
+                Strings.Resources.AddViewLaterFailed,
                 NotificationType.Error
             );
         }

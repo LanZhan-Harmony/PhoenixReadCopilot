@@ -239,21 +239,67 @@ public sealed class ContentService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
 
+        Drama? drama = null;
         try
         {
-            Drama? drama = await _apiClient.GetPlaybackEndRecommendationAsync(
-                id,
-                isVideoAlbum,
-                cancellationToken
+            drama = AiContentFilterHelper.Filter(
+                await _apiClient.GetPlaybackEndRecommendationAsync(
+                    id,
+                    isVideoAlbum,
+                    cancellationToken
+                ),
+                _settingsService
             );
-            return AiContentFilterHelper.Filter(drama, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"获取播完推荐短剧失败: id={id}, isVideoAlbum={isVideoAlbum}");
-            throw;
+            _logger.ZLogWarning(
+                ex,
+                $"获取播完推荐短剧失败，尝试降级推荐: id={id}, isVideoAlbum={isVideoAlbum}"
+            );
         }
+
+        if (IsPlayableRecommendedDrama(drama, id))
+        {
+            return drama;
+        }
+
+        return await TryGetFallbackEndRecommendationAsync(id, cancellationToken);
     }
+
+    private async Task<Drama?> TryGetFallbackEndRecommendationAsync(
+        string id,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            RecommendationFeedPage guessPage = await GetDramaGuessYouLikeAsync(
+                id,
+                cancellationToken: cancellationToken
+            );
+            Drama? guessDrama = guessPage
+                .Items.Select(static item => item.Value)
+                .OfType<Drama>()
+                .FirstOrDefault(d => IsPlayableRecommendedDrama(d, id));
+            if (guessDrama is not null)
+            {
+                return guessDrama;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogWarning(ex, $"获取播完推荐兜底（猜你喜欢）失败: id={id}");
+        }
+
+        return null;
+    }
+
+    private static bool IsPlayableRecommendedDrama(Drama? drama, string currentId) =>
+        drama is not null
+        && !string.IsNullOrWhiteSpace(drama.Id)
+        && drama.Status != ReleaseStatus.Upcoming
+        && !string.Equals(drama.Id, currentId, StringComparison.Ordinal);
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<ShortVideo>> GetDramaTrailersAsync(

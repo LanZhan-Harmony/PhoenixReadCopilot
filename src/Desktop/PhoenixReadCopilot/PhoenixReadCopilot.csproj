@@ -33,7 +33,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  
+
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
@@ -99,7 +99,7 @@
     <ProjectReference Include="..\..\Updater\PhoenixReadCopilot.Updater\PhoenixReadCopilot.Updater.csproj" />
     <ProjectReference Include="..\PhoenixReadCopilot.Core\PhoenixReadCopilot.Core.csproj" />
   </ItemGroup>
-  
+
   <!--
     Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution
     Explorer "Package and Publish" context menu entry to be enabled for this project even if
@@ -112,7 +112,6 @@
   <!-- Publish Properties -->
   <PropertyGroup>
     <PublishAot>true</PublishAot>
-    <UseOptimizedPublish>true</UseOptimizedPublish>
     <OptimizationPreference>Speed</OptimizationPreference>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
@@ -120,13 +119,30 @@
   <!-- Workaround for Microsoft.Windows.SDK.BuildTools.MSIX AOT packaging bug:
        WinAppSdkRemoveLinkedFilesFromPayload removes the managed DLL but leaves the managed PDB,
        which collides with native\$(AssemblyName).pdb (APPX1101). -->
-  <Target Name="RemoveManagedPdbFromAotAppxPayload"
-          BeforeTargets="_ComputeAppxPackagePayload"
-          AfterTargets="WinAppSdkRemoveLinkedFilesFromPayload"
-          Condition="'$(PublishAot)'=='true' and '$(IncludePublishItemsOutputGroup)'=='true'">
+  <Target Name="RemoveManagedPdbFromAotAppxPayload" BeforeTargets="_ComputeAppxPackagePayload"
+  AfterTargets="WinAppSdkRemoveLinkedFilesFromPayload" Condition="'$(PublishAot)'=='true' and
+      '$(IncludePublishItemsOutputGroup)'=='true'">
     <ItemGroup>
-      <PackagingOutputs Remove="@(PackagingOutputs)"
-                        Condition="'%(PackagingOutputs.OutputGroup)' == 'DebugSymbolsProjectOutputGroup' and '%(PackagingOutputs.ProjectName)' == '$(ProjectName)'" />
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' ==
+          'DebugSymbolsProjectOutputGroup' and '%(PackagingOutputs.ProjectName)' == '$(ProjectName)'" />
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' ==
+          'CopyLocalFilesOutputGroup' and ('%(PackagingOutputs.Extension)' == '.dll' or
+          '%(PackagingOutputs.Extension)' == '.pdb')" />
     </ItemGroup>
+  </Target>
+
+  <!-- Sync version from AppxManifest -->
+  <Target Name="SyncVersionFromAppxManifest" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo">
+    <XmlPeek XmlInputPath="Package.appxmanifest"
+             Query="/ns:Package/ns:Identity/@Version"
+             Namespaces="&lt;Namespace Prefix='ns'
+               Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;">
+      <Output TaskParameter="Result" PropertyName="_ManifestVersion" />
+    </XmlPeek>
+    <PropertyGroup Condition="'$(_ManifestVersion)' != ''">
+      <Version>$(_ManifestVersion)</Version>
+      <AssemblyVersion>$(_ManifestVersion)</AssemblyVersion>
+      <FileVersion>$(_ManifestVersion)</FileVersion>
+    </PropertyGroup>
   </Target>
 </Project>
