@@ -119,24 +119,16 @@
   <!-- Workaround for Microsoft.Windows.SDK.BuildTools.MSIX AOT packaging bug:
        WinAppSdkRemoveLinkedFilesFromPayload removes the managed DLL but leaves the managed PDB,
        which collides with native\$(AssemblyName).pdb (APPX1101). -->
-  <Target Name="RemoveManagedPdbFromAotAppxPayload" BeforeTargets="_ComputeAppxPackagePayload"
-  AfterTargets="WinAppSdkRemoveLinkedFilesFromPayload" Condition="'$(PublishAot)'=='true' and
-      '$(IncludePublishItemsOutputGroup)'=='true'">
+  <Target Name="RemoveManagedPdbFromAotAppxPayload" BeforeTargets="_ComputeAppxPackagePayload" AfterTargets="WinAppSdkRemoveLinkedFilesFromPayload" Condition="'$(PublishAot)'=='true' and '$(IncludePublishItemsOutputGroup)'=='true'">
     <ItemGroup>
-      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' ==
-          'DebugSymbolsProjectOutputGroup' and '%(PackagingOutputs.ProjectName)' == '$(ProjectName)'" />
-      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' ==
-          'CopyLocalFilesOutputGroup' and ('%(PackagingOutputs.Extension)' == '.dll' or
-          '%(PackagingOutputs.Extension)' == '.pdb')" />
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' == 'DebugSymbolsProjectOutputGroup' and '%(PackagingOutputs.ProjectName)' == '$(ProjectName)'" />
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' == 'CopyLocalFilesOutputGroup' and ('%(PackagingOutputs.Extension)' == '.dll' or '%(PackagingOutputs.Extension)' == '.pdb')" />
     </ItemGroup>
   </Target>
 
   <!-- Sync version from AppxManifest -->
   <Target Name="SyncVersionFromAppxManifest" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo">
-    <XmlPeek XmlInputPath="Package.appxmanifest"
-             Query="/ns:Package/ns:Identity/@Version"
-             Namespaces="&lt;Namespace Prefix='ns'
-               Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;">
+    <XmlPeek XmlInputPath="Package.appxmanifest" Query="/ns:Package/ns:Identity/@Version" Namespaces="&lt;Namespace Prefix='ns' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;">
       <Output TaskParameter="Result" PropertyName="_ManifestVersion" />
     </XmlPeek>
     <PropertyGroup Condition="'$(_ManifestVersion)' != ''">

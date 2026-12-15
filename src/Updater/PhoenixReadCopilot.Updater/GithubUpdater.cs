@@ -91,7 +91,13 @@ public sealed class GitHubUpdater
     )
     {
         return await _mirrorService
-            .DownloadWithFastestMirrorAsync(release.Asset.DownloadUrl, destPath, progress, ct)
+            .DownloadWithFastestMirrorAsync(
+                release.Asset.DownloadUrl,
+                destPath,
+                release.Asset.Size,
+                progress,
+                ct
+            )
             .ConfigureAwait(false);
     }
 

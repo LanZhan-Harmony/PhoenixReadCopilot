@@ -1,28 +1,35 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Headers;
-using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Updater.Models;
 
 namespace PhoenixReadCopilot.Updater;
 
 /// <summary>
-/// GitHub 镜像加速服务，从 github.akams.cn 获取镜像节点列表，并通过测速选择最快的节点下载.
+/// GitHub 镜像加速服务，通过并发测速选择可用且下载速度最快的节点下载更新包.
 /// </summary>
 internal sealed class GitHubMirrorService(HttpClient http)
 {
-    private const string MirrorApiUrl = "https://api.akams.cn/github";
     private const string OfficialGitHub = "https://github.com";
+    private const int ProbeBytesCount = 131_072; // 128 KB
+    private const int EarlyExitHealthyCount = 3;
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReadStallTimeout = TimeSpan.FromSeconds(15);
 
-    /// <summary>内置的备用镜像节点列表，当 API 不可用时使用.</summary>
+    /// <summary>内置的镜像节点列表.</summary>
     internal static readonly string[] FallbackMirrors =
     [
-        "https://github.tbap.top",
-        "https://gh.dpik.top",
         "https://gh-proxy.com",
+        "https://github.tbap.top",
         "https://ghproxy.icu",
         "https://ghfast.top",
         "https://github.chenc.dev",
+        "https://ghproxy.net",
+        "https://cdn.gh-proxy.com",
+        "https://gh.inkchills.cn",
+        "https://gh.sixyin.com",
+        "https://gh.monlor.com",
     ];
 
     private readonly HttpClient _http = http;
@@ -32,38 +39,50 @@ internal sealed class GitHubMirrorService(HttpClient http)
     /// </summary>
     /// <param name="originalDownloadUrl">原始 GitHub 下载 URL.</param>
     /// <param name="destPath">下载保存的本地路径.</param>
+    /// <param name="expectedSize">期望的文件大小（字节），小于等于 0 表示未知.</param>
     /// <param name="progress">下载进度回调 (已下载字节数, 总字节数).</param>
     /// <param name="ct">取消令牌.</param>
     /// <returns>下载是否成功.</returns>
     internal async Task<bool> DownloadWithFastestMirrorAsync(
         string originalDownloadUrl,
         string destPath,
+        long expectedSize = -1,
         IProgress<(long Downloaded, long Total)>? progress = null,
         CancellationToken ct = default
     )
     {
-        List<MirrorNode> nodes = await GetMirrorNodesAsync(ct);
+        List<MirrorNode> nodes = GetMirrorNodes();
 
-        // 使用 HEAD 请求测速
-        nodes = await SpeedTestAsync(nodes, originalDownloadUrl, ct);
+        // 并发测速（Range 128KB 探测实际吞吐量与可用性，最多等待 5 秒）
+        nodes = await SpeedTestAsync(nodes, originalDownloadUrl, ct).ConfigureAwait(false);
+
+        List<MirrorNode> candidates = [.. nodes.Where(n => n.Latency >= 0)];
+        if (candidates.Count == 0)
+        {
+            Logger.Log("所有节点测速均未通过，按默认顺序依次尝试下载.", LogLevel.Warning);
+            candidates = nodes;
+        }
 
         // 尝试从最快的节点下载，失败则 fallback 到下一个
-        foreach (MirrorNode node in nodes)
+        foreach (MirrorNode node in candidates)
         {
-            if (node.Latency < 0)
-            {
-                continue;
-            }
-
+            ct.ThrowIfCancellationRequested();
             string downloadUrl = BuildMirrorDownloadUrl(node.Url, originalDownloadUrl);
 
             try
             {
-                await DownloadFileAsync(downloadUrl, destPath, progress, ct);
+                await DownloadFileAsync(_http, downloadUrl, destPath, expectedSize, progress, ct)
+                    .ConfigureAwait(false);
                 return true;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
+                TryDeleteFile(destPath);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                TryDeleteFile(destPath);
                 Logger.Log(
                     $"从 {node.Name} 下载失败: {ex.Message}，尝试下一个节点...",
                     LogLevel.Warning
@@ -71,63 +90,110 @@ internal sealed class GitHubMirrorService(HttpClient http)
             }
         }
 
+        // 兜底：尝试通过 GitHub520 hosts 绕过 DNS 污染直连下载
+        try
+        {
+            Dictionary<string, IPAddress> hostsMap = await GitHubHostsResolver
+                .FetchHostsMapAsync(_http, ct)
+                .ConfigureAwait(false);
+            if (hostsMap.Count > 0)
+            {
+                using HttpClient hostsHttp = GitHubHostsResolver.CreateHttpClientWithHosts(hostsMap);
+                await DownloadFileAsync(
+                        hostsHttp,
+                        originalDownloadUrl,
+                        destPath,
+                        expectedSize,
+                        progress,
+                        ct
+                    )
+                    .ConfigureAwait(false);
+                return true;
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            TryDeleteFile(destPath);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            TryDeleteFile(destPath);
+            Logger.Log($"通过 Hosts 直连下载失败: {ex.Message}", LogLevel.Warning);
+        }
+
         Logger.Log("所有镜像节点均下载失败.", LogLevel.Error);
         return false;
     }
 
-    /// <summary>
-    /// 获取所有可用的镜像节点（包括官方 GitHub 源）.
-    /// 优先从 API 获取，失败时使用内置备用列表.
-    /// </summary>
-    private async Task<List<MirrorNode>> GetMirrorNodesAsync(CancellationToken ct = default)
+    private static List<MirrorNode> GetMirrorNodes()
     {
         List<MirrorNode> nodes =
         [
-            // 始终加入官方 GitHub 源
             new() { Name = "GitHub (官方)", Url = OfficialGitHub },
         ];
 
-        try
+        foreach (string url in FallbackMirrors)
         {
-            List<MirrorNode> apiNodes = await FetchMirrorNodesFromApiAsync(ct);
-            nodes.AddRange(apiNodes);
-        }
-        catch (Exception ex)
-        {
-            Logger.Log(
-                $"从镜像 API 获取节点失败: {ex.Message}，使用内置备用列表.",
-                LogLevel.Warning
-            );
-            foreach (string url in FallbackMirrors)
-            {
-                nodes.Add(new MirrorNode { Name = new Uri(url).Host, Url = url });
-            }
+            nodes.Add(new MirrorNode { Name = new Uri(url).Host, Url = url });
         }
 
         return nodes;
     }
 
     /// <summary>
-    /// 对所有节点进行测速，返回按延迟排序的节点列表（不可用的排在最后）.
+    /// 对所有节点并发进行轻量测速（最多等待 <see cref="ProbeTimeout"/>，达到足够可用节点后提前结束），
+    /// 返回按吞吐量降序排列的节点列表（不可用的排在最后）.
     /// </summary>
-    /// <param name="nodes">待测速的节点列表.</param>
-    /// <param name="testUrl">用于测速的完整 URL（不含镜像前缀的 GitHub 路径）.</param>
-    /// <param name="ct">取消令牌.</param>
     private async Task<List<MirrorNode>> SpeedTestAsync(
         List<MirrorNode> nodes,
         string testUrl,
         CancellationToken ct = default
     )
     {
+        using CancellationTokenSource probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        probeCts.CancelAfter(ProbeTimeout);
+
+        int healthyCount = 0;
+        TaskCompletionSource allOrEnoughDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         Task[] tasks = new Task[nodes.Count];
         for (int i = 0; i < nodes.Count; i++)
         {
-            tasks[i] = TestNodeLatencyAsync(nodes[i], testUrl, ct);
+            MirrorNode node = nodes[i];
+            tasks[i] = Task.Run(
+                async () =>
+                {
+                    await TestNodeSpeedAsync(node, testUrl, probeCts.Token).ConfigureAwait(false);
+                    if (
+                        node.Latency >= 0
+                        && Interlocked.Increment(ref healthyCount) >= EarlyExitHealthyCount
+                    )
+                    {
+                        allOrEnoughDone.TrySetResult();
+                    }
+                },
+                ct
+            );
         }
 
-        await Task.WhenAll(tasks);
+        Task allTasks = Task.WhenAll(tasks);
+        await Task.WhenAny(allTasks, allOrEnoughDone.Task).ConfigureAwait(false);
 
-        // 可用的按延迟排序，不可用的排在最后
+        // 若已凑够可用节点，取消剩余仍在卡顿的探测请求，避免继续等待死节点
+        if (!allTasks.IsCompleted)
+        {
+            await probeCts.CancelAsync().ConfigureAwait(false);
+            try
+            {
+                await allTasks.ConfigureAwait(false);
+            }
+            catch
+            {
+                // 探测任务内部已捕获异常
+            }
+        }
+
         nodes.Sort(
             (a, b) =>
             {
@@ -146,22 +212,17 @@ internal sealed class GitHubMirrorService(HttpClient http)
                     return -1;
                 }
 
-                return a.Latency.CompareTo(b.Latency);
+                // 优先按实际下载吞吐量降序排列
+                int speedCmp = b.BytesPerSecond.CompareTo(a.BytesPerSecond);
+                return speedCmp != 0 ? speedCmp : a.Latency.CompareTo(b.Latency);
             }
         );
 
         return nodes;
     }
 
-    /// <summary>
-    /// 构造通过镜像节点代理的下载 URL.
-    /// </summary>
-    /// <param name="mirrorBaseUrl">镜像节点基础 URL (如 https://gh-proxy.com).</param>
-    /// <param name="originalUrl">原始 GitHub 下载 URL.</param>
-    /// <returns>代理后的下载 URL.</returns>
     private static string BuildMirrorDownloadUrl(string mirrorBaseUrl, string originalUrl)
     {
-        // 如果镜像就是官方 GitHub，直接返回原始 URL
         if (
             mirrorBaseUrl.Equals(OfficialGitHub, StringComparison.OrdinalIgnoreCase)
             || string.IsNullOrEmpty(mirrorBaseUrl)
@@ -170,43 +231,94 @@ internal sealed class GitHubMirrorService(HttpClient http)
             return originalUrl;
         }
 
-        // 镜像格式: https://gh-proxy.com/https://github.com/owner/repo/releases/download/tag/file.zip
         string trimmed = mirrorBaseUrl.TrimEnd('/');
         return $"{trimmed}/{originalUrl}";
     }
 
-    private async Task TestNodeLatencyAsync(MirrorNode node, string testUrl, CancellationToken ct)
+    private async Task TestNodeSpeedAsync(MirrorNode node, string testUrl, CancellationToken ct)
     {
         string url = BuildMirrorDownloadUrl(node.Url, testUrl);
         Stopwatch sw = Stopwatch.StartNew();
         try
         {
-            using HttpRequestMessage req = new(HttpMethod.Head, url);
+            using HttpRequestMessage req = new(HttpMethod.Get, url);
             req.Headers.UserAgent.Add(new ProductInfoHeaderValue("PhoenixReadCopilot", "1.0"));
+            req.Headers.Range = new RangeHeaderValue(0, ProbeBytesCount - 1);
 
-            using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(10));
+            using HttpResponseMessage resp = await _http
+                .SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
 
-            using HttpResponseMessage resp = await _http.SendAsync(
-                req,
-                HttpCompletionOption.ResponseHeadersRead,
-                cts.Token
-            );
+            if (!resp.IsSuccessStatusCode || IsTextResponse(resp))
+            {
+                node.Latency = -1;
+                return;
+            }
+
+            await using Stream stream = await resp
+                .Content.ReadAsStreamAsync(ct)
+                .ConfigureAwait(false);
+
+            byte[] buffer = new byte[16384];
+            int totalRead = 0;
+            byte[] headerBytes = new byte[2];
+            int headerCollected = 0;
+
+            while (totalRead < ProbeBytesCount)
+            {
+                int read = await stream
+                    .ReadAsync(
+                        buffer.AsMemory(0, Math.Min(buffer.Length, ProbeBytesCount - totalRead)),
+                        ct
+                    )
+                    .ConfigureAwait(false);
+                if (read == 0)
+                {
+                    break;
+                }
+
+                if (headerCollected < 2)
+                {
+                    int copyCount = Math.Min(2 - headerCollected, read);
+                    Array.Copy(buffer, 0, headerBytes, headerCollected, copyCount);
+                    headerCollected += copyCount;
+                    if (
+                        headerCollected == 2
+                        && (headerBytes[0] != (byte)'P' || headerBytes[1] != (byte)'K')
+                    )
+                    {
+                        node.Latency = -1;
+                        return;
+                    }
+                }
+
+                totalRead += read;
+            }
 
             sw.Stop();
 
-            // 只要能连上就算可用（某些镜像 HEAD 可能返回非 200 但 GET 有效，放宽条件）
+            if (totalRead < 2)
+            {
+                node.Latency = -1;
+                return;
+            }
+
+            double elapsedSeconds = Math.Max(sw.Elapsed.TotalSeconds, 0.001);
             node.Latency = sw.ElapsedMilliseconds;
+            node.BytesPerSecond = totalRead / elapsedSeconds;
         }
         catch
         {
             node.Latency = -1;
+            node.BytesPerSecond = 0;
         }
     }
 
-    private async Task DownloadFileAsync(
+    private static async Task DownloadFileAsync(
+        HttpClient client,
         string url,
         string destPath,
+        long expectedSize,
         IProgress<(long Downloaded, long Total)>? progress,
         CancellationToken ct
     )
@@ -214,71 +326,109 @@ internal sealed class GitHubMirrorService(HttpClient http)
         using HttpRequestMessage req = new(HttpMethod.Get, url);
         req.Headers.UserAgent.Add(new ProductInfoHeaderValue("PhoenixReadCopilot", "1.0"));
 
-        using HttpResponseMessage resp = await _http
+        using HttpResponseMessage resp = await client
             .SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct)
             .ConfigureAwait(false);
         resp.EnsureSuccessStatusCode();
 
-        long totalBytes = resp.Content.Headers.ContentLength ?? -1;
-        await using Stream srcStream = await resp.Content.ReadAsStreamAsync(ct);
+        if (IsTextResponse(resp))
+        {
+            throw new InvalidDataException("服务器返回了网页或文本错误响应，而非更新包。");
+        }
+
+        long contentLength = resp.Content.Headers.ContentLength ?? -1;
+        long totalBytes = contentLength > 0 ? contentLength : expectedSize;
+
+        await using Stream srcStream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         await using FileStream destStream = new(
             destPath,
             FileMode.Create,
             FileAccess.Write,
             FileShare.None,
-            bufferSize: 81920
+            bufferSize: 81920,
+            useAsync: true
         );
 
         byte[] buffer = new byte[81920];
         long totalRead = 0;
-        int bytesRead;
-        while ((bytesRead = await srcStream.ReadAsync(buffer, ct)) > 0)
+        byte[] headerBytes = new byte[2];
+        int headerCollected = 0;
+
+        while (true)
         {
-            await destStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
+            using CancellationTokenSource stallCts = CancellationTokenSource.CreateLinkedTokenSource(
+                ct
+            );
+            stallCts.CancelAfter(ReadStallTimeout);
+
+            int bytesRead;
+            try
+            {
+                bytesRead = await srcStream
+                    .ReadAsync(buffer, stallCts.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new TimeoutException("下载数据超时（连接无响应）。");
+            }
+
+            if (bytesRead <= 0)
+            {
+                break;
+            }
+
+            if (headerCollected < 2)
+            {
+                int copyCount = Math.Min(2 - headerCollected, bytesRead);
+                Array.Copy(buffer, 0, headerBytes, headerCollected, copyCount);
+                headerCollected += copyCount;
+                if (
+                    headerCollected == 2
+                    && (headerBytes[0] != (byte)'P' || headerBytes[1] != (byte)'K')
+                )
+                {
+                    throw new InvalidDataException("下载的文件不是有效的 ZIP 压缩包。");
+                }
+            }
+
+            await destStream.WriteAsync(buffer.AsMemory(0, bytesRead), ct).ConfigureAwait(false);
             totalRead += bytesRead;
             progress?.Report((totalRead, totalBytes));
         }
+
+        if (totalRead < 2)
+        {
+            throw new InvalidDataException("下载到的更新包为空。");
+        }
+
+        long requiredSize = expectedSize > 0 ? expectedSize : contentLength;
+        if (requiredSize > 0 && totalRead != requiredSize)
+        {
+            throw new IOException($"更新包下载不完整（已下载 {totalRead} / 期望 {requiredSize} 字节）。");
+        }
     }
 
-    private async Task<List<MirrorNode>> FetchMirrorNodesFromApiAsync(CancellationToken ct)
+    private static bool IsTextResponse(HttpResponseMessage resp)
     {
-        using HttpRequestMessage req = new(HttpMethod.Get, MirrorApiUrl);
-        req.Headers.UserAgent.Add(new ProductInfoHeaderValue("PhoenixReadCopilot", "1.0"));
-
-        using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(TimeSpan.FromSeconds(5));
-
-        using HttpResponseMessage resp = await _http.SendAsync(req, cts.Token);
-        resp.EnsureSuccessStatusCode();
-
-        string json = await resp.Content.ReadAsStringAsync(cts.Token);
-        MirrorApiResponse? apiResp = JsonSerializer.Deserialize(
-            json,
-            UpdaterJsonContext.Default.MirrorApiResponse
-        );
-
-        if (apiResp?.Data is not { Count: > 0 })
-        {
-            return [];
-        }
-
-        List<MirrorNode> nodes = [];
-        foreach (MirrorApiNode node in apiResp.Data)
-        {
-            if (string.IsNullOrWhiteSpace(node.Url))
-            {
-                continue;
-            }
-
-            nodes.Add(
-                new MirrorNode
-                {
-                    Name = node.Name ?? new Uri(node.Url).Host,
-                    Url = node.Url.TrimEnd('/'),
-                }
+        string? mediaType = resp.Content.Headers.ContentType?.MediaType;
+        return !string.IsNullOrEmpty(mediaType)
+            && (
+                mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase)
+                || mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase)
+                || mediaType.Equals("application/xhtml+xml", StringComparison.OrdinalIgnoreCase)
             );
-        }
+    }
 
-        return nodes;
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch { }
     }
 }

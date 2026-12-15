@@ -13,4 +13,7 @@ internal sealed class MirrorNode
 
     /// <summary>测速延迟 (毫秒). -1 表示不可用.</summary>
     internal long Latency { get; set; } = -1;
+
+    /// <summary>测速吞吐量 (字节/秒). 0 表示未测出.</summary>
+    internal double BytesPerSecond { get; set; }
 }

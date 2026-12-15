@@ -353,9 +353,10 @@
                                 Content="{x:Bind ViewModel.CheckUpdateButtonText, Mode=OneWay}"
                                 IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsCheckingUpdate), Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsCheckUpdateVisible}"/>
-                        <TextBlock VerticalAlignment="Center"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="{x:Bind ViewModel.PackageVersion}"/>
+                        <TextBlock VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                            <Run Text="{x:Bind strings:Resources.Version}"/>
+                            <Run Text="{x:Bind ViewModel.PackageVersion}"/>
+                        </TextBlock>
                     </StackPanel>
                     <community:SettingsExpander.Items>
                         <community:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Left">

@@ -33,6 +33,7 @@
                 <TextBlock x:Name="StatusTextBlock"
                            HorizontalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           IsTextSelectionEnabled="True"
                            TextAlignment="Center"
                            TextWrapping="Wrap"/>
 

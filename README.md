@@ -1,12 +1,10 @@
 <p align="center">
-<img src="assets/Icon.png" width="48px"/>
+<img src="docs/images/Icon.png" width="128px"/>
 </p>
 
 <div align="center">
 
 # 红果助理
-
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/LanZhan-Harmony/PhoenixReadCopilot)](https://github.com/LanZhan-Harmony/PhoenixReadCopilot/releases) ![GitHub Release Date](https://img.shields.io/github/release-date/LanZhan-Harmony/PhoenixReadCopilot) ![GitHub All Releases](https://img.shields.io/github/downloads/LanZhan-Harmony/PhoenixReadCopilot/total) ![GitHub stars](https://img.shields.io/github/stars/LanZhan-Harmony/PhoenixReadCopilot?style=flat) ![GitHub forks](https://img.shields.io/github/forks/LanZhan-Harmony/PhoenixReadCopilot)
 
 `红果助理` 是 [红果短剧](https://hongguoduanju.com/) 的第三方桌面应用，适用于 Windows 10 和 Windows 11.
 

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Updater.Enums;
 using PhoenixReadCopilot.Updater.Models;
@@ -103,11 +104,18 @@ public static class UpdateApplier
             );
         }
 
-        // 2. 解压
+        // 2. 解压（指定 GB18030 作为非 UTF-8 标志条目的回退编码，防止中文文件名乱码碰撞）
         string extractDir = Path.Combine(stagingDir, "extracted");
         try
         {
-            await ZipFile.ExtractToDirectoryAsync(zipPath, extractDir, ct);
+            Encoding entryNameEncoding = GetFallbackZipEntryEncoding();
+            await ZipFile.ExtractToDirectoryAsync(
+                zipPath,
+                extractDir,
+                entryNameEncoding,
+                overwriteFiles: true,
+                ct
+            );
         }
         catch (Exception ex)
         {
@@ -333,6 +341,19 @@ public static class UpdateApplier
             }
         }
         catch { }
+    }
+
+    private static Encoding GetFallbackZipEntryEncoding()
+    {
+        try
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(936);
+        }
+        catch
+        {
+            return Encoding.UTF8;
+        }
     }
 
     private static void TryDeleteFile(string path)
