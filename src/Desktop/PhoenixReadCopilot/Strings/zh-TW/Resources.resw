@@ -1529,10 +1529,4 @@
   <data name="LoginRequiredToReply" xml:space="preserve">
     <value>請先登入後再發布回覆</value>
   </data>
-  <data name="OpaquePageBackground" xml:space="preserve">
-    <value>不透明頁面背景</value>
-  </data>
-  <data name="OpaquePageBackgroundDescription" xml:space="preserve">
-    <value>用於修復導覽時上一頁短暫殘留的問題，開啟後頁面將不再透明</value>
-  </data>
 </root>

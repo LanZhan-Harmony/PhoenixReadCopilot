@@ -1529,10 +1529,4 @@
   <data name="LoginRequiredToReply" xml:space="preserve">
     <value>Please sign in to post a reply</value>
   </data>
-  <data name="OpaquePageBackground" xml:space="preserve">
-    <value>Opaque page background</value>
-  </data>
-  <data name="OpaquePageBackgroundDescription" xml:space="preserve">
-    <value>Fixes brief previous-page residue during navigation transitions, pages will no longer be transparent when enabled</value>
-  </data>
 </root>
