@@ -342,9 +342,9 @@ internal partial class HeaderTile : Button
             VisualStateManager.GoToState(this, "Selected", true);
             AnimationSet selectAnimation =
             [
-                new ScaleAnimation() { To = "1.0", Duration = TimeSpan.FromMilliseconds(600) },
-                new OpacityDropShadowAnimation() { To = 0.4 },
-                new BlurRadiusDropShadowAnimation() { To = 24 },
+                new ScaleAnimation { To = "1.0", Duration = TimeSpan.FromMilliseconds(600) },
+                new OpacityDropShadowAnimation { To = 0.4 },
+                new BlurRadiusDropShadowAnimation { To = 24 },
             ];
             selectAnimation.Start(this);
         }
@@ -353,9 +353,9 @@ internal partial class HeaderTile : Button
             VisualStateManager.GoToState(this, "NotSelected", true);
             AnimationSet deselectAnimation =
             [
-                new ScaleAnimation() { To = "0.8", Duration = TimeSpan.FromMilliseconds(350) },
-                new OpacityDropShadowAnimation() { To = 0.2 },
-                new BlurRadiusDropShadowAnimation() { To = 12 },
+                new ScaleAnimation { To = "0.8", Duration = TimeSpan.FromMilliseconds(350) },
+                new OpacityDropShadowAnimation { To = 0.2 },
+                new BlurRadiusDropShadowAnimation { To = 12 },
             ];
             deselectAnimation.Completed += (s, e) =>
             {

@@ -5,6 +5,7 @@ using Danmaku.Core.Enums;
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Helpers;
 using Windows.UI;
@@ -37,7 +38,6 @@ internal sealed partial class DanmakuViewModel(
     private string _loadedVideoId = string.Empty;
     private bool _isShortVideo;
     private int _position;
-    private int _duration;
     private CancellationTokenSource? _loadCancellationTokenSource;
 
     /// <summary>
@@ -229,7 +229,6 @@ internal sealed partial class DanmakuViewModel(
         _loadCancellationTokenSource = null;
         _loadedVideoId = string.Empty;
         CurrentDanmakus = [];
-        _duration = 0;
         _dramaId = string.Empty;
         _videoId = string.Empty;
         _isShortVideo = false;
@@ -272,7 +271,6 @@ internal sealed partial class DanmakuViewModel(
         CancellationToken token = _loadCancellationTokenSource.Token;
 
         IsLoading = true;
-        _duration = duration;
         string currentLoadingVideoId = _videoId;
         string currentLoadingDramaId = _dramaId;
         bool currentIsShortVideo = _isShortVideo;
@@ -389,13 +387,7 @@ internal sealed partial class DanmakuViewModel(
                         }
 
                         string[] parts = p.Split(',');
-                        if (
-                            double.TryParse(
-                                parts[0],
-                                System.Globalization.CultureInfo.InvariantCulture,
-                                out double sec
-                            )
-                        )
+                        if (double.TryParse(parts[0], CultureInfo.InvariantCulture, out double sec))
                         {
                             items.Add(
                                 new DanmakuCoreItem

@@ -1,11 +1,14 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
-using PhoenixReadCopilot.Pages;
+using PhoenixReadCopilot.ViewModels.View;
 using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -24,13 +27,24 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
 
     private bool _isActivated;
 
+    /// <summary>
+    /// 视图模型.
+    /// </summary>
+    public GalleryWindowViewModel ViewModel { get; }
+
     public GalleryWindow(Uri image, List<Uri>? list = null)
     {
         _settings = Ioc.Default.GetRequiredService<ISettingsService>().Settings;
         _windowService = Ioc.Default.GetRequiredService<IWindowService>();
+        ViewModel = new GalleryWindowViewModel(
+            image,
+            list ?? [image],
+            _windowService,
+            Ioc.Default.GetRequiredService<INotificationService>(),
+            Ioc.Default.GetRequiredService<IHttpClientFactory>()
+        );
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
-        MainFrame.Tag = this;
         Activated += OnActivated;
         Closed += OnClosed;
         Title = Strings.Resources.ImageGallery;
@@ -39,7 +53,6 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         SetTitleBar(TitleBar);
         _windowContextMenu = new WindowContextMenu(this);
 
-        MainFrame.Navigate(typeof(GalleryPage), (image, list ?? [image]));
         _windowService.RegisterWindow(this);
 
         MoveAndResize();
@@ -54,6 +67,87 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         await popup.ShowAsync(type);
         TipContainer.Children.Remove(popup);
         TipContainer.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        FactoryBlock.Text = 1.ToString("p00", CultureInfo.InvariantCulture);
+        ImageScrollView.ZoomTo(0.8f, null);
+        UpdateImageSelection();
+    }
+
+    private void OnScrollViewTapped(object sender, TappedRoutedEventArgs e)
+    {
+        ViewModel.IsMenuHide = !ViewModel.IsMenuHide;
+    }
+
+    private void CheckButtonStatus()
+    {
+        ZoomOutButton.IsEnabled = ImageScrollView.ZoomFactor > 0.2;
+        ZoomInButton.IsEnabled = ImageScrollView.ZoomFactor < 1.5;
+    }
+
+    private void OnScrollViewChanged(ScrollView sender, object args)
+    {
+        FactoryBlock.Text = ImageScrollView.ZoomFactor.ToString(
+            "p00",
+            CultureInfo.InvariantCulture
+        );
+        CheckButtonStatus();
+    }
+
+    private void OnZoomInButtonClick(object sender, RoutedEventArgs e) =>
+        ImageScrollView.ZoomTo(ImageScrollView.ZoomFactor + 0.1f, null);
+
+    private void OnZoomOutButtonClick(object sender, RoutedEventArgs e) =>
+        ImageScrollView.ZoomTo(ImageScrollView.ZoomFactor - 0.1f, null);
+
+    private void OnSettingToBackgroundClickAsync(object sender, RoutedEventArgs e) =>
+        _ = ViewModel.SetWallPaperOrLockScreenAsync(true);
+
+    private void OnSettingToLockScreenClickAsync(object sender, RoutedEventArgs e) =>
+        _ = ViewModel.SetWallPaperOrLockScreenAsync(false);
+
+    private void OnImageButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: Uri image })
+        {
+            ViewModel.ChangeImage(image);
+            UpdateImageSelection();
+        }
+    }
+
+    private void ImageRepeater_ElementPrepared(
+        ItemsRepeater sender,
+        ItemsRepeaterElementPreparedEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, ImageRevealFocusPanel);
+            if (element is SelectableButton button)
+            {
+                button.IsSelected = Equals(button.DataContext, ViewModel.SelectedImage);
+            }
+        }
+    }
+
+    private void ImageRepeater_ElementClearing(
+        ItemsRepeater sender,
+        ItemsRepeaterElementClearingEventArgs args
+    )
+    {
+        if (args.Element is FrameworkElement element)
+        {
+            RevealFocusPanel.SetAttachToPanel(element, null);
+        }
+    }
+
+    private void UpdateImageSelection()
+    {
+        SelectableButton.SyncRepeaterSelection(ImageRepeater, ViewModel.Images.Count, data =>
+            Equals(data, ViewModel.SelectedImage)
+        );
     }
 
     private PointInt32 GetSavedWindowPosition()

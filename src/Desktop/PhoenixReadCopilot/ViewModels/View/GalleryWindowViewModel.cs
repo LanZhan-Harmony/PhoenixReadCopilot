@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Windows.Storage.Pickers;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Strings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -15,7 +16,7 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// <summary>
 /// 图片库页面视图模型.
 /// </summary>
-internal sealed partial class GalleryPageViewModel : ViewModelBase
+internal sealed partial class GalleryWindowViewModel : ViewModelBase
 {
     private readonly IWindowService _windowService;
     private readonly INotificationService _notificationService;
@@ -34,7 +35,7 @@ internal sealed partial class GalleryPageViewModel : ViewModelBase
     [ObservableProperty]
     public partial Uri SelectedImage { get; set; }
 
-    public GalleryPageViewModel(
+    public GalleryWindowViewModel(
         Uri image,
         List<Uri> images,
         IWindowService windowService,

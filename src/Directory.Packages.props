@@ -38,8 +38,8 @@
     <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
     <PackageVersion Include="System.Numerics.Tensors" Version="11.0.1" />
     <PackageVersion Include="System.Drawing.Common" Version="11.0.1" />
-    <PackageVersion Include="Vortice.Direct2D1" Version="3.8.3" />
-    <PackageVersion Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageVersion Include="Vortice.Direct2D1" Version="3.9.0" />
+    <PackageVersion Include="Vortice.Direct3D11" Version="3.9.0" />
     <PackageVersion Include="WinUIEx" Version="2.9.3" />
     <PackageVersion Include="ZLogger" Version="2.6.2" />
   </ItemGroup>

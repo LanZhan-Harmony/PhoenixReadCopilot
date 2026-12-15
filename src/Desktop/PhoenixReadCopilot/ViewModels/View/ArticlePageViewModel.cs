@@ -14,6 +14,7 @@ using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
 using Windows.ApplicationModel.DataTransfer;
+using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -215,7 +216,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取图文详情失败: {PostId}", postId);
+            _logger.ZLogError(ex, $"获取图文详情失败: {postId}");
             if (initialPost is not null)
             {
                 _ = _historyService.ReportPostHistoryAsync(postId, initialPost);
@@ -431,7 +432,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "点赞图文帖子失败: {PostId}", _postId);
+            _logger.ZLogError(ex, $"点赞图文帖子失败: {_postId}");
         }
     }
 
@@ -470,7 +471,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "收藏图文帖子失败: {PostId}", _postId);
+            _logger.ZLogError(ex, $"收藏图文帖子失败: {_postId}");
         }
     }
 
@@ -518,7 +519,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "关注操作异常");
+            _logger.ZLogError(ex, $"关注操作异常");
             _notificationService.ShowInAppNotification(
                 Resources.FailedToFollowUser,
                 NotificationType.Error
@@ -557,7 +558,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "分享图文失败: {PostId}", _postId);
+            _logger.ZLogError(ex, $"分享图文失败: {_postId}");
         }
     }
 
@@ -622,7 +623,7 @@ internal sealed partial class ArticlePageViewModel(
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "切换图文在线阅读失败: {PostId}", _postId);
+            _logger.ZLogWarning(ex, $"切换图文在线阅读失败: {_postId}");
             _notificationService.ShowInAppNotification(
                 Resources.OnlineReadingUnavailable,
                 NotificationType.Warning

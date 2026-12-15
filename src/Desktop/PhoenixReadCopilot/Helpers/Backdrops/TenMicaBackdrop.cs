@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
@@ -14,7 +16,7 @@ using ZLogger;
 
 namespace PhoenixReadCopilot.Helpers.Backdrops;
 
-public sealed class TenMicaBackdrop : SystemBackdrop
+public sealed partial class TenMicaBackdrop : SystemBackdrop
 {
     private const nuint SubclassId = 0x22002;
     private static uint _taskbarCreatedMessage;
@@ -58,7 +60,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
     private readonly DispatcherQueue _dispatcherQueue;
     private readonly TenMicaEffectFactory _factory;
-    private readonly ILogger<TenMicaBackdrop>? _logger;
+    private readonly ILogger<TenMicaBackdrop> _logger;
 
     private ICompositionSupportsSystemBackdrop? _target;
     private WeakReference<FrameworkElement>? _explicitThemeElementRef;
@@ -77,10 +79,11 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
     public TenMicaBackdrop()
     {
-        _logger = TenMicaLogHelper.TryGetLogger<TenMicaBackdrop>();
+        _logger = Ioc.Default.GetService<ILogger<TenMicaBackdrop>>()
+            ?? NullLogger<TenMicaBackdrop>.Instance;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _dispatcherQueue.EnsureSystemDispatcherQueue();
-        _factory = TenMicaEffectFactory.GetForCurrentThread();
+        _factory = TenMicaEffectFactory.GetForCurrentThread(_logger);
     }
 
     public TenMicaBackdrop(FrameworkElement bindThemeTo)
@@ -166,7 +169,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
             TenMicaEffect effect = GetOrCreateEffect();
             if (effect.IsFallback)
             {
-                _logger?.ZLogWarning(
+                _logger.ZLogWarning(
                     $"[TenMicaBackdrop] Effect is in fallback state during OnTargetConnected, falling back to InactiveBrush."
                 );
                 FallbackToInactiveBrush();
@@ -213,12 +216,13 @@ public sealed class TenMicaBackdrop : SystemBackdrop
                     Wallpaper: isWindows11OrLater,
                     Background: true,
                     TranscodedImageCache: true
-                )
+                ),
+                _logger
             );
         }
         catch (Exception ex)
         {
-            _logger?.ZLogError(
+            _logger.ZLogError(
                 ex,
                 $"[TenMicaBackdrop] OnTargetConnected failed, falling back to InactiveBrush."
             );
@@ -226,9 +230,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         }
     }
 
-    protected override unsafe void OnTargetDisconnected(
-        ICompositionSupportsSystemBackdrop connectedTarget
-    )
+    protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop connectedTarget)
     {
         RemoveSubclass();
         _registryWatcher?.Dispose();
@@ -308,7 +310,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
         if (_effect.IsFallback || _target is null)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 $"[TenMicaBackdrop] RefreshAppearance skipped: IsFallback={_effect.IsFallback}, HasTarget={_target is not null}."
             );
             return;
@@ -320,7 +322,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         }
         catch (TenMicaDeviceLostException ex)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaBackdrop] Device lost during RefreshAppearance, resetting display."
             );
@@ -328,7 +330,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         }
         catch (Exception ex)
         {
-            _logger?.ZLogError(
+            _logger.ZLogError(
                 ex,
                 $"[TenMicaBackdrop] RefreshAppearance failed, falling back to InactiveBrush."
             );
@@ -436,14 +438,14 @@ public sealed class TenMicaBackdrop : SystemBackdrop
             }
             catch (TenMicaDeviceLostException ex)
             {
-                self._logger?.ZLogWarning(
+                self._logger.ZLogWarning(
                     ex,
                     $"[TenMicaBackdrop] Device lost during OnWallpaperChanged, waiting for display reset."
                 );
             }
             catch (Exception ex)
             {
-                self._logger?.ZLogError(
+                self._logger.ZLogError(
                     ex,
                     $"[TenMicaBackdrop] OnWallpaperChanged failed, falling back to InactiveBrush."
                 );
@@ -483,7 +485,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
             }
             catch (Exception ex)
             {
-                self._logger?.ZLogError(
+                self._logger.ZLogError(
                     ex,
                     $"[TenMicaBackdrop] OnDisplayChanged failed, falling back to InactiveBrush."
                 );
@@ -494,7 +496,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
     private void OnWatcherError()
     {
-        _logger?.ZLogWarning(
+        _logger.ZLogWarning(
             $"[TenMicaBackdrop] Registry watcher reported an error, falling back to InactiveBrush."
         );
         WeakReference<TenMicaBackdrop> weakSelf = new(this);
@@ -526,7 +528,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
     private void FallbackToInactiveBrush()
     {
-        _logger?.ZLogWarning(
+        _logger.ZLogWarning(
             $"[TenMicaBackdrop] FallbackToInactiveBrush invoked. Theme={_currentTheme}, CustomFallback={ResolveCustomFallbackColor()}, HasTarget={_target is not null}."
         );
 
@@ -559,7 +561,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
         }
         catch (Exception ex)
         {
-            _logger?.ZLogError(ex, $"[TenMicaBackdrop] FallbackToInactiveBrush failed.");
+            _logger.ZLogError(ex, $"[TenMicaBackdrop] FallbackToInactiveBrush failed.");
         }
     }
 
@@ -592,7 +594,7 @@ public sealed class TenMicaBackdrop : SystemBackdrop
 
         if (!_isSubclassed)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 $"[TenMicaBackdrop] SetWindowSubclass failed for HWND=0x{(nuint)_hwnd.Value:X}, Win32Error={Marshal.GetLastWin32Error()}."
             );
             _selfHandle.Free();

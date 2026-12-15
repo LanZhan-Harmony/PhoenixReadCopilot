@@ -10,6 +10,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:player="using:PhoenixReadCopilot.Controls.Player"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       mc:Ignorable="d">
 
     <Grid helpers:LayoutAdaptiveHelper.ViewModel="{x:Bind ViewModel}">
@@ -52,7 +53,8 @@
                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
 
             <player:VideoPlayerMainHeader x:Name="MainHeader"
-                                          Grid.Row="0" Grid.Column="0"
+                                          Grid.Row="0"
+                                          Grid.Column="0"
                                           ViewModel="{x:Bind ViewModel.Header, Mode=OneWay}"/>
 
             <Grid x:Name="VerticalHolderContainer"
@@ -60,7 +62,8 @@
                   Grid.Column="1"/>
 
             <Grid x:Name="VideoContainer"
-                  Grid.Row="2" Grid.Column="0"
+                  Grid.Row="2"
+                  Grid.Column="0"
                   Margin="0,0,-6,0"
                   Background="Black">
                 <Grid.RowDefinitions>
@@ -92,7 +95,8 @@
 
             <!--  右侧分栏大小控制器  -->
             <components:ColumnSplitter x:Name="SideSplitter"
-                                       Grid.Row="0" Grid.RowSpan="3"
+                                       Grid.Row="0"
+                                       Grid.RowSpan="3"
                                        Grid.Column="1"
                                        ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
                                        HideTip="{x:Bind strings:Resources.Show}"

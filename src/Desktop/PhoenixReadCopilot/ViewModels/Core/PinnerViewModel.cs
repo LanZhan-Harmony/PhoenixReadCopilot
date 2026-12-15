@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Strings;
 
@@ -16,7 +16,6 @@ internal sealed partial class PinnerViewModel : ViewModelBase
     private readonly IPinService _pinService;
     private readonly INotificationService _notificationService;
     private readonly DispatcherQueue _dispatcherQueue;
-    private readonly ILogger<PinnerViewModel> _logger;
 
     [ObservableProperty]
     public partial bool IsEmpty { get; set; }
@@ -32,14 +31,12 @@ internal sealed partial class PinnerViewModel : ViewModelBase
     public PinnerViewModel(
         IPinService pinService,
         INotificationService notificationService,
-        DispatcherQueue dispatcherQueue,
-        ILogger<PinnerViewModel> logger
+        DispatcherQueue dispatcherQueue
     )
     {
         _pinService = pinService;
         _notificationService = notificationService;
         _dispatcherQueue = dispatcherQueue;
-        _logger = logger;
 
         _pinService.PinChanged += OnPinChanged;
     }

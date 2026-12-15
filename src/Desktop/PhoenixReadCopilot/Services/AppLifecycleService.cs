@@ -10,16 +10,14 @@ namespace PhoenixReadCopilot.Services;
 /// </summary>
 internal sealed class AppLifecycleService : IAppLifecycleService
 {
-    private bool _isInitialLoading;
-
     public bool IsInitialLoading
     {
-        get => _isInitialLoading;
+        get;
         set
         {
-            if (_isInitialLoading != value)
+            if (field != value)
             {
-                _isInitialLoading = value;
+                field = value;
                 InitialLoadingChanged?.Invoke(this, value);
             }
         }

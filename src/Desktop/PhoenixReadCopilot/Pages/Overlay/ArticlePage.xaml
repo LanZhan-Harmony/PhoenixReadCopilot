@@ -10,6 +10,7 @@
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       mc:Ignorable="d">
 
     <Page.Resources>

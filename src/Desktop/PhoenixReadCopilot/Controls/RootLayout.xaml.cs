@@ -42,8 +42,8 @@ internal sealed partial class RootLayout : UserControl
 
         string styleKey = selectedItem?.PageKey switch
         {
-            string key when key == typeof(HomePage).FullName => "HomeShimmerStyle",
-            string key when key == typeof(SettingsPage).FullName => "SettingsShimmerStyle",
+            { } key when key == typeof(HomePage).FullName => "HomeShimmerStyle",
+            { } key when key == typeof(SettingsPage).FullName => "SettingsShimmerStyle",
             _ => "NormalShimmerStyle",
         };
 

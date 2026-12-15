@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
+using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
 
@@ -30,7 +31,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户主页资料失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户主页资料失败: {userId}");
             throw;
         }
     }
@@ -47,7 +48,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "根据署名获取用户主页资料失败: {UserId}", credit.User?.Id);
+            _logger.ZLogError(ex, $"根据署名获取用户主页资料失败: {credit.User?.Id}");
             throw;
         }
     }
@@ -71,7 +72,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "FetchUserWorksFailedLog".GetLocalized(), userId, query.SubTab);
+            _logger.ZLogError(ex, $"获取用户作品列表失败: {userId}, SubTab={query.SubTab}");
             throw;
         }
     }
@@ -96,7 +97,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户收藏失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户收藏失败: {userId}");
             throw;
         }
     }
@@ -121,7 +122,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户点赞失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户点赞失败: {userId}");
             throw;
         }
     }
@@ -146,7 +147,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户红果圈失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户红果圈失败: {userId}");
             throw;
         }
     }
@@ -170,7 +171,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户关注列表失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户关注列表失败: {userId}");
             throw;
         }
     }
@@ -189,7 +190,7 @@ public sealed class UserService(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "获取用户粉丝列表失败: {UserId}", userId);
+            _logger.ZLogError(ex, $"获取用户粉丝列表失败: {userId}");
             throw;
         }
     }
@@ -237,7 +238,7 @@ public sealed class UserService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(ex, "补全用户作品短剧详情失败");
+            _logger.ZLogWarning(ex, $"补全用户作品短剧详情失败");
             return page;
         }
 

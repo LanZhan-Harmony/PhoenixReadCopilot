@@ -78,7 +78,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         && RelatedDrama is { } drama
         && (
             drama.Status == ReleaseStatus.Upcoming
-            || (drama.EpisodeCount == 0 && drama.Status == ReleaseStatus.Unknown)
+            || drama is { EpisodeCount: 0, Status: ReleaseStatus.Unknown }
         );
 
     public bool CanPlayRelatedDrama => HasRelatedDrama && !CanReserveRelatedDrama;
@@ -177,9 +177,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         LocalEntry = playable.LocalEntry;
         IsLocalMode = playable.LocalEntry is not null;
         _fallbackRelatedDrama =
-            !IsLocalMode
-            && playable.Type == MediaType.ShortVideo
-            && playable.TrailerVideoIds is { Count: > 0 }
+            !IsLocalMode && playable is { Type: MediaType.ShortVideo, TrailerVideoIds.Count: > 0 }
                 ? playable.Drama
                 : null;
         RelatedDrama =
@@ -193,7 +191,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void ApplyInitialPlayableData(PlayableMedia playable)
     {
-        if (playable.Type == MediaType.Drama && playable.Drama is { } drama)
+        if (playable is { Type: MediaType.Drama, Drama: { } drama })
         {
             ApplyDramaView(drama);
             return;

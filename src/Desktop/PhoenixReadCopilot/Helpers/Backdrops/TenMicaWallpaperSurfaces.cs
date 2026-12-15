@@ -49,13 +49,17 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
     [ThreadStatic]
     private static CanvasDevice? _threadCanvasDevice;
 
-    private readonly ILogger<TenMicaWallpaperSurfaces>? _logger =
-        TenMicaLogHelper.TryGetLogger<TenMicaWallpaperSurfaces>();
+    private readonly ILogger _logger;
 
     private SystemComposition.CompositionGraphicsDevice? _graphicsDevice;
     private CanvasRenderTarget? _combinedWallpaperTarget;
     private CanvasRenderTarget? _blurredWallpaperTarget;
     private CanvasRenderTarget? _themeOutputTarget;
+
+    internal TenMicaWallpaperSurfaces(ILogger logger)
+    {
+        _logger = logger;
+    }
 
     internal SystemComposition.CompositionDrawingSurface? LightSurface { get; private set; }
     internal SystemComposition.CompositionDrawingSurface? DarkSurface { get; private set; }
@@ -141,7 +145,7 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         }
         catch (Exception ex) when (canvasDevice.IsDeviceLost(ex.HResult))
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaWallpaperSurfaces] Direct2D/Win2D device lost (HR=0x{ex.HResult:X8})."
             );
@@ -316,8 +320,8 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         {
             void** vtbl = *(void***)compositorInteropPtr;
             // ICompositorInterop::CreateGraphicsDevice (vtbl[5])
-            var createGraphicsDevice = (delegate* unmanaged[Stdcall]<nint, void*, nint*, int>)
-                vtbl[5];
+            delegate* unmanaged[Stdcall]<nint, void*, nint*, int> createGraphicsDevice =
+                (delegate* unmanaged[Stdcall]<nint, void*, nint*, int>)vtbl[5];
             int hr = createGraphicsDevice(compositorInteropPtr, d2dDevicePtr, &graphicsDevicePtr);
             Marshal.ThrowExceptionForHR(hr);
 
@@ -348,7 +352,8 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         {
             void** vtbl = *(void***)surfaceInteropPtr;
             // ICompositionDrawingSurfaceInterop::Resize (vtbl[5])
-            var resize = (delegate* unmanaged[Stdcall]<nint, NativeSize, int>)vtbl[5];
+            delegate* unmanaged[Stdcall]<nint, NativeSize, int> resize =
+                (delegate* unmanaged[Stdcall]<nint, NativeSize, int>)vtbl[5];
             int hr = resize(surfaceInteropPtr, new NativeSize { Width = width, Height = height });
             Marshal.ThrowExceptionForHR(hr);
         }
@@ -376,14 +381,9 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         {
             void** vtbl = *(void***)surfaceInteropPtr;
             // ICompositionDrawingSurfaceInterop::BeginDraw (vtbl[3])
-            var beginDraw = (delegate* unmanaged[Stdcall]<
-                nint,
-                void*,
-                Guid*,
-                void**,
-                NativePoint*,
-                int>)
-                vtbl[3];
+            delegate* unmanaged[Stdcall]<nint, void*, Guid*, void**, NativePoint*, int> beginDraw =
+                (delegate* unmanaged[Stdcall]<nint, void*, Guid*, void**, NativePoint*, int>)
+                    vtbl[3];
 
             Guid d2dContextIid = IidD2D1DeviceContext;
             NativePoint offset = default;
@@ -421,7 +421,10 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
             {
                 void** vtbl = *(void***)surfaceInteropPtr;
                 // ICompositionDrawingSurfaceInterop::EndDraw (vtbl[4])
-                var endDraw = (delegate* unmanaged[Stdcall]<nint, int>)vtbl[4];
+                delegate* unmanaged[Stdcall]<nint, int> endDraw = (delegate* unmanaged[Stdcall]<
+                    nint,
+                    int>)
+                    vtbl[4];
                 int endHr = endDraw(surfaceInteropPtr);
                 Marshal.ThrowExceptionForHR(endHr);
             }
@@ -438,14 +441,8 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         {
             void** vtbl = *(void***)wrapperPtr;
             // ICanvasResourceWrapperNative::GetNativeResource (vtbl[3])
-            var getNativeResource = (delegate* unmanaged[Stdcall]<
-                nint,
-                void*,
-                float,
-                Guid*,
-                void**,
-                int>)
-                vtbl[3];
+            delegate* unmanaged[Stdcall]<nint, void*, float, Guid*, void**, int> getNativeResource =
+                (delegate* unmanaged[Stdcall]<nint, void*, float, Guid*, void**, int>)vtbl[3];
 
             void* nativeResource = null;
             int hr = getNativeResource(wrapperPtr, null, 0.0f, &resourceIid, &nativeResource);

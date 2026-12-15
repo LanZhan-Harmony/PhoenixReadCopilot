@@ -97,7 +97,7 @@ internal sealed partial class VideoPlayerSideHeader : UserControl
                 foreach (IPlayerSectionDetailViewModel item in ViewModel.Sections)
                 {
                     Selector.Items.Add(
-                        new SelectorBarItem() { Text = item.Title ?? string.Empty, Tag = item }
+                        new SelectorBarItem { Text = item.Title ?? string.Empty, Tag = item }
                     );
                 }
             }

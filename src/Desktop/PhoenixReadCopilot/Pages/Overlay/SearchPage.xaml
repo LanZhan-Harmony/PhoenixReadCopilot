@@ -11,6 +11,7 @@
       xmlns:search="using:PhoenixReadCopilot.Controls.Search"
       xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       Loaded="OnLoaded"
       NavigationCacheMode="Required"
       mc:Ignorable="d">
@@ -77,9 +78,13 @@
                 HorizontalAlignment="Stretch"
                 Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
 
-        <search:SearchHeader Grid.Row="0" Grid.ColumnSpan="3" Grid.Column="0" ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+        <search:SearchHeader Grid.Row="0"
+                             Grid.Column="0"
+                             Grid.ColumnSpan="3"
+                             ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
 
-        <search:SearchSideBody Grid.Row="2" Grid.Column="0"
+        <search:SearchSideBody Grid.Row="2"
+                               Grid.Column="0"
                                Margin="0,0,-6,0"
                                ViewModel="{x:Bind ViewModel, Mode=OneWay}"
                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>

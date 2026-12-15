@@ -22,7 +22,9 @@ internal static class FormatHelper
     /// </summary>
     /// <returns>时长文本，如 01:33.</returns>
     public static string FormatDuration(TimeSpan duration) =>
-        duration.TotalHours >= 1 ? duration.ToString(@"hh\:mm\:ss") : duration.ToString(@"mm\:ss");
+        duration.TotalHours >= 1
+            ? duration.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)
+            : duration.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// 格式化数量（中文使用万/亿，英文等语言使用 K/M/B）.
@@ -73,5 +75,9 @@ internal static class FormatHelper
     /// 按单复数格式化文本（数量为 1 时使用单数格式）.
     /// </summary>
     public static string FormatPlural(long count, string singularFormat, string pluralFormat) =>
-        string.Format(count == 1 ? singularFormat : pluralFormat, count);
+        string.Format(
+            CultureInfo.InvariantCulture,
+            count == 1 ? singularFormat : pluralFormat,
+            count
+        );
 }

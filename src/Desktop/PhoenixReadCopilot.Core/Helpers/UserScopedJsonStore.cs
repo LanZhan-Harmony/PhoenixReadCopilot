@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Helpers;
 
@@ -200,7 +201,7 @@ public sealed class UserScopedJsonStore<TEntry>(
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "加载用户索引文件失败: {FilePath}", filePath);
+                _logger.ZLogWarning(ex, $"加载用户索引文件失败: {filePath}");
             }
         }
 
@@ -223,7 +224,7 @@ public sealed class UserScopedJsonStore<TEntry>(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "保存用户索引文件失败: {FilePath}", filePath);
+            _logger.ZLogError(ex, $"保存用户索引文件失败: {filePath}");
         }
     }
 

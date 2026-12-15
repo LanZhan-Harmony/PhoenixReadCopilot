@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Helpers;
@@ -67,8 +68,7 @@ public sealed class Debouncer : IDisposable
 
         DefaultDelay = delay;
         _onError = onError;
-        _logger = logger
-            ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<Debouncer>.Instance;
+        _logger = logger ?? NullLogger<Debouncer>.Instance;
         _timer = new Timer(
             static s => ((Debouncer)s!).OnTimerElapsed(),
             this,

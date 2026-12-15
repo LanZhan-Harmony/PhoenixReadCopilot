@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Hosting;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
-public abstract class PlacementVisualControl : Control
+public abstract partial class PlacementVisualControl : Control
 {
     private RectangleClip? _clip;
     private long _cornerRadiusCallbackToken;

@@ -37,7 +37,6 @@ internal sealed partial class RankPageViewModel(
     private bool _hasMoreLeaderboard = true;
 
     private int _actorOffset;
-    private string? _actorSessionId;
     private bool _hasMoreActor = true;
 
     private long _currentRequestId;
@@ -375,7 +374,6 @@ internal sealed partial class RankPageViewModel(
         else if (section.IsActorLeaderboard)
         {
             _actorOffset = 0;
-            _actorSessionId = null;
             _hasMoreActor = true;
         }
     }
@@ -504,7 +502,6 @@ internal sealed partial class RankPageViewModel(
             }
 
             _actorOffset = page.NextOffset;
-            _actorSessionId = page.SessionId;
             _hasMoreActor = page.HasMore;
 
             if (page.Items is { Count: > 0 })

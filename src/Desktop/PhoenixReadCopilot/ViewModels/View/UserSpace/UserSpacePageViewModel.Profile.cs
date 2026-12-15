@@ -1,14 +1,13 @@
 using CommunityToolkit.Mvvm.Input;
 using FluentIcons.Common;
-using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
-using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.User;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.Windows;
+using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -284,7 +283,7 @@ internal sealed partial class UserSpacePageViewModel
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "检查用户关注列表隐私状态失败: {UserId}", targetUserId);
+            _logger.ZLogWarning(ex, $"检查用户关注列表隐私状态失败: {targetUserId}");
         }
     }
 
@@ -310,7 +309,7 @@ internal sealed partial class UserSpacePageViewModel
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "检查用户粉丝列表隐私状态失败: {UserId}", targetUserId);
+            _logger.ZLogWarning(ex, $"检查用户粉丝列表隐私状态失败: {targetUserId}");
         }
     }
 
@@ -768,7 +767,7 @@ internal sealed partial class UserSpacePageViewModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "切换关注状态失败");
+            _logger.ZLogError(ex, $"切换关注状态失败");
             _notificationService.ShowInAppNotification(
                 Resources.FailedToFollowUser,
                 NotificationType.Error

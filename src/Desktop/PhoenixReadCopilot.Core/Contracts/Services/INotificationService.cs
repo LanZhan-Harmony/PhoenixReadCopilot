@@ -1,30 +1,6 @@
+using PhoenixReadCopilot.Core.Enums;
+
 namespace PhoenixReadCopilot.Core.Contracts.Services;
-
-/// <summary>
-/// 通知严重性/类型枚举.
-/// </summary>
-public enum NotificationType
-{
-    /// <summary>
-    /// 普通提示.
-    /// </summary>
-    Information,
-
-    /// <summary>
-    /// 成功提示.
-    /// </summary>
-    Success,
-
-    /// <summary>
-    /// 警告提示.
-    /// </summary>
-    Warning,
-
-    /// <summary>
-    /// 错误提示.
-    /// </summary>
-    Error,
-}
 
 /// <summary>
 /// 全局通知服务契约.
@@ -37,17 +13,7 @@ public interface INotificationService
     event EventHandler<string>? CancelDownloadRequested;
 
     /// <summary>
-    /// 显示应用内轻量提示（状态栏/Toast浮层）.
-    /// </summary>
-    /// <param name="message">提示内容.</param>
-    /// <param name="type">通知类型.</param>
-    Task ShowInAppNotificationAsync(
-        string message,
-        NotificationType type = NotificationType.Information
-    );
-
-    /// <summary>
-    /// 显示应用内轻量提示 (同步触发).
+    /// 显示应用内轻量提示.
     /// </summary>
     /// <param name="message">提示内容.</param>
     /// <param name="type">通知类型.</param>

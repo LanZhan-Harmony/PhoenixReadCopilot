@@ -54,7 +54,6 @@ internal static class ServiceHelper
             .AddTransient<HomePageViewModel>()
             .AddTransient<CalendarPageViewModel>()
             .AddTransient<FilterPageViewModel>()
-            .AddTransient<GalleryPageViewModel>()
             .AddTransient<RankPageViewModel>()
             .AddTransient<SearchPageViewModel>()
             .AddSingleton<SettingsPageViewModel>()

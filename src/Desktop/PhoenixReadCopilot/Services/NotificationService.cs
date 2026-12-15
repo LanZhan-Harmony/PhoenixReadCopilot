@@ -7,6 +7,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
 using ZLogger;
@@ -21,7 +22,6 @@ internal sealed class NotificationService : INotificationService
 {
     private const string NotificationGroup = "downloads";
 
-    private readonly IServiceProvider _serviceProvider;
     private readonly IWindowService _windowService;
     private readonly ILogger<NotificationService> _logger;
     private readonly bool _isAppNotificationSupported;
@@ -30,13 +30,8 @@ internal sealed class NotificationService : INotificationService
     /// <inheritdoc/>
     public event EventHandler<string>? CancelDownloadRequested;
 
-    public NotificationService(
-        IServiceProvider serviceProvider,
-        IWindowService windowService,
-        ILogger<NotificationService> logger
-    )
+    public NotificationService(IWindowService windowService, ILogger<NotificationService> logger)
     {
-        _serviceProvider = serviceProvider;
         _windowService = windowService;
         _logger = logger;
 
@@ -56,7 +51,6 @@ internal sealed class NotificationService : INotificationService
         }
     }
 
-    /// <inheritdoc/>
     public async Task ShowInAppNotificationAsync(
         string message,
         NotificationType type = NotificationType.Information

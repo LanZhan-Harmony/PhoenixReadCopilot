@@ -144,7 +144,7 @@ internal sealed class ThemeSelectorService(
 
     private static void UpdateWindowTitleBar(Window window, ElementTheme theme)
     {
-        if (window.ExtendsContentIntoTitleBar && window.AppWindow?.TitleBar is { } titleBar)
+        if (window is { ExtendsContentIntoTitleBar: true, AppWindow.TitleBar: { } titleBar })
         {
             TitleBarHelper.UpdateTitleBar(window, titleBar, theme);
         }

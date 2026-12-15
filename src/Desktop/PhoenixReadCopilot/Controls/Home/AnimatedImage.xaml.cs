@@ -70,7 +70,7 @@ internal partial class AnimatedImage : UserControl
 
         selectAnimation =
         [
-            new OpacityAnimation()
+            new OpacityAnimation
             {
                 From = 1,
                 To = 0,

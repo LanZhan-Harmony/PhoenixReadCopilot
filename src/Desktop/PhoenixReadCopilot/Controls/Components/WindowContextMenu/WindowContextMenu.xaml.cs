@@ -113,7 +113,7 @@ internal sealed partial class WindowContextMenu : MenuFlyout
         }
     }
 
-    [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe LRESULT WindowSubclassProc(
         HWND hWnd,
         uint msg,
@@ -243,12 +243,8 @@ internal sealed partial class WindowContextMenu : MenuFlyout
     private Window? PrepareMenu()
     {
         Window? window = Window;
-        if (window is null)
-        {
-            return null;
-        }
 
-        XamlRoot? xamlRoot = window.Content?.XamlRoot;
+        XamlRoot? xamlRoot = window?.Content?.XamlRoot;
         if (xamlRoot is null)
         {
             return null;
@@ -286,8 +282,8 @@ internal sealed partial class WindowContextMenu : MenuFlyout
 
         if (
             XamlRoot is not null
-            && FocusManager.GetFocusedElement(XamlRoot) is UIElement focusedElement
-            && focusedElement.FocusState == FocusState.Keyboard
+            && FocusManager.GetFocusedElement(XamlRoot)
+                is UIElement { FocusState: FocusState.Keyboard } focusedElement
         )
         {
             focusedElement.Focus(FocusState.Pointer);

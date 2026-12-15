@@ -9,7 +9,7 @@ using WinRT.Interop;
 
 namespace PhoenixReadCopilot.Helpers;
 
-internal sealed partial class TitleBarHelper
+internal static class TitleBarHelper
 {
     private const nuint WAINACTIVE = 0x00;
     private const nuint WAACTIVE = 0x01;

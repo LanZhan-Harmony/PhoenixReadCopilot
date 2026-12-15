@@ -66,12 +66,7 @@ public sealed class GitHubUpdater
         }
 
         AppRelease? newest = FindNewestRelease(releases);
-        if (newest is null)
-        {
-            return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
-        }
-
-        if (newest.Version <= currentVersion)
+        if (newest is null || newest.Version <= currentVersion)
         {
             return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
         }
@@ -170,7 +165,10 @@ public sealed class GitHubUpdater
         return (null, lastError ?? "无法连接到 GitHub API");
     }
 
-    private async Task<(List<GitHubRelease>? Releases, string? Error)> TryFetchReleasesFromUrlAsync(
+    private static async Task<(
+        List<GitHubRelease>? Releases,
+        string? Error
+    )> TryFetchReleasesFromUrlAsync(
         HttpClient client,
         string url,
         TimeSpan timeout,

@@ -99,8 +99,8 @@ public partial class SelectorVisualElement : FrameworkElement
                 if (d is SelectorVisualElement o)
                 {
                     o.OnVisualCornerRadiusChanged(
-                        (Point)(e.OldValue ?? (Point)default),
-                        (Point)(e.NewValue ?? (Point)default)
+                        e.OldValue is Point oldValue ? oldValue : default,
+                        e.NewValue is Point newValue ? newValue : default
                     );
                 }
             })
@@ -291,8 +291,8 @@ public partial class SelectorVisualElement : FrameworkElement
             if (d is SelectorVisualElement o)
             {
                 o.OnModeChanged(
-                    (SelectionVisualType)(e.OldValue ?? (SelectionVisualType)default),
-                    (SelectionVisualType)(e.NewValue ?? (SelectionVisualType)default)
+                    e.OldValue is SelectionVisualType oldValue ? oldValue : default,
+                    e.NewValue is SelectionVisualType newValue ? newValue : default
                 );
             }
         })
@@ -313,8 +313,8 @@ public partial class SelectorVisualElement : FrameworkElement
             if (d is SelectorVisualElement o)
             {
                 o.OnStrokeThicknessChanged(
-                    (double)(e.OldValue ?? (double)0),
-                    (double)(e.NewValue ?? (double)0)
+                    e.OldValue is double oldValue ? oldValue : 0,
+                    e.NewValue is double newValue ? newValue : 0
                 );
             }
         })
@@ -376,8 +376,8 @@ public partial class SelectorVisualElement : FrameworkElement
             if (d is SelectorVisualElement o)
             {
                 o.OnBarSizeChanged(
-                    (Point)(e.OldValue ?? (Point)default),
-                    (Point)(e.NewValue ?? (Point)default)
+                    e.OldValue is Point oldValue ? oldValue : default,
+                    e.NewValue is Point newValue ? newValue : default
                 );
             }
         })
@@ -398,8 +398,8 @@ public partial class SelectorVisualElement : FrameworkElement
             if (d is SelectorVisualElement o)
             {
                 o.OnBarPaddingChanged(
-                    (double)(e.OldValue ?? (double)0),
-                    (double)(e.NewValue ?? (double)0)
+                    e.OldValue is double oldValue ? oldValue : 0,
+                    e.NewValue is double newValue ? newValue : 0
                 );
             }
         })
@@ -434,8 +434,8 @@ public partial class SelectorVisualElement : FrameworkElement
             if (d is SelectorVisualElement o)
             {
                 o.OnBarCornerRadiusChanged(
-                    (Point)(e.OldValue ?? (Point)default),
-                    (Point)(e.NewValue ?? (Point)default)
+                    e.OldValue is Point oldValue ? oldValue : default,
+                    e.NewValue is Point newValue ? newValue : default
                 );
             }
         })
@@ -489,10 +489,7 @@ public partial class SelectorVisualElement : FrameworkElement
             {
                 if (d is SelectorVisualElement o)
                 {
-                    o.OnUseMaterialCornerRadiusChanged(
-                        (bool)(e.OldValue ?? (bool)false),
-                        (bool)(e.NewValue ?? (bool)false)
-                    );
+                    o.OnUseMaterialCornerRadiusChanged(e.OldValue is true, e.NewValue is true);
                 }
             })
         );
@@ -808,8 +805,8 @@ public partial class SelectorVisualElement : FrameworkElement
         }
         else
         {
-            containerShapes.SetImplicitAnimation("Offset", null);
-            barShapes.SetImplicitAnimation("Offset", null);
+            containerShapes.SetImplicitAnimation("Offset");
+            barShapes.SetImplicitAnimation("Offset");
         }
     }
 
@@ -831,7 +828,7 @@ public partial class SelectorVisualElement : FrameworkElement
         }
         else
         {
-            o.SetImplicitAnimation("Size", null);
+            o.SetImplicitAnimation("Size");
         }
     }
 
@@ -853,13 +850,6 @@ public partial class SelectorVisualElement : FrameworkElement
     {
         Unregister();
 
-        static void Dispose<T>(ref T? d)
-            where T : class, IDisposable
-        {
-            d?.Dispose();
-            d = null;
-        }
-
         this.SetChildVisual(null!);
 
         Dispose(ref _container);
@@ -871,6 +861,14 @@ public partial class SelectorVisualElement : FrameworkElement
         Dispose(ref _strokeBrush);
         Dispose(ref _barFillBrush);
         Dispose(ref _barSprite);
+        return;
+
+        static void Dispose<T>(ref T? d)
+            where T : class, IDisposable
+        {
+            d?.Dispose();
+            d = null;
+        }
     }
 
     private void Register()
@@ -913,16 +911,8 @@ public partial class SelectorVisualElement : FrameworkElement
     private void OnDisplayTargetChanged(FrameworkElement? oldVal, FrameworkElement? newVal)
     {
         oldVal?.SetChildVisual(null!);
-
-        if (newVal is not null)
-        {
-            this.SetChildVisual(null!);
-            newVal.SetChildVisual(_container ?? null!);
-        }
-        else
-        {
-            this.SetChildVisual(null!);
-        }
+        this.SetChildVisual(null!);
+        newVal?.SetChildVisual(_container ?? null!);
     }
 
     private void OnModeChanged(SelectionVisualType o, SelectionVisualType n)
@@ -1211,7 +1201,6 @@ public partial class SelectorVisualElement // RADIOBUTTONS
             return;
         }
 
-        List<RadioButton> items = [.. b.GetFirstLevelDescendantsOfType<RadioButton>()];
         RadioButton? target = b.GetFirstLevelDescendantsOfType<RadioButton>()
             .Skip(b.SelectedIndex)
             .FirstOrDefault();

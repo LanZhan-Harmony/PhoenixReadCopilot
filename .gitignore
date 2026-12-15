@@ -42,8 +42,11 @@ bld/
 #NuGet Packages
 nuget-packages/
 
-# Scrupts
+# Scripts
 scripts
+
+# Key
+*.pfx
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

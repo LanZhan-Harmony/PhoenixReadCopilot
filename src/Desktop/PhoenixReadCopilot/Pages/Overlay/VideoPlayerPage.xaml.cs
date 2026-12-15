@@ -102,7 +102,7 @@ internal sealed partial class VideoPlayerPage : Page
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e) => ViewModel.Clean();
 
     private FrameworkElement CreateDanmakuPanel() =>
-        new VideoDanmakuPanel() { ViewModel = ViewModel.Danmaku };
+        new VideoDanmakuPanel { ViewModel = ViewModel.Danmaku };
 
     private FrameworkElement CreateTransportControl()
     {
@@ -115,7 +115,7 @@ internal sealed partial class VideoPlayerPage : Page
         rightPanel.Children.Add(subtitleButton);
         danmakuBox.InputGotFocus += OnDanmakuInputGotFocus;
         danmakuBox.InputLostFocus += OnDanmakuInputLostFocus;
-        return new VideoTransportControl()
+        return new VideoTransportControl
         {
             LeftContent = leftPanel,
             RightContent = rightPanel,

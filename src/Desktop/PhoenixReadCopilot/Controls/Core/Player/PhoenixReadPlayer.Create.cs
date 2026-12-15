@@ -256,6 +256,8 @@ internal sealed partial class PhoenixReadPlayer
         grid.Children.Add(fullWindowBtn);
         grid.Children.Add(backBtn);
 
+        return grid;
+
         static Button CreateHiddenButton(
             VirtualKey key,
             ICommand? command,
@@ -285,7 +287,5 @@ internal sealed partial class PhoenixReadPlayer
             btn.KeyboardAccelerators.Add(accelerator);
             return btn;
         }
-
-        return grid;
     }
 }

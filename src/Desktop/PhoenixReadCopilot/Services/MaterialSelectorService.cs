@@ -280,7 +280,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
 
         try
         {
-            string windowName = session.Window.GetType().Name;
             BackdropMaterialType effectiveMaterial = ResolveSupportedMaterial(Material);
             bool useTenMica = ShouldUseTenMica(effectiveMaterial);
 
@@ -490,7 +489,6 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
                 tintColor.A
             );
             Color fallbackColor = GetOpaqueTintColor();
-            bool hasRoot = window.Content is FrameworkElement;
 
             TenMicaBackdrop tenMica = new()
             {

@@ -98,7 +98,7 @@ public sealed class SearchService : ISearchService
             offset,
             count,
             _settingsService.Settings.HideAiGeneratedContent
-                ? DramaSearchFilter.LiveDrama
+                ? DramaSearchFilter.LiveDrama | DramaSearchFilter.FilmAndTv
                 : DramaSearchFilter.All,
             searchId,
             passback,

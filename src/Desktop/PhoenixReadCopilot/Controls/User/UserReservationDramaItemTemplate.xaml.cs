@@ -44,10 +44,7 @@ internal sealed partial class UserReservationDramaItemTemplate : ResourceDiction
 
     private void OnContextFlyoutOpening(object? sender, object e)
     {
-        if (
-            sender is not MenuFlyout flyout
-            || flyout.Target is not FrameworkElement { DataContext: DailyReleaseItemViewModel item }
-        )
+        if (sender is not MenuFlyout { Target.DataContext: DailyReleaseItemViewModel item } flyout)
         {
             return;
         }
@@ -57,8 +54,9 @@ internal sealed partial class UserReservationDramaItemTemplate : ResourceDiction
         {
             if (menuItem is MenuFlyoutSeparator separator)
             {
-                separator.Visibility =
-                    item.IsOnline && item.CanManage ? Visibility.Visible : Visibility.Collapsed;
+                separator.Visibility = item is { IsOnline: true, CanManage: true }
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
                 beforeSeparator = false;
                 continue;
             }

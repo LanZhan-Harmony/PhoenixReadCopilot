@@ -46,7 +46,8 @@ internal static class ItemServices
     public static readonly IContentService Content =
         Ioc.Default.GetRequiredService<IContentService>();
 
-    public static AccountViewModel Account = Ioc.Default.GetRequiredService<AccountViewModel>();
+    public static readonly AccountViewModel Account =
+        Ioc.Default.GetRequiredService<AccountViewModel>();
 
     public static async Task AddToViewLaterAsync<T>(T item, ViewLaterType type, ILogger logger)
         where T : notnull

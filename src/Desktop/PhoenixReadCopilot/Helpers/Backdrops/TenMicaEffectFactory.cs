@@ -1,5 +1,4 @@
 using System.Numerics;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Graphics.Canvas.Effects;
 using Microsoft.UI.Xaml;
@@ -8,24 +7,6 @@ using ZLogger;
 using SystemComposition = Windows.UI.Composition;
 
 namespace PhoenixReadCopilot.Helpers.Backdrops;
-
-/// <summary>
-/// TenMica 模块日志辅助类（安全获取可选 DI 日志器）.
-/// </summary>
-internal static class TenMicaLogHelper
-{
-    internal static ILogger<T>? TryGetLogger<T>()
-    {
-        try
-        {
-            return Ioc.Default.GetService<ILogger<T>>();
-        }
-        catch
-        {
-            return null;
-        }
-    }
-}
 
 internal readonly record struct TenMicaAppearanceOptions(
     Color? CustomTintColor,
@@ -127,21 +108,23 @@ internal sealed class TenMicaEffectFactory
 
     private readonly SystemComposition.Compositor _compositor;
     private readonly SystemComposition.ImplicitAnimationCollection _implicitInactiveBrushAnimation;
-    private readonly TenMicaWallpaperSurfaces _wallpaperSurfaces = new();
-    private readonly ILogger<TenMicaEffectFactory>? _logger =
-        TenMicaLogHelper.TryGetLogger<TenMicaEffectFactory>();
+    private readonly TenMicaWallpaperSurfaces _wallpaperSurfaces;
+    private readonly ILogger _logger;
 
     private SystemComposition.CompositionEffectFactory? _themeCrossFadeEffectFactory;
     private SystemComposition.CompositionEffectFactory? _finalEffectFactory;
-    private TenMicaWallpaperManager? _wallpaperManager;
+    private static readonly string[] _themeCrossFadeAnimatableProperties = ["ThemeFade.CrossFade"];
+    private static readonly string[] _finalCrossFadeAnimatableProperties = ["CrossFade.CrossFade"];
 
     internal SystemComposition.ScalarKeyFrameAnimation CrossFadeForwardAnimation { get; }
     internal SystemComposition.ScalarKeyFrameAnimation CrossFadeBackwardAnimation { get; }
 
-    internal TenMicaWallpaperManager WallpaperManager => _wallpaperManager ??= new();
+    internal TenMicaWallpaperManager WallpaperManager => field ??= new(_logger);
 
-    private TenMicaEffectFactory()
+    private TenMicaEffectFactory(ILogger logger)
     {
+        _logger = logger;
+        _wallpaperSurfaces = new TenMicaWallpaperSurfaces(logger);
         _compositor = new SystemComposition.Compositor();
 
         SystemComposition.LinearEasingFunction linearEase =
@@ -164,7 +147,7 @@ internal sealed class TenMicaEffectFactory
         _implicitInactiveBrushAnimation["Color"] = colorAnimation;
     }
 
-    internal static TenMicaEffectFactory GetForCurrentThread()
+    internal static TenMicaEffectFactory GetForCurrentThread(ILogger logger)
     {
         if (
             _threadFactory is not null
@@ -174,7 +157,7 @@ internal sealed class TenMicaEffectFactory
             return existing;
         }
 
-        TenMicaEffectFactory created = new();
+        TenMicaEffectFactory created = new(logger);
         _threadFactory = new WeakReference<TenMicaEffectFactory>(created);
         return created;
     }
@@ -187,7 +170,10 @@ internal sealed class TenMicaEffectFactory
         EnsureEffectFactories();
 
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
-        bool updated = wallpaperManager.CheckUpdateNeeded();
+        if (wallpaperManager.Wallpapers.Count == 0)
+        {
+            _ = wallpaperManager.CheckUpdateNeeded();
+        }
 
         SystemComposition.CompositionEffectBrush themeCrossFadeBrush =
             _themeCrossFadeEffectFactory!.CreateBrush();
@@ -233,7 +219,7 @@ internal sealed class TenMicaEffectFactory
 
     internal TenMicaEffect CreateFallbackEffect(Color? customFallbackColor)
     {
-        _logger?.ZLogWarning(
+        _logger.ZLogWarning(
             $"[TenMicaEffectFactory] CreateFallbackEffect: CustomFallback={customFallbackColor}."
         );
 
@@ -247,6 +233,10 @@ internal sealed class TenMicaEffectFactory
     internal void Redraw(TenMicaAppearanceOptions appearance)
     {
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
+        if (wallpaperManager.Wallpapers.Count == 0)
+        {
+            _ = wallpaperManager.CheckUpdateNeeded();
+        }
         _wallpaperSurfaces.DrawToSurface(
             _compositor,
             wallpaperManager,
@@ -266,6 +256,10 @@ internal sealed class TenMicaEffectFactory
     internal void RedrawThemeOnly(TenMicaAppearanceOptions appearance)
     {
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
+        if (wallpaperManager.Wallpapers.Count == 0)
+        {
+            _ = wallpaperManager.CheckUpdateNeeded();
+        }
         _wallpaperSurfaces.DrawToSurface(
             _compositor,
             wallpaperManager,
@@ -284,9 +278,13 @@ internal sealed class TenMicaEffectFactory
 
     internal void OnDeviceLost(TenMicaEffect effectToReset, TenMicaAppearanceOptions appearance)
     {
-        _logger?.ZLogWarning($"[TenMicaEffectFactory] OnDeviceLost: resetting wallpaper surfaces.");
+        _logger.ZLogWarning($"[TenMicaEffectFactory] OnDeviceLost: resetting wallpaper surfaces.");
 
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
+        if (wallpaperManager.Wallpapers.Count == 0)
+        {
+            _ = wallpaperManager.CheckUpdateNeeded();
+        }
         _wallpaperSurfaces.Reset();
         _wallpaperSurfaces.DrawToSurface(
             _compositor,
@@ -333,7 +331,7 @@ internal sealed class TenMicaEffectFactory
         };
         _themeCrossFadeEffectFactory = _compositor.CreateEffectFactory(
             themeCrossFadeEffect,
-            ["ThemeFade.CrossFade"]
+            _themeCrossFadeAnimatableProperties
         );
 
         using CrossFadeEffect finalEffect = new()
@@ -343,6 +341,9 @@ internal sealed class TenMicaEffectFactory
             Source1 = new SystemComposition.CompositionEffectSourceParameter("Source2"),
             Source2 = new SystemComposition.CompositionEffectSourceParameter("Source1"),
         };
-        _finalEffectFactory = _compositor.CreateEffectFactory(finalEffect, ["CrossFade.CrossFade"]);
+        _finalEffectFactory = _compositor.CreateEffectFactory(
+            finalEffect,
+            _finalCrossFadeAnimatableProperties
+        );
     }
 }

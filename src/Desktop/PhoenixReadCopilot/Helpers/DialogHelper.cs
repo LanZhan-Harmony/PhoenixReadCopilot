@@ -9,17 +9,23 @@ internal static class DialogHelper
 {
     public static void EnableLightDismiss(ContentDialog dialog)
     {
+        dialog.Opened += OnOpened;
+        dialog.Closed += OnClosed;
+        return;
+
         void OnOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
         {
             FrameworkElement? root = VisualTreeHelper.GetChild(sender, 0) as FrameworkElement;
             FrameworkElement? smokeLayer =
                 root?.FindName("SmokeLayerBackground") as FrameworkElement;
+            smokeLayer?.PointerPressed += OnPressed;
+            return;
+
             void OnPressed(object s, PointerRoutedEventArgs a)
             {
                 smokeLayer.PointerPressed -= OnPressed;
                 sender.Hide();
             }
-            smokeLayer?.PointerPressed += OnPressed;
         }
 
         void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
@@ -27,8 +33,5 @@ internal static class DialogHelper
             sender.Opened -= OnOpened;
             sender.Closed -= OnClosed;
         }
-
-        dialog.Opened += OnOpened;
-        dialog.Closed += OnClosed;
     }
 }

@@ -74,7 +74,7 @@ public sealed class CompositionFactory : DependencyObject
                 if (d is FrameworkElement f)
                 {
                     Visual v = f.GetElementVisual()!;
-                    if (e.NewValue is bool and true)
+                    if (e.NewValue is true)
                     {
                         EnableStandardTranslation(v, 0.15);
                     }

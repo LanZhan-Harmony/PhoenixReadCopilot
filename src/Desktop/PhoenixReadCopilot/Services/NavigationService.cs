@@ -23,7 +23,6 @@ internal sealed class NavigationService : INavigationService
 
     private Frame? _frame;
     private Frame? _overFrame;
-    private bool _isOverlayOpen;
     private bool _isTopNavBarShown;
 
     /// <inheritdoc/>
@@ -72,12 +71,12 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public bool IsOverlayOpen
     {
-        get => _isOverlayOpen;
+        get;
         set
         {
-            if (_isOverlayOpen != value)
+            if (field != value)
             {
-                _isOverlayOpen = value;
+                field = value;
                 OverlayStateChanged?.Invoke(this, value);
                 CheckSubPageStatus();
             }

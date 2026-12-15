@@ -206,7 +206,6 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
             _newArrivalSessionId = null;
             _seenNewArrivalIds.Clear();
             _hasMoreNewArrivals = true;
-            _hasLoadedCarousel = false;
         }
         else
         {
@@ -215,8 +214,8 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
             _carouselSkippedCount = 0;
             _seenRecommendIds.Clear();
             _hasMoreDiscover = true;
-            _hasLoadedCarousel = false;
         }
+        _hasLoadedCarousel = false;
 
         await LoadVideosAsync();
     }

@@ -12,9 +12,6 @@ namespace PhoenixReadCopilot.ViewModels.View;
 /// </summary>
 internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBase
 {
-    protected readonly IWindowService _windowService;
-    protected readonly ISettingsService _settingsService;
-
     [ObservableProperty]
     public partial PlayerViewModelBase Player { get; set; }
 
@@ -27,8 +24,6 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
     )
         : base(settingsService)
     {
-        _settingsService = settingsService;
-        _windowService = windowService;
         PlayerType playerType = _settings.PlayerType;
 
         Player = playerType switch

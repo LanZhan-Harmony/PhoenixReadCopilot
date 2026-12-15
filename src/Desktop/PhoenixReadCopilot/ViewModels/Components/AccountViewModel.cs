@@ -18,8 +18,6 @@ namespace PhoenixReadCopilot.ViewModels.Components;
 internal sealed partial class AccountViewModel : ViewModelBase
 {
     private readonly IAuthenticationService _authService;
-    private readonly IHistoryService _historyService;
-    private readonly IFavoriteService _favoriteService;
     private readonly IFollowService _followService;
     private readonly IUserService _userService;
     private readonly INavigationService _navService;
@@ -64,8 +62,6 @@ internal sealed partial class AccountViewModel : ViewModelBase
     )
     {
         _authService = authService;
-        _historyService = historyService;
-        _favoriteService = favoriteService;
         _followService = followService;
         _userService = userService;
         _navService = navService;
@@ -182,8 +178,6 @@ internal sealed partial class AccountViewModel : ViewModelBase
     {
         try
         {
-            IReadOnlyList<Drama> favs = await _favoriteService.GetDramaFavoritesAsync();
-            HistoryPage<Drama> history = await _historyService.GetDramaHistoryAsync(count: 1);
             if (
                 _authService.IsAuthenticated
                 && !string.IsNullOrWhiteSpace(_authService.CurrentUser?.Id)

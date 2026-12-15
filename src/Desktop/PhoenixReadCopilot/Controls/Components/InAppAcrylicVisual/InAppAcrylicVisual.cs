@@ -11,7 +11,7 @@ using SystemComposition = Windows.UI.Composition;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
-public class InAppAcrylicVisual : PlacementVisualControl
+public partial class InAppAcrylicVisual : PlacementVisualControl
 {
     private const double DefaultLightLuminosityOpacity = 217.0 / 255.0;
     private const double DefaultDarkLuminosityOpacity = 245.0 / 255.0;
@@ -27,6 +27,7 @@ public class InAppAcrylicVisual : PlacementVisualControl
     private SystemComposition.CompositionColorBrush? _luminosityBrush;
     private SystemComposition.ColorKeyFrameAnimation? _colorAnimation;
     private SystemComposition.ImplicitAnimationCollection? _implicitAnimations;
+    private static readonly string[] _blurAnimatableProperties = ["Blur.BlurAmount"];
 
     /// <summary>
     /// 高斯模糊半径（标准差，单位 DIP），默认 30.0。
@@ -235,7 +236,10 @@ public class InAppAcrylicVisual : PlacementVisualControl
             Foreground = new SystemComposition.CompositionEffectSourceParameter("Tint"),
         };
 
-        _effectFactory = _systemCompositor.CreateEffectFactory(tintEffect, ["Blur.BlurAmount"]);
+        _effectFactory = _systemCompositor.CreateEffectFactory(
+            tintEffect,
+            _blurAnimatableProperties
+        );
         _effectBrush = _effectFactory.CreateBrush();
         _backdropBrush = _systemCompositor.CreateBackdropBrush();
 

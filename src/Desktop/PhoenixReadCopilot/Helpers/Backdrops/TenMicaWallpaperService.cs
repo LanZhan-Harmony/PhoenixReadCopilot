@@ -58,12 +58,7 @@ internal static class TenMicaRegistry
     {
         List<byte[]> result = [];
         using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
-        if (key is null)
-        {
-            return result;
-        }
-
-        if (key.GetValue("TranscodedImageCache") is not byte[] first)
+        if (key?.GetValue("TranscodedImageCache") is not byte[] first)
         {
             return result;
         }
@@ -87,8 +82,7 @@ internal sealed class TenMicaRegistryWatcher : IDisposable
     private readonly Action _onError;
     private readonly TenMicaRegistryWatchOptions _options;
     private readonly CancellationTokenSource _cts = new();
-    private readonly ILogger<TenMicaRegistryWatcher>? _logger =
-        TenMicaLogHelper.TryGetLogger<TenMicaRegistryWatcher>();
+    private readonly ILogger _logger;
 
     private string _wallpaperValue;
     private string _backgroundValue;
@@ -97,12 +91,14 @@ internal sealed class TenMicaRegistryWatcher : IDisposable
     internal TenMicaRegistryWatcher(
         Action onChanged,
         Action onError,
-        TenMicaRegistryWatchOptions options
+        TenMicaRegistryWatchOptions options,
+        ILogger logger
     )
     {
         _onChanged = onChanged;
         _onError = onError;
         _options = options;
+        _logger = logger;
 
         _wallpaperValue = TenMicaRegistry.GetWallpaperPath();
         _backgroundValue = TenMicaRegistry.GetBackgroundValue();
@@ -137,7 +133,7 @@ internal sealed class TenMicaRegistryWatcher : IDisposable
         }
         catch (Exception ex)
         {
-            _logger?.ZLogError(ex, $"[TenMicaRegistryWatcher] Registry polling loop failed.");
+            _logger.ZLogError(ex, $"[TenMicaRegistryWatcher] Registry polling loop failed.");
             _onError();
         }
     }
@@ -222,16 +218,16 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
     private sealed class DesktopWallpaperUnavailableException : Exception;
 
     private readonly List<TenMicaWallpaperInfo> _wallpapers = [];
-    private readonly ILogger<TenMicaWallpaperManager>? _logger =
-        TenMicaLogHelper.TryGetLogger<TenMicaWallpaperManager>();
+    private readonly ILogger _logger;
     private IDesktopWallpaper* _desktopWallpaper;
     private DESKTOP_WALLPAPER_POSITION _position = DESKTOP_WALLPAPER_POSITION.DWPOS_FILL;
     private bool _forceUpdate;
 
     internal IReadOnlyList<TenMicaWallpaperInfo> Wallpapers => _wallpapers;
 
-    internal TenMicaWallpaperManager()
+    internal TenMicaWallpaperManager(ILogger logger)
     {
+        _logger = logger;
         TryCreateDesktopWallpaper();
     }
 
@@ -280,7 +276,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
         }
         catch (DesktopWallpaperUnavailableException ex)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaWallpaperManager] IDesktopWallpaper unavailable in CheckUpdateNeeded."
             );
@@ -306,14 +302,14 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
         }
         catch (DesktopWallpaperUnavailableException ex)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaWallpaperManager] IDesktopWallpaper unavailable in GetPosition."
             );
         }
         catch (COMException ex)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaWallpaperManager] GetPosition failed (HR=0x{ex.HResult:X8})."
             );
@@ -371,7 +367,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
         }
         catch (COMException ex)
         {
-            _logger?.ZLogWarning(
+            _logger.ZLogWarning(
                 ex,
                 $"[TenMicaWallpaperManager] TryGetMonitorRect failed (HR=0x{ex.HResult:X8})."
             );
@@ -449,7 +445,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
             return true;
         }
 
-        _logger?.ZLogWarning(
+        _logger.ZLogWarning(
             $"[TenMicaWallpaperManager] CoCreateInstance(IDesktopWallpaper) failed: HR=0x{hr.Value:X8}."
         );
         return false;

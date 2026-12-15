@@ -655,7 +655,7 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
             StatisticsCatalog catalog = await EnsureCatalogLoadedLockedAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            HashSet<string> allMonths = new(_loadedMonths.Keys, StringComparer.Ordinal);
+            HashSet<string> allMonths = [with(StringComparer.Ordinal), .. _loadedMonths.Keys];
             string monthsDir = GetMonthsFolderPathLocked(_loadedUserKey!);
             if (Directory.Exists(monthsDir))
             {
@@ -1169,19 +1169,16 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
     {
         string dateText = activityDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        if (string.IsNullOrWhiteSpace(overview.FirstActiveDate))
-        {
-            overview.FirstActiveDate = dateText;
-        }
-        else if (
-            DateOnly.TryParseExact(
+        if (
+            string.IsNullOrWhiteSpace(overview.FirstActiveDate)
+            || DateOnly.TryParseExact(
                 overview.FirstActiveDate,
                 "yyyy-MM-dd",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
                 out DateOnly first
             )
-            && activityDate < first
+                && activityDate < first
         )
         {
             overview.FirstActiveDate = dateText;

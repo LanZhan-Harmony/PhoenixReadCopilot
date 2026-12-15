@@ -12,6 +12,7 @@ using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
+using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -30,7 +31,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly IReservationService _reservationService;
     private readonly IDownloadService _downloadService;
     private readonly UserSpaceDeleteCoordinator _deleteCoordinator;
-    private readonly INavigationService _navigationService;
     private readonly INotificationService _notificationService;
     private readonly PinnerViewModel _pinnerViewModel;
     private readonly ILogger<UserSpacePageViewModel> _logger;
@@ -197,7 +197,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         IReservationService reservationService,
         IDownloadService downloadService,
         IDialogService dialogService,
-        INavigationService navigationService,
         ISettingsService settingsService,
         INotificationService notificationService,
         PinnerViewModel pinnerViewModel,
@@ -225,7 +224,6 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             downloadService,
             dialogService
         );
-        _navigationService = navigationService;
         _notificationService = notificationService;
         _pinnerViewModel = pinnerViewModel;
         _logger = logger;
@@ -297,7 +295,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "获取网络用户资料失败: {UserId}", targetUserId);
+                    _logger.ZLogWarning(ex, $"获取网络用户资料失败: {targetUserId}");
                 }
             }
 
@@ -348,7 +346,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "初始化用户空间失败");
+            _logger.ZLogError(ex, $"初始化用户空间失败");
             IsEmpty = true;
             IsLoading = false;
         }
@@ -610,7 +608,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         {
             if (requestId == _currentRequestId)
             {
-                _logger.LogError(ex, "加载用户空间数据失败: Section={Section}", section.Id);
+                _logger.ZLogError(ex, $"加载用户空间数据失败: Section={section.Id}");
                 if (reset)
                 {
                     IsEmpty = true;
@@ -789,24 +787,24 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         return SelectedSection?.Id switch
         {
             "History" or "Favorite" or "ViewLater" or "Likes" or "Downloads" => videos
-                .Select(v => (string?)v.Title)
-                .Concat(albums.Select(a => (string?)a.Title))
-                .Concat(shortVideos.Select(s => (string?)s.Title))
-                .Concat(posts.Select(p => (string?)p.Title))
-                .Concat(books.Select(b => (string?)b.Title))
-                .Concat(audiobooks.Select(a => (string?)a.Title)),
+                .Select(string? (v) => v.Title)
+                .Concat(albums.Select(string? (a) => a.Title))
+                .Concat(shortVideos.Select(string? (s) => s.Title))
+                .Concat(posts.Select(string? (p) => p.Title))
+                .Concat(books.Select(string? (b) => b.Title))
+                .Concat(audiobooks.Select(string? (a) => a.Title)),
             "Works" => videos
-                .Select(v => (string?)v.Title)
-                .Concat(albums.Select(a => (string?)a.Title))
-                .Concat(reservations.Select(r => (string?)r.Title))
-                .Concat(reviews.Select(r => (string?)r.DramaTitle)),
-            "Reservation" or "Reservations" => reservations.Select(r => (string?)r.Title),
+                .Select(string? (v) => v.Title)
+                .Concat(albums.Select(string? (a) => a.Title))
+                .Concat(reservations.Select(string? (r) => r.Title))
+                .Concat(reviews.Select(string? (r) => r.DramaTitle)),
+            "Reservation" or "Reservations" => reservations.Select(string? (r) => r.Title),
             "Circle" => posts
-                .Select(p => (string?)p.Title)
-                .Concat(shortVideos.Select(s => (string?)s.Title)),
-            "Reviews" => reviews.Select(r => (string?)r.DramaTitle),
-            "Follows" or "Fans" => relations.Select(r => (string?)r.Name),
-            _ => videos.Select(v => (string?)v.Title),
+                .Select(string? (p) => p.Title)
+                .Concat(shortVideos.Select(string? (s) => s.Title)),
+            "Reviews" => reviews.Select(string? (r) => r.DramaTitle),
+            "Follows" or "Fans" => relations.Select(string? (r) => r.Name),
+            _ => videos.Select(string? (v) => v.Title),
         };
     }
 
