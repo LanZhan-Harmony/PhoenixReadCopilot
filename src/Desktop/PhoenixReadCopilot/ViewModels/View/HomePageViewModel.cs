@@ -69,8 +69,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// <summary>
     /// 顶部轮播新剧列表（最多 10 条）.
     /// </summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<DramaItemViewModel> CarouselDramas { get; set; } = [];
+    public ObservableCollection<DramaItemViewModel> CarouselDramas { get; } = [];
 
     /// <summary>
     /// 当前分区是否仍有更多数据可加载.
@@ -331,7 +330,8 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                     return;
                 }
 
-                CarouselDramas = CreateCarouselItems(collected);
+                CarouselDramas.Clear();
+                AppendCarouselItems(collected);
                 _hasLoadedCarousel = true;
 
                 // 若推荐列表尚未加载，则复用发现页已拉取数据（跳过前 10 条轮播短剧）
@@ -408,24 +408,27 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                         _carouselSkippedCount = 0;
                         carouselBuffer.Clear();
                         carouselSeen.Clear();
+                        CarouselDramas.Clear();
                     }
 
-                    if (!_hasLoadedCarousel || carouselBuffer.Count < CarouselLimit)
+                    if (!_hasLoadedCarousel || CarouselDramas.Count < CarouselLimit)
                     {
                         foreach (Drama d in dramas)
                         {
-                            if (carouselBuffer.Count >= CarouselLimit)
+                            if (CarouselDramas.Count >= CarouselLimit)
                             {
                                 break;
                             }
 
-                            if (carouselSeen.Add(d.Id))
+                            if (!string.IsNullOrWhiteSpace(d.Id) && carouselSeen.Add(d.Id))
                             {
                                 carouselBuffer.Add(d);
+                                CarouselDramas.Add(
+                                    new DramaItemViewModel(d, VideoCardStyle.NewArrival)
+                                );
                             }
                         }
 
-                        CarouselDramas = CreateCarouselItems(carouselBuffer);
                         if (CarouselDramas.Count >= CarouselLimit)
                         {
                             _hasLoadedCarousel = true;
@@ -568,23 +571,21 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         return addedCount;
     }
 
-    private static IReadOnlyList<DramaItemViewModel> CreateCarouselItems(IReadOnlyList<Drama> items)
+    private void AppendCarouselItems(IReadOnlyList<Drama> items)
     {
-        List<DramaItemViewModel> result = [];
         foreach (Drama item in items)
         {
+            if (CarouselDramas.Count >= CarouselLimit)
+            {
+                break;
+            }
+
             if (string.IsNullOrWhiteSpace(item.Id))
             {
                 continue;
             }
 
-            result.Add(new DramaItemViewModel(item, VideoCardStyle.NewArrival));
-            if (result.Count >= CarouselLimit)
-            {
-                break;
-            }
+            CarouselDramas.Add(new DramaItemViewModel(item, VideoCardStyle.NewArrival));
         }
-
-        return result;
     }
 }

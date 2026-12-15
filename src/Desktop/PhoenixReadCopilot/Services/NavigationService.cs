@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -338,6 +340,7 @@ internal sealed class NavigationService : INavigationService
         {
             _frame.CacheSize = 0;
             _frame.Navigated += OnFrameNavigated;
+            ApplyPageBackground(_frame.Content as Page);
         }
     }
 
@@ -348,7 +351,11 @@ internal sealed class NavigationService : INavigationService
 
     private void RegisterOverlayEvents()
     {
-        _overFrame?.Navigated += OnOverlayNavigated;
+        if (_overFrame is not null)
+        {
+            _overFrame.Navigated += OnOverlayNavigated;
+            ApplyPageBackground(_overFrame.Content as Page);
+        }
     }
 
     private void UnregisterOverlayEvents()
@@ -358,16 +365,33 @@ internal sealed class NavigationService : INavigationService
 
     private void OnFrameNavigated(object sender, NavigationEventArgs e)
     {
+        if (sender is Frame { Content: Page page })
+        {
+            ApplyPageBackground(page);
+        }
+
         _settings.LastSelectedFeaturePage = e.SourcePageType.FullName ?? string.Empty;
         CheckSubPageStatus();
         Navigated?.Invoke(this, e.SourcePageType);
     }
 
-    private void OnSettingsPropertyChanged(
-        object? sender,
-        System.ComponentModel.PropertyChangedEventArgs e
-    )
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(AppSettings.UseOpaquePageBackground))
+        {
+            DispatcherQueue? queue = _frame?.DispatcherQueue ?? _overFrame?.DispatcherQueue;
+            if (queue is { HasThreadAccess: false })
+            {
+                queue.TryEnqueue(ApplyCurrentPagesBackground);
+            }
+            else
+            {
+                ApplyCurrentPagesBackground();
+            }
+
+            return;
+        }
+
         Type? hiddenPageType = e.PropertyName switch
         {
             nameof(AppSettings.IsHomePageVisible) when !_settings.IsHomePageVisible =>
@@ -437,8 +461,39 @@ internal sealed class NavigationService : INavigationService
 
     private void OnOverlayNavigated(object sender, NavigationEventArgs e)
     {
+        if (sender is Frame { Content: Page page })
+        {
+            ApplyPageBackground(page);
+        }
+
         CheckSubPageStatus();
         OverlayNavigated?.Invoke(this, e.SourcePageType);
+    }
+
+    private void ApplyCurrentPagesBackground()
+    {
+        ApplyPageBackground(_frame?.Content as Page);
+        ApplyPageBackground(_overFrame?.Content as Page);
+    }
+
+    private void ApplyPageBackground(Page? page)
+    {
+        if (page is null)
+        {
+            return;
+        }
+
+        if (_settings.UseOpaquePageBackground)
+        {
+            page.SetThemeResourceBinding(
+                Control.BackgroundProperty,
+                "ApplicationPageBackgroundThemeBrush"
+            );
+        }
+        else
+        {
+            page.ClearValue(Control.BackgroundProperty);
+        }
     }
 
     private void CheckSubPageStatus()

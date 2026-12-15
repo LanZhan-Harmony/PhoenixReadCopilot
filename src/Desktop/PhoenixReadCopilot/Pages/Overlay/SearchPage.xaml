@@ -11,7 +11,6 @@
       xmlns:search="using:PhoenixReadCopilot.Controls.Search"
       xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
-      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       Loaded="OnLoaded"
       NavigationCacheMode="Required"
       mc:Ignorable="d">

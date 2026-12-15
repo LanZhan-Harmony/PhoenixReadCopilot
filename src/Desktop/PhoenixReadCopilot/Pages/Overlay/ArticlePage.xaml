@@ -10,7 +10,6 @@
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
-      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       mc:Ignorable="d">
 
     <Page.Resources>
@@ -111,6 +110,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!--  1. 顶部作者信息  -->
@@ -160,8 +160,10 @@
             <ScrollViewer x:Name="ContentScrollViewer"
                           Grid.Row="1"
                           Padding="16,12"
+                          SizeChanged="OnContentScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
-                          ViewChanged="OnContentScrollViewChanged">
+                          ViewChanged="OnContentScrollViewChanged"
+                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.CommentMainViewModel.HasSelectedItem), Mode=OneWay}">
                 <StackPanel Spacing="12">
                     <!--  标题  -->
                     <TextBlock FontWeight="Bold"
@@ -279,12 +281,44 @@
                     </ItemsRepeater>
 
                     <!--  3. 评论区：复用完整能力的 CommentMainPanel（支持最热/最新排序、点赞、楼中楼回复浮层与输入回复）  -->
-                    <comment:CommentMainPanel Margin="-12,0"
+                    <comment:CommentMainPanel x:Name="CommentMainPanel"
+                                              Margin="-12,0"
                                               IsExternalScrollHosted="True"
+                                              ShowInputBox="False"
+                                              SizeChanged="OnCommentMainPanelSizeChanged"
                                               ViewModel="{x:Bind ViewModel.CommentMainViewModel, Mode=OneWay}"
                                               Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}"/>
                 </StackPanel>
             </ScrollViewer>
+
+            <!--  固定在视口底部的评论输入框（独立底栏，配合滞回阈值避免布局循环）  -->
+            <Border x:Name="CommentInputBar"
+                    Grid.Row="2"
+                    Margin="16,0,16,12"
+                    Visibility="Collapsed">
+                <comment:CommentTextBox InputMode="Comment"
+                                        IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.CommentMainViewModel.IsReplying), Mode=OneWay}"
+                                        ReplyTip="{x:Bind ViewModel.CommentMainViewModel.ReplyTarget, Mode=OneWay}"
+                                        ResetSelectedCommand="{x:Bind ViewModel.CommentMainViewModel.ResetReplyTargetCommand, Mode=OneWay}"
+                                        SendCommand="{x:Bind ViewModel.CommentMainViewModel.SendReplyCommand, Mode=OneWay}"/>
+            </Border>
+
+            <!--  楼中楼回复详情（独立占据右侧视口，支持虚拟化与固定底部回复框）  -->
+            <Grid Grid.Row="1"
+                  Grid.RowSpan="2"
+                  Padding="4,12"
+                  RowSpacing="12"
+                  Visibility="{x:Bind ViewModel.CommentMainViewModel.HasSelectedItem, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <HyperlinkButton Margin="12,0"
+                                 HorizontalAlignment="Left"
+                                 Command="{x:Bind ViewModel.CommentMainViewModel.BackToMainCommand, Mode=OneWay}"
+                                 Content="{x:Bind strings:Resources.BackToPrevious}"/>
+                <comment:CommentReplyPanel Grid.Row="1" ViewModel="{x:Bind ViewModel.CommentMainViewModel.SelectedItem, Mode=OneWay}"/>
+            </Grid>
         </Grid>
 
         <!--  加载动画  -->

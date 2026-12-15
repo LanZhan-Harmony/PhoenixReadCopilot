@@ -92,7 +92,7 @@
         <local:CommentReplyPanel Grid.Row="1"
                                  Grid.RowSpan="2"
                                  ViewModel="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
-                                 Visibility="{x:Bind ViewModel.HasSelectedItem, Mode=OneWay}"/>
+                                 Visibility="{x:Bind cvt:Converter.BoolAndInvertedBoolToVisibility(ViewModel.HasSelectedItem, IsExternalScrollHosted), Mode=OneWay}"/>
         <local:CommentTextBox Grid.Row="2"
                               Margin="12,0"
                               InputMode="Comment"
@@ -100,6 +100,6 @@
                               ReplyTip="{x:Bind ViewModel.ReplyTarget, Mode=OneWay}"
                               ResetSelectedCommand="{x:Bind ViewModel.ResetReplyTargetCommand, Mode=OneWay}"
                               SendCommand="{x:Bind ViewModel.SendReplyCommand, Mode=OneWay}"
-                              Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.HasSelectedItem), Mode=OneWay}"/>
+                              Visibility="{x:Bind cvt:Converter.BoolAndInvertedBoolToVisibility(ShowInputBox, ViewModel.HasSelectedItem), Mode=OneWay}"/>
     </Grid>
 </UserControl>

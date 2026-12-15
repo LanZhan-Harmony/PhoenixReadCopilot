@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
@@ -7,6 +8,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.View;
 using PhoenixReadCopilot.Windows;
+using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Pages.Overlay;
 
@@ -28,7 +30,9 @@ internal sealed partial class ArticlePage : Page
     public ArticlePage()
     {
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ViewModel.CommentMainViewModel.PropertyChanged += OnCommentPropertyChanged;
+        ViewModel.CommentMainViewModel.ListUpdated += OnCommentListUpdated;
     }
 
     /// <inheritdoc/>
@@ -87,6 +91,53 @@ internal sealed partial class ArticlePage : Page
         {
             _ = ViewModel.CommentMainViewModel.LoadItemsAsync();
         }
+
+        UpdateCommentInputBarVisibility();
+    }
+
+    private void OnContentScrollViewSizeChanged(object sender, SizeChangedEventArgs e) =>
+        UpdateCommentInputBarVisibility();
+
+    private void OnCommentMainPanelSizeChanged(object sender, SizeChangedEventArgs e) =>
+        UpdateCommentInputBarVisibility();
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ArticlePageViewModel.IsOnlineMode))
+        {
+            UpdateCommentInputBarVisibility();
+        }
+    }
+
+    private void OnCommentListUpdated(object? sender, EventArgs e) =>
+        UpdateCommentInputBarVisibility();
+
+    private void UpdateCommentInputBarVisibility()
+    {
+        if (
+            !ViewModel.IsOnlineMode
+            || ViewModel.CommentMainViewModel.HasSelectedItem
+            || CommentMainPanel.Visibility != Visibility.Visible
+            || CommentMainPanel.ActualHeight <= 0
+            || ContentScrollViewer.ViewportHeight <= 0
+        )
+        {
+            CommentInputBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        double commentTopInViewport = CommentMainPanel
+            .TransformToVisual(ContentScrollViewer)
+            .TransformPoint(new Point(0, 0))
+            .Y;
+
+        bool isCurrentlyVisible = CommentInputBar.Visibility == Visibility.Visible;
+        double threshold = isCurrentlyVisible
+            ? ContentScrollViewer.ViewportHeight + Math.Max(CommentInputBar.ActualHeight, 64) + 16
+            : ContentScrollViewer.ViewportHeight;
+
+        CommentInputBar.Visibility =
+            commentTopInViewport < threshold ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnCommentPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -105,6 +156,7 @@ internal sealed partial class ArticlePage : Page
         }
 
         _wasInReplyView = isInReply;
+        UpdateCommentInputBarVisibility();
     }
 
     private void OnContentLayoutUpdatedForRestore(object? sender, object e)

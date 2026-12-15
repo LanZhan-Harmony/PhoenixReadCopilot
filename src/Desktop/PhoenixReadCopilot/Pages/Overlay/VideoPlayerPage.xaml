@@ -10,7 +10,6 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:player="using:PhoenixReadCopilot.Controls.Player"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
-      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       mc:Ignorable="d">
 
     <Grid helpers:LayoutAdaptiveHelper.ViewModel="{x:Bind ViewModel}">

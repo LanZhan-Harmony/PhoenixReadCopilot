@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -40,7 +39,7 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
     public partial bool IsLoading { get; set; }
 
     public ObservableCollection<TItem> Items { get; } = [];
-    public IEnumerable ItemsSource => Items;
+    public ObservableCollection<object> ItemsSource { get; } = [];
 
     public event EventHandler? ListUpdated;
 
@@ -61,7 +60,7 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
         _passback = null;
         _hasMore = true;
         IsEmpty = false;
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Items.Clear);
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, ClearItems);
     }
 
     public Task TryFirstLoadAsync() => Items.Count > 0 ? Task.CompletedTask : LoadItemsAsync();
@@ -75,7 +74,7 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
         _passback = null;
         _hasMore = true;
         IsEmpty = false;
-        Items.Clear();
+        ClearItems();
         _keyword = kw;
         await LoadItemsAsync();
     }
@@ -118,7 +117,7 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
                 string key = GetItemKey(item);
                 if (string.IsNullOrEmpty(key) || existingKeys.Add(key))
                 {
-                    Items.Add(item);
+                    AddItem(item);
                 }
             }
 
@@ -133,6 +132,21 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
         {
             IsEmpty = Items.Count == 0;
             IsLoading = false;
+        }
+    }
+
+    private void ClearItems()
+    {
+        Items.Clear();
+        ItemsSource.Clear();
+    }
+
+    private void AddItem(TItem item)
+    {
+        Items.Add(item);
+        if (item is not null)
+        {
+            ItemsSource.Add(item);
         }
     }
 

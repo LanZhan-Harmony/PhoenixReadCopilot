@@ -49,8 +49,16 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
 
         if (credit.Roles is { Count: > 0 })
         {
-            IEnumerable<string> roleTexts = credit.Roles.Select(r => r.Label);
-            RoleText = string.Join(" / ", roleTexts.Where(t => !string.IsNullOrWhiteSpace(t)));
+            List<string> roleTexts = [with(credit.Roles.Count)];
+            foreach (var role in credit.Roles)
+            {
+                if (!string.IsNullOrWhiteSpace(role.Label))
+                {
+                    roleTexts.Add(role.Label);
+                }
+            }
+
+            RoleText = string.Join(" / ", roleTexts);
         }
 
         if (string.IsNullOrWhiteSpace(RoleText))

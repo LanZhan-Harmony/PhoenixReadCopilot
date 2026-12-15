@@ -336,11 +336,11 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
             try
             {
                 dw->GetMonitorDevicePathAt(index, &monitorId);
-                return monitorId.Value != null ? new string(monitorId.Value) : string.Empty;
+                return monitorId.Value is not null ? new string(monitorId.Value) : string.Empty;
             }
             finally
             {
-                if (monitorId.Value != null)
+                if (monitorId.Value is not null)
                 {
                     PInvoke.CoTaskMemFree(monitorId.Value);
                 }
@@ -387,11 +387,11 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
                 {
                     dw->GetWallpaper(new PCWSTR(pId), &path);
                 }
-                return path.Value != null ? new string(path.Value) : string.Empty;
+                return path.Value is not null ? new string(path.Value) : string.Empty;
             }
             finally
             {
-                if (path.Value != null)
+                if (path.Value is not null)
                 {
                     PInvoke.CoTaskMemFree(path.Value);
                 }
@@ -403,7 +403,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
 
     private TResult CallWithRetry<TResult>(DesktopWallpaperCall<TResult> call)
     {
-        if (_desktopWallpaper == null && !TryCreateDesktopWallpaper())
+        if (_desktopWallpaper is null && !TryCreateDesktopWallpaper())
         {
             throw new DesktopWallpaperUnavailableException();
         }
@@ -439,7 +439,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
         IDesktopWallpaper* ptr = null;
         HRESULT hr = PInvoke.CoCreateInstance(&clsid, null, CLSCTX.CLSCTX_ALL, &iid, (void**)&ptr);
 
-        if (hr.Succeeded && ptr != null)
+        if (hr.Succeeded && ptr is not null)
         {
             _desktopWallpaper = ptr;
             return true;
@@ -453,7 +453,7 @@ internal sealed unsafe class TenMicaWallpaperManager : IDisposable
 
     private void ReleaseDesktopWallpaper()
     {
-        if (_desktopWallpaper != null)
+        if (_desktopWallpaper is not null)
         {
             _desktopWallpaper->Release();
             _desktopWallpaper = null;

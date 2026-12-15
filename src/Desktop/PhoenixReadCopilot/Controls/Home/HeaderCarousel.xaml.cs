@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -56,20 +57,20 @@ internal sealed partial class HeaderCarousel : UserControl
     /// <summary>
     /// 轮播展示的新剧推荐列表.
     /// </summary>
-    public IEnumerable<DramaItemViewModel>? ItemsSource
+    public IReadOnlyList<DramaItemViewModel>? ItemsSource
     {
-        get => (IEnumerable<DramaItemViewModel>?)GetValue(ItemsSourceProperty);
+        get => (IReadOnlyList<DramaItemViewModel>?)GetValue(ItemsSourceProperty);
         set => SetValue(ItemsSourceProperty, value);
     }
 
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource),
-        typeof(IEnumerable<DramaItemViewModel>),
+        typeof(IReadOnlyList<DramaItemViewModel>),
         typeof(HeaderCarousel),
         new PropertyMetadata(null, (d, e) =>
             ((HeaderCarousel)d).OnItemsSourceChanged(
-                e.OldValue as IEnumerable<DramaItemViewModel>,
-                e.NewValue as IEnumerable<DramaItemViewModel>
+                e.OldValue as IReadOnlyList<DramaItemViewModel>,
+                e.NewValue as IReadOnlyList<DramaItemViewModel>
             )
         )
     );
@@ -217,8 +218,8 @@ internal sealed partial class HeaderCarousel : UserControl
     }
 
     private void OnItemsSourceChanged(
-        IEnumerable<DramaItemViewModel>? oldValue,
-        IEnumerable<DramaItemViewModel>? newValue
+        IReadOnlyList<DramaItemViewModel>? oldValue,
+        IReadOnlyList<DramaItemViewModel>? newValue
     )
     {
         DetachCollectionChanged();
@@ -234,6 +235,12 @@ internal sealed partial class HeaderCarousel : UserControl
 
     private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is not null)
+        {
+            AppendTiles(e.NewItems);
+            return;
+        }
+
         RebuildTiles();
     }
 
@@ -261,20 +268,10 @@ internal sealed partial class HeaderCarousel : UserControl
             ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
         }
 
-        foreach (DramaItemViewModel drama in ItemsSource.Take(MaxTileCount))
+        int count = Math.Min(ItemsSource.Count, MaxTileCount);
+        for (int i = 0; i < count; i++)
         {
-            string? description = drama.Drama.Description;
-
-            HeaderTile tile = new()
-            {
-                Header = drama.Title,
-                Description = description,
-                ImageUri = drama.CoverUri?.AbsoluteUri ?? string.Empty,
-                SampleID = drama.Drama.Id,
-                ViewModel = drama,
-                TabIndex = 1,
-            };
-            TilePanel.Children.Add(tile);
+            TilePanel.Children.Add(CreateHeaderTile(ItemsSource[i]));
         }
 
         if (IsLoaded && TilePanel.Children.Count > 0)
@@ -286,6 +283,63 @@ internal sealed partial class HeaderCarousel : UserControl
                 _ = SelectNextTileAsync();
             }
         }
+    }
+
+    private void AppendTiles(IList newItems)
+    {
+        if (newItems.Count == 0 || TilePanel.Children.Count >= MaxTileCount)
+        {
+            return;
+        }
+
+        bool wasEmpty = TilePanel.Children.Count == 0;
+        if (wasEmpty && IsAdvancedVisualEffectsEnabled)
+        {
+            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+        }
+
+        foreach (object? item in newItems)
+        {
+            if (TilePanel.Children.Count >= MaxTileCount)
+            {
+                break;
+            }
+
+            if (item is not DramaItemViewModel drama)
+            {
+                continue;
+            }
+
+            HeaderTile tile = CreateHeaderTile(drama);
+            TilePanel.Children.Add(tile);
+            if (!wasEmpty && IsLoaded)
+            {
+                SubscribeTileEvents(tile);
+            }
+        }
+
+        if (IsLoaded && TilePanel.Children.Count > 0 && wasEmpty)
+        {
+            ResetAndShuffle();
+            SubscribeToEvents();
+            if (!_isPaused)
+            {
+                _ = SelectNextTileAsync();
+            }
+        }
+    }
+
+    private static HeaderTile CreateHeaderTile(DramaItemViewModel drama)
+    {
+        return new HeaderTile
+        {
+            Header = drama.Title,
+            Description = drama.Drama.Description,
+            ImageUri = drama.CoverUri?.AbsoluteUri ?? string.Empty,
+            SampleID = drama.Drama.Id,
+            ViewModel = drama,
+            TabIndex = 1,
+        };
     }
 
     private LinearGradientBrush? ResolveContrastBrush(bool isLightBackground)
@@ -321,13 +375,18 @@ internal sealed partial class HeaderCarousel : UserControl
 
         foreach (HeaderTile tile in TilePanel.Children.OfType<HeaderTile>())
         {
-            tile.PointerEntered += Tile_PointerEntered;
-            tile.PointerExited += Tile_PointerExited;
-            tile.GotFocus += Tile_GotFocus;
-            tile.LostFocus += Tile_LostFocus;
-            tile.Click += Tile_Click;
-            tile.ImageLoaded += Tile_ImageLoaded;
+            SubscribeTileEvents(tile);
         }
+    }
+
+    private void SubscribeTileEvents(HeaderTile tile)
+    {
+        tile.PointerEntered += Tile_PointerEntered;
+        tile.PointerExited += Tile_PointerExited;
+        tile.GotFocus += Tile_GotFocus;
+        tile.LostFocus += Tile_LostFocus;
+        tile.Click += Tile_Click;
+        tile.ImageLoaded += Tile_ImageLoaded;
     }
 
     private void UnsubscribeToEvents()

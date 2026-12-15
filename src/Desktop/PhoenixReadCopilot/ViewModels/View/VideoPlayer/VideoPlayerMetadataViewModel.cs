@@ -376,21 +376,20 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// <summary>
     /// 更新短视频演职人员列表.
     /// </summary>
-    public void ApplyCredits(IEnumerable<DramaCredit>? credits)
+    public void ApplyCredits(IReadOnlyList<DramaCredit>? credits)
     {
-        if (credits is null)
+        if (credits is not { Count: > 0 })
         {
             return;
         }
 
-        List<DramaCreditItemViewModel> items =
-        [
-            .. credits.Select(c => new DramaCreditItemViewModel(c, _notificationService)),
-        ];
-        if (items.Count > 0)
+        List<DramaCreditItemViewModel> items = [with(credits.Count)];
+        foreach (DramaCredit credit in credits)
         {
-            Credits = items;
+            items.Add(new DramaCreditItemViewModel(credit, _notificationService));
         }
+
+        Credits = items;
     }
 
     /// <summary>

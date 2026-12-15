@@ -27,6 +27,22 @@ internal sealed partial class CommentMainPanel : UserControl
             new PropertyMetadata(false)
         );
 
+    /// <summary>
+    /// 是否显示底部评论输入框.
+    /// </summary>
+    public bool ShowInputBox
+    {
+        get => (bool)GetValue(ShowInputBoxProperty);
+        set => SetValue(ShowInputBoxProperty, value);
+    }
+
+    public static readonly DependencyProperty ShowInputBoxProperty = DependencyProperty.Register(
+        nameof(ShowInputBox),
+        typeof(bool),
+        typeof(CommentMainPanel),
+        new PropertyMetadata(true)
+    );
+
     public CommentMainViewModel? ViewModel
     {
         get => (CommentMainViewModel?)GetValue(ViewModelProperty);

@@ -9,7 +9,6 @@
       xmlns:ic="using:FluentIcons.WinUI"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
-      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       Loaded="OnLoaded"
       mc:Ignorable="d">
     <Grid>
@@ -337,6 +336,13 @@
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
+
+                <community:SettingsCard Description="{x:Bind strings:Resources.OpaquePageBackgroundDescription}" Header="{x:Bind strings:Resources.OpaquePageBackground}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="Layer"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.UseOpaquePageBackground, Mode=TwoWay}"/>
+                </community:SettingsCard>
 
                 <!--  关于  -->
                 <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.About}"/>

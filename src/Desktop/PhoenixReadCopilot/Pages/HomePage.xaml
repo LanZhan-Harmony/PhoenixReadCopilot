@@ -10,7 +10,6 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
-      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       Loaded="OnLoaded"
       Unloaded="OnUnloaded"
       mc:Ignorable="d">

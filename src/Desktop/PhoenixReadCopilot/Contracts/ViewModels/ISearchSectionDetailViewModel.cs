@@ -1,4 +1,4 @@
-using System.Collections;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhoenixReadCopilot.Core.Enums;
@@ -27,9 +27,9 @@ public interface ISearchSectionDetailViewModel : INotifyPropertyChanged
     bool IsLoading { get; }
 
     /// <summary>
-    /// 列表项非泛型数据源（供通用列表容器绑定）.
+    /// 列表项数据源（供通用列表容器绑定，使用具体集合类型以兼容 Native AOT 封送）.
     /// </summary>
-    IEnumerable ItemsSource { get; }
+    ObservableCollection<object> ItemsSource { get; }
 
     /// <summary>
     /// 列表更新通知.

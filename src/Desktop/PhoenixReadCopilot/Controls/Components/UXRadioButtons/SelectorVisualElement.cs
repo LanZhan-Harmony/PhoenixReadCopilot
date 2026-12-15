@@ -1218,13 +1218,13 @@ public partial class SelectorVisualElement // EXTENDEDLISTVIEW
 {
     private void OnListViewTargetChanged(ListViewBase? o, ListViewBase? n)
     {
-        if (o != null)
+        if (o is not null)
         {
             o.Loaded -= Lvb_Loaded;
             o.SelectionChanged -= Lv_SelectionChanged;
         }
 
-        if (n != null)
+        if (n is not null)
         {
             n.Loaded -= Lvb_Loaded;
 

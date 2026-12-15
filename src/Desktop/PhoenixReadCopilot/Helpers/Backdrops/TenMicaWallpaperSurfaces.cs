@@ -412,7 +412,7 @@ internal sealed unsafe class TenMicaWallpaperSurfaces : IDisposable
         }
         finally
         {
-            if (d2dContext != null)
+            if (d2dContext is not null)
             {
                 d2dContext->Release();
             }

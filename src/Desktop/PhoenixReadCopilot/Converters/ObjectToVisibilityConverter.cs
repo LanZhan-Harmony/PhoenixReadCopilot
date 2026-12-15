@@ -29,6 +29,12 @@ internal static partial class Converter
         isEnabled && count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
+    /// 第一个条件为真且第二个条件为假时转换为可见性.
+    /// </summary>
+    public static Visibility BoolAndInvertedBoolToVisibility(bool first, bool second) =>
+        first && !second ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
     /// 数量大于 0 时转换为可见性.
     /// </summary>
     public static Visibility DoubleCountToVisibility(double count) =>
