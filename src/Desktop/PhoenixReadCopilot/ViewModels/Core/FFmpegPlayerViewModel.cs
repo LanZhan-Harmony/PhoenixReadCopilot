@@ -45,6 +45,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     private readonly SemaphoreSlim _preloadLock = new(1, 1);
     private bool _isDisposed;
     private bool _hasEnded;
+    private bool _pendingAutoPlayAfterOpen;
 
     /// <summary>
     /// 后台预加载下一集 FFmpeg 媒体源 (提前进行网络探测与解密初始化，或预打开本地文件流，实现 0 秒无缝秒切).
@@ -287,6 +288,7 @@ internal sealed partial class FFmpegPlayerViewModel(
                     break;
             }
 
+            _pendingAutoPlayAfterOpen = false;
             UpdateState(PlayerState.Failed);
             _logger.ZLogError($"播放失败: {args.Error} | {args.ErrorMessage}");
         });
@@ -314,7 +316,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     private void OnMediaPlayerStateChanged(MediaPlayer sender, object args)
     {
-        _dispatcherQueue.TryEnqueue(() =>
+        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.High, () =>
         {
             if (_isDisposed || Player is null)
             {
@@ -350,8 +352,13 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     private void OnMediaPlayerOpened(MediaPlayer sender, object args)
     {
-        _dispatcherQueue.TryEnqueue(() =>
+        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.High, () =>
         {
+            if (_isDisposed || Player is null || sender != Player)
+            {
+                return;
+            }
+
             _hasEnded = false;
             MediaPlaybackSession? session = null;
             try
@@ -420,6 +427,19 @@ internal sealed partial class FFmpegPlayerViewModel(
                 session.NaturalDurationChanged += OnMediaNaturalDurationChanged;
             }
             catch { }
+
+            // 先清透切集冻结帧，再开始推进播放，确保 2 倍速等场景也不会漏掉开头画面
+            _mediaOpenedAction?.Invoke();
+
+            if (_pendingAutoPlayAfterOpen)
+            {
+                _pendingAutoPlayAfterOpen = false;
+                try
+                {
+                    Player.Play();
+                }
+                catch { }
+            }
         });
     }
 
@@ -775,11 +795,9 @@ internal sealed partial class FFmpegPlayerViewModel(
                 }
 
                 MediaPlaybackItem playbackItem = _ffmpegSource.CreateMediaPlaybackItem();
+                Player.AutoPlay = false;
+                _pendingAutoPlayAfterOpen = _autoPlay;
                 Player.Source = playbackItem;
-                if (_autoPlay)
-                {
-                    Player?.Play();
-                }
 
                 return;
             }
@@ -794,7 +812,8 @@ internal sealed partial class FFmpegPlayerViewModel(
         if (Player is null)
         {
             Player = CreatePlayer();
-            Player.AutoPlay = _autoPlay;
+            Player.AutoPlay = false;
+            _pendingAutoPlayAfterOpen = _autoPlay;
 
             try
             {
@@ -803,6 +822,7 @@ internal sealed partial class FFmpegPlayerViewModel(
             }
             catch (Exception ex)
             {
+                _pendingAutoPlayAfterOpen = false;
                 _logger.ZLogError(ex, $"FFmpeg 加载媒体失败.");
                 UpdateState(PlayerState.Failed);
             }
@@ -810,27 +830,23 @@ internal sealed partial class FFmpegPlayerViewModel(
         else
         {
             // 立即停止并释放旧源，确保切集后原集立即停止播放
-            if (Player is not null)
+            try
             {
-                try
-                {
-                    Player.Pause();
-                }
-                catch { }
+                Player.Pause();
             }
+            catch { }
 
             DisposeActiveSourceAndStream();
 
             try
             {
+                Player.AutoPlay = false;
+                _pendingAutoPlayAfterOpen = _autoPlay;
                 await LoadMediaSourceAsync();
-                if (_autoPlay)
-                {
-                    Player?.Play();
-                }
             }
             catch (Exception ex)
             {
+                _pendingAutoPlayAfterOpen = false;
                 _logger.ZLogError(ex, $"FFmpeg 加载媒体失败.");
                 UpdateState(PlayerState.Failed);
             }
@@ -849,8 +865,8 @@ internal sealed partial class FFmpegPlayerViewModel(
             {
                 FastSeek = true,
                 ReadAheadBufferEnabled = true,
-                ReadAheadBufferDuration = TimeSpan.FromSeconds(15),
-                ReadAheadBufferSize = 16 * 1024 * 1024,
+                ReadAheadBufferDuration = TimeSpan.FromSeconds(5),
+                ReadAheadBufferSize = 4 * 1024 * 1024,
             },
         };
 
@@ -943,14 +959,18 @@ internal sealed partial class FFmpegPlayerViewModel(
     }
 
     /// <inheritdoc/>
-    public override void ReleaseCurrentSource()
+    public override void ReleaseCurrentSource(bool clearSource = true)
     {
+        _pendingAutoPlayAfterOpen = false;
         try
         {
             if (Player is not null)
             {
                 Player.Pause();
-                Player.Source = null;
+                if (clearSource)
+                {
+                    Player.Source = null;
+                }
             }
         }
         catch { }

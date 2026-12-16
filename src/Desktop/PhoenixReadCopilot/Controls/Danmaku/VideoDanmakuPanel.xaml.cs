@@ -87,6 +87,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             ViewModel.ExtraSpeedChanged -= OnExtraSpeedChanged;
             ViewModel.RequestRedrawDanmaku -= OnRedrawDanmaku;
             ViewModel.RequestShowFrozenFrame -= OnRequestShowFrozenFrame;
+            ViewModel.RequestClearFrozenFrame -= OnRequestClearFrozenFrame;
         }
 
         _danmakuRenderer?.Dispose();
@@ -107,6 +108,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             oldValue.ExtraSpeedChanged -= OnExtraSpeedChanged;
             oldValue.RequestRedrawDanmaku -= OnRedrawDanmaku;
             oldValue.RequestShowFrozenFrame -= OnRequestShowFrozenFrame;
+            oldValue.RequestClearFrozenFrame -= OnRequestClearFrozenFrame;
         }
 
         if (newValue is null)
@@ -124,6 +126,7 @@ internal sealed partial class VideoDanmakuPanel : UserControl
         newValue.ExtraSpeedChanged += OnExtraSpeedChanged;
         newValue.RequestRedrawDanmaku += OnRedrawDanmaku;
         newValue.RequestShowFrozenFrame += OnRequestShowFrozenFrame;
+        newValue.RequestClearFrozenFrame += OnRequestClearFrozenFrame;
 
         if (newValue.CurrentDanmakus.Count > 0)
         {
@@ -208,6 +211,11 @@ internal sealed partial class VideoDanmakuPanel : UserControl
     {
         EnsureRendererCreated();
         _danmakuRenderer?.SetFrozenFrame(e.Pixels, e.Width, e.Height);
+    }
+
+    private void OnRequestClearFrozenFrame(object? sender, EventArgs e)
+    {
+        _danmakuRenderer?.ClearFrozenFrame();
     }
 
     private void ResetDanmakuStyle()

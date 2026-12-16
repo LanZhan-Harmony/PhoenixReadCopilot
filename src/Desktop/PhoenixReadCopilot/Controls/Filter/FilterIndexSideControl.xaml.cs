@@ -1,11 +1,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Core.Models.Filter;
+using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Controls.Filter;
 
 /// <summary>
-/// 娱乐索引侧边栏控件.
+/// 筛选索引侧边栏控件.
 /// </summary>
 internal sealed partial class FilterIndexSideControl : UserControl
 {
@@ -25,5 +27,19 @@ internal sealed partial class FilterIndexSideControl : UserControl
     public FilterIndexSideControl()
     {
         InitializeComponent();
+    }
+
+    private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (
+            sender is ComboBox
+            {
+                SelectedItem: Condition condition,
+                Tag: IndexFilterViewModel viewModel
+            }
+        )
+        {
+            viewModel.ChangeCondition(condition);
+        }
     }
 }

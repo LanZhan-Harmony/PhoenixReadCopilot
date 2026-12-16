@@ -84,7 +84,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             Player,
             dispatcherQueue,
             loggerFactory.CreateLogger<VideoSourceLoadCoordinator>(),
-            _playbackCoordinator.ChangePart,
+            part => _playbackCoordinator.ChangePart(part),
             _playbackCoordinator.InitializeLoops,
             SyncPlayerTitleAndHeight,
             () => ViewInitialized?.Invoke(this, EventArgs.Empty)
@@ -323,7 +323,10 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
     }
 
-    private PlayableMedia BuildPlayableSnapshot() =>
+    /// <summary>
+    /// 构建当前播放状态的可播放导航参数快照.
+    /// </summary>
+    public PlayableMedia BuildPlayableSnapshot() =>
         new(
             Metadata.DramaId,
             Metadata.DramaTitle,

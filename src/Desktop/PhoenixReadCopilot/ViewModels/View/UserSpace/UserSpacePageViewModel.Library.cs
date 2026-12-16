@@ -79,23 +79,18 @@ internal sealed partial class UserSpacePageViewModel
                         localMap.TryGetValue(item.Target.Id, out localEntry);
                     }
 
-                    bool isLocalPath =
-                        isLocal
-                        || (
-                            !string.IsNullOrWhiteSpace(item.Target.CoverUrl)
-                            && Path.IsPathRooted(item.Target.CoverUrl)
-                        );
+                    Drama displayDrama = ResolveLocalDramaDisplay(item.Target, localEntry);
                     string? progressText = HistoryProgressFormatter.FormatEpisode(
                         item.EpisodeNumber,
-                        item.Target.EpisodeCount,
-                        item.Target.Status
+                        displayDrama.EpisodeCount,
+                        displayDrama.Status
                     );
 
                     Videos.Add(
-                        new DramaItemViewModel(item.Target)
+                        new DramaItemViewModel(displayDrama)
                         {
                             LocalEntry = localEntry,
-                            IsLocalOverride = isLocalPath,
+                            IsLocalOverride = isLocal,
                             InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
                                 ? null
                                 : item.VideoId,
@@ -1009,5 +1004,39 @@ internal sealed partial class UserSpacePageViewModel
                 HasMore = false;
                 break;
         }
+    }
+
+    private static Drama ResolveLocalDramaDisplay(Drama target, LocalLibraryEntry? localEntry)
+    {
+        if (localEntry is null)
+        {
+            return target;
+        }
+
+        int fallbackEpisodeCount =
+            localEntry.Metadata.TotalEpisodeCount > 0
+                ? localEntry.Metadata.TotalEpisodeCount
+                : localEntry.AvailableEpisodes.Count;
+
+        return new Drama
+        {
+            Id = target.Id,
+            Title = !string.IsNullOrWhiteSpace(target.Title)
+                ? target.Title
+                : localEntry.Metadata.Title,
+            CoverUrl = !string.IsNullOrWhiteSpace(localEntry.CoverPath)
+                ? localEntry.CoverPath
+                : target.CoverUrl,
+            EpisodeCount = target.EpisodeCount > 0 ? target.EpisodeCount : fallbackEpisodeCount,
+            Status = target.Status,
+            Category = target.Category,
+            Score = target.Score,
+            PlayCount = target.PlayCount,
+            OnlineDate = target.OnlineDate,
+            Remark = !string.IsNullOrWhiteSpace(target.Remark)
+                ? target.Remark
+                : localEntry.Metadata.Description,
+            TrailerVideoIds = target.TrailerVideoIds,
+        };
     }
 }

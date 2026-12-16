@@ -63,6 +63,7 @@ internal abstract partial class PlayerViewModelBase(
     protected Action<VideoLoopType>? _loopTypeAction;
     protected Action? _endAction;
     protected Action? _reloadAction;
+    protected Action? _mediaOpenedAction;
     protected Action? _playNextAction;
     protected Action? _playPreviousAction;
     protected Action? _windowStateChangeAction;
@@ -437,7 +438,8 @@ internal abstract partial class PlayerViewModelBase(
     /// <summary>
     /// 释放当前播放的媒体源（用于切集前彻底停止旧视频，避免网络请求期间继续播放）.
     /// </summary>
-    public virtual void ReleaseCurrentSource() { }
+    /// <param name="clearSource">是否将底层播放器源置空；切集无缝替换时可传 false 以保留视频渲染表面.</param>
+    public virtual void ReleaseCurrentSource(bool clearSource = true) { }
 
     /// <summary>
     /// 尝试切换播放/暂停. 如果此时输入框获得焦点，则不执行.
@@ -811,40 +813,48 @@ internal abstract partial class PlayerViewModelBase(
     /// </summary>
     protected virtual void UpdateState(PlayerState state)
     {
-        _dispatcherQueue.TryEnqueue(async () =>
+        if (_dispatcherQueue.HasThreadAccess)
         {
-            if (_isClosed || _windowService.IsClosed)
-            {
-                await OnCloseAsync();
-                return;
-            }
+            ApplyPlayerState(state);
+            return;
+        }
 
-            if (state == PlayerState.Playing)
-            {
-                IsPaused = false;
-                IsBuffering = false;
-                ActiveDisplay();
-            }
-            else if (state is PlayerState.Paused or PlayerState.None)
-            {
-                IsPaused = true;
-                IsBuffering = false;
-                ReleaseDisplay();
-            }
-            else
-            {
-                IsBuffering = state is PlayerState.Buffering;
-                IsPaused = !IsBuffering;
-            }
+        _dispatcherQueue.TryEnqueue(() => ApplyPlayerState(state));
+    }
 
-            _smtc?.PlaybackStatus =
-                IsFailed ? MediaPlaybackStatus.Stopped
-                : IsPaused ? MediaPlaybackStatus.Paused
-                : MediaPlaybackStatus.Playing;
+    private void ApplyPlayerState(PlayerState state)
+    {
+        if (_isClosed || _windowService.IsClosed)
+        {
+            _ = OnCloseAsync();
+            return;
+        }
 
-            IsFailed = state == PlayerState.Failed;
-            _stateAction?.Invoke(state);
-        });
+        if (state == PlayerState.Playing)
+        {
+            IsPaused = false;
+            IsBuffering = false;
+            ActiveDisplay();
+        }
+        else if (state is PlayerState.Paused or PlayerState.None)
+        {
+            IsPaused = true;
+            IsBuffering = false;
+            ReleaseDisplay();
+        }
+        else
+        {
+            IsBuffering = state is PlayerState.Buffering;
+            IsPaused = !IsBuffering;
+        }
+
+        _smtc?.PlaybackStatus =
+            IsFailed ? MediaPlaybackStatus.Stopped
+            : IsPaused ? MediaPlaybackStatus.Paused
+            : MediaPlaybackStatus.Playing;
+
+        IsFailed = state == PlayerState.Failed;
+        _stateAction?.Invoke(state);
     }
 
     /// <summary>
@@ -932,6 +942,11 @@ internal abstract partial class PlayerViewModelBase(
             _displayRequest = null;
         });
     }
+
+    /// <summary>
+    /// 设置媒体就绪回调.
+    /// </summary>
+    public void SetMediaOpenedAction(Action action) => _mediaOpenedAction = action;
 
     /// <summary>
     /// 设置播放下一集动作.

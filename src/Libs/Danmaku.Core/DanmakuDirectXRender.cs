@@ -786,6 +786,26 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         }
     }
 
+    /// <summary>
+    /// 立即释放切集冻结帧并将渲染层清透，使底层视频立刻展现.
+    /// </summary>
+    internal void ClearFrozenFrame()
+    {
+        bool hadFrozenFrame;
+        lock (_resourceManager.RenderLock)
+        {
+            hadFrozenFrame = _frozenBitmap is not null;
+            _frozenBitmap?.Dispose();
+            _frozenBitmap = null;
+        }
+
+        if (hadFrozenFrame)
+        {
+            _hasClearedScreen = false;
+            ForceClearAndPresent(opaqueBlack: false);
+        }
+    }
+
     internal void Start()
     {
         _isStopped = false;

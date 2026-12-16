@@ -8,7 +8,7 @@ using PhoenixReadCopilot.ViewModels.View;
 namespace PhoenixReadCopilot.Controls.Filter;
 
 /// <summary>
-/// 娱乐索引主体.
+/// 筛选索引内容.
 /// </summary>
 internal sealed partial class FilterIndexMainControl : UserControl
 {

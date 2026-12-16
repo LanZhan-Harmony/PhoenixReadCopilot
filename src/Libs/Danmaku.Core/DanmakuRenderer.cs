@@ -174,6 +174,14 @@ public sealed class DanmakuRenderer : IDisposable
     }
 
     /// <summary>
+    /// 立即清除切集冻结帧并透出底层视频.
+    /// </summary>
+    public void ClearFrozenFrame()
+    {
+        _render?.ClearFrozenFrame();
+    }
+
+    /// <summary>
     /// 清空弹幕列表.
     /// </summary>
     public void Clear()

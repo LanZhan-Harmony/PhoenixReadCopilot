@@ -60,18 +60,21 @@ internal sealed partial class FilterPageViewModel(
     public async Task InitializeAsync() => await RequestFilterPanelAsync();
 
     [RelayCommand]
-    private Task Refresh()
+    private async Task RefreshAsync()
     {
         _offset = 0;
         _hasMore = true;
-        _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, async () =>
-        {
-            Items.Clear();
-            Filters = null;
-            await InitializeAsync();
-        });
+        _sessionId = null;
+        _dispatcherQueue.TryEnqueue(Items.Clear);
 
-        return Task.CompletedTask;
+        if (Filters is { Count: > 0 })
+        {
+            await RequestIndexAsync();
+        }
+        else
+        {
+            await InitializeAsync();
+        }
     }
 
     private async Task RequestFilterPanelAsync()

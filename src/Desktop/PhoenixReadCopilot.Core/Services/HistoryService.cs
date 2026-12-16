@@ -112,7 +112,7 @@ public sealed class HistoryService : IHistoryService
             );
         }
 
-        if (drama is not null)
+        if (reportOnline && drama is not null)
         {
             await _metadataCache.UpsertDramasAsync([drama], cancellationToken);
         }
@@ -160,7 +160,7 @@ public sealed class HistoryService : IHistoryService
             );
         }
 
-        if (album is not null)
+        if (reportOnline && album is not null)
         {
             await _metadataCache.UpsertVideoAlbumsAsync([album], cancellationToken);
         }
@@ -205,7 +205,7 @@ public sealed class HistoryService : IHistoryService
             );
         }
 
-        if (video is not null)
+        if (reportOnline && video is not null)
         {
             await _metadataCache.UpsertShortVideosAsync([video], cancellationToken);
         }
@@ -246,7 +246,7 @@ public sealed class HistoryService : IHistoryService
             );
         }
 
-        if (post is not null)
+        if (reportOnline && post is not null)
         {
             await _metadataCache.UpsertPostsAsync([post], cancellationToken);
         }

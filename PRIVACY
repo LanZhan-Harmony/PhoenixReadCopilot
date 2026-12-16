@@ -1,0 +1,78 @@
+<div align="center">
+
+[中文](#隐私政策) | [English](#privacy-policy)
+
+</div>
+
+# 隐私政策
+
+**红果助理（PhoenixReadCopilot）** 是一款开源的第三方红果短剧 Windows 桌面客户端。我们高度重视您的个人隐私与数据安全。本隐私政策旨在向您说明本应用如何处理您的相关信息。
+
+## 1. 数据收集与遥测
+
+- **不收集个人数据**：本应用不包含任何用户行为分析、广告追踪、崩溃遥测或第三方统计 SDK，开发者不会收集、存储、出售或向任何第三方共享您的个人身份信息或使用记录。
+
+## 2. 账号认证与凭据存储
+
+- **可选登录**：您可以选择在不登录的状态下使用本应用的部分浏览功能，也可以通过扫码或手机验证码登录您的红果短剧账号以使用完整功能。
+- **本地存储**：登录成功后获取的会话凭据与认证信息仅保存在您本地设备的应用数据目录（`Auth` 目录）中，用于向红果短剧官方接口发起已授权的请求，不会上传至本应用开发者或任何无关服务器。
+
+## 3. 本地数据与缓存
+
+本应用会在您本地设备的应用数据目录中保存以下必要数据，以保障应用正常运行：
+
+- **应用设置**（`Settings`）：主题、窗口材质、播放器配置、语言偏好等个性化设置。
+- **缓存与媒体文件**（`Cache` / `Temp`）：图片缓存、视频缓存及临时文件，用于提升加载与播放体验。
+- **用户数据与下载内容**（`Users`）：本地缓存的观看记录或离线下载的剧集内容。
+- **运行日志**（`Logs`）：仅保存在本地的运行与错误日志，用于问题排查；除非您主动导出并提交给我们（例如在 GitHub Issue 中附带），否则日志不会离开您的设备。
+
+您可以随时在应用设置中清理缓存或清除所有本地数据，也可以通过卸载应用来移除本地存储的数据。
+
+## 4. 网络通信与第三方服务
+
+- **红果短剧服务**：本应用直接与红果短剧（`hongguoduanju.com` 及相关接口域名）服务器通信，以获取短剧列表、剧集信息、视频流、评论及同步您的收藏、历史记录和预约状态。该等数据在红果短剧服务端的处理受红果短剧自身的隐私政策约束。
+- **应用更新检查**：
+  - 通过 **Microsoft Store** 安装的版本由微软应用商店负责更新，应用内不会发起额外的更新检查请求。
+  - 通过 **GitHub Releases** 获取的独立/非打包版本会在启动或手动检查更新时请求 GitHub API（`api.github.com`）以获取最新版本信息。
+
+## 5. 政策变更与联系我们
+
+随着应用功能的迭代，我们可能会适时更新本隐私政策，更新后的内容将发布在本仓库的 `PRIVACY` 文件中。如您对本隐私政策有任何疑问或建议，欢迎通过 [GitHub Issues](https://github.com/LanZhan-Harmony/PhoenixReadCopilot/issues) 与我们联系。
+
+---
+
+# Privacy Policy
+
+**PhoenixReadCopilot (红果助理)** is an open-source, third-party Windows desktop client for Hongguo Short Drama (红果短剧). We respect your privacy and are committed to protecting your personal data. This Privacy Policy explains how the application handles your information.
+
+## 1. Data Collection and Telemetry
+
+- **No Personal Data Collection**: This application does not include any analytics, advertising trackers, crash telemetry, or third-party tracking SDKs. The developer does not collect, store, sell, or share your personal information or usage data with any third party.
+
+## 2. Authentication and Credentials
+
+- **Optional Sign-In**: You may use parts of the application without signing in, or sign in via QR code or SMS verification code to access full account features.
+- **Local Credential Storage**: Authentication tokens and session data obtained upon sign-in are stored **locally** on your device in the application's data folder (`Auth` directory). They are only transmitted directly to the official Hongguo Short Drama API endpoints to authenticate your requests and are never sent to the developer or any unrelated servers.
+
+## 3. Local Data and Cache
+
+To ensure proper functionality, the application stores the following data locally on your device:
+
+- **Application Settings** (`Settings`): Preferences such as theme, backdrop material, player configuration, and language selection.
+- **Cache and Temporary Files** (`Cache` / `Temp`): Cached images, media segments, and temporary files to improve loading and playback performance.
+- **User Data and Downloads** (`Users`): Locally stored viewing data and offline downloaded episodes.
+- **Application Logs** (`Logs`): Diagnostic logs stored strictly on your local device for troubleshooting. Logs never leave your device unless you manually choose to share them (for example, when submitting a GitHub Issue).
+
+You can clear cached data or remove all local application data at any time through the application settings or by uninstalling the application.
+
+## 4. Network Requests and Third-Party Services
+
+- **Hongguo Short Drama Services**: The application communicates directly with Hongguo Short Drama servers to retrieve drama catalogs, episode metadata, media streams, comments, and to sync your favorites, watch history, and reservations when signed in. Data processed by Hongguo Short Drama servers is governed by their own privacy policy.
+- **Update Checks**:
+  - Versions installed via the **Microsoft Store** are updated through the Store and do not perform in-app update checks.
+  - Unpackaged / standalone builds obtained from **GitHub Releases** query the GitHub API (`api.github.com`) on startup or when manually checking for updates to discover newer releases.
+
+## 5. Changes and Contact
+
+We may update this Privacy Policy from time to time as the application evolves. Any updates will be published in the `PRIVACY` file in this repository. If you have any questions or concerns regarding this Privacy Policy, please contact us via [GitHub Issues](https://github.com/LanZhan-Harmony/PhoenixReadCopilot/issues).
+

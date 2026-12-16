@@ -43,7 +43,7 @@ internal sealed class VideoPlaybackCoordinator(
     public void Attach()
     {
         _session.Media.Player = _player;
-        _session.Playlist.PlayNextRequested = PlayNextVideoAsync;
+        _session.Playlist.PlayNextRequested = () => PlayNextVideoAsync();
         _session.Playlist.PlayPreviousRequested = PlayPreviousVideoAsync;
         _session.Playlist.PropertyChanged += (_, e) =>
         {
@@ -72,7 +72,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// <summary>
     /// 切换当前分集.
     /// </summary>
-    public void ChangePart(PlayerPartItem part)
+    public void ChangePart(PlayerPartItem part, bool captureFrozenFrame = true)
     {
         if (part is null)
         {
@@ -80,8 +80,11 @@ internal sealed class VideoPlaybackCoordinator(
         }
 
         _session.StatisticsTracker.OnPartChanging();
-        CaptureFrozenFrameForDanmaku();
-        _player.ReleaseCurrentSource();
+        if (captureFrozenFrame)
+        {
+            CaptureFrozenFrameForDanmaku();
+        }
+        _player.ReleaseCurrentSource(clearSource: false);
 
         if (_session.Media.InitialProgress == 0)
         {
@@ -162,7 +165,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// <summary>
     /// 播放下一集或播完推荐短剧.
     /// </summary>
-    public async Task PlayNextVideoAsync()
+    public async Task PlayNextVideoAsync(bool captureFrozenFrame = true)
     {
         if (_player.IsPlayerDataLoading)
         {
@@ -184,7 +187,7 @@ internal sealed class VideoPlaybackCoordinator(
 
         if (nextPart is PlayerPartItem part)
         {
-            ChangePart(part);
+            ChangePart(part, captureFrozenFrame);
         }
         else if (nextPart is Drama rec)
         {
@@ -286,13 +289,14 @@ internal sealed class VideoPlaybackCoordinator(
             return;
         }
 
-        _session.StatisticsTracker.OnStateChanged(state);
-
         if (state == PlayerState.Playing)
         {
             _session.Danmaku?.Resume();
+            _session.StatisticsTracker.OnStateChanged(state);
             return;
         }
+
+        _session.StatisticsTracker.OnStateChanged(state);
 
         if (state == PlayerState.Paused)
         {
@@ -339,7 +343,7 @@ internal sealed class VideoPlaybackCoordinator(
                     )
                 )
                 {
-                    await PlayNextVideoAsync();
+                    await PlayNextVideoAsync(captureFrozenFrame: false);
                     return;
                 }
 
@@ -362,7 +366,7 @@ internal sealed class VideoPlaybackCoordinator(
                     return;
                 }
 
-                await PlayNextVideoAsync();
+                await PlayNextVideoAsync(captureFrozenFrame: false);
                 return;
             }
 

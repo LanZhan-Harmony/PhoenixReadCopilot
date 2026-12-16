@@ -24,6 +24,7 @@ internal sealed class NavigationService : INavigationService
 
     private Frame? _frame;
     private Frame? _overFrame;
+    private object? _currentVideoPlayerParameter;
     private bool _isTopNavBarShown;
 
     /// <inheritdoc/>
@@ -223,6 +224,7 @@ internal sealed class NavigationService : INavigationService
         if (pageType == typeof(VideoPlayerPage) && _overFrame.Content is VideoPlayerPage page)
         {
             IsOverlayOpen = true;
+            _currentVideoPlayerParameter = parameter;
             page.PrepareForReuse();
             if (parameter is PlayableMedia playable)
             {
@@ -234,8 +236,28 @@ internal sealed class NavigationService : INavigationService
         }
 
         bool isPlayerPage = pageType == typeof(VideoPlayerPage);
+        VideoPlayerPage? leavingPlayerPage = _overFrame.Content as VideoPlayerPage;
+        object? leavingPlayerParameter = _currentVideoPlayerParameter;
+        if (leavingPlayerPage is not null)
+        {
+            PlayableMedia snapshot = leavingPlayerPage.ViewModel.BuildPlayableSnapshot();
+            if (!string.IsNullOrWhiteSpace(snapshot.MediaId))
+            {
+                leavingPlayerParameter =
+                    _currentVideoPlayerParameter is PlayableMedia previousPlayable
+                        ? snapshot with
+                        {
+                            LocalEntry = previousPlayable.LocalEntry,
+                            ShortVideoPlaylist = previousPlayable.ShortVideoPlaylist,
+                            TrailerVideoIds = previousPlayable.TrailerVideoIds,
+                        }
+                        : snapshot;
+            }
+        }
+
         if (isPlayerPage)
         {
+            _currentVideoPlayerParameter = parameter;
             // 先折叠主视图并暂停首页后台轮播，避免透明播放页在入场渲染瞬间透出首页残留
             IsOverlayOpen = true;
         }
@@ -249,6 +271,19 @@ internal sealed class NavigationService : INavigationService
         {
             // 上一个浮层已处于关闭缓存态，避免新浮层返回栈回退到已关闭的播放页
             _overFrame.BackStack.Clear();
+        }
+        else if (
+            leavingPlayerPage is not null
+            && _overFrame.BackStack.Count > 0
+            && _overFrame.BackStack[^1].SourcePageType == typeof(VideoPlayerPage)
+        )
+        {
+            // 离开 VideoPlayerPage 时保存当前集数与进度快照到返回栈
+            _overFrame.BackStack[^1] = new PageStackEntry(
+                typeof(VideoPlayerPage),
+                leavingPlayerParameter,
+                new EntranceNavigationTransitionInfo()
+            );
         }
         IsOverlayOpen = true;
         CheckSubPageStatus();
@@ -438,6 +473,11 @@ internal sealed class NavigationService : INavigationService
 
     private void OnOverlayNavigated(object sender, NavigationEventArgs e)
     {
+        if (e.SourcePageType == typeof(VideoPlayerPage))
+        {
+            _currentVideoPlayerParameter = e.Parameter;
+        }
+
         CheckSubPageStatus();
         OverlayNavigated?.Invoke(this, e.SourcePageType);
     }

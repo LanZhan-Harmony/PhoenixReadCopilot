@@ -141,6 +141,11 @@ internal sealed partial class DanmakuViewModel(
     public event EventHandler<(byte[] Pixels, int Width, int Height)>? RequestShowFrozenFrame;
 
     /// <summary>
+    /// 请求立即清除冻结帧并透出底层视频.
+    /// </summary>
+    public event EventHandler? RequestClearFrozenFrame;
+
+    /// <summary>
     /// 重置短剧分集弹幕数据.
     /// </summary>
     public void ResetData(string dramaId, string videoId)
@@ -217,6 +222,14 @@ internal sealed partial class DanmakuViewModel(
     {
         IsPaused = true;
         RequestShowFrozenFrame?.Invoke(this, (pixels, width, height));
+    }
+
+    /// <summary>
+    /// 立即清除切集冻结帧并透出底层视频.
+    /// </summary>
+    public void ClearFrozenFrame()
+    {
+        RequestClearFrozenFrame?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
