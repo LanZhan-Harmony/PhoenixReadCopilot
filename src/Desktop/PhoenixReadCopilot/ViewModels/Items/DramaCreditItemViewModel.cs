@@ -50,7 +50,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
         if (credit.Roles is { Count: > 0 })
         {
             List<string> roleTexts = [with(credit.Roles.Count)];
-            foreach (var role in credit.Roles)
+            foreach (DramaCreditRole role in credit.Roles)
             {
                 if (!string.IsNullOrWhiteSpace(role.Label))
                 {

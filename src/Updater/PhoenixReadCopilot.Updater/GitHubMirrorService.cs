@@ -98,7 +98,9 @@ internal sealed class GitHubMirrorService(HttpClient http)
                 .ConfigureAwait(false);
             if (hostsMap.Count > 0)
             {
-                using HttpClient hostsHttp = GitHubHostsResolver.CreateHttpClientWithHosts(hostsMap);
+                using HttpClient hostsHttp = GitHubHostsResolver.CreateHttpClientWithHosts(
+                    hostsMap
+                );
                 await DownloadFileAsync(
                         hostsHttp,
                         originalDownloadUrl,
@@ -128,10 +130,7 @@ internal sealed class GitHubMirrorService(HttpClient http)
 
     private static List<MirrorNode> GetMirrorNodes()
     {
-        List<MirrorNode> nodes =
-        [
-            new() { Name = "GitHub (官方)", Url = OfficialGitHub },
-        ];
+        List<MirrorNode> nodes = [new() { Name = "GitHub (官方)", Url = OfficialGitHub }];
 
         foreach (string url in FallbackMirrors)
         {
@@ -151,11 +150,15 @@ internal sealed class GitHubMirrorService(HttpClient http)
         CancellationToken ct = default
     )
     {
-        using CancellationTokenSource probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        using CancellationTokenSource probeCts = CancellationTokenSource.CreateLinkedTokenSource(
+            ct
+        );
         probeCts.CancelAfter(ProbeTimeout);
 
         int healthyCount = 0;
-        TaskCompletionSource allOrEnoughDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource allOrEnoughDone = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
 
         Task[] tasks = new Task[nodes.Count];
         for (int i = 0; i < nodes.Count; i++)
@@ -339,7 +342,9 @@ internal sealed class GitHubMirrorService(HttpClient http)
         long contentLength = resp.Content.Headers.ContentLength ?? -1;
         long totalBytes = contentLength > 0 ? contentLength : expectedSize;
 
-        await using Stream srcStream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        await using Stream srcStream = await resp
+            .Content.ReadAsStreamAsync(ct)
+            .ConfigureAwait(false);
         await using FileStream destStream = new(
             destPath,
             FileMode.Create,
@@ -356,17 +361,14 @@ internal sealed class GitHubMirrorService(HttpClient http)
 
         while (true)
         {
-            using CancellationTokenSource stallCts = CancellationTokenSource.CreateLinkedTokenSource(
-                ct
-            );
+            using CancellationTokenSource stallCts =
+                CancellationTokenSource.CreateLinkedTokenSource(ct);
             stallCts.CancelAfter(ReadStallTimeout);
 
             int bytesRead;
             try
             {
-                bytesRead = await srcStream
-                    .ReadAsync(buffer, stallCts.Token)
-                    .ConfigureAwait(false);
+                bytesRead = await srcStream.ReadAsync(buffer, stallCts.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -405,7 +407,9 @@ internal sealed class GitHubMirrorService(HttpClient http)
         long requiredSize = expectedSize > 0 ? expectedSize : contentLength;
         if (requiredSize > 0 && totalRead != requiredSize)
         {
-            throw new IOException($"更新包下载不完整（已下载 {totalRead} / 期望 {requiredSize} 字节）。");
+            throw new IOException(
+                $"更新包下载不完整（已下载 {totalRead} / 期望 {requiredSize} 字节）。"
+            );
         }
     }
 

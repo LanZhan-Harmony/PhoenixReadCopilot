@@ -1,0 +1,18 @@
+using System.Runtime.InteropServices;
+
+namespace Mpv.Core.Interop;
+
+/// <summary>
+/// Mpv event hook.
+/// </summary>
+[StructLayout(LayoutKind.Sequential, Size = 16)]
+internal struct MpvEventHook
+{
+    internal nint _namePtr;
+
+    /// <summary>The hook name as passed to mpv_hook_add().</summary>
+    public readonly string Name => Marshal.PtrToStringUTF8(_namePtr) ?? string.Empty;
+
+    /// <summary>Internal ID that must be passed to mpv_hook_continue().</summary>
+    public long Id;
+}

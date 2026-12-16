@@ -243,15 +243,15 @@ internal sealed class NavigationService : INavigationService
             PlayableMedia snapshot = leavingPlayerPage.ViewModel.BuildPlayableSnapshot();
             if (!string.IsNullOrWhiteSpace(snapshot.MediaId))
             {
-                leavingPlayerParameter =
-                    _currentVideoPlayerParameter is PlayableMedia previousPlayable
-                        ? snapshot with
-                        {
-                            LocalEntry = previousPlayable.LocalEntry,
-                            ShortVideoPlaylist = previousPlayable.ShortVideoPlaylist,
-                            TrailerVideoIds = previousPlayable.TrailerVideoIds,
-                        }
-                        : snapshot;
+                leavingPlayerParameter = _currentVideoPlayerParameter
+                    is PlayableMedia previousPlayable
+                    ? snapshot with
+                    {
+                        LocalEntry = previousPlayable.LocalEntry,
+                        ShortVideoPlaylist = previousPlayable.ShortVideoPlaylist,
+                        TrailerVideoIds = previousPlayable.TrailerVideoIds,
+                    }
+                    : snapshot;
             }
         }
 
