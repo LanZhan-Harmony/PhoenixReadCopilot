@@ -369,11 +369,8 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
                         .ConfigureAwait(false);
 
                     byte[] bytes = pixelData.DetachPixelData();
-                    return ((byte[] PixelData, uint Width, uint Height)?)(
-                        bytes,
-                        decoder.PixelWidth,
-                        decoder.PixelHeight
-                    );
+                    return ((byte[] PixelData, uint Width, uint Height)?)
+                        (bytes, decoder.PixelWidth, decoder.PixelHeight);
                 })
                 .GetAwaiter()
                 .GetResult();

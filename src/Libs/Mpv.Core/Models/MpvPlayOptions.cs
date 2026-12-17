@@ -49,4 +49,19 @@ public sealed class MpvPlayOptions
     /// 附加音轨 URL.
     /// </summary>
     public string? ExtraAudioUrl { get; set; }
+
+    /// <summary>
+    /// 自定义 Referer.
+    /// </summary>
+    public string? Referer { get; set; }
+
+    /// <summary>
+    /// 起播时是否保持暂停.
+    /// </summary>
+    public bool? StartPaused { get; set; }
+
+    /// <summary>
+    /// CENC 解密密钥.
+    /// </summary>
+    public string? DecryptionKey { get; set; }
 }

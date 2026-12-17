@@ -6,6 +6,7 @@ using PhoenixReadCopilot.Controls.Core;
 using PhoenixReadCopilot.Controls.Danmaku;
 using PhoenixReadCopilot.Controls.Player;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Pages.Overlay;
@@ -73,7 +74,14 @@ internal sealed partial class VideoPlayerPage : Page
     /// <summary>
     /// 浮层隐藏时暂停内部计时器，保留实例以便快速复用.
     /// </summary>
-    public void OnOverlayHidden() => PhoenixReadPlayer.PauseTimers();
+    public void OnOverlayHidden()
+    {
+        PhoenixReadPlayer.PauseTimers();
+        if (ViewModel.Player is MpvPlayerViewModel mpvVm)
+        {
+            mpvVm.SetHostVisible(false);
+        }
+    }
 
     /// <summary>
     /// 重新复用浮层时恢复内部状态与计时器.
@@ -82,6 +90,10 @@ internal sealed partial class VideoPlayerPage : Page
     {
         PhoenixReadPlayer.ViewModel ??= ViewModel.Player;
         PhoenixReadPlayer.ResumeTimers();
+        if (ViewModel.Player is MpvPlayerViewModel mpvVm)
+        {
+            mpvVm.SetHostVisible(true);
+        }
     }
 
     /// <inheritdoc/>

@@ -221,7 +221,11 @@ internal sealed class NavigationService : INavigationService
 
         ActiveMainWindow();
         _frame?.Opacity = 0;
-        if (pageType == typeof(VideoPlayerPage) && _overFrame.Content is VideoPlayerPage page)
+        if (
+            pageType == typeof(VideoPlayerPage)
+            && _overFrame.Content is VideoPlayerPage page
+            && page.ViewModel.MatchesPreferredPlayerType()
+        )
         {
             IsOverlayOpen = true;
             _currentVideoPlayerParameter = parameter;

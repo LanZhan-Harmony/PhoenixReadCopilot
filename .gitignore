@@ -374,10 +374,5 @@ FodyWeavers.xsd
 # Tools
 tools/Prompt.txt
 
-# Plugin package
-/src/App/Assets/AppCenterSecret.txt
-/src/Desktop/PhoenixReadCopilot.UI/Assets/libmpv/libmpv-2.dll
-/src/Desktop/PhoenixReadCopilot.UI/Assets/ffmpeg/ffmpeg.exe
-
 */.vitepress/cache/
 */.vitepress/dist/

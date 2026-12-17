@@ -11,7 +11,7 @@ public enum PlayerType
     FFmpeg,
 
     /// <summary>
-    /// 网页播放器.
+    /// MPV 播放器.
     /// </summary>
-    // Web,
+    Mpv,
 }

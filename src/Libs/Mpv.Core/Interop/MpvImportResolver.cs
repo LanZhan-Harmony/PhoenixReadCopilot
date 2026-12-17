@@ -37,17 +37,17 @@ internal static class MpvImportResolver
         DllImportSearchPath? searchPath
     )
     {
+        if (libraryName != Constants.MpvLibraryName)
+        {
+            return 0;
+        }
+
         if (_libraryHandles.TryGetValue(libraryName, out nint handle))
         {
             return handle;
         }
 
-        string fileName = string.Empty;
-        if (libraryName == "mpv")
-        {
-            fileName = string.IsNullOrEmpty(_mpvDllPath) ? "libmpv-2.dll" : _mpvDllPath;
-        }
-
+        string fileName = string.IsNullOrEmpty(_mpvDllPath) ? "libmpv-2.dll" : _mpvDllPath;
         _libraryHandles[libraryName] = NativeLibrary.Load(fileName, assembly, searchPath);
         return _libraryHandles[libraryName];
     }

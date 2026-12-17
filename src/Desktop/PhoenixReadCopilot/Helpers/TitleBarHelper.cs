@@ -129,7 +129,10 @@ internal static class TitleBarHelper
     {
         private XamlRoot? _xamlRoot;
         private AppWindow? _appWindow;
+        private ColumnDefinition? _rightPaddingColumn;
+        private long _widthCallbackToken;
         private bool _isAttached;
+        private bool _isUpdating;
 
         public void Attach()
         {
@@ -176,6 +179,14 @@ internal static class TitleBarHelper
         private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args) =>
             UpdateRightPadding();
 
+        private void OnRightPaddingWidthChanged(DependencyObject sender, DependencyProperty dp)
+        {
+            if (!_isUpdating)
+            {
+                UpdateRightPadding();
+            }
+        }
+
         private void HookWindowAndUpdate()
         {
             XamlRoot? xamlRoot = titleBar.XamlRoot;
@@ -193,10 +204,9 @@ internal static class TitleBarHelper
                 }
             }
 
-            AppWindow? appWindow =
-                xamlRoot?.ContentIslandEnvironment is { } env
-                    ? AppWindow.GetFromWindowId(env.AppWindowId)
-                    : null;
+            AppWindow? appWindow = xamlRoot?.ContentIslandEnvironment is { } env
+                ? AppWindow.GetFromWindowId(env.AppWindowId)
+                : null;
             if (!ReferenceEquals(_appWindow, appWindow))
             {
                 if (_appWindow is not null)
@@ -211,6 +221,7 @@ internal static class TitleBarHelper
                 }
             }
 
+            HookRightPaddingColumn();
             UpdateRightPadding();
         }
 
@@ -227,15 +238,56 @@ internal static class TitleBarHelper
                 _appWindow.Changed -= OnAppWindowChanged;
                 _appWindow = null;
             }
+
+            UnhookRightPaddingColumn();
+        }
+
+        private void HookRightPaddingColumn()
+        {
+            ColumnDefinition? column = FindRightPaddingColumn();
+            if (ReferenceEquals(_rightPaddingColumn, column))
+            {
+                return;
+            }
+
+            UnhookRightPaddingColumn();
+            _rightPaddingColumn = column;
+            if (_rightPaddingColumn is not null)
+            {
+                _widthCallbackToken = _rightPaddingColumn.RegisterPropertyChangedCallback(
+                    ColumnDefinition.WidthProperty,
+                    OnRightPaddingWidthChanged
+                );
+            }
+        }
+
+        private void UnhookRightPaddingColumn()
+        {
+            if (_rightPaddingColumn is not null)
+            {
+                _rightPaddingColumn.UnregisterPropertyChangedCallback(
+                    ColumnDefinition.WidthProperty,
+                    _widthCallbackToken
+                );
+                _rightPaddingColumn = null;
+                _widthCallbackToken = 0;
+            }
         }
 
         private void UpdateRightPadding()
         {
+            if (_isUpdating)
+            {
+                return;
+            }
+
+            HookRightPaddingColumn();
             if (
                 _xamlRoot is not { } xamlRoot
                 || _appWindow is not { } appWindow
-                || appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }
-                || FindRightPaddingColumn() is not { } column
+                || appWindow.Presenter
+                    is OverlappedPresenter { State: OverlappedPresenterState.Minimized }
+                || _rightPaddingColumn is not { } column
             )
             {
                 return;
@@ -259,7 +311,15 @@ internal static class TitleBarHelper
                 || Math.Abs(column.Width.Value - targetWidth) > 0.1
             )
             {
-                column.Width = new GridLength(targetWidth);
+                _isUpdating = true;
+                try
+                {
+                    column.Width = new GridLength(targetWidth);
+                }
+                finally
+                {
+                    _isUpdating = false;
+                }
             }
         }
 
@@ -268,7 +328,7 @@ internal static class TitleBarHelper
             if (
                 VisualTreeHelper.GetChildrenCount(titleBar) > 0
                 && VisualTreeHelper.GetChild(titleBar, 0) is FrameworkElement layoutRoot
-                && layoutRoot.FindName("CustomRightPaddingColumn") is ColumnDefinition column
+                && layoutRoot.FindName("RightPaddingColumn") is ColumnDefinition column
             )
             {
                 return column;

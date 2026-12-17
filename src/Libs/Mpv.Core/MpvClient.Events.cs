@@ -28,16 +28,33 @@ public sealed partial class MpvClient
     /// </summary>
     public event EventHandler? ReachFileLoaded;
 
+    /// <summary>
+    /// 文件播放失败事件.
+    /// </summary>
+    public event EventHandler<MpvError>? FileFailed;
+
     private async void HandleEvent(MpvEvent @event)
     {
         switch (@event.EventId)
         {
+            case MpvEventId.None:
+                break;
             case MpvEventId.StartFile:
                 ReachFileLoading?.Invoke(this, EventArgs.Empty);
                 break;
             case MpvEventId.EndFile:
-                ReachFileEnd?.Invoke(this, EventArgs.Empty);
+            {
+                MpvEventEndFile endFile = Marshal.PtrToStructure<MpvEventEndFile>(@event.DataPtr);
+                if (endFile.Reason == MpvEndFileReason.Eof)
+                {
+                    ReachFileEnd?.Invoke(this, EventArgs.Empty);
+                }
+                else if (endFile.Reason == MpvEndFileReason.Error)
+                {
+                    FileFailed?.Invoke(this, endFile.Error);
+                }
                 break;
+            }
             case MpvEventId.LogMessage:
                 MpvEventLogMessage logMessage = Marshal.PtrToStructure<MpvEventLogMessage>(
                     @event.DataPtr
@@ -77,7 +94,12 @@ public sealed partial class MpvClient
             return;
         }
 
-        if (eventProp.Name == Pause || eventProp.Name == CoreIdle || eventProp.Name == Seeking)
+        if (
+            eventProp.Name == Pause
+            || eventProp.Name == CoreIdle
+            || eventProp.Name == PausedForCache
+            || eventProp.Name == Seeking
+        )
         {
             await NotifyPlayerStateChangedAsync();
         }

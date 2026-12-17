@@ -13,7 +13,12 @@
         <DataTemplate x:Key="FFmpegTemplate" x:DataType="core:FFmpegPlayerViewModel">
             <local:FFmpegPlayer ViewModel="{x:Bind Mode=OneWay}"/>
         </DataTemplate>
-        <selector:PlayerTemplateSelector x:Key="PlayerTemplateSelector" FFmpegTemplate="{StaticResource FFmpegTemplate}"/>
+        <DataTemplate x:Key="MpvTemplate" x:DataType="core:MpvPlayerViewModel">
+            <local:MpvPlayer ViewModel="{x:Bind Mode=OneWay}"/>
+        </DataTemplate>
+        <selector:PlayerTemplateSelector x:Key="PlayerTemplateSelector"
+                                         FFmpegTemplate="{StaticResource FFmpegTemplate}"
+                                         MpvTemplate="{StaticResource MpvTemplate}"/>
     </UserControl.Resources>
 
     <Grid Background="Black">

@@ -332,7 +332,15 @@ internal sealed partial class PhoenixReadPlayer : UserControl
         }
 
         CursorGrid overlayContainer = CreateOverlayContainer();
-        RootGrid.Children.Add(overlayContainer);
+        if (ViewModel is MpvPlayerViewModel mpvVm)
+        {
+            overlayContainer.Children.Add(CreateHiddenControlsContainer());
+            mpvVm.AttachOverlay(overlayContainer);
+        }
+        else
+        {
+            RootGrid.Children.Add(overlayContainer);
+        }
     }
 
     private void OnCoreDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 using Mpv.Core.Models;
@@ -13,7 +14,11 @@ public sealed partial class MpvClient
     /// <returns><see cref="Task"/>.</returns>
     public async Task PlayAsync(string filePath, MpvPlayOptions? options = null)
     {
-        if (!Uri.IsWellFormedUriString(filePath, UriKind.Absolute))
+        if (Uri.TryCreate(filePath, UriKind.Absolute, out Uri? uri) && uri.IsFile)
+        {
+            filePath = uri.LocalPath.Replace("\\", "/");
+        }
+        else if (!Uri.IsWellFormedUriString(filePath, UriKind.Absolute))
         {
             filePath = filePath.Replace("\\", "/");
         }
@@ -69,31 +74,67 @@ public sealed partial class MpvClient
                 ThrowIfFailed(errorCode, "Mpv | set user-agent failed");
             }
 
-            if (options.HttpHeaders is not null)
+            if (!string.IsNullOrEmpty(options.Referer))
+            {
+                await Task.Run(() =>
+                    errorCode = MpvNative.SetOptionString(_handle, "referrer", options.Referer)
+                );
+                ThrowIfFailed(errorCode, "Mpv | set referrer failed");
+            }
+
+            if (options.HttpHeaders is { Count: > 0 })
             {
                 string[] headers =
                 [
                     .. options.HttpHeaders.Select(kvp => $"{kvp.Key}: {kvp.Value}"),
                 ];
-                string headerStr = string.Join("\n", headers);
+                string headerStr = string.Join(",", headers);
                 await Task.Run(() =>
                     errorCode = MpvNative.SetOptionString(_handle, "http-header-fields", headerStr)
                 );
+                ThrowIfFailed(errorCode, "Mpv | set http-header-fields failed");
             }
 
-            if (options.StartPosition is not null)
+            if (!string.IsNullOrEmpty(options.DecryptionKey))
             {
-                commandOptions.Add($"start={Math.Round(options.StartPosition.Value)}");
+                string lavfOpts = $"decryption_key={options.DecryptionKey}";
+                await Task.Run(() =>
+                    errorCode = MpvNative.SetOptionString(_handle, "demuxer-lavf-o", lavfOpts)
+                );
+                ThrowIfFailed(errorCode, "Mpv | set demuxer-lavf-o failed");
+            }
+
+            if (options.StartPosition is > 0)
+            {
+                commandOptions.Add(
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"start={options.StartPosition.Value:0.###}"
+                    )
+                );
             }
 
             if (options.InitialVolume is not null)
             {
-                commandOptions.Add($"volume={Math.Round(options.InitialVolume.Value)}");
+                double clampedVol = Math.Clamp(options.InitialVolume.Value, 0, 100);
+                commandOptions.Add(
+                    string.Create(CultureInfo.InvariantCulture, $"volume={clampedVol:0.##}")
+                );
             }
 
             if (options.InitialSpeed is not null)
             {
-                commandOptions.Add($"speed={Math.Round(options.InitialSpeed.Value)}");
+                commandOptions.Add(
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"speed={options.InitialSpeed.Value:0.##}"
+                    )
+                );
+            }
+
+            if (options.StartPaused is { } startPaused)
+            {
+                commandOptions.Add(startPaused ? "pause=yes" : "pause=no");
             }
 
             if (!string.IsNullOrEmpty(options.ExtraAudioUrl))
@@ -109,8 +150,8 @@ public sealed partial class MpvClient
         }
 
         // 使用数组形式的命令 (mpv_command) 而非字符串命令 (mpv_command_string)
-        // 数组形式不需要转义特殊字符，可正确处理 URL 中的引号等字符
-        await Task.Run(() => errorCode = MpvNative.SetCommand(_handle, [.. commandArgs]));
+        // 数组形式不需要转义特殊字符，可正确处理 URL 中的引号等字符，末尾必须以 null 结尾
+        await Task.Run(() => errorCode = MpvNative.SetCommand(_handle, [.. commandArgs, null]));
         ThrowIfFailed(errorCode, "Mpv | loadfile failed");
     }
 
@@ -189,6 +230,11 @@ public sealed partial class MpvClient
             await Task.Run(() =>
                 errorCode = MpvNative.GetProperty(_handle, propertyName, MpvFormat.Flag, out result)
             );
+            if (errorCode is MpvError.PropertyUnavailable or MpvError.PropertyNotFound)
+            {
+                return false;
+            }
+
             ThrowIfFailed(errorCode, $"Mpv | get {propertyName} failed");
             return result.Flag != 0;
         }
@@ -344,5 +390,22 @@ public sealed partial class MpvClient
             errorCode = MpvNative.SetProperty(_handle, Speed, MpvFormat.Double, ref node)
         );
         ThrowIfFailed(errorCode, "Mpv | set speed failed");
+    }
+
+    /// <summary>
+    /// 截图并保存到指定文件路径.
+    /// </summary>
+    /// <param name="filePath">输出文件路径.</param>
+    /// <returns><see cref="Task"/>.</returns>
+    public async Task TakeScreenshotAsync(string filePath)
+    {
+        MpvError errorCode = MpvError.Success;
+        await Task.Run(() =>
+            errorCode = MpvNative.SetCommand(
+                _handle,
+                ["screenshot-to-file", filePath, "subtitles", null]
+            )
+        );
+        ThrowIfFailed(errorCode, "Mpv | screenshot-to-file failed");
     }
 }

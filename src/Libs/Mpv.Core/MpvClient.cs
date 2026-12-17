@@ -51,6 +51,13 @@ public sealed partial class MpvClient : IAsyncDisposable
     internal MpvInteropHandle Handle => _handle;
 
     /// <summary>
+    /// 指定自定义 libmpv 动态库路径并初始化导入解析器.
+    /// </summary>
+    /// <param name="mpvDllPath">libmpv 动态库完整路径.</param>
+    public static void InitializeLibrary(string mpvDllPath) =>
+        MpvImportResolver.Initialize(mpvDllPath);
+
+    /// <summary>
     /// 创建一个新的 MPV 实例.
     /// </summary>
     /// <param name="options">初始化选项.</param>
@@ -70,6 +77,7 @@ public sealed partial class MpvClient : IAsyncDisposable
         await ObservePropertyAsync(Speed, MpvFormat.Double);
         await ObservePropertyAsync(Pause, MpvFormat.Flag);
         await ObservePropertyAsync(CoreIdle, MpvFormat.Flag);
+        await ObservePropertyAsync(PausedForCache, MpvFormat.Flag);
         await ObservePropertyAsync(Seeking, MpvFormat.Flag);
         await ObservePropertyAsync(FullScreen, MpvFormat.Flag);
         await ObservePropertyAsync(CompactOverlay, MpvFormat.Flag);
@@ -259,6 +267,16 @@ public sealed partial class MpvClient : IAsyncDisposable
         if (_eventCts is not null)
         {
             await _eventCts.CancelAsync();
+            MpvNative.Wakeup(_handle);
+            if (_eventLoopTask is not null)
+            {
+                try
+                {
+                    await _eventLoopTask.WaitAsync(TimeSpan.FromSeconds(1));
+                }
+                catch { }
+            }
+
             _eventCts.Dispose();
             _eventCts = null;
         }

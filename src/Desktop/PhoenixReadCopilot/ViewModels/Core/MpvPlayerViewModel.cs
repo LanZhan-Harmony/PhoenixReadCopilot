@@ -1,0 +1,574 @@
+using System.Runtime.InteropServices;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Mpv.Core;
+using Mpv.Core.Enums;
+using Mpv.Core.Models;
+using Mpv.Core.WinUI;
+using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Core.Contracts.Services;
+using PhoenixReadCopilot.Core.Enums;
+using ZLogger;
+
+namespace PhoenixReadCopilot.ViewModels.Core;
+
+/// <summary>
+/// MPV 播放器视图模型.
+/// </summary>
+internal sealed partial class MpvPlayerViewModel(
+    ISettingsService settingsService,
+    IWindowService windowService,
+    INotificationService notificationService,
+    IStatisticsService statisticsService,
+    ISmtcService smtcService,
+    ILogger<MpvPlayerViewModel> logger,
+    DispatcherQueue dispatcherQueue
+)
+    : PlayerViewModelBase(
+        settingsService,
+        windowService,
+        notificationService,
+        statisticsService,
+        smtcService,
+        logger,
+        dispatcherQueue
+    )
+{
+    private static bool _isLibraryInitialized;
+    private static readonly Lock _libraryInitLock = new();
+
+    private readonly SemaphoreSlim _clientLock = new(1, 1);
+    private MpvIslandPlayer? _playerControl;
+    private MpvClient? _client;
+    private nint _hostWindowHandle;
+    private bool _isDisposed;
+    private bool _hasLoadedCurrentMedia;
+    private bool _isMediaReady;
+    private bool _hasEnded;
+    private int _sourceGeneration;
+
+    /// <summary>
+    /// CENC 解密密钥.
+    /// </summary>
+    public override string? DecryptionKey { get; set; }
+
+    /// <summary>
+    /// 叠加在视频之上的 XAML 内容（弹幕、控制栏等）.
+    /// </summary>
+    [ObservableProperty]
+    public partial UIElement? OverlayContent { get; set; }
+
+    /// <summary>
+    /// 宿主子窗口是否可见（用于浮层隐藏复用）.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsHostVisible { get; set; } = true;
+
+    /// <summary>
+    /// 绑定叠加层控件.
+    /// </summary>
+    public void AttachOverlay(UIElement? overlayContent) => OverlayContent = overlayContent;
+
+    /// <summary>
+    /// 控制宿主子窗口显示或隐藏.
+    /// </summary>
+    public void SetHostVisible(bool isVisible) => IsHostVisible = isVisible;
+
+    /// <summary>
+    /// 初始化 MPV 播放器宿主关联.
+    /// </summary>
+    public async Task InitializeAsync(MpvIslandPlayer control, nint hostWindowHandle)
+    {
+        if (_isInitialized && _playerControl == control && _hostWindowHandle == hostWindowHandle)
+        {
+            return;
+        }
+
+        _playerControl = control;
+        _hostWindowHandle = hostWindowHandle;
+        _isDisposed = false;
+        IsPlayerInitializing = false;
+        _isInitialized = true;
+        RaiseInitializedEvent();
+        await TryLoadPlayDataAsync();
+    }
+
+    /// <inheritdoc/>
+    protected override bool IsMediaLoaded() =>
+        !_isDisposed && _client is { IsDisposed: false } && _hasLoadedCurrentMedia;
+
+    /// <inheritdoc/>
+    protected override async Task OnLoadPlayDataAsync()
+    {
+        string? mediaUrl = !string.IsNullOrEmpty(_videoUrl) ? _videoUrl : _audioUrl;
+        if (string.IsNullOrEmpty(mediaUrl) || _hostWindowHandle == 0 || _isClosed)
+        {
+            return;
+        }
+
+        int generation = Interlocked.Increment(ref _sourceGeneration);
+        _isDisposed = false;
+        _hasEnded = false;
+        _isMediaReady = false;
+        UpdateState(PlayerState.Opening);
+
+        await _clientLock.WaitAsync();
+        try
+        {
+            if (_isClosed || generation != Volatile.Read(ref _sourceGeneration))
+            {
+                return;
+            }
+
+            MpvClient client = await EnsureClientAsync();
+            if (_isClosed || generation != Volatile.Read(ref _sourceGeneration))
+            {
+                return;
+            }
+
+            bool isLocal = IsLocalSource(mediaUrl);
+            MpvPlayOptions playOptions = new()
+            {
+                WindowHandle = _hostWindowHandle,
+                StartPosition = Position > 0 ? Position : null,
+                InitialVolume = _settings.PlayerVolume,
+                InitialSpeed = _settings.PlayerSpeed,
+                StartPaused = !_autoPlay,
+                EnableYtdl = false,
+                EnableCookies = !isLocal,
+                Referer = isLocal ? null : CustomReferer,
+                DecryptionKey = !isLocal ? DecryptionKey : null,
+            };
+
+            await client.PlayAsync(mediaUrl, playOptions);
+            _hasLoadedCurrentMedia = true;
+        }
+        catch (Exception ex)
+        {
+            _hasLoadedCurrentMedia = false;
+            _isMediaReady = false;
+            _logger.ZLogError(ex, $"MPV 加载媒体失败.");
+            UpdateState(PlayerState.Failed);
+        }
+        finally
+        {
+            _clientLock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public override void ReleaseCurrentSource(bool clearSource = true)
+    {
+        Interlocked.Increment(ref _sourceGeneration);
+        _isMediaReady = false;
+        _hasEnded = false;
+        if (clearSource)
+        {
+            _hasLoadedCurrentMedia = false;
+        }
+
+        MpvClient? client = _client;
+        if (client is { IsDisposed: false })
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await client.PauseAsync();
+                    if (clearSource)
+                    {
+                        await client.StopAsync();
+                    }
+                }
+                catch { }
+            });
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnCloseAsync()
+    {
+        Interlocked.Increment(ref _sourceGeneration);
+        _isDisposed = true;
+        _hasLoadedCurrentMedia = false;
+        _isMediaReady = false;
+        _hasEnded = false;
+
+        await _clientLock.WaitAsync();
+        try
+        {
+            await DisposeClientAsync();
+        }
+        finally
+        {
+            _clientLock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnPauseAsync()
+    {
+        if (_client is { IsDisposed: false } client)
+        {
+            try
+            {
+                await client.PauseAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.ZLogWarning(ex, $"MPV 暂停失败.");
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnTogglePlayPauseAsync()
+    {
+        if (!IsMediaLoaded() || _client is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!IsPaused)
+            {
+                await _client.PauseAsync();
+                return;
+            }
+
+            if (_hasEnded || (Duration > 0 && Math.Abs(Position - Duration) <= 1))
+            {
+                _hasEnded = false;
+                await _client.SetCurrentPositionAsync(0);
+            }
+
+            await _client.ResumeAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"MPV 切换播放/暂停失败.");
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task ForcePlayAsync()
+    {
+        if (IsMediaLoaded() && _client is not null)
+        {
+            await _client.ResumeAsync();
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnSeekAsync(TimeSpan position)
+    {
+        if (_client is not { IsDisposed: false } client)
+        {
+            return;
+        }
+
+        _hasEnded = false;
+        await client.SetCurrentPositionAsync(position.TotalSeconds);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnSetVolume(int value)
+    {
+        if (_client is { IsDisposed: false } client)
+        {
+            _ = SetVolumeSafeAsync(client, value);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnSetSpeed(double speed)
+    {
+        if (_client is { IsDisposed: false } client)
+        {
+            _ = SetSpeedSafeAsync(client, speed);
+        }
+
+        _speedAction?.Invoke(speed);
+    }
+
+    /// <inheritdoc/>
+    protected override async Task OnTakeScreenshotAsync(string path)
+    {
+        if (_client is { IsDisposed: false } client)
+        {
+            await client.TakeScreenshotAsync(path);
+        }
+    }
+
+    private async Task<MpvClient> EnsureClientAsync()
+    {
+        if (_client is { IsDisposed: false })
+        {
+            return _client;
+        }
+
+        EnsureLibraryInitialized();
+        MpvClient client = await MpvClient.CreateAsync(
+            new MpvInitializeOptions { UseConfig = false, LoadScripts = false },
+            _logger
+        );
+
+        await client.SetVideoOutputAsync(VideoOutputType.GpuNext);
+        await client.SetGpuApiAsync(GpuApiType.D3D11);
+        await client.SetGpuContextAsync(GpuContextType.D3D11);
+        await client.SetHardwareDecodeAsync(HardwareDecodeType.Auto);
+        await client.UseIdleAsync(true);
+        await client.UseKeepOpenAsync(true);
+        await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
+
+        client.DataNotify += OnClientDataNotify;
+        client.ReachFileLoading += OnClientReachFileLoading;
+        client.ReachFileLoaded += OnClientReachFileLoaded;
+        client.ReachFileEnd += OnClientReachFileEnd;
+        client.FileFailed += OnClientFileFailed;
+
+        _client = client;
+        return client;
+    }
+
+    private async Task DisposeClientAsync()
+    {
+        if (_client is null)
+        {
+            return;
+        }
+
+        MpvClient client = _client;
+        _client = null;
+
+        client.DataNotify -= OnClientDataNotify;
+        client.ReachFileLoading -= OnClientReachFileLoading;
+        client.ReachFileLoaded -= OnClientReachFileLoaded;
+        client.ReachFileEnd -= OnClientReachFileEnd;
+        client.FileFailed -= OnClientFileFailed;
+
+        try
+        {
+            await client.DisposeAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"释放 MpvClient 失败.");
+        }
+    }
+
+    private void OnClientReachFileLoading(object? sender, EventArgs e)
+    {
+        if (_isDisposed || sender != _client)
+        {
+            return;
+        }
+
+        UpdateState(PlayerState.Opening);
+    }
+
+    private async void OnClientReachFileLoaded(object? sender, EventArgs e)
+    {
+        if (_isDisposed || sender is not MpvClient client || client != _client)
+        {
+            return;
+        }
+
+        int loadedGeneration = Volatile.Read(ref _sourceGeneration);
+        _isMediaReady = true;
+        _hasEnded = false;
+
+        try
+        {
+            double duration = await client.GetDurationAsync();
+            if (_isDisposed || loadedGeneration != Volatile.Read(ref _sourceGeneration))
+            {
+                return;
+            }
+
+            if (duration > 0)
+            {
+                UpdatePosition(Position, Convert.ToInt32(duration));
+            }
+        }
+        catch { }
+
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (_isDisposed || loadedGeneration != Volatile.Read(ref _sourceGeneration))
+            {
+                return;
+            }
+
+            _mediaOpenedAction?.Invoke();
+            if (_autoPlay)
+            {
+                UpdateState(PlayerState.Playing);
+            }
+            else
+            {
+                UpdateState(PlayerState.Paused);
+            }
+        });
+    }
+
+    private void OnClientReachFileEnd(object? sender, EventArgs e)
+    {
+        if (_isDisposed || sender != _client || !_isMediaReady)
+        {
+            return;
+        }
+
+        int endedGeneration = Volatile.Read(ref _sourceGeneration);
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (
+                _isDisposed
+                || endedGeneration != Volatile.Read(ref _sourceGeneration)
+                || !_isMediaReady
+                || _hasEnded
+            )
+            {
+                return;
+            }
+
+            _hasEnded = true;
+            if (Duration > 0)
+            {
+                UpdatePosition(Duration, Duration);
+            }
+
+            ReachEnd();
+        });
+    }
+
+    private void OnClientFileFailed(object? sender, Mpv.Core.Interop.MpvError error)
+    {
+        if (_isDisposed || sender != _client)
+        {
+            return;
+        }
+
+        _isMediaReady = false;
+        _logger.ZLogError($"MPV 播放文件失败，错误码: {error}");
+        UpdateState(PlayerState.Failed);
+    }
+
+    private void OnClientDataNotify(object? sender, MpvClientNotifyEventArgs e)
+    {
+        if (_isDisposed || sender != _client)
+        {
+            return;
+        }
+
+        switch (e.Id)
+        {
+            case MpvClientEventId.PositionChanged when e.Data is double posSeconds:
+            {
+                int pos = Convert.ToInt32(Math.Max(0, posSeconds));
+                UpdatePosition(pos, Duration > 0 ? Duration : null);
+                break;
+            }
+            case MpvClientEventId.DurationChanged when e.Data is double durSeconds:
+            {
+                if (durSeconds > 0)
+                {
+                    UpdatePosition(Position, Convert.ToInt32(durSeconds));
+                }
+                break;
+            }
+            case MpvClientEventId.StateChanged when e.Data is MpvPlayerState mpvState:
+            {
+                HandleMpvStateChanged(mpvState);
+                break;
+            }
+            case MpvClientEventId.SpeedChanged when e.Data is double speed:
+            {
+                _dispatcherQueue.TryEnqueue(() => _speedAction?.Invoke(speed));
+                break;
+            }
+        }
+    }
+
+    private void HandleMpvStateChanged(MpvPlayerState mpvState)
+    {
+        if (!_isMediaReady && mpvState == MpvPlayerState.Idle)
+        {
+            return;
+        }
+
+        if (mpvState == MpvPlayerState.End)
+        {
+            OnClientReachFileEnd(_client, EventArgs.Empty);
+            return;
+        }
+
+        PlayerState mapped = mpvState switch
+        {
+            MpvPlayerState.Playing => PlayerState.Playing,
+            MpvPlayerState.Paused => PlayerState.Paused,
+            MpvPlayerState.Buffering or MpvPlayerState.Seeking => PlayerState.Buffering,
+            _ => PlayerState.None,
+        };
+        UpdateState(mapped);
+    }
+
+    private async Task SetVolumeSafeAsync(MpvClient client, int value)
+    {
+        try
+        {
+            await client.SetVolumeAsync(value);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"MPV 设置音量失败.");
+        }
+    }
+
+    private async Task SetSpeedSafeAsync(MpvClient client, double speed)
+    {
+        try
+        {
+            await client.SetSpeedAsync(Math.Clamp(speed, 0.01, 100));
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"MPV 设置倍速失败.");
+        }
+    }
+
+    private static bool IsLocalSource(string source) =>
+        (Uri.TryCreate(source, UriKind.Absolute, out Uri? uri) && uri.IsFile)
+        || Path.IsPathRooted(source);
+
+    private static void EnsureLibraryInitialized()
+    {
+        if (_isLibraryInitialized)
+        {
+            return;
+        }
+
+        lock (_libraryInitLock)
+        {
+            if (_isLibraryInitialized)
+            {
+                return;
+            }
+
+            string arch =
+                RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+            string dllPath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Assets",
+                "Player",
+                arch,
+                "libmpv-2.dll"
+            );
+            MpvClient.InitializeLibrary(File.Exists(dllPath) ? dllPath : "libmpv-2.dll");
+            _isLibraryInitialized = true;
+        }
+    }
+}

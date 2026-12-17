@@ -45,4 +45,14 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style TargetType="local:MpvPlayer">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:MpvPlayer">
+                    <Grid x:Name="RootGrid" Background="Black"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

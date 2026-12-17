@@ -64,6 +64,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     /// </summary>
     public void OpenPlayable(PlayableMedia media)
     {
+        _windowService.ActiveWindow = this;
         Activate();
         MainFrame.Navigate(typeof(VideoPlayerPage), media);
     }

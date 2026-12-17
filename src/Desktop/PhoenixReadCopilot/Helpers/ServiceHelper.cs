@@ -45,6 +45,7 @@ internal static class ServiceHelper
             .AddTransient<DanmakuViewModel>()
             .AddTransient<DramaReviewSectionDetailViewModel>()
             .AddTransient<FFmpegPlayerViewModel>()
+            .AddTransient<MpvPlayerViewModel>()
             .AddSingleton<RootLayoutViewModel>()
             .AddSingleton<PinnerViewModel>()
             .AddTransient<SubtitleViewModel>()

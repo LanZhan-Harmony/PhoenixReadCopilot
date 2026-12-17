@@ -12,6 +12,7 @@ internal static partial class Converter
         type switch
         {
             PlayerType.FFmpeg => Resources.FFmpegPlayer,
+            PlayerType.Mpv => Resources.MpvPlayer,
             _ => Resources.FFmpegPlayer,
         };
 }

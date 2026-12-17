@@ -34,7 +34,7 @@ internal static partial class MpvNative
         EntryPoint = "mpv_command",
         StringMarshalling = StringMarshalling.Utf8
     )]
-    public static partial MpvError SetCommand(MpvInteropHandle handle, [In] string[] args);
+    public static partial MpvError SetCommand(MpvInteropHandle handle, [In] string?[] args);
 
     /// <summary>
     /// Same as mpv_command, but uses input.conf parsing for splitting arguments.
@@ -118,7 +118,7 @@ internal static partial class MpvNative
     )]
     public static partial MpvError SetCommandRet(
         MpvInteropHandle handle,
-        [In] string[] args,
+        [In] string?[] args,
         out MpvNode result
     );
 
@@ -159,7 +159,7 @@ internal static partial class MpvNative
     public static partial MpvError SetCommandAsync(
         MpvInteropHandle handle,
         ulong replyUserData,
-        [In] string[] args
+        [In] string?[] args
     );
 
     /// <summary>
