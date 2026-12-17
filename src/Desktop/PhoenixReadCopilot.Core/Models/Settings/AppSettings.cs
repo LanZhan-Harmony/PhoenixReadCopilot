@@ -19,6 +19,37 @@ public sealed partial class AppSettings : ObservableObject
     public partial bool AutoPlayNextEpisode { get; set; } = true;
 
     [ObservableProperty]
+    public partial bool AutoPreloadNextEpisode { get; set; } = true;
+
+    // ================= MPV 附加设置 =================
+    [ObservableProperty]
+    public partial MpvDecodeMode MpvDecodeMode { get; set; } = MpvDecodeMode.D3D11;
+
+    [ObservableProperty]
+    public partial MpvVideoOutputMode MpvVideoOutput { get; set; } = MpvVideoOutputMode.Gpu;
+
+    [ObservableProperty]
+    public partial MpvProfileMode MpvProfile { get; set; } = MpvProfileMode.Fast;
+
+    [ObservableProperty]
+    public partial MpvHrSeekMode MpvHrSeek { get; set; } = MpvHrSeekMode.Default;
+
+    [ObservableProperty]
+    public partial int MpvMaxCacheMiB { get; set; } = 32;
+
+    [ObservableProperty]
+    public partial int MpvMaxBackCacheMiB { get; set; } = 8;
+
+    [ObservableProperty]
+    public partial int MpvMaxCacheSeconds { get; set; } = 30;
+
+    [ObservableProperty]
+    public partial bool MpvAudioExclusive { get; set; } = false;
+
+    [ObservableProperty]
+    public partial MpvLogVerbosity MpvLogVerbosity { get; set; } = MpvLogVerbosity.Warn;
+
+    [ObservableProperty]
     public partial double SingleFastForwardAndRewindSpan { get; set; } = 15.0;
 
     [ObservableProperty]

@@ -16,7 +16,7 @@ public sealed partial class MpvIslandPlayer : Control
     private MpvIslandHost? _host;
     private AppWindow? _observedAppWindow;
     private Window? _observedWindow;
-    private bool _isLayoutHooked;
+    private bool _isViewportHooked;
 
     /// <summary>
     /// 关联的宿主窗口.
@@ -159,16 +159,29 @@ public sealed partial class MpvIslandPlayer : Control
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => DisposeHost();
 
+    private void OnPlayerSizeChanged(object sender, SizeChangedEventArgs e) => UpdateHostBounds();
+
     private void OnRootGridSizeChanged(object sender, SizeChangedEventArgs e) => UpdateHostBounds();
 
-    private void OnLayoutUpdated(object? sender, object e) => UpdateHostBounds();
+    private void OnEffectiveViewportChanged(
+        FrameworkElement sender,
+        EffectiveViewportChangedEventArgs args
+    ) => UpdateHostBounds();
 
     private void OnAttachedWindowChanged(Window? oldValue, Window? newValue)
     {
-        _observedAppWindow?.Changed -= OnAppWindowChanged;
-        _observedAppWindow = null;
-        _observedWindow?.Closed -= OnAttachedWindowClosed;
-        _observedWindow = null;
+        if (_observedAppWindow is not null)
+        {
+            _observedAppWindow.Changed -= OnAppWindowChanged;
+            _observedAppWindow.Destroying -= OnAppWindowDestroying;
+            _observedAppWindow = null;
+        }
+
+        if (_observedWindow is not null)
+        {
+            _observedWindow.Closed -= OnAttachedWindowClosed;
+            _observedWindow = null;
+        }
 
         if (IsLoaded && newValue is not null)
         {
@@ -204,10 +217,11 @@ public sealed partial class MpvIslandPlayer : Control
 
     private void HookWindowAndLayout()
     {
-        if (!_isLayoutHooked)
+        if (!_isViewportHooked)
         {
-            LayoutUpdated += OnLayoutUpdated;
-            _isLayoutHooked = true;
+            SizeChanged += OnPlayerSizeChanged;
+            EffectiveViewportChanged += OnEffectiveViewportChanged;
+            _isViewportHooked = true;
         }
 
         AppWindow? targetAppWindow = ResolveAppWindow();
@@ -227,10 +241,11 @@ public sealed partial class MpvIslandPlayer : Control
 
     private void UnhookWindowAndLayout()
     {
-        if (_isLayoutHooked)
+        if (_isViewportHooked)
         {
-            LayoutUpdated -= OnLayoutUpdated;
-            _isLayoutHooked = false;
+            SizeChanged -= OnPlayerSizeChanged;
+            EffectiveViewportChanged -= OnEffectiveViewportChanged;
+            _isViewportHooked = false;
         }
 
         if (_observedAppWindow is not null)

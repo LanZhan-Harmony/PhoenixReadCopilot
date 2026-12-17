@@ -5,11 +5,13 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Mpv.Core;
 using Mpv.Core.Enums;
+using Mpv.Core.Interop;
 using Mpv.Core.Models;
 using Mpv.Core.WinUI;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Helpers;
 using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.Core;
@@ -23,6 +25,7 @@ internal sealed partial class MpvPlayerViewModel(
     INotificationService notificationService,
     IStatisticsService statisticsService,
     ISmtcService smtcService,
+    IPathService pathService,
     ILogger<MpvPlayerViewModel> logger,
     DispatcherQueue dispatcherQueue
 )
@@ -38,6 +41,8 @@ internal sealed partial class MpvPlayerViewModel(
 {
     private static bool _isLibraryInitialized;
     private static readonly Lock _libraryInitLock = new();
+
+    private readonly IPathService _pathService = pathService;
 
     private readonly SemaphoreSlim _clientLock = new(1, 1);
     private MpvIslandPlayer? _playerControl;
@@ -316,13 +321,7 @@ internal sealed partial class MpvPlayerViewModel(
             _logger
         );
 
-        await client.SetVideoOutputAsync(VideoOutputType.GpuNext);
-        await client.SetGpuApiAsync(GpuApiType.D3D11);
-        await client.SetGpuContextAsync(GpuContextType.D3D11);
-        await client.SetHardwareDecodeAsync(HardwareDecodeType.Auto);
-        await client.UseIdleAsync(true);
-        await client.UseKeepOpenAsync(true);
-        await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
+        await ApplyClientSettingsAsync(client);
 
         client.DataNotify += OnClientDataNotify;
         client.ReachFileLoading += OnClientReachFileLoading;
@@ -332,6 +331,92 @@ internal sealed partial class MpvPlayerViewModel(
 
         _client = client;
         return client;
+    }
+
+    private async Task ApplyClientSettingsAsync(MpvClient client)
+    {
+        if (_settings.MpvDecodeMode == MpvDecodeMode.Custom)
+        {
+            string configPath = MpvConfigHelper.EnsureConfigFile(_pathService.SettingsFolderPath);
+            await client.SetConfigFileAsync(configPath);
+        }
+        else
+        {
+            VideoOutputType vo = _settings.MpvVideoOutput switch
+            {
+                MpvVideoOutputMode.GpuNext => VideoOutputType.GpuNext,
+                _ => VideoOutputType.Gpu,
+            };
+            await client.SetVideoOutputAsync(vo);
+
+            (GpuApiType gpuApi, GpuContextType gpuContext, HardwareDecodeType hwdec) =
+                _settings.MpvDecodeMode switch
+                {
+                    MpvDecodeMode.Nvdec => (
+                        GpuApiType.D3D11,
+                        GpuContextType.D3D11,
+                        HardwareDecodeType.Nvdec
+                    ),
+                    MpvDecodeMode.Vulkan => (
+                        GpuApiType.Vulkan,
+                        GpuContextType.WindowsVulkan,
+                        HardwareDecodeType.Vulkan
+                    ),
+                    MpvDecodeMode.Software => (
+                        GpuApiType.D3D11,
+                        GpuContextType.D3D11,
+                        HardwareDecodeType.None
+                    ),
+                    _ => (GpuApiType.D3D11, GpuContextType.D3D11, HardwareDecodeType.D3D11va),
+                };
+
+            await client.SetGpuApiAsync(gpuApi);
+            await client.SetGpuContextAsync(gpuContext);
+            await client.SetHardwareDecodeAsync(hwdec);
+
+            if (_settings.MpvProfile == MpvProfileMode.Fast)
+            {
+                await client.SetBuiltInProfileAsync("fast");
+            }
+            else if (_settings.MpvProfile == MpvProfileMode.HighQuality)
+            {
+                await client.SetBuiltInProfileAsync("high-quality");
+            }
+
+            string hrSeek = _settings.MpvHrSeek switch
+            {
+                MpvHrSeekMode.Yes => "yes",
+                MpvHrSeekMode.No => "no",
+                MpvHrSeekMode.Absolute => "absolute",
+                _ => "default",
+            };
+            await client.SetHrSeekAsync(hrSeek);
+
+            int maxCacheMiB = Math.Clamp(_settings.MpvMaxCacheMiB, 1, 2048);
+            int maxBackCacheMiB = Math.Clamp(_settings.MpvMaxBackCacheMiB, 0, 1024);
+            int maxCacheSecs = Math.Clamp(_settings.MpvMaxCacheSeconds, 1, 1200);
+            await client.SetDemuxerMaxBytesAsync($"{maxCacheMiB}MiB");
+            await client.SetDemuxerMaxBackBytesAsync($"{maxBackCacheMiB}MiB");
+            await client.SetDemuxerReadaheadSecondsAsync(maxCacheSecs);
+            await client.SetAudioExclusiveAsync(_settings.MpvAudioExclusive);
+        }
+
+        MpvLogLevel logLevel = _settings.MpvLogVerbosity switch
+        {
+            MpvLogVerbosity.None => MpvLogLevel.None,
+            MpvLogVerbosity.Fatal => MpvLogLevel.Fatal,
+            MpvLogVerbosity.Error => MpvLogLevel.Error,
+            MpvLogVerbosity.Info => MpvLogLevel.Info,
+            MpvLogVerbosity.V => MpvLogLevel.V,
+            MpvLogVerbosity.Debug => MpvLogLevel.Debug,
+            _ => MpvLogLevel.Warn,
+        };
+        await client.SetLogLevelAsync(logLevel);
+        await client.UseIdleAsync(true);
+        await client.UseKeepOpenAsync(true);
+        await client.SetTlsVerifyAsync(false);
+        await client.SetAutoCreatePlaylistAsync(false);
+        await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
     }
 
     private async Task DisposeClientAsync()

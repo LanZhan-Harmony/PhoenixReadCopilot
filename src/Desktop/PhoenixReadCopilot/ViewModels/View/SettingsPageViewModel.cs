@@ -148,6 +148,74 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     public partial List<MTCBehavior> MTCBehaviorCollection { get; set; }
 
+    public List<MpvDecodeMode> MpvDecodeModeCollection { get; } =
+    [.. Enum.GetValues<MpvDecodeMode>()];
+
+    public List<MpvVideoOutputMode> MpvVideoOutputCollection { get; } =
+    [.. Enum.GetValues<MpvVideoOutputMode>()];
+
+    public List<MpvProfileMode> MpvProfileCollection { get; } =
+    [.. Enum.GetValues<MpvProfileMode>()];
+
+    public List<MpvHrSeekMode> MpvHrSeekCollection { get; } = [.. Enum.GetValues<MpvHrSeekMode>()];
+
+    public List<MpvLogVerbosity> MpvLogVerbosityCollection { get; } =
+    [.. Enum.GetValues<MpvLogVerbosity>()];
+
+    public bool IsMpvPlayerSelected => Settings.PlayerType == PlayerType.Mpv;
+
+    public bool IsMpvCustomConfigSelected => Settings.MpvDecodeMode == MpvDecodeMode.Custom;
+
+    public bool IsMpvBuiltInOptionsEnabled => IsMpvPlayerSelected && !IsMpvCustomConfigSelected;
+
+    public double MpvMaxCacheMiB
+    {
+        get => Settings.MpvMaxCacheMiB;
+        set
+        {
+            if (!double.IsNaN(value))
+            {
+                int clamped = Math.Clamp((int)Math.Round(value), 1, 2048);
+                if (Settings.MpvMaxCacheMiB != clamped)
+                {
+                    Settings.MpvMaxCacheMiB = clamped;
+                }
+            }
+        }
+    }
+
+    public double MpvMaxBackCacheMiB
+    {
+        get => Settings.MpvMaxBackCacheMiB;
+        set
+        {
+            if (!double.IsNaN(value))
+            {
+                int clamped = Math.Clamp((int)Math.Round(value), 0, 1024);
+                if (Settings.MpvMaxBackCacheMiB != clamped)
+                {
+                    Settings.MpvMaxBackCacheMiB = clamped;
+                }
+            }
+        }
+    }
+
+    public double MpvMaxCacheSeconds
+    {
+        get => Settings.MpvMaxCacheSeconds;
+        set
+        {
+            if (!double.IsNaN(value))
+            {
+                int clamped = Math.Clamp((int)Math.Round(value), 1, 1200);
+                if (Settings.MpvMaxCacheSeconds != clamped)
+                {
+                    Settings.MpvMaxCacheSeconds = clamped;
+                }
+            }
+        }
+    }
+
     public SettingsPageViewModel(
         ISettingsService settingsService,
         IWindowService windowService,
@@ -194,6 +262,23 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
                 case nameof(AppSettings.IsTopNavBarShown):
                     OnPropertyChanged(nameof(IsTopNavShown));
                     _navigationService.IsTopNavBarShown = Settings.IsTopNavBarShown;
+                    break;
+                case nameof(AppSettings.PlayerType):
+                    OnPropertyChanged(nameof(IsMpvPlayerSelected));
+                    OnPropertyChanged(nameof(IsMpvBuiltInOptionsEnabled));
+                    break;
+                case nameof(AppSettings.MpvDecodeMode):
+                    OnPropertyChanged(nameof(IsMpvCustomConfigSelected));
+                    OnPropertyChanged(nameof(IsMpvBuiltInOptionsEnabled));
+                    break;
+                case nameof(AppSettings.MpvMaxCacheMiB):
+                    OnPropertyChanged(nameof(MpvMaxCacheMiB));
+                    break;
+                case nameof(AppSettings.MpvMaxBackCacheMiB):
+                    OnPropertyChanged(nameof(MpvMaxBackCacheMiB));
+                    break;
+                case nameof(AppSettings.MpvMaxCacheSeconds):
+                    OnPropertyChanged(nameof(MpvMaxCacheSeconds));
                     break;
             }
         };
@@ -307,6 +392,14 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     private async Task ClearAuthenticationCredentialAsync()
     {
         await _dialogService.ShowClearAuthenticationCredentialDialog();
+    }
+
+    [RelayCommand]
+    private async Task OpenMpvConfigAsync()
+    {
+        string configPath = MpvConfigHelper.EnsureConfigFile(_pathService.SettingsFolderPath);
+        StorageFile file = await StorageFile.GetFileFromPathAsync(configPath);
+        _ = await Launcher.LaunchFileAsync(file);
     }
 
     [RelayCommand]

@@ -686,6 +686,120 @@
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
   </data>
+  <data name="PreloadNextEpisode" xml:space="preserve">
+    <value>預載下一集</value>
+  </data>
+  <data name="PreloadNextEpisodeDescription" xml:space="preserve">
+    <value>播放時自動在後台預解析或預緩衝下一集媒體資源，提升切集速度</value>
+  </data>
+  <data name="MpvExtraSetting" xml:space="preserve">
+    <value>MPV 附加設定</value>
+  </data>
+  <data name="MpvExtraSettingDescription" xml:space="preserve">
+    <value>調整 MPV 解碼、渲染後端與記憶體快取參數（僅選擇 MPV 播放器時生效，重新播放後套用）</value>
+  </data>
+  <data name="MpvDecodeMode" xml:space="preserve">
+    <value>解碼模式</value>
+  </data>
+  <data name="MpvDecodeModeDescription" xml:space="preserve">
+    <value>選擇硬體解碼方式或使用自訂 mpv.conf 設定檔</value>
+  </data>
+  <data name="MpvDecodeD3D11" xml:space="preserve">
+    <value>D3D11</value>
+  </data>
+  <data name="MpvDecodeNvdec" xml:space="preserve">
+    <value>NVDEC</value>
+  </data>
+  <data name="MpvDecodeVulkan" xml:space="preserve">
+    <value>Vulkan</value>
+  </data>
+  <data name="MpvDecodeSoftware" xml:space="preserve">
+    <value>軟解</value>
+  </data>
+  <data name="MpvDecodeCustom" xml:space="preserve">
+    <value>自訂設定</value>
+  </data>
+  <data name="CustomMpvConfig" xml:space="preserve">
+    <value>自訂 mpv.conf</value>
+  </data>
+  <data name="CustomMpvConfigDescription" xml:space="preserve">
+    <value>使用本機 mpv.conf 覆寫內建渲染與快取參數</value>
+  </data>
+  <data name="OpenConfig" xml:space="preserve">
+    <value>開啟設定</value>
+  </data>
+  <data name="MpvVideoOutput" xml:space="preserve">
+    <value>視訊輸出後端</value>
+  </data>
+  <data name="MpvVideoOutputGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MpvVideoOutputGpuNext" xml:space="preserve">
+    <value>GPU-Next</value>
+  </data>
+  <data name="MpvProfile" xml:space="preserve">
+    <value>渲染設定檔</value>
+  </data>
+  <data name="MpvProfileFast" xml:space="preserve">
+    <value>快速</value>
+  </data>
+  <data name="MpvProfileDefault" xml:space="preserve">
+    <value>預設</value>
+  </data>
+  <data name="MpvProfileHighQuality" xml:space="preserve">
+    <value>高品質</value>
+  </data>
+  <data name="MpvHrSeek" xml:space="preserve">
+    <value>精確跳轉</value>
+  </data>
+  <data name="MpvMaxCacheSize" xml:space="preserve">
+    <value>最大前向快取</value>
+  </data>
+  <data name="MpvMaxBackCacheSize" xml:space="preserve">
+    <value>最大後向快取</value>
+  </data>
+  <data name="MpvMaxCacheSeconds" xml:space="preserve">
+    <value>最大預讀時長（秒）</value>
+  </data>
+  <data name="MpvAudioExclusive" xml:space="preserve">
+    <value>音訊獨佔模式</value>
+  </data>
+  <data name="MpvLogLevel" xml:space="preserve">
+    <value>MPV 日誌等級</value>
+  </data>
+  <data name="MpvHrSeekDefault" xml:space="preserve">
+    <value>預設</value>
+  </data>
+  <data name="MpvHrSeekYes" xml:space="preserve">
+    <value>總是精確跳轉</value>
+  </data>
+  <data name="MpvHrSeekNo" xml:space="preserve">
+    <value>僅關鍵影格跳轉</value>
+  </data>
+  <data name="MpvHrSeekAbsolute" xml:space="preserve">
+    <value>僅絕對跳轉</value>
+  </data>
+  <data name="MpvLogNone" xml:space="preserve">
+    <value>關閉（None）</value>
+  </data>
+  <data name="MpvLogFatal" xml:space="preserve">
+    <value>嚴重（Fatal）</value>
+  </data>
+  <data name="MpvLogError" xml:space="preserve">
+    <value>錯誤（Error）</value>
+  </data>
+  <data name="MpvLogWarn" xml:space="preserve">
+    <value>警告（Warn）</value>
+  </data>
+  <data name="MpvLogInfo" xml:space="preserve">
+    <value>資訊（Info）</value>
+  </data>
+  <data name="MpvLogVerbose" xml:space="preserve">
+    <value>詳細（V）</value>
+  </data>
+  <data name="MpvLogDebug" xml:space="preserve">
+    <value>偵錯（Debug）</value>
+  </data>
   <data name="ShowSearchRecommend" xml:space="preserve">
     <value>顯示搜尋推薦</value>
   </data>

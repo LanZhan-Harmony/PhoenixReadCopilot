@@ -149,7 +149,6 @@ public sealed partial class MpvClient
     /// <returns><see cref="Task"/>.</returns>
     public async Task SetScreenshotFormatAsync(ScreenshotFormat format)
     {
-        MpvError errorCode = MpvError.Success;
         string formatStr = format switch
         {
             ScreenshotFormat.Png => "png",
@@ -159,9 +158,91 @@ public sealed partial class MpvClient
             _ => "jpg",
         };
 
-        await Task.Run(() =>
-            errorCode = MpvNative.SetOptionString(_handle, "screenshot-format", formatStr)
+        await SetStringOptionAsync(
+            "screenshot-format",
+            formatStr,
+            "Mpv | set screenshot-format failed"
         );
-        ThrowIfFailed(errorCode, "Mpv | set screenshot-format failed");
+    }
+
+    /// <summary>
+    /// 设置内置配置档（如 fast / high-quality / default）.
+    /// </summary>
+    public Task SetBuiltInProfileAsync(string profile) =>
+        SetStringOptionAsync("profile", profile, "Mpv | set profile failed");
+
+    /// <summary>
+    /// 设置是否自动加载配置文件.
+    /// </summary>
+    public Task SetLoadAutoProfilesAsync(bool enable) =>
+        SetStringOptionAsync(
+            "load-auto-profiles",
+            enable ? "yes" : "no",
+            "Mpv | set load-auto-profiles failed"
+        );
+
+    /// <summary>
+    /// 设置精确跳转模式（--hr-seek）.
+    /// </summary>
+    public Task SetHrSeekAsync(string mode) =>
+        SetStringOptionAsync("hr-seek", mode, "Mpv | set hr-seek failed");
+
+    /// <summary>
+    /// 设置最大前向缓存大小（--demuxer-max-bytes）.
+    /// </summary>
+    public Task SetDemuxerMaxBytesAsync(string maxBytes) =>
+        SetStringOptionAsync("demuxer-max-bytes", maxBytes, "Mpv | set demuxer-max-bytes failed");
+
+    /// <summary>
+    /// 设置最大后向缓存大小（--demuxer-max-back-bytes）.
+    /// </summary>
+    public Task SetDemuxerMaxBackBytesAsync(string maxBackBytes) =>
+        SetStringOptionAsync(
+            "demuxer-max-back-bytes",
+            maxBackBytes,
+            "Mpv | set demuxer-max-back-bytes failed"
+        );
+
+    /// <summary>
+    /// 设置预读缓冲时长秒数（--demuxer-readahead-secs）.
+    /// </summary>
+    public Task SetDemuxerReadaheadSecondsAsync(int seconds) =>
+        SetStringOptionAsync(
+            "demuxer-readahead-secs",
+            seconds.ToString(),
+            "Mpv | set demuxer-readahead-secs failed"
+        );
+
+    /// <summary>
+    /// 设置音频独占模式（--audio-exclusive）.
+    /// </summary>
+    public Task SetAudioExclusiveAsync(bool enable) =>
+        SetStringOptionAsync(
+            "audio-exclusive",
+            enable ? "yes" : "no",
+            "Mpv | set audio-exclusive failed"
+        );
+
+    /// <summary>
+    /// 设置 TLS 证书验证（--tls-verify）.
+    /// </summary>
+    public Task SetTlsVerifyAsync(bool enable) =>
+        SetStringOptionAsync("tls-verify", enable ? "yes" : "no", "Mpv | set tls-verify failed");
+
+    /// <summary>
+    /// 设置是否自动创建同目录播放列表（--autocreate-playlist）.
+    /// </summary>
+    public Task SetAutoCreatePlaylistAsync(bool enable) =>
+        SetStringOptionAsync(
+            "autocreate-playlist",
+            enable ? "filter" : "no",
+            "Mpv | set autocreate-playlist failed"
+        );
+
+    private async Task SetStringOptionAsync(string optionName, string value, string errorMessage)
+    {
+        MpvError errorCode = MpvError.Success;
+        await Task.Run(() => errorCode = MpvNative.SetOptionString(_handle, optionName, value));
+        ThrowIfFailed(errorCode, errorMessage);
     }
 }

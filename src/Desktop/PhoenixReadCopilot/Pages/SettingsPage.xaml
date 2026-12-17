@@ -125,6 +125,9 @@
                         <community:SettingsCard Description="{x:Bind strings:Resources.ContinuousPlayDescription}" Header="{x:Bind strings:Resources.ContinuousPlay}">
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPlayNextEpisode, Mode=TwoWay}"/>
                         </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.PreloadNextEpisodeDescription}" Header="{x:Bind strings:Resources.PreloadNextEpisode}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.AutoPreloadNextEpisode, Mode=TwoWay}"/>
+                        </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
@@ -305,6 +308,117 @@
 
                 <!--  开发者选项  -->
                 <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.DeveloperSetting}"/>
+
+                <community:SettingsExpander Description="{x:Bind strings:Resources.MpvExtraSettingDescription}"
+                                            Header="{x:Bind strings:Resources.MpvExtraSetting}"
+                                            IsEnabled="{x:Bind ViewModel.IsMpvPlayerSelected, Mode=OneWay}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="FilmstripPlay"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.MpvDecodeModeDescription}" Header="{x:Bind strings:Resources.MpvDecodeMode}">
+                            <ComboBox MinWidth="140"
+                                      ItemsSource="{x:Bind ViewModel.MpvDecodeModeCollection}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MpvDecodeMode, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MpvDecodeMode">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MpvDecodeModeToText((constants:MpvDecodeMode))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.CustomMpvConfigDescription}"
+                                                Header="{x:Bind strings:Resources.CustomMpvConfig}"
+                                                Visibility="{x:Bind ViewModel.IsMpvCustomConfigSelected, Mode=OneWay}">
+                            <Button MinWidth="120"
+                                    Command="{x:Bind ViewModel.OpenMpvConfigCommand}"
+                                    Content="{x:Bind strings:Resources.OpenConfig}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--vo"
+                                                Header="{x:Bind strings:Resources.MpvVideoOutput}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <ComboBox MinWidth="140"
+                                      ItemsSource="{x:Bind ViewModel.MpvVideoOutputCollection}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MpvVideoOutput, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MpvVideoOutputMode">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MpvVideoOutputToText((constants:MpvVideoOutputMode))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--profile"
+                                                Header="{x:Bind strings:Resources.MpvProfile}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <ComboBox MinWidth="140"
+                                      ItemsSource="{x:Bind ViewModel.MpvProfileCollection}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MpvProfile, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MpvProfileMode">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MpvProfileToText((constants:MpvProfileMode))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--hr-seek"
+                                                Header="{x:Bind strings:Resources.MpvHrSeek}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <ComboBox MinWidth="140"
+                                      ItemsSource="{x:Bind ViewModel.MpvHrSeekCollection}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MpvHrSeek, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MpvHrSeekMode">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MpvHrSeekToText((constants:MpvHrSeekMode))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--demuxer-max-bytes (MiB)"
+                                                Header="{x:Bind strings:Resources.MpvMaxCacheSize}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <NumberBox MinWidth="140"
+                                       Maximum="2048"
+                                       Minimum="1"
+                                       SpinButtonPlacementMode="Compact"
+                                       Value="{x:Bind ViewModel.MpvMaxCacheMiB, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--demuxer-max-back-bytes (MiB)"
+                                                Header="{x:Bind strings:Resources.MpvMaxBackCacheSize}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <NumberBox MinWidth="140"
+                                       Maximum="1024"
+                                       Minimum="0"
+                                       SpinButtonPlacementMode="Compact"
+                                       Value="{x:Bind ViewModel.MpvMaxBackCacheMiB, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--demuxer-readahead-secs"
+                                                Header="{x:Bind strings:Resources.MpvMaxCacheSeconds}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <NumberBox MinWidth="140"
+                                       Maximum="1200"
+                                       Minimum="1"
+                                       SpinButtonPlacementMode="Compact"
+                                       Value="{x:Bind ViewModel.MpvMaxCacheSeconds, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Description="--audio-exclusive"
+                                                Header="{x:Bind strings:Resources.MpvAudioExclusive}"
+                                                IsEnabled="{x:Bind ViewModel.IsMpvBuiltInOptionsEnabled, Mode=OneWay}">
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.MpvAudioExclusive, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.MpvLogLevel}">
+                            <ComboBox MinWidth="140"
+                                      ItemsSource="{x:Bind ViewModel.MpvLogVerbosityCollection}"
+                                      SelectedItem="{x:Bind ViewModel.Settings.MpvLogVerbosity, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="constants:MpvLogVerbosity">
+                                        <TextBlock Text="{x:Bind cvt:Converter.MpvLogVerbosityToText((constants:MpvLogVerbosity))}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
+
                 <community:SettingsExpander Header="{x:Bind strings:Resources.LoggerModule}">
                     <Button x:Name="OpenLoggerFolderButton"
                             Command="{x:Bind ViewModel.OpenLoggerFolderCommand}"

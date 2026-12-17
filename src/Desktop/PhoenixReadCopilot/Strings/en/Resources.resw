@@ -686,6 +686,120 @@
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
   </data>
+  <data name="PreloadNextEpisode" xml:space="preserve">
+    <value>Preload next episode</value>
+  </data>
+  <data name="PreloadNextEpisodeDescription" xml:space="preserve">
+    <value>Pre-resolve or buffer the next episode in the background during playback</value>
+  </data>
+  <data name="MpvExtraSetting" xml:space="preserve">
+    <value>MPV advanced settings</value>
+  </data>
+  <data name="MpvExtraSettingDescription" xml:space="preserve">
+    <value>Configure MPV decoding, video output and cache limits (takes effect on next MPV playback)</value>
+  </data>
+  <data name="MpvDecodeMode" xml:space="preserve">
+    <value>Decode mode</value>
+  </data>
+  <data name="MpvDecodeModeDescription" xml:space="preserve">
+    <value>Choose hardware acceleration mode or load custom mpv.conf</value>
+  </data>
+  <data name="MpvDecodeD3D11" xml:space="preserve">
+    <value>D3D11</value>
+  </data>
+  <data name="MpvDecodeNvdec" xml:space="preserve">
+    <value>NVDEC</value>
+  </data>
+  <data name="MpvDecodeVulkan" xml:space="preserve">
+    <value>Vulkan</value>
+  </data>
+  <data name="MpvDecodeSoftware" xml:space="preserve">
+    <value>Software</value>
+  </data>
+  <data name="MpvDecodeCustom" xml:space="preserve">
+    <value>Custom config</value>
+  </data>
+  <data name="CustomMpvConfig" xml:space="preserve">
+    <value>Custom mpv.conf</value>
+  </data>
+  <data name="CustomMpvConfigDescription" xml:space="preserve">
+    <value>Use local mpv.conf to override built-in render and cache options</value>
+  </data>
+  <data name="OpenConfig" xml:space="preserve">
+    <value>Open config</value>
+  </data>
+  <data name="MpvVideoOutput" xml:space="preserve">
+    <value>Video output</value>
+  </data>
+  <data name="MpvVideoOutputGpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="MpvVideoOutputGpuNext" xml:space="preserve">
+    <value>GPU-Next</value>
+  </data>
+  <data name="MpvProfile" xml:space="preserve">
+    <value>Render profile</value>
+  </data>
+  <data name="MpvProfileFast" xml:space="preserve">
+    <value>Fast</value>
+  </data>
+  <data name="MpvProfileDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="MpvProfileHighQuality" xml:space="preserve">
+    <value>High quality</value>
+  </data>
+  <data name="MpvHrSeek" xml:space="preserve">
+    <value>High-resolution seek</value>
+  </data>
+  <data name="MpvMaxCacheSize" xml:space="preserve">
+    <value>Max forward cache</value>
+  </data>
+  <data name="MpvMaxBackCacheSize" xml:space="preserve">
+    <value>Max backward cache</value>
+  </data>
+  <data name="MpvMaxCacheSeconds" xml:space="preserve">
+    <value>Max readahead seconds</value>
+  </data>
+  <data name="MpvAudioExclusive" xml:space="preserve">
+    <value>Audio exclusive mode</value>
+  </data>
+  <data name="MpvLogLevel" xml:space="preserve">
+    <value>MPV log level</value>
+  </data>
+  <data name="MpvHrSeekDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="MpvHrSeekYes" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="MpvHrSeekNo" xml:space="preserve">
+    <value>Keyframes only</value>
+  </data>
+  <data name="MpvHrSeekAbsolute" xml:space="preserve">
+    <value>Absolute only</value>
+  </data>
+  <data name="MpvLogNone" xml:space="preserve">
+    <value>Off (None)</value>
+  </data>
+  <data name="MpvLogFatal" xml:space="preserve">
+    <value>Fatal</value>
+  </data>
+  <data name="MpvLogError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="MpvLogWarn" xml:space="preserve">
+    <value>Warn</value>
+  </data>
+  <data name="MpvLogInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="MpvLogVerbose" xml:space="preserve">
+    <value>Verbose (V)</value>
+  </data>
+  <data name="MpvLogDebug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
   <data name="ShowSearchRecommend" xml:space="preserve">
     <value>Show search suggestions</value>
   </data>

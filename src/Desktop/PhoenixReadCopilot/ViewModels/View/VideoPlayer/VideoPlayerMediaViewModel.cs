@@ -281,6 +281,11 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// </summary>
     public void PreloadNextEpisodeMedia(CancellationToken pageToken)
     {
+        if (!_settingsService.Settings.AutoPreloadNextEpisode)
+        {
+            return;
+        }
+
         PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
         if (_metadata.IsLocalMode)
         {
