@@ -273,10 +273,10 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenLoggerFolderAsync()
     {
-        StorageFolder folder = await StorageFolder
-            .GetFolderFromPathAsync(_pathService.LogFolderPath)
-            .AsTask();
-        _ = await Launcher.LaunchFolderAsync(folder).AsTask();
+        StorageFolder folder = await StorageFolder.GetFolderFromPathAsync(
+            _pathService.LogFolderPath
+        );
+        _ = await Launcher.LaunchFolderAsync(folder);
     }
 
     [RelayCommand]

@@ -26,6 +26,7 @@ LoadCursor
 RegisterWindowMessage
 RemoveWindowSubclass
 SendMessage
+SetCurrentProcessExplicitAppUserModelID
 SetClassLongPtr
 SetWinEventHook
 SetWindowsHookEx
@@ -36,6 +37,10 @@ UnhookWindowsHookEx
 // Interfaces
 ID2D1DeviceContext
 IDesktopWallpaper
+IPersistFile
+IPropertyStore
+IShellLinkW
+ShellLink
 
 // Structs & Delegates
 HOOKPROC
@@ -51,6 +56,7 @@ WINDOW_STYLE
 // Constants
 EVENT_OBJECT_CREATE
 IDC_ARROW
+PKEY_AppUserModel_ID
 SC_CLOSE
 SC_KEYMENU
 SC_MAXIMIZE

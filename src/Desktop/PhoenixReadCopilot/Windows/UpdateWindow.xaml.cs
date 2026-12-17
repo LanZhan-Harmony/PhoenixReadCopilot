@@ -46,6 +46,8 @@ public sealed partial class UpdateWindow : WindowEx
 
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
+        SetTitleBar(TitleBar);
+        AppWindow.SetIcon("Assets/Logo/UpdaterIcon.ico");
         IsMaximizable = false;
         IsMinimizable = true;
         IsResizable = false;
@@ -53,8 +55,6 @@ public sealed partial class UpdateWindow : WindowEx
         RootGrid.RequestedTheme = _themeSelectorService.RequestedElementTheme;
 
         this.CenterOnScreen();
-        AppWindow.SetIcon("Assets/Logo/UpdaterIcon.ico");
-        SetTitleBar(TitleBar);
         _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
 

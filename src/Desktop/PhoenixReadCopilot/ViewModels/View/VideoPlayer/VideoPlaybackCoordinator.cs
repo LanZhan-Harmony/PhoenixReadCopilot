@@ -54,6 +54,7 @@ internal sealed class VideoPlaybackCoordinator(
                     _player.LoopType = _session.Playlist.CurrentLoop;
                 }
                 _session.Playlist.UpdateNextVideoState();
+                SyncSmtcNavigationState();
             }
         };
 
@@ -105,6 +106,8 @@ internal sealed class VideoPlaybackCoordinator(
                 _ = _loadLocalEpisodeAsync(localEntry, localEp);
             }
             _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
+            _session.Playlist.UpdateNextVideoState();
+            SyncSmtcNavigationState();
             _session.SectionsVm.UpdateSelectedPartInSection(part);
             return;
         }
@@ -159,6 +162,7 @@ internal sealed class VideoPlaybackCoordinator(
         );
 
         _session.Playlist.UpdateNextVideoState();
+        SyncSmtcNavigationState();
         _session.SectionsVm.UpdateSelectedPartInSection(part);
     }
 
@@ -240,7 +244,14 @@ internal sealed class VideoPlaybackCoordinator(
         List<VideoLoopType> loops = _session.Playlist.ResolveAvailableLoops();
         _player.AvailableLoopTypes = loops;
         _player.LoopType = _session.Playlist.CurrentLoop;
+        SyncSmtcNavigationState();
     }
+
+    private void SyncSmtcNavigationState() =>
+        _player.UpdateSmtcNavigationState(
+            _session.Playlist.FindPreviousVideo() is not null,
+            _session.Playlist.HasNextVideo
+        );
 
     /// <summary>
     /// 若状态有效则上报当前播放进度.

@@ -25,22 +25,40 @@ namespace PhoenixReadCopilot.ViewModels.Core;
 /// <summary>
 /// 播放器视图模型基类.
 /// </summary>
-internal abstract partial class PlayerViewModelBase(
-    ISettingsService settingsService,
-    IWindowService windowService,
-    INotificationService notificationService,
-    IStatisticsService statisticsService,
-    ILogger<PlayerViewModelBase> logger,
-    DispatcherQueue dispatcherQueue
-) : ViewModelBase
+internal abstract partial class PlayerViewModelBase : ViewModelBase
 {
-    protected readonly ILogger<PlayerViewModelBase> _logger = logger;
-    protected readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
-    protected readonly IWindowService _windowService = windowService;
-    protected readonly INotificationService _notificationService = notificationService;
-    protected readonly IStatisticsService _statisticsService = statisticsService;
+    protected readonly ILogger<PlayerViewModelBase> _logger;
+    protected readonly DispatcherQueue _dispatcherQueue;
+    protected readonly IWindowService _windowService;
+    protected readonly INotificationService _notificationService;
+    protected readonly IStatisticsService _statisticsService;
+    private readonly ISmtcService _smtcService;
 
-    protected readonly AppSettings _settings = settingsService.Settings;
+    protected readonly AppSettings _settings;
+
+    protected PlayerViewModelBase(
+        ISettingsService settingsService,
+        IWindowService windowService,
+        INotificationService notificationService,
+        IStatisticsService statisticsService,
+        ISmtcService smtcService,
+        ILogger<PlayerViewModelBase> logger,
+        DispatcherQueue dispatcherQueue
+    )
+    {
+        _settings = settingsService.Settings;
+        _windowService = windowService;
+        _notificationService = notificationService;
+        _statisticsService = statisticsService;
+        _smtcService = smtcService;
+        _logger = logger;
+        _dispatcherQueue = dispatcherQueue;
+
+        _smtcService.PlayPauseRequested += OnSmtcPlayPauseRequested;
+        _smtcService.PreviousRequested += OnSmtcPreviousRequested;
+        _smtcService.NextRequested += OnSmtcNextRequested;
+        _smtcService.SeekRequested += OnSmtcSeekRequested;
+    }
 
     protected string? _videoUrl;
     protected string? _audioUrl;
@@ -69,8 +87,6 @@ internal abstract partial class PlayerViewModelBase(
     protected Action? _windowStateChangeAction;
     protected DisplayRequest? _displayRequest;
     protected Func<bool>? _isTextBoxFocusedFunc;
-
-    protected SystemMediaTransportControls? _smtc;
 
     protected bool _isInitialized;
     protected bool _isClosed;
@@ -171,29 +187,21 @@ internal abstract partial class PlayerViewModelBase(
     /// <summary>
     /// 初始化系统播放控制器.
     /// </summary>
-    public void InitializeSmtc(Uri? coverUri, string title)
+    public void InitializeSmtc(Uri? coverUri, string title, string? subtitle = null)
     {
-        if (_smtc is null)
-        {
-            return;
-        }
-
         if (coverUri is not null)
         {
             CoverUri = coverUri;
         }
 
-        SystemMediaTransportControlsDisplayUpdater updater = _smtc.DisplayUpdater;
-        updater.ClearAll();
-        updater.Type = MediaPlaybackType.Video;
-        if (coverUri is not null)
-        {
-            updater.Thumbnail = RandomAccessStreamReference.CreateFromUri(coverUri);
-        }
-
-        updater.VideoProperties.Title = title;
-        updater.Update();
+        _smtcService.UpdateMedia(coverUri, title, subtitle, Position, Duration);
     }
+
+    /// <summary>
+    /// 更新 SMTC 上一集 / 下一集按钮可用状态.
+    /// </summary>
+    public void UpdateSmtcNavigationState(bool canPlayPrevious, bool canPlayNext) =>
+        _smtcService.UpdateNavigationState(canPlayPrevious, canPlayNext);
 
     /// <summary>
     /// 设置播放数据.
@@ -209,26 +217,13 @@ internal abstract partial class PlayerViewModelBase(
     )
     {
         _isClosed = false;
-        if (_smtc is null)
-        {
-            nint currentWindow = AttachedWindow?.GetWindowHandle() ?? 0;
-            if (currentWindow != 0)
-            {
-                try
-                {
-                    _smtc = SystemMediaTransportControlsInterop.GetForWindow(currentWindow);
-                    _smtc.IsEnabled = true;
-                    _smtc.IsPlayEnabled = true;
-                    _smtc.IsPauseEnabled = true;
-                    _smtc.ButtonPressed += OnSystemControlsButtonPressedAsync;
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogWarning(ex, $"初始化 SMTC 失败，句柄: {currentWindow}");
-                    _smtc = null;
-                }
-            }
+        AttachSmtcEvents();
+        AttachedWindow ??= _windowService.ActiveWindow;
+        nint currentWindow = AttachedWindow?.GetWindowHandle() ?? 0;
+        _smtcService.Initialize(currentWindow);
 
+        if (currentWindow != 0)
+        {
             // 独立窗口播放时默认全窗口播放.
             PlayerDisplayMode defaultDisplay = _settings.DefaultPlayerDisplayMode;
             if (!IsFullScreen && defaultDisplay == PlayerDisplayMode.FullScreen)
@@ -346,16 +341,28 @@ internal abstract partial class PlayerViewModelBase(
     {
         _isClosed = true;
         AttachedWindow = null;
-        if (_smtc is not null)
-        {
-            _smtc.DisplayUpdater.ClearAll();
-            _smtc.IsEnabled = false;
-            _smtc.ButtonPressed -= OnSystemControlsButtonPressedAsync;
-            _smtc = null;
-        }
+        DetachSmtcEvents();
+        _smtcService.Reset();
 
         ReleaseDisplay();
         return OnCloseAsync();
+    }
+
+    private void AttachSmtcEvents()
+    {
+        DetachSmtcEvents();
+        _smtcService.PlayPauseRequested += OnSmtcPlayPauseRequested;
+        _smtcService.PreviousRequested += OnSmtcPreviousRequested;
+        _smtcService.NextRequested += OnSmtcNextRequested;
+        _smtcService.SeekRequested += OnSmtcSeekRequested;
+    }
+
+    private void DetachSmtcEvents()
+    {
+        _smtcService.PlayPauseRequested -= OnSmtcPlayPauseRequested;
+        _smtcService.PreviousRequested -= OnSmtcPreviousRequested;
+        _smtcService.NextRequested -= OnSmtcNextRequested;
+        _smtcService.SeekRequested -= OnSmtcSeekRequested;
     }
 
     /// <summary>
@@ -764,7 +771,7 @@ internal abstract partial class PlayerViewModelBase(
                 bool shouldOpenFile = _settings.OpenAfterScreenshot;
                 if (shouldOpenFile)
                 {
-                    await Launcher.LaunchFileAsync(file).AsTask();
+                    await Launcher.LaunchFileAsync(file);
                 }
             }
         }
@@ -804,6 +811,7 @@ internal abstract partial class PlayerViewModelBase(
                 Duration = duration.Value;
             }
 
+            _smtcService.UpdateTimeline(Position, Duration);
             _progressAction?.Invoke(Position, Duration);
         });
     }
@@ -848,12 +856,14 @@ internal abstract partial class PlayerViewModelBase(
             IsPaused = !IsBuffering;
         }
 
-        _smtc?.PlaybackStatus =
+        IsFailed = state == PlayerState.Failed;
+
+        _smtcService.UpdatePlaybackStatus(
             IsFailed ? MediaPlaybackStatus.Stopped
             : IsPaused ? MediaPlaybackStatus.Paused
-            : MediaPlaybackStatus.Playing;
+            : MediaPlaybackStatus.Playing
+        );
 
-        IsFailed = state == PlayerState.Failed;
         _stateAction?.Invoke(state);
     }
 
@@ -867,19 +877,37 @@ internal abstract partial class PlayerViewModelBase(
     /// </summary>
     protected void RaiseInitializedEvent() => Initialized?.Invoke(this, EventArgs.Empty);
 
-    private void OnSystemControlsButtonPressedAsync(
-        SystemMediaTransportControls sender,
-        SystemMediaTransportControlsButtonPressedEventArgs args
-    )
+    private void OnSmtcPlayPauseRequested(object? sender, EventArgs e) => TogglePlayPause();
+
+    private void OnSmtcPreviousRequested(object? sender, EventArgs e) => PlayPrevious();
+
+    private void OnSmtcNextRequested(object? sender, EventArgs e) => PlayNext();
+
+    private async void OnSmtcSeekRequested(object? sender, TimeSpan requestedPosition)
     {
-        switch (args.Button)
+        if (_isClosed || !IsMediaLoaded())
         {
-            case SystemMediaTransportControlsButton.Play:
-            case SystemMediaTransportControlsButton.Pause:
-                _dispatcherQueue.TryEnqueue(TogglePlayPause);
-                break;
-            default:
-                break;
+            return;
+        }
+
+        try
+        {
+            TimeSpan target = requestedPosition;
+            if (Duration > 0)
+            {
+                target = TimeSpan.FromSeconds(Math.Clamp(target.TotalSeconds, 0, Duration));
+            }
+
+            await OnSeekAsync(target);
+            _smtcService.UpdateTimeline(
+                Convert.ToInt32(target.TotalSeconds),
+                Duration,
+                force: true
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"响应 SMTC 进度跳转失败.");
         }
     }
 

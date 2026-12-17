@@ -262,7 +262,13 @@ internal sealed partial class VideoPlayerMediaViewModel(
                     _playlist.CurrentPart.Number
                 )
                 : _metadata.Title;
-        Player.InitializeSmtc(_metadata.CoverUri, smtcTitle);
+        string? smtcSubtitle =
+            _playlist.Parts is { Count: > 1 }
+            && !string.IsNullOrWhiteSpace(_playlist.CurrentPart?.Title)
+            && !string.Equals(_playlist.CurrentPart.Title, smtcTitle, StringComparison.Ordinal)
+                ? _playlist.CurrentPart.Title
+                : null;
+        Player.InitializeSmtc(_metadata.CoverUri, smtcTitle, smtcSubtitle);
 
         InitialProgress = 0;
         IsFormatChanging = false;

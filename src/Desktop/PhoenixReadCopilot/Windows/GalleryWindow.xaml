@@ -11,6 +11,7 @@
                   xmlns:strings="using:PhoenixReadCopilot.Strings"
                   xmlns:sys="using:System"
                   xmlns:winuiex="using:WinUIEx"
+                  Title="{x:Bind strings:Resources.ImageGallery}"
                   mc:Ignorable="d">
 
     <Grid Loaded="OnLoaded">

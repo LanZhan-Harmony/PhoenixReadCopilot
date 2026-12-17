@@ -91,13 +91,5 @@ public sealed partial class App : Application
         Ioc.Default.GetRequiredService<ILogger<App>>()
             .ZLogError(e.Exception, $"Unhandled exception occurred.");
         e.Handled = true;
-
-        // 一旦出现布局循环检测异常，就删除上次选中的功能页，然后重启应用.
-        if (e.Message.Contains("Layout cycle detected"))
-        {
-            Ioc.Default.GetRequiredService<ISettingsService>().Settings.LastSelectedFeaturePage =
-                string.Empty;
-            Ioc.Default.GetRequiredService<IAppLifecycleService>().Restart();
-        }
     }
 }

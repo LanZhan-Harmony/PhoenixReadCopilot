@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:helpers="using:PhoenixReadCopilot.Helpers">
     <Style x:Key="DefaultTitleBarStyle" TargetType="TitleBar">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{ThemeResource TitleBarForegroundBrush}"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="helpers:TitleBarHelper.EnableRightPaddingDpiFix" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TitleBar">
@@ -34,8 +37,8 @@
                             <ColumnDefinition Width="Auto"/>
                             <!--  10: Min Drag Region  -->
                             <ColumnDefinition Width="20"/>
-                            <!--  11: Right Padding Column (系统三键留白)  -->
-                            <ColumnDefinition x:Name="RightPaddingColumn" Width="{ThemeResource TitleBarRightPaddingWidth}"/>
+                            <!--  11: Right Padding Column (系统三键留白，重命名以绕过原生 TitleBar 未除缩放比的 bug)  -->
+                            <ColumnDefinition x:Name="CustomRightPaddingColumn" Width="{ThemeResource TitleBarRightPaddingWidth}"/>
                         </Grid.ColumnDefinitions>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="BackButtonGroup">

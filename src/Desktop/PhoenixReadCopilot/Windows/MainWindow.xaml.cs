@@ -44,11 +44,11 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(RootLayout.GetMainTitleBar());
-        Title = Strings.Resources.AppName;
         AppWindow.SetIcon("Assets/Logo/Icon.ico");
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         MinWidth = WindowMinWidth;
         MinHeight = WindowMinHeight;
+        InitializeWindowLayout();
         // Closing 需先于各窗口服务的注销处理器订阅，以便“关闭时隐藏”取消关闭后服务跳过资源释放。
         AppWindow.Closing += OnAppWindowClosing;
         _windowContextMenu = new WindowContextMenu(this);
@@ -131,6 +131,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         }
         else
         {
+            _windowService.ActiveWindow = this;
             _keyboardHookService.Start();
             _keyboardHookService.KeyDown += OnWindowKeyDown;
             _keyboardHookService.KeyUp += OnWindowKeyUp;
@@ -143,13 +144,21 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         {
             _windowService.ActiveWindow = this;
         }
+    }
 
+    private void InitializeWindowLayout()
+    {
         if (!_isFirstActivated)
         {
             return;
         }
 
-        MoveAndResize();
+        PointInt32 lastPoint = GetSavedWindowPosition();
+        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
+            ?? DisplayArea.Primary;
+        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
+        AppWindow.MoveAndResize(rect);
+
         bool isMaximized = _settings.IsMainWindowMaximized;
         if (isMaximized)
         {
@@ -281,15 +290,6 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         double top =
             isZeroPoint || !isValidPosition ? (workArea.Height - height) / 2d : lastPoint.Y;
         return new RectInt32(Convert.ToInt32(left), Convert.ToInt32(top), width, height);
-    }
-
-    private void MoveAndResize()
-    {
-        PointInt32 lastPoint = GetSavedWindowPosition();
-        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
-            ?? DisplayArea.Primary;
-        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
-        AppWindow.MoveAndResize(rect);
     }
 
     private void SaveCurrentWindowStats()

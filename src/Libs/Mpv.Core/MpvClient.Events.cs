@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using FluentResults;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 using ZLogger;
@@ -57,19 +56,7 @@ public sealed partial class MpvClient
                 break;
             case MpvEventId.Idle:
             case MpvEventId.Seek:
-                {
-                    Result<MpvPlayerState> stateResult = await GetPlayerStateAsync();
-                    if (stateResult.IsFailed)
-                    {
-                        _logger.ZLogError(
-                            $"[MPV] Failed to get player state: {stateResult.Errors}"
-                        );
-                        return;
-                    }
-
-                    SendNotify(MpvClientEventId.StateChanged, stateResult.Value);
-                }
-
+                await NotifyPlayerStateChangedAsync();
                 break;
             case MpvEventId.PropertyChange:
                 MpvEventProperty eventProp = Marshal.PtrToStructure<MpvEventProperty>(
@@ -92,14 +79,7 @@ public sealed partial class MpvClient
 
         if (eventProp.Name == Pause || eventProp.Name == CoreIdle || eventProp.Name == Seeking)
         {
-            Result<MpvPlayerState> stateResult = await GetPlayerStateAsync();
-            if (stateResult.IsFailed)
-            {
-                _logger.ZLogError($"[MPV] Failed to get player state: {stateResult.Errors}");
-                return;
-            }
-
-            SendNotify(MpvClientEventId.StateChanged, stateResult.Value);
+            await NotifyPlayerStateChangedAsync();
         }
         else if (eventProp.Name == Volume)
         {
@@ -130,6 +110,19 @@ public sealed partial class MpvClient
         {
             double speed = Marshal.PtrToStructure<double>(eventProp.DataPtr);
             SendNotify(MpvClientEventId.SpeedChanged, speed);
+        }
+    }
+
+    private async Task NotifyPlayerStateChangedAsync()
+    {
+        try
+        {
+            MpvPlayerState state = await GetPlayerStateAsync();
+            SendNotify(MpvClientEventId.StateChanged, state);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"[MPV] Failed to get player state.");
         }
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Updater;
 using WinRT;
 
@@ -24,6 +25,7 @@ public static class Program
         }
 
         ComWrappersSupport.InitializeComWrappers();
+        AppIdentityHelper.EnsureUnpackagedIdentity();
         Application.Start(p =>
         {
             DispatcherQueueSynchronizationContext context = new(

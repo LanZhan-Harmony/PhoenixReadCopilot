@@ -106,6 +106,7 @@
                                              Behavior="Looping"
                                              FontSize="12"
                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                             RepeatBehavior="Forever"
                                              Text="{x:Bind RepresentativeWorkDisplay}"/>
                         </Grid>
                     </Grid>

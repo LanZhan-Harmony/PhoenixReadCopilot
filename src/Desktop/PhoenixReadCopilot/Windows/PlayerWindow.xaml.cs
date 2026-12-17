@@ -45,16 +45,16 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
-        Title = Strings.Resources.AppName;
         AppWindow.SetIcon("Assets/Logo/Icon.ico");
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         MinWidth = WindowMinWidth;
         MinHeight = WindowMinHeight;
+        InitializeWindowLayout();
         _windowContextMenu = new WindowContextMenu(this);
+        AppWindow.Closing += OnAppWindowClosing;
         _windowService.RegisterWindow(this);
         _inputActivationListener = InputActivationListener.GetForWindowId(AppWindow.Id);
         _inputActivationListener.InputActivationChanged += OnInputActivationChanged;
-        AppWindow.Closing += OnAppWindowClosing;
         Activated += OnActivated;
         Closed += OnClosed;
     }
@@ -120,13 +120,21 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         {
             _windowService.ActiveWindow = this;
         }
+    }
 
+    private void InitializeWindowLayout()
+    {
         if (!_isFirstActivated)
         {
             return;
         }
 
-        MoveAndResize();
+        PointInt32 lastPoint = GetSavedWindowPosition();
+        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
+            ?? DisplayArea.Primary;
+        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
+        AppWindow.MoveAndResize(rect);
+
         bool isMaximized = _settings.IsPlayerWindowMaximized;
         if (isMaximized)
         {
@@ -176,6 +184,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         }
         else
         {
+            _windowService.ActiveWindow = this;
             _keyboardHookService.Start();
             _keyboardHookService.KeyDown += OnWindowKeyDown;
             _keyboardHookService.KeyUp += OnWindowKeyUp;
@@ -287,15 +296,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         double top =
             isZeroPoint || !isValidPosition ? (workArea.Height - height) / 2d : lastPoint.Y;
         return new RectInt32(Convert.ToInt32(left), Convert.ToInt32(top), width, height);
-    }
-
-    private void MoveAndResize()
-    {
-        PointInt32 lastPoint = GetSavedWindowPosition();
-        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
-            ?? DisplayArea.Primary;
-        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
-        AppWindow.MoveAndResize(rect);
     }
 
     private void SaveCurrentWindowStats()

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using FluentResults;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Mpv.Core.Enums;
@@ -92,20 +91,13 @@ public sealed partial class MpvClient : IAsyncDisposable
     /// </summary>
     /// <param name="level">等级.</param>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> SetLogLevelAsync(MpvLogLevel level)
+    public async Task SetLogLevelAsync(MpvLogLevel level)
     {
         MpvError errorCode = MpvError.Success;
         _logger.ZLogInformation($"Set Mpv log level to {level}.");
-        Result<string> levelStrResult = level.ToMpvLogLevelString();
-        if (levelStrResult.IsSuccess)
-        {
-            await Task.Run(() =>
-                errorCode = MpvNative.RequestLogMessages(_handle, levelStrResult.Value)
-            );
-            return WrapAsResult(errorCode, "Mpv | set log level failed");
-        }
-
-        return levelStrResult.ToResult();
+        string levelStr = level.ToMpvLogLevelString();
+        await Task.Run(() => errorCode = MpvNative.RequestLogMessages(_handle, levelStr));
+        ThrowIfFailed(errorCode, "Mpv | set log level failed");
     }
 
     /// <summary>
@@ -113,11 +105,11 @@ public sealed partial class MpvClient : IAsyncDisposable
     /// </summary>
     /// <param name="filePath">配置文件地址.</param>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> SetConfigFileAsync(string filePath)
+    public async Task SetConfigFileAsync(string filePath)
     {
         MpvError errorCode = MpvError.Success;
         await Task.Run(() => errorCode = MpvNative.LoadConfigFile(_handle, filePath));
-        return WrapAsResult(errorCode, "Mpv | load config file failed");
+        ThrowIfFailed(errorCode, "Mpv | load config file failed");
     }
 
     /// <summary>
@@ -125,7 +117,7 @@ public sealed partial class MpvClient : IAsyncDisposable
     /// </summary>
     /// <param name="idleEnable"><c>null</c> 对应 once, <c>true</c> 对应 yes, <c>false</c> 对应 no</param>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> UseIdleAsync(bool? idleEnable)
+    public async Task UseIdleAsync(bool? idleEnable)
     {
         string state = idleEnable switch
         {
@@ -135,7 +127,7 @@ public sealed partial class MpvClient : IAsyncDisposable
         };
         MpvError errorCode = MpvError.Success;
         await Task.Run(() => errorCode = MpvNative.SetOptionString(_handle, "idle", state));
-        return WrapAsResult(errorCode, "Mpv | set idle failed");
+        ThrowIfFailed(errorCode, "Mpv | set idle failed");
     }
 
     /// <summary>
@@ -143,12 +135,12 @@ public sealed partial class MpvClient : IAsyncDisposable
     /// </summary>
     /// <param name="isKeepOpen">是否开启</param>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> UseKeepOpenAsync(bool isKeepOpen)
+    public async Task UseKeepOpenAsync(bool isKeepOpen)
     {
         MpvError errorCode = MpvError.Success;
         string state = isKeepOpen ? "yes" : "no";
         await Task.Run(() => errorCode = MpvNative.SetOptionString(_handle, "keep-open", state));
-        return WrapAsResult(errorCode, "Mpv | set keep open failed");
+        ThrowIfFailed(errorCode, "Mpv | set keep open failed");
     }
 
     /// <summary>
@@ -252,18 +244,6 @@ public sealed partial class MpvClient : IAsyncDisposable
         {
             throw new MpvException(message, errorCode);
         }
-    }
-
-    private static Result WrapAsResult(MpvError errorCode, string message)
-    {
-        if (errorCode == MpvError.Success)
-        {
-            return Result.Ok();
-        }
-
-        return Result.Fail(
-            new Error("Mpv interop failed").CausedBy(new MpvException(message, errorCode))
-        );
     }
 
     /// <inheritdoc/>

@@ -141,14 +141,9 @@ public sealed class LikeService : ILikeService
             }
         }
 
-        // 若内存映射尚未初始化，异步触发一次重建并先同步读取一次
-        IReadOnlyList<DramaLikeItem> items = _dramaStore.GetAllAsync().GetAwaiter().GetResult();
-        RebuildDramaVideoIdMap(items);
-        lock (_videoIdMapLock)
-        {
-            return _likedVideoIdsByDrama.TryGetValue(dramaId, out HashSet<string>? set)
-                && set.Contains(videoId);
-        }
+        // 若内存映射尚未初始化，后台触发异步重建并在完成后通过 LikeChanged 通知刷新，避免同步阻塞 UI 线程
+        _ = EnsureDramaVideoIdMapLoadedAndNotifyAsync();
+        return false;
     }
 
     /// <inheritdoc/>
@@ -934,6 +929,19 @@ public sealed class LikeService : ILikeService
             },
             ct
         );
+
+    private async Task EnsureDramaVideoIdMapLoadedAndNotifyAsync()
+    {
+        try
+        {
+            await EnsureDramaVideoIdMapLoadedAsync(CancellationToken.None).ConfigureAwait(false);
+            LikeChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"后台加载剧集点赞映射失败.");
+        }
+    }
 
     private async Task EnsureDramaVideoIdMapLoadedAsync(CancellationToken ct)
     {

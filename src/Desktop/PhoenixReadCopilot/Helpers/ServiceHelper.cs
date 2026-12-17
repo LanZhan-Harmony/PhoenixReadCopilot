@@ -25,6 +25,7 @@ internal static class ServiceHelper
             .AddSingleton<IActivationService, ActivationService>()
             .AddSingleton<IAppLifecycleService, AppLifecycleService>()
             .AddSingleton<IWindowService, WindowService>()
+            .AddTransient<ISmtcService, SmtcService>()
             .AddSingleton<IGlobalKeyboardHookService, GlobalKeyboardHookService>()
             .AddSingleton<IThemeSelectorService, ThemeSelectorService>()
             .AddSingleton<IMaterialSelectorService, MaterialSelectorService>()

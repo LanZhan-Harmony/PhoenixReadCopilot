@@ -380,7 +380,7 @@ internal sealed partial class LoginWindowViewModel(
         {
             using MemoryStream stream = new(imageData);
             BitmapImage bitmap = new();
-            await bitmap.SetSourceAsync(stream.AsRandomAccessStream()).AsTask();
+            await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
             QRCodeImage.Source = bitmap;
             IsQRCodeLoading = false;
         });

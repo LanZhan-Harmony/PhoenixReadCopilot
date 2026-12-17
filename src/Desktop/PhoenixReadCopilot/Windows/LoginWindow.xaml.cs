@@ -27,6 +27,8 @@ internal sealed partial class LoginWindow : WindowEx
     {
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
+        SetTitleBar(TitleBar);
+        AppWindow.SetIcon("Assets/Logo/Icon.ico");
         IsMaximizable = false;
         IsMinimizable = false;
         IsResizable = false;
@@ -37,8 +39,6 @@ internal sealed partial class LoginWindow : WindowEx
         Width = 720;
         Height = 460;
         this.CenterOnScreen();
-        AppWindow.SetIcon("Assets/Logo/Icon.ico");
-        SetTitleBar(TitleBar);
         _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
 

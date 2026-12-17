@@ -1,4 +1,3 @@
-using FluentResults;
 using Mpv.Core.Interop;
 using static Mpv.Core.Enums.MpvClientProperties;
 
@@ -10,19 +9,14 @@ public sealed partial class MpvClient
     /// 获取全屏状态.
     /// </summary>
     /// <returns>是否全屏.</returns>
-    public async Task<Result<bool>> GetFullScreenStateAsync()
+    public async Task<bool> GetFullScreenStateAsync()
     {
         MpvError errorCode = MpvError.Success;
         MpvNode node = new();
         await Task.Run(() =>
             errorCode = MpvNative.GetProperty(_handle, FullScreen, MpvFormat.Flag, out node)
         );
-        Result stateResult = WrapAsResult(errorCode, "Mpv | get fullscreen failed");
-        if (stateResult.IsFailed)
-        {
-            return stateResult;
-        }
-
+        ThrowIfFailed(errorCode, "Mpv | get fullscreen failed");
         return node.Flag != 0;
     }
 
@@ -30,7 +24,7 @@ public sealed partial class MpvClient
     /// 设置全屏模式.
     /// </summary>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> SetFullScreenStateAsync(bool isFullScreen)
+    public async Task SetFullScreenStateAsync(bool isFullScreen)
     {
         MpvError errorCode = MpvError.Success;
         MpvNode onTopNode = new(false);
@@ -42,36 +36,27 @@ public sealed partial class MpvClient
                 ref onTopNode
             )
         );
-        Result stateResult = WrapAsResult(errorCode, "Mpv | set FullScreen/ontop failed");
-        if (stateResult.IsFailed)
-        {
-            return stateResult;
-        }
+        ThrowIfFailed(errorCode, "Mpv | set FullScreen/ontop failed");
 
         MpvNode node = new(isFullScreen);
         await Task.Run(() =>
             errorCode = MpvNative.SetProperty(_handle, FullScreen, MpvFormat.Flag, ref node)
         );
-        return WrapAsResult(errorCode, "Mpv | set FullScreen/fullscreen failed");
+        ThrowIfFailed(errorCode, "Mpv | set FullScreen/fullscreen failed");
     }
 
     /// <summary>
     /// 获取小窗状态.
     /// </summary>
     /// <returns>是否小窗.</returns>
-    public async Task<Result<bool>> GetCompactOverlayStateAsync()
+    public async Task<bool> GetCompactOverlayStateAsync()
     {
         MpvError errorCode = MpvError.Success;
         MpvNode node = new();
         await Task.Run(() =>
             errorCode = MpvNative.GetProperty(_handle, CompactOverlay, MpvFormat.Flag, out node)
         );
-        Result stateResult = WrapAsResult(errorCode, "Mpv | get ontop failed");
-        if (stateResult.IsFailed)
-        {
-            return stateResult;
-        }
-
+        ThrowIfFailed(errorCode, "Mpv | get ontop failed");
         return node.Flag != 0;
     }
 
@@ -79,23 +64,19 @@ public sealed partial class MpvClient
     /// 设置小窗置顶模式.
     /// </summary>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task<Result> SetCompactOverlayStateAsync(bool isCompactOverlay)
+    public async Task SetCompactOverlayStateAsync(bool isCompactOverlay)
     {
         MpvError errorCode = MpvError.Success;
         MpvNode fsNode = new(false);
         await Task.Run(() =>
             errorCode = MpvNative.SetProperty(_handle, "fullscreen", MpvFormat.Flag, ref fsNode)
         );
-        Result stateResult = WrapAsResult(errorCode, "Mpv | Set CompactOverlay/fullscreen failed");
-        if (stateResult.IsFailed)
-        {
-            return stateResult;
-        }
+        ThrowIfFailed(errorCode, "Mpv | Set CompactOverlay/fullscreen failed");
 
         MpvNode onTopNode = new(isCompactOverlay);
         await Task.Run(() =>
             errorCode = MpvNative.SetProperty(_handle, "ontop", MpvFormat.Flag, ref onTopNode)
         );
-        return WrapAsResult(errorCode, "Mpv | Set CompactOverlay/ontop failed");
+        ThrowIfFailed(errorCode, "Mpv | Set CompactOverlay/ontop failed");
     }
 }

@@ -349,27 +349,34 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
                 return null;
             }
 
-            using FileStream fs = File.OpenRead(filePath);
-            using IRandomAccessStream ras = fs.AsRandomAccessStream();
-            BitmapDecoder decoder = BitmapDecoder
-                .CreateAsync(ras)
-                .AsTask()
-                .GetAwaiter()
-                .GetResult();
-            PixelDataProvider pixelData = decoder
-                .GetPixelDataAsync(
-                    BitmapPixelFormat.Bgra8,
-                    BitmapAlphaMode.Premultiplied,
-                    new BitmapTransform(),
-                    ExifOrientationMode.RespectExifOrientation,
-                    ColorManagementMode.ColorManageToSRgb
-                )
-                .AsTask()
-                .GetAwaiter()
-                .GetResult();
+            return Task.Run(async () =>
+                {
+                    using FileStream fs = File.OpenRead(filePath);
+                    using IRandomAccessStream ras = fs.AsRandomAccessStream();
+                    BitmapDecoder decoder = await BitmapDecoder
+                        .CreateAsync(ras)
+                        .AsTask()
+                        .ConfigureAwait(false);
+                    PixelDataProvider pixelData = await decoder
+                        .GetPixelDataAsync(
+                            BitmapPixelFormat.Bgra8,
+                            BitmapAlphaMode.Premultiplied,
+                            new BitmapTransform(),
+                            ExifOrientationMode.RespectExifOrientation,
+                            ColorManagementMode.ColorManageToSRgb
+                        )
+                        .AsTask()
+                        .ConfigureAwait(false);
 
-            byte[] bytes = pixelData.DetachPixelData();
-            return (bytes, decoder.PixelWidth, decoder.PixelHeight);
+                    byte[] bytes = pixelData.DetachPixelData();
+                    return ((byte[] PixelData, uint Width, uint Height)?)(
+                        bytes,
+                        decoder.PixelWidth,
+                        decoder.PixelHeight
+                    );
+                })
+                .GetAwaiter()
+                .GetResult();
         }
         catch (Exception ex)
         {

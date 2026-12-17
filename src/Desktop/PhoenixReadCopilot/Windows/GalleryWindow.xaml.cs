@@ -25,7 +25,7 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
     private readonly IWindowService _windowService;
     private readonly AppSettings _settings;
 
-    private bool _isActivated;
+    private bool _isFirstActivated;
 
     /// <summary>
     /// 视图模型.
@@ -45,17 +45,14 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         );
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
-        Activated += OnActivated;
-        Closed += OnClosed;
-        Title = Strings.Resources.ImageGallery;
+        SetTitleBar(TitleBar);
         MinWidth = 500;
         MinHeight = 500;
-        SetTitleBar(TitleBar);
+        InitializeWindowLayout();
         _windowContextMenu = new WindowContextMenu(this);
-
         _windowService.RegisterWindow(this);
-
-        MoveAndResize();
+        Activated += OnActivated;
+        Closed += OnClosed;
     }
 
     /// <inheritdoc/>
@@ -163,17 +160,29 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         {
             _windowService.ActiveWindow = this;
         }
+    }
 
-        if (!_isActivated)
+    private void InitializeWindowLayout()
+    {
+        if (_isFirstActivated)
         {
-            bool isMaximized = _settings.IsGalleryWindowMaximized;
-            if (isMaximized)
-            {
-                (AppWindow.Presenter as OverlappedPresenter)?.Maximize();
-            }
+            return;
         }
 
-        _isActivated = true;
+        PointInt32 lastPoint = GetSavedWindowPosition();
+        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
+            ?? DisplayArea.Primary;
+
+        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
+        AppWindow.MoveAndResize(rect);
+
+        bool isMaximized = _settings.IsGalleryWindowMaximized;
+        if (isMaximized)
+        {
+            (AppWindow.Presenter as OverlappedPresenter)?.Maximize();
+        }
+
+        _isFirstActivated = true;
     }
 
     private void OnClosed(object sender, WindowEventArgs args)
@@ -203,16 +212,6 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         double top =
             isZeroPoint || !isValidPosition ? (workArea.Height - height) / 2d : lastPoint.Y;
         return new RectInt32(Convert.ToInt32(left), Convert.ToInt32(top), width, height);
-    }
-
-    private void MoveAndResize()
-    {
-        PointInt32 lastPoint = GetSavedWindowPosition();
-        DisplayArea displayArea = DisplayArea.GetFromPoint(lastPoint, DisplayAreaFallback.Primary)
-            ?? DisplayArea.Primary;
-
-        RectInt32 rect = GetRenderRect(displayArea.WorkArea);
-        AppWindow.MoveAndResize(rect);
     }
 
     private void SaveCurrentWindowStats()

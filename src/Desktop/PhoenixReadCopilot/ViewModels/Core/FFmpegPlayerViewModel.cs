@@ -24,6 +24,7 @@ internal sealed partial class FFmpegPlayerViewModel(
     IWindowService windowService,
     INotificationService notificationService,
     IStatisticsService statisticsService,
+    ISmtcService smtcService,
     ILogger<FFmpegPlayerViewModel> logger,
     DispatcherQueue dispatcherQueue
 )
@@ -32,6 +33,7 @@ internal sealed partial class FFmpegPlayerViewModel(
         windowService,
         notificationService,
         statisticsService,
+        smtcService,
         logger,
         dispatcherQueue
     )
@@ -39,10 +41,12 @@ internal sealed partial class FFmpegPlayerViewModel(
     private MediaPlayerElement? _element;
     private FFmpegMediaSource? _ffmpegSource;
     private IRandomAccessStream? _localStream;
+    private MediaPlaybackItem? _activePlaybackItem;
     private FFmpegMediaSource? _preloadedSource;
     private IRandomAccessStream? _preloadedLocalStream;
     private string? _preloadedUrl;
     private readonly SemaphoreSlim _preloadLock = new(1, 1);
+    private int _sourceGeneration;
     private bool _isDisposed;
     private bool _hasEnded;
     private bool _pendingAutoPlayAfterOpen;
@@ -262,9 +266,24 @@ internal sealed partial class FFmpegPlayerViewModel(
             return;
         }
 
+        int failedGeneration = Volatile.Read(ref _sourceGeneration);
+        MediaPlaybackItem? activeItem = _activePlaybackItem;
+        if (activeItem is null)
+        {
+            // 旧源已主动释放（如切集），忽略延迟到达的失败事件.
+            return;
+        }
+
         _dispatcherQueue.TryEnqueue(() =>
         {
-            if (!IsMediaLoaded())
+            if (
+                _isDisposed
+                || Player is null
+                || sender != Player
+                || failedGeneration != Volatile.Read(ref _sourceGeneration)
+                || !ReferenceEquals(Player.Source, activeItem)
+                || !IsMediaLoaded()
+            )
             {
                 return;
             }
@@ -290,15 +309,32 @@ internal sealed partial class FFmpegPlayerViewModel(
 
             _pendingAutoPlayAfterOpen = false;
             UpdateState(PlayerState.Failed);
-            _logger.ZLogError($"播放失败: {args.Error} | {args.ErrorMessage}");
+            _logger.ZLogError(
+                $"播放失败: {args.Error} | {args.ErrorMessage} | 0x{args.ExtendedErrorCode?.HResult:X8}"
+            );
         });
     }
 
     private void OnMediaPlayerEnded(MediaPlayer sender, object args)
     {
+        int endedGeneration = Volatile.Read(ref _sourceGeneration);
+        MediaPlaybackItem? activeItem = _activePlaybackItem;
+        if (activeItem is null)
+        {
+            return;
+        }
+
         _dispatcherQueue.TryEnqueue(() =>
         {
-            if (!IsMediaLoaded() || _hasEnded)
+            if (
+                _isDisposed
+                || Player is null
+                || sender != Player
+                || endedGeneration != Volatile.Read(ref _sourceGeneration)
+                || !ReferenceEquals(Player.Source, activeItem)
+                || !IsMediaLoaded()
+                || _hasEnded
+            )
             {
                 return;
             }
@@ -352,9 +388,18 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     private void OnMediaPlayerOpened(MediaPlayer sender, object args)
     {
+        int openedGeneration = Volatile.Read(ref _sourceGeneration);
+        MediaPlaybackItem? activeItem = _activePlaybackItem;
+
         _dispatcherQueue.TryEnqueue(DispatcherQueuePriority.High, () =>
         {
-            if (_isDisposed || Player is null || sender != Player)
+            if (
+                _isDisposed
+                || Player is null
+                || sender != Player
+                || openedGeneration != Volatile.Read(ref _sourceGeneration)
+                || (activeItem is not null && !ReferenceEquals(Player.Source, activeItem))
+            )
             {
                 return;
             }
@@ -606,9 +651,7 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     /// <inheritdoc/>
     protected override bool IsMediaLoaded() =>
-        !_isDisposed
-        && Player is not null
-        && (_ffmpegSource is not null || Player.PlaybackSession is not null);
+        !_isDisposed && Player is not null && _ffmpegSource is not null;
 
     /// <inheritdoc/>
     protected override Task OnPauseAsync()
@@ -783,10 +826,10 @@ internal sealed partial class FFmpegPlayerViewModel(
             )
         )
         {
+            FFmpegMediaSource? oldSource = _ffmpegSource;
+            IRandomAccessStream? oldStream = _localStream;
             try
             {
-                DisposeActiveSourceAndStream();
-
                 _ffmpegSource = preloaded;
                 _localStream = preloadedLocalStream;
                 if (_ffmpegSource.Duration > TimeSpan.Zero)
@@ -797,14 +840,20 @@ internal sealed partial class FFmpegPlayerViewModel(
                 MediaPlaybackItem playbackItem = _ffmpegSource.CreateMediaPlaybackItem();
                 Player.AutoPlay = false;
                 _pendingAutoPlayAfterOpen = _autoPlay;
+                Interlocked.Increment(ref _sourceGeneration);
+                _activePlaybackItem = playbackItem;
                 Player.Source = playbackItem;
 
+                // 先将 Player.Source 切换到新集，再释放旧源，避免 MediaPlayer 卸载旧源时触发 DecodingError
+                DisposeSourceAndStream(oldSource, oldStream);
                 return;
             }
             catch (Exception ex)
             {
                 _logger.ZLogWarning(ex, $"无缝应用预载源失败，回退常规加载流程.");
-                preloadedLocalStream?.Dispose();
+                _ffmpegSource = oldSource;
+                _localStream = oldStream;
+                DisposeSourceAndStream(preloaded, preloadedLocalStream);
             }
         }
 
@@ -829,14 +878,12 @@ internal sealed partial class FFmpegPlayerViewModel(
         }
         else
         {
-            // 立即停止并释放旧源，确保切集后原集立即停止播放
+            // 立即暂停旧集；旧源延迟到新 Player.Source 替换后再释放，避免 MediaPlayer 仍在解码时触发 DecodingError
             try
             {
                 Player.Pause();
             }
             catch { }
-
-            DisposeActiveSourceAndStream();
 
             try
             {
@@ -927,40 +974,61 @@ internal sealed partial class FFmpegPlayerViewModel(
 
     private async Task LoadMediaSourceAsync()
     {
+        FFmpegMediaSource? newSource = null;
+        IRandomAccessStream? newStream = null;
         string? fallbackUrl = string.IsNullOrEmpty(_videoUrl) ? _audioUrl : _videoUrl;
         if (!string.IsNullOrEmpty(fallbackUrl))
         {
             if (TryGetLocalFilePath(fallbackUrl, out string localPath))
             {
                 StorageFile file = await StorageFile.GetFileFromPathAsync(localPath);
-                _localStream = await file.OpenReadAsync();
-                _ffmpegSource = await FFmpegMediaSource.CreateFromStreamAsync(
-                    _localStream,
-                    CreateLocalMediaSourceConfig()
-                );
+                newStream = await file.OpenReadAsync();
+                try
+                {
+                    newSource = await FFmpegMediaSource.CreateFromStreamAsync(
+                        newStream,
+                        CreateLocalMediaSourceConfig()
+                    );
+                }
+                catch
+                {
+                    newStream.Dispose();
+                    throw;
+                }
             }
             else
             {
                 MediaSourceConfig config = CreateMediaSourceConfig();
-                _ffmpegSource = await FFmpegMediaSource.CreateFromUriAsync(fallbackUrl, config);
+                newSource = await FFmpegMediaSource.CreateFromUriAsync(fallbackUrl, config);
             }
         }
 
-        if (_ffmpegSource is not null)
+        if (newSource is not null)
         {
+            FFmpegMediaSource? oldSource = _ffmpegSource;
+            IRandomAccessStream? oldStream = _localStream;
+
+            _ffmpegSource = newSource;
+            _localStream = newStream;
             if (_ffmpegSource.Duration > TimeSpan.Zero)
             {
                 Duration = Convert.ToInt32(_ffmpegSource.Duration.TotalSeconds);
             }
 
             MediaPlaybackItem playbackItem = _ffmpegSource.CreateMediaPlaybackItem();
+            Interlocked.Increment(ref _sourceGeneration);
+            _activePlaybackItem = playbackItem;
             Player?.Source = playbackItem;
+
+            DisposeSourceAndStream(oldSource, oldStream);
         }
     }
 
     /// <inheritdoc/>
     public override void ReleaseCurrentSource(bool clearSource = true)
     {
+        Interlocked.Increment(ref _sourceGeneration);
+        _activePlaybackItem = null;
         _pendingAutoPlayAfterOpen = false;
         try
         {
@@ -975,30 +1043,45 @@ internal sealed partial class FFmpegPlayerViewModel(
         }
         catch { }
 
-        DisposeActiveSourceAndStream();
+        if (clearSource)
+        {
+            DisposeActiveSourceAndStream();
+        }
     }
 
     private void DisposeActiveSourceAndStream()
     {
-        if (_ffmpegSource is not null)
+        Interlocked.Increment(ref _sourceGeneration);
+        _activePlaybackItem = null;
+        FFmpegMediaSource? source = _ffmpegSource;
+        IRandomAccessStream? stream = _localStream;
+        _ffmpegSource = null;
+        _localStream = null;
+        DisposeSourceAndStream(source, stream);
+    }
+
+    private static void DisposeSourceAndStream(
+        FFmpegMediaSource? source,
+        IRandomAccessStream? stream
+    )
+    {
+        if (source is not null)
         {
             try
             {
-                _ffmpegSource.PlaybackSession = null;
-                _ffmpegSource.Dispose();
+                source.PlaybackSession = null;
+                source.Dispose();
             }
             catch { }
-            _ffmpegSource = null;
         }
 
-        if (_localStream is not null)
+        if (stream is not null)
         {
             try
             {
-                _localStream.Dispose();
+                stream.Dispose();
             }
             catch { }
-            _localStream = null;
         }
     }
 }

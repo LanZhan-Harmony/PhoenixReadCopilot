@@ -13,9 +13,15 @@ namespace PhoenixReadCopilot.Services;
 /// </summary>
 internal sealed class WindowService : IWindowService
 {
+    private Window? _activeWindow;
+
     public List<Window> Windows { get; private set; } = [];
 
-    public Window? ActiveWindow { get; set; }
+    public Window? ActiveWindow
+    {
+        get => _activeWindow ?? Windows.LastOrDefault();
+        set => _activeWindow = value;
+    }
 
     public bool IsClosed { get; set; }
 
@@ -28,6 +34,7 @@ internal sealed class WindowService : IWindowService
         if (!Windows.Contains(window))
         {
             Windows.Add(window);
+            _activeWindow ??= window;
             WindowRegistered?.Invoke(this, window);
         }
     }
@@ -39,9 +46,9 @@ internal sealed class WindowService : IWindowService
             WindowUnregistered?.Invoke(this, window);
         }
 
-        if (ActiveWindow == window)
+        if (_activeWindow == window)
         {
-            ActiveWindow = Windows.LastOrDefault();
+            _activeWindow = Windows.LastOrDefault();
         }
     }
 

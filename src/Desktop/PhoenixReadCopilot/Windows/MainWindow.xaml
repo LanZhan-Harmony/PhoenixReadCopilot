@@ -5,7 +5,9 @@
                   xmlns:controls="using:PhoenixReadCopilot.Controls"
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:strings="using:PhoenixReadCopilot.Strings"
                   xmlns:winuiex="using:WinUIEx"
+                  Title="{x:Bind strings:Resources.AppName}"
                   mc:Ignorable="d">
 
     <Grid PointerPressed="OnPointerPressed">
