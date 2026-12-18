@@ -8,7 +8,7 @@ internal static class FontHelper
     private static readonly Lock _lock = new();
     private static List<string>? _fonts;
 
-    internal static async ValueTask<IReadOnlyList<string>> GetFontsAsync()
+    internal static async ValueTask<List<string>> GetFontsAsync()
     {
         if (_fonts is { Count: > 0 } cached)
         {

@@ -48,8 +48,7 @@ internal sealed partial class DanmakuViewModel(
     /// <summary>
     /// 当前已加载的弹幕列表缓存.
     /// </summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<DanmakuCoreItem> CurrentDanmakus { get; set; } = [];
+    public List<DanmakuCoreItem> CurrentDanmakus { get; set; } = [];
 
     [ObservableProperty]
     public partial bool IsShowDanmaku { get; set; }
@@ -93,7 +92,7 @@ internal sealed partial class DanmakuViewModel(
     /// <summary>
     /// 当弹幕列表添加时触发的事件.
     /// </summary>
-    public event EventHandler<IReadOnlyList<DanmakuCoreItem>>? ListAdded;
+    public event EventHandler<List<DanmakuCoreItem>>? ListAdded;
 
     /// <summary>
     /// 速度加成改变时触发的事件.
@@ -502,8 +501,7 @@ internal sealed partial class DanmakuViewModel(
     /// </summary>
     public async Task ReloadFontsAsync()
     {
-        IReadOnlyList<string> fonts = await FontHelper.GetFontsAsync();
-        Fonts = [.. fonts];
+        Fonts = await FontHelper.GetFontsAsync();
         string localFont = Settings.DanmakuFontFamily;
         if (!Fonts.Contains(localFont))
         {

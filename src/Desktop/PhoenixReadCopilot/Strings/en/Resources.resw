@@ -696,7 +696,7 @@
     <value>MPV advanced settings</value>
   </data>
   <data name="MpvExtraSettingDescription" xml:space="preserve">
-    <value>Configure MPV decoding, video output and cache limits (takes effect on next MPV playback)</value>
+    <value>Configure MPV decoding, video output and cache limits (takes effect on MPV playback)</value>
   </data>
   <data name="MpvDecodeMode" xml:space="preserve">
     <value>Decode mode</value>
@@ -780,7 +780,7 @@
     <value>Absolute only</value>
   </data>
   <data name="MpvLogNone" xml:space="preserve">
-    <value>Off (None)</value>
+    <value>Off</value>
   </data>
   <data name="MpvLogFatal" xml:space="preserve">
     <value>Fatal</value>
@@ -795,7 +795,7 @@
     <value>Info</value>
   </data>
   <data name="MpvLogVerbose" xml:space="preserve">
-    <value>Verbose (V)</value>
+    <value>Verbose</value>
   </data>
   <data name="MpvLogDebug" xml:space="preserve">
     <value>Debug</value>
@@ -1043,8 +1043,14 @@
   <data name="ClearAuthenticationCredential" xml:space="preserve">
     <value>Clear credentials</value>
   </data>
+  <data name="ClearCache" xml:space="preserve">
+    <value>Clear cache</value>
+  </data>
   <data name="ClearAuthenticationCredentialDescription" xml:space="preserve">
     <value>Clear saved guest or signed-in session credentials</value>
+  </data>
+  <data name="ClearCacheDescription" xml:space="preserve">
+    <value>Clear cached short dramas, videos, books, and playback URLs</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Clear</value>
@@ -1557,7 +1563,7 @@
     <value>Minimize AI Content</value>
   </data>
   <data name="HideAiGeneratedContentDescription" xml:space="preserve">
-    <value>Filter out AI-generated dramas and videos from home, search, rankings, and other feeds</value>
+    <value>Filter out AI-generated dramas from home, drama search and calendar</value>
   </data>
   <data name="Trailer" xml:space="preserve">
     <value>Trailer</value>

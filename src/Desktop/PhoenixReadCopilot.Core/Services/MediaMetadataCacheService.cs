@@ -117,14 +117,7 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
         IEnumerable<string> ids,
         bool forceRefresh = false,
         CancellationToken cancellationToken = default
-    ) =>
-        ResolveCoreAsync(
-            _dramaBucket,
-            ids,
-            _apiClient.GetBatchDramaDetailsAsync,
-            forceRefresh,
-            cancellationToken
-        );
+    ) => ResolveCoreAsync(_dramaBucket, ids, FetchDramasAsync, forceRefresh, cancellationToken);
 
     public Task<IReadOnlyDictionary<string, VideoAlbum>> ResolveVideoAlbumsAsync(
         IEnumerable<string> ids,
@@ -238,6 +231,17 @@ public sealed class MediaMetadataCacheService : IMediaMetadataCacheService
         IEnumerable<Audiobook> items,
         CancellationToken cancellationToken = default
     ) => UpsertCoreAsync(_audiobookBucket, items, cancellationToken);
+
+    private async Task<IReadOnlyList<Drama>> FetchDramasAsync(
+        IEnumerable<string> ids,
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<DramaDetails> details = await _apiClient
+            .GetBatchDramaDetailsAsync(ids, cancellationToken)
+            .ConfigureAwait(false);
+        return [.. details.Select(d => d.Drama)];
+    }
 
     private async Task<IReadOnlyList<VideoAlbum>> FetchVideoAlbumsWithAuthorAsync(
         IEnumerable<string> ids,

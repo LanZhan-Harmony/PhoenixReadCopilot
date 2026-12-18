@@ -79,7 +79,7 @@ public sealed partial class AppSettings : ObservableObject
         VideoQualityPreference.P1080;
 
     [ObservableProperty]
-    public partial PlayerType PlayerType { get; set; } = PlayerType.FFmpeg;
+    public partial PlayerType PlayerType { get; set; } = PlayerType.Mpv;
 
     [ObservableProperty]
     public partial MTCBehavior MTCBehavior { get; set; } = MTCBehavior.Manual;

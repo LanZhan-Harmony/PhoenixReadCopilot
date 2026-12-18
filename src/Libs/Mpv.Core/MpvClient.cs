@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 using Mpv.Core.Models;
-using ZLogger;
 using static Mpv.Core.Enums.MpvClientProperties;
 
 namespace Mpv.Core;
@@ -20,6 +19,10 @@ public sealed partial class MpvClient : IAsyncDisposable
     private CancellationTokenSource? _eventCts;
     private double? _cachedDuration;
     private MpvPlayerSnapshot? _cachedSnapshot;
+    private long _currentPlaylistEntryId;
+    private long _stateQuerySeq;
+    private nint _lastWindowHandle;
+    private string? _preloadedPlaylistUrl;
 
     /// <summary>
     /// Initialize a new instance of the <see cref="MpvClient"/> class.
@@ -79,6 +82,7 @@ public sealed partial class MpvClient : IAsyncDisposable
         await ObservePropertyAsync(CoreIdle, MpvFormat.Flag);
         await ObservePropertyAsync(PausedForCache, MpvFormat.Flag);
         await ObservePropertyAsync(Seeking, MpvFormat.Flag);
+        await ObservePropertyAsync(EofReached, MpvFormat.Flag);
         await ObservePropertyAsync(FullScreen, MpvFormat.Flag);
         await ObservePropertyAsync(CompactOverlay, MpvFormat.Flag);
         return instance;
@@ -102,7 +106,6 @@ public sealed partial class MpvClient : IAsyncDisposable
     public async Task SetLogLevelAsync(MpvLogLevel level)
     {
         MpvError errorCode = MpvError.Success;
-        _logger.ZLogInformation($"Set Mpv log level to {level}.");
         string levelStr = level.ToMpvLogLevelString();
         await Task.Run(() => errorCode = MpvNative.RequestLogMessages(_handle, levelStr));
         ThrowIfFailed(errorCode, "Mpv | set log level failed");
@@ -139,14 +142,15 @@ public sealed partial class MpvClient : IAsyncDisposable
     }
 
     /// <summary>
-    /// 是否允许保持开启状态（播放完成后保持最后一帧显示）
+    /// 是否允许保持开启状态（播放完成后保持最后一帧显示）.
     /// </summary>
-    /// <param name="isKeepOpen">是否开启</param>
+    /// <param name="isKeepOpen">是否开启.</param>
+    /// <param name="always">是否在播放列表多条目切换时也保持开启而不自动跳下一项.</param>
     /// <returns><see cref="Task"/>.</returns>
-    public async Task UseKeepOpenAsync(bool isKeepOpen)
+    public async Task UseKeepOpenAsync(bool isKeepOpen, bool always = false)
     {
         MpvError errorCode = MpvError.Success;
-        string state = isKeepOpen ? "yes" : "no";
+        string state = !isKeepOpen ? "no" : (always ? "always" : "yes");
         await Task.Run(() => errorCode = MpvNative.SetOptionString(_handle, "keep-open", state));
         ThrowIfFailed(errorCode, "Mpv | set keep open failed");
     }
@@ -175,7 +179,6 @@ public sealed partial class MpvClient : IAsyncDisposable
 
                     if (eventData.EventId == MpvEventId.Shutdown)
                     {
-                        _logger.ZLogInformation($"Mpv | Shutdown event received.");
                         Shutdown?.Invoke(this, EventArgs.Empty);
                         break;
                     }

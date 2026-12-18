@@ -50,8 +50,8 @@ internal sealed partial class MpvPlayerViewModel(
     private nint _hostWindowHandle;
     private bool _isDisposed;
     private bool _hasLoadedCurrentMedia;
-    private bool _isMediaReady;
-    private bool _hasEnded;
+    private volatile bool _isMediaReady;
+    private int _hasEnded;
     private int _sourceGeneration;
 
     /// <summary>
@@ -104,6 +104,39 @@ internal sealed partial class MpvPlayerViewModel(
     protected override bool IsMediaLoaded() =>
         !_isDisposed && _client is { IsDisposed: false } && _hasLoadedCurrentMedia;
 
+    /// <summary>
+    /// 检查指定媒体地址是否已预加载.
+    /// </summary>
+    public bool HasPreloadedUrl(string url) =>
+        !_isDisposed && _client is { IsDisposed: false } client && client.HasPreloadedUrl(url);
+
+    /// <summary>
+    /// 预加载下一集媒体源到 MPV 播放列表队列以利用 prefetch-playlist 提前缓冲.
+    /// </summary>
+    public async Task PreloadSourceAsync(
+        string url,
+        string? decryptionKey = null,
+        string? referer = null
+    )
+    {
+        if (_isDisposed || _isClosed || string.IsNullOrEmpty(url))
+        {
+            return;
+        }
+
+        if (_client is not { IsDisposed: false } client)
+        {
+            return;
+        }
+
+        bool isLocal = IsLocalSource(url);
+        string? resolvedReferer = isLocal
+            ? null
+            : (!string.IsNullOrEmpty(referer) ? referer : "https://novel.snssdk.com");
+
+        await client.PreloadNextAsync(url, resolvedReferer, !isLocal ? decryptionKey : null);
+    }
+
     /// <inheritdoc/>
     protected override async Task OnLoadPlayDataAsync()
     {
@@ -115,9 +148,51 @@ internal sealed partial class MpvPlayerViewModel(
 
         int generation = Interlocked.Increment(ref _sourceGeneration);
         _isDisposed = false;
-        _hasEnded = false;
+        Volatile.Write(ref _hasEnded, 0);
         _isMediaReady = false;
         UpdateState(PlayerState.Opening);
+
+        bool isLocal = IsLocalSource(mediaUrl);
+        MpvPlayOptions playOptions = new()
+        {
+            WindowHandle = _hostWindowHandle,
+            StartPosition = Position > 0 ? Position : null,
+            InitialVolume = Volume,
+            InitialSpeed = Speed > 0 ? Speed : _settings.PlayerSpeed,
+            StartPaused = !_autoPlay,
+            EnableYtdl = false,
+            EnableCookies = !isLocal,
+            Referer = isLocal ? null : CustomReferer,
+            DecryptionKey = !isLocal ? DecryptionKey : null,
+        };
+
+        // 快路径：客户端已就绪且锁未被占用时同步切集（不让渡 UI 线程，避免切集瞬间弹出 LoadingWidget）
+        if (_client is { IsDisposed: false } existingClient && _clientLock.Wait(0))
+        {
+            try
+            {
+                if (_isClosed || generation != Volatile.Read(ref _sourceGeneration))
+                {
+                    return;
+                }
+
+                existingClient.PlayFast(mediaUrl, playOptions);
+                _hasLoadedCurrentMedia = true;
+                return;
+            }
+            catch (Exception ex)
+            {
+                _hasLoadedCurrentMedia = false;
+                _isMediaReady = false;
+                _logger.ZLogError(ex, $"MPV 快速加载媒体失败.");
+                UpdateState(PlayerState.Failed);
+                return;
+            }
+            finally
+            {
+                _clientLock.Release();
+            }
+        }
 
         await _clientLock.WaitAsync();
         try
@@ -132,20 +207,6 @@ internal sealed partial class MpvPlayerViewModel(
             {
                 return;
             }
-
-            bool isLocal = IsLocalSource(mediaUrl);
-            MpvPlayOptions playOptions = new()
-            {
-                WindowHandle = _hostWindowHandle,
-                StartPosition = Position > 0 ? Position : null,
-                InitialVolume = _settings.PlayerVolume,
-                InitialSpeed = _settings.PlayerSpeed,
-                StartPaused = !_autoPlay,
-                EnableYtdl = false,
-                EnableCookies = !isLocal,
-                Referer = isLocal ? null : CustomReferer,
-                DecryptionKey = !isLocal ? DecryptionKey : null,
-            };
 
             await client.PlayAsync(mediaUrl, playOptions);
             _hasLoadedCurrentMedia = true;
@@ -168,27 +229,14 @@ internal sealed partial class MpvPlayerViewModel(
     {
         Interlocked.Increment(ref _sourceGeneration);
         _isMediaReady = false;
-        _hasEnded = false;
+        Volatile.Write(ref _hasEnded, 0);
         if (clearSource)
         {
             _hasLoadedCurrentMedia = false;
-        }
-
-        MpvClient? client = _client;
-        if (client is { IsDisposed: false })
-        {
-            _ = Task.Run(async () =>
+            if (_client is { IsDisposed: false } client)
             {
-                try
-                {
-                    await client.PauseAsync();
-                    if (clearSource)
-                    {
-                        await client.StopAsync();
-                    }
-                }
-                catch { }
-            });
+                client.StopFast();
+            }
         }
     }
 
@@ -199,7 +247,7 @@ internal sealed partial class MpvPlayerViewModel(
         _isDisposed = true;
         _hasLoadedCurrentMedia = false;
         _isMediaReady = false;
-        _hasEnded = false;
+        Volatile.Write(ref _hasEnded, 0);
 
         await _clientLock.WaitAsync();
         try
@@ -244,9 +292,12 @@ internal sealed partial class MpvPlayerViewModel(
                 return;
             }
 
-            if (_hasEnded || (Duration > 0 && Math.Abs(Position - Duration) <= 1))
+            if (
+                Volatile.Read(ref _hasEnded) != 0
+                || (Duration > 0 && Math.Abs(Position - Duration) <= 1)
+            )
             {
-                _hasEnded = false;
+                Volatile.Write(ref _hasEnded, 0);
                 await _client.SetCurrentPositionAsync(0);
             }
 
@@ -275,7 +326,7 @@ internal sealed partial class MpvPlayerViewModel(
             return;
         }
 
-        _hasEnded = false;
+        Volatile.Write(ref _hasEnded, 0);
         await client.SetCurrentPositionAsync(position.TotalSeconds);
     }
 
@@ -413,7 +464,8 @@ internal sealed partial class MpvPlayerViewModel(
         };
         await client.SetLogLevelAsync(logLevel);
         await client.UseIdleAsync(true);
-        await client.UseKeepOpenAsync(true);
+        await client.UseKeepOpenAsync(true, always: true);
+        await client.SetPrefetchPlaylistAsync(true);
         await client.SetTlsVerifyAsync(false);
         await client.SetAutoCreatePlaylistAsync(false);
         await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
@@ -464,7 +516,7 @@ internal sealed partial class MpvPlayerViewModel(
 
         int loadedGeneration = Volatile.Read(ref _sourceGeneration);
         _isMediaReady = true;
-        _hasEnded = false;
+        Volatile.Write(ref _hasEnded, 0);
 
         try
         {
@@ -488,6 +540,7 @@ internal sealed partial class MpvPlayerViewModel(
                 return;
             }
 
+            _speedAction?.Invoke(Speed > 0 ? Speed : 1.0);
             _mediaOpenedAction?.Invoke();
             if (_autoPlay)
             {
@@ -502,7 +555,12 @@ internal sealed partial class MpvPlayerViewModel(
 
     private void OnClientReachFileEnd(object? sender, EventArgs e)
     {
-        if (_isDisposed || sender != _client || !_isMediaReady)
+        if (
+            _isDisposed
+            || sender != _client
+            || !_isMediaReady
+            || Interlocked.CompareExchange(ref _hasEnded, 1, 0) != 0
+        )
         {
             return;
         }
@@ -514,13 +572,11 @@ internal sealed partial class MpvPlayerViewModel(
                 _isDisposed
                 || endedGeneration != Volatile.Read(ref _sourceGeneration)
                 || !_isMediaReady
-                || _hasEnded
             )
             {
                 return;
             }
 
-            _hasEnded = true;
             if (Duration > 0)
             {
                 UpdatePosition(Duration, Duration);

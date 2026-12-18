@@ -370,17 +370,24 @@ internal sealed partial class VideoPlayerMediaViewModel(
                             _settingsService.Settings.PlaybackPreferQuality
                         );
 
-                        if (
-                            matchedMedia is not null
-                            && !string.IsNullOrEmpty(matchedMedia.Url)
-                            && Player is FFmpegPlayerViewModel ffmpegVm
-                        )
+                        if (matchedMedia is not null && !string.IsNullOrEmpty(matchedMedia.Url))
                         {
-                            await ffmpegVm.PreloadSourceAsync(
-                                matchedMedia.Url,
-                                matchedMedia.DecryptionKey,
-                                matchedMedia.Referer
-                            );
+                            /*if (Player is FFmpegPlayerViewModel ffmpegVm)
+                            {
+                                await ffmpegVm.PreloadSourceAsync(
+                                    matchedMedia.Url,
+                                    matchedMedia.DecryptionKey,
+                                    matchedMedia.Referer
+                                );
+                            }*/
+                            if (Player is MpvPlayerViewModel mpvVm)
+                            {
+                                await mpvVm.PreloadSourceAsync(
+                                    matchedMedia.Url,
+                                    matchedMedia.DecryptionKey,
+                                    matchedMedia.Referer
+                                );
+                            }
                         }
                     }
                 }
@@ -391,13 +398,17 @@ internal sealed partial class VideoPlayerMediaViewModel(
     }
 
     /// <summary>
-    /// 后台预加载本地下一集 FFmpeg 媒体源.
+    /// 后台预加载本地下一集媒体源.
     /// </summary>
     private void PreloadNextLocalEpisodeMedia(PlayerPartItem nextEpisode)
     {
         if (
             _metadata.LocalEntry is not { } localEntry
-            || Player is not FFmpegPlayerViewModel ffmpegVm
+            || Player
+                is not (
+                    MpvPlayerViewModel
+                // or FFmpegPlayerViewModel
+                )
         )
         {
             return;
@@ -418,7 +429,13 @@ internal sealed partial class VideoPlayerMediaViewModel(
         }
 
         string nextUrl = new Uri(Path.GetFullPath(nextFilePath)).AbsoluteUri;
-        if (ffmpegVm.HasPreloadedUrl(nextUrl))
+        bool alreadyPreloaded = Player switch
+        {
+            MpvPlayerViewModel mpvVm => mpvVm.HasPreloadedUrl(nextUrl),
+            // FFmpegPlayerViewModel ffmpegVm => ffmpegVm.HasPreloadedUrl(nextUrl),
+            _ => true,
+        };
+        if (alreadyPreloaded)
         {
             return;
         }
@@ -438,9 +455,13 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         return;
                     }
 
-                    if (Player is FFmpegPlayerViewModel currentFfmpegVm)
+                    /*if (Player is FFmpegPlayerViewModel currentFFmpegVm)
                     {
-                        await currentFfmpegVm.PreloadSourceAsync(nextUrl, null, null);
+                        await currentFFmpegVm.PreloadSourceAsync(nextUrl, null, null);
+                    }*/
+                    if (Player is MpvPlayerViewModel currentMpvVm)
+                    {
+                        await currentMpvVm.PreloadSourceAsync(nextUrl, null, null);
                     }
                 }
                 catch { }

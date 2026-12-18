@@ -28,9 +28,9 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
 
         Player = playerType switch
         {
-            PlayerType.FFmpeg => Ioc.Default.GetRequiredService<FFmpegPlayerViewModel>(),
+            // PlayerType.FFmpeg => Ioc.Default.GetRequiredService<FFmpegPlayerViewModel>(),
             PlayerType.Mpv => Ioc.Default.GetRequiredService<MpvPlayerViewModel>(),
-            _ => Ioc.Default.GetRequiredService<FFmpegPlayerViewModel>(),
+            _ => Ioc.Default.GetRequiredService<MpvPlayerViewModel>(),
         };
 
         Player.AttachedWindow = windowService.ActiveWindow;
@@ -43,6 +43,7 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
         _settings.PlayerType switch
         {
             PlayerType.Mpv => Player is MpvPlayerViewModel,
-            _ => Player is FFmpegPlayerViewModel,
+            // PlayerType.FFmpeg => Player is FFmpegPlayerViewModel,
+            _ => Player is MpvPlayerViewModel,
         };
 }

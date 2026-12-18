@@ -382,8 +382,10 @@ public sealed class ReservationService : IReservationService
 
         try
         {
-            IReadOnlyList<DramaDetails> details =
-                await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(ids, cancellationToken);
+            IReadOnlyList<DramaDetails> details = await _apiClient.GetBatchDramaDetailsAsync(
+                ids,
+                cancellationToken
+            );
             Dictionary<string, DramaDetails> detailMap = details.ToDictionary(
                 d => d.Drama.Id,
                 StringComparer.OrdinalIgnoreCase

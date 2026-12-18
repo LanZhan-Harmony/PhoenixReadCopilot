@@ -194,7 +194,6 @@
 
                         <Button x:Name="PART_BackButton"
                                 Grid.Column="1"
-                                x:DeferLoadStrategy="Lazy"
                                 IsEnabled="{TemplateBinding IsBackButtonEnabled}"
                                 Style="{ThemeResource TitleBarBackButtonStyle}"
                                 ToolTipService.ToolTip="Back"

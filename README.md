@@ -127,5 +127,4 @@ winapp run -p x64
 
 - [哔哩助理 (Bili.Copilot)](https://github.com/Richasy/Bili.Copilot)
 - [OpenHongGuo](https://github.com/beilunyang/openhongguo)
-- [FFmpegInteropX](https://github.com/ffmpeginteropx/FFmpegInteropX)
 

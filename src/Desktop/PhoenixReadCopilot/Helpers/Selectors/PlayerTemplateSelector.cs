@@ -12,10 +12,10 @@ internal sealed partial class PlayerTemplateSelector : DataTemplateSelector
 
     protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
     {
-        if (item is FFmpegPlayerViewModel && FFmpegTemplate is not null)
+        /*if (item is FFmpegPlayerViewModel && FFmpegTemplate is not null)
         {
             return FFmpegTemplate;
-        }
+        }*/
 
         if (item is MpvPlayerViewModel && MpvTemplate is not null)
         {

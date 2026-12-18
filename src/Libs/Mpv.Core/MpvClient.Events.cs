@@ -40,11 +40,23 @@ public sealed partial class MpvClient
             case MpvEventId.None:
                 break;
             case MpvEventId.StartFile:
+            {
+                MpvEventStartFile startFile = Marshal.PtrToStructure<MpvEventStartFile>(
+                    @event.DataPtr
+                );
+                Interlocked.Exchange(ref _currentPlaylistEntryId, startFile.PlaylistEntryId);
+                Interlocked.Increment(ref _stateQuerySeq);
                 ReachFileLoading?.Invoke(this, EventArgs.Empty);
                 break;
+            }
             case MpvEventId.EndFile:
             {
                 MpvEventEndFile endFile = Marshal.PtrToStructure<MpvEventEndFile>(@event.DataPtr);
+                if (endFile.PlaylistEntryId != Interlocked.Read(ref _currentPlaylistEntryId))
+                {
+                    break;
+                }
+
                 if (endFile.Reason == MpvEndFileReason.Eof)
                 {
                     ReachFileEnd?.Invoke(this, EventArgs.Empty);
@@ -82,7 +94,6 @@ public sealed partial class MpvClient
                 HandleObservePropertyChanged(eventProp);
                 break;
             default:
-                _logger.ZLogInformation($"[MPV] Event received: {@event.EventId}");
                 break;
         }
     }
@@ -99,6 +110,7 @@ public sealed partial class MpvClient
             || eventProp.Name == CoreIdle
             || eventProp.Name == PausedForCache
             || eventProp.Name == Seeking
+            || eventProp.Name == EofReached
         )
         {
             await NotifyPlayerStateChangedAsync();
@@ -137,9 +149,20 @@ public sealed partial class MpvClient
 
     private async Task NotifyPlayerStateChangedAsync()
     {
+        long seq = Interlocked.Increment(ref _stateQuerySeq);
+        long entryId = Interlocked.Read(ref _currentPlaylistEntryId);
         try
         {
             MpvPlayerState state = await GetPlayerStateAsync();
+            if (
+                IsDisposed
+                || seq != Interlocked.Read(ref _stateQuerySeq)
+                || entryId != Interlocked.Read(ref _currentPlaylistEntryId)
+            )
+            {
+                return;
+            }
+
             SendNotify(MpvClientEventId.StateChanged, state);
         }
         catch (Exception ex)

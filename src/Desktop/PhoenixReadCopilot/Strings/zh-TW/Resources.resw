@@ -310,7 +310,7 @@
     <value>全域播放速度</value>
   </data>
   <data name="GlobalPlaybackRateDescription" xml:space="preserve">
-    <value>啟用後，所有影片共用同一個播放速度</value>
+    <value>開啟後，所有影片共用同一個播放速度</value>
   </data>
   <data name="Hide" xml:space="preserve">
     <value>隱藏</value>
@@ -696,7 +696,7 @@
     <value>MPV 附加設定</value>
   </data>
   <data name="MpvExtraSettingDescription" xml:space="preserve">
-    <value>調整 MPV 解碼、渲染後端與記憶體快取參數（僅選擇 MPV 播放器時生效，重新播放後套用）</value>
+    <value>調整 MPV 解碼、渲染後端與記憶體快取參數（僅選擇 MPV 播放器時生效）</value>
   </data>
   <data name="MpvDecodeMode" xml:space="preserve">
     <value>解碼模式</value>
@@ -780,25 +780,25 @@
     <value>僅絕對跳轉</value>
   </data>
   <data name="MpvLogNone" xml:space="preserve">
-    <value>關閉（None）</value>
+    <value>關閉</value>
   </data>
   <data name="MpvLogFatal" xml:space="preserve">
-    <value>嚴重（Fatal）</value>
+    <value>嚴重</value>
   </data>
   <data name="MpvLogError" xml:space="preserve">
-    <value>錯誤（Error）</value>
+    <value>錯誤</value>
   </data>
   <data name="MpvLogWarn" xml:space="preserve">
-    <value>警告（Warn）</value>
+    <value>警告</value>
   </data>
   <data name="MpvLogInfo" xml:space="preserve">
-    <value>資訊（Info）</value>
+    <value>資訊</value>
   </data>
   <data name="MpvLogVerbose" xml:space="preserve">
-    <value>詳細（V）</value>
+    <value>詳細</value>
   </data>
   <data name="MpvLogDebug" xml:space="preserve">
-    <value>偵錯（Debug）</value>
+    <value>偵錯</value>
   </data>
   <data name="ShowSearchRecommend" xml:space="preserve">
     <value>顯示搜尋建議</value>
@@ -1043,8 +1043,14 @@
   <data name="ClearAuthenticationCredential" xml:space="preserve">
     <value>清除認證憑證</value>
   </data>
+  <data name="ClearCache" xml:space="preserve">
+    <value>清除快取</value>
+  </data>
   <data name="ClearAuthenticationCredentialDescription" xml:space="preserve">
     <value>清除已儲存的認證憑證（匿名或登入帳號的憑證）</value>
+  </data>
+  <data name="ClearCacheDescription" xml:space="preserve">
+    <value>清除快取的短劇、影片、書籍和播放網址</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>清除</value>
@@ -1557,7 +1563,7 @@
     <value>盡量不展示AI內容</value>
   </data>
   <data name="HideAiGeneratedContentDescription" xml:space="preserve">
-    <value>開啟後將過濾首頁、搜尋、榜單等列表中的 AI 生成短劇與影片</value>
+    <value>開啟後，將過濾首頁、短劇搜尋、上新日曆中的 AI 生成短劇</value>
   </data>
   <data name="Trailer" xml:space="preserve">
     <value>預告</value>

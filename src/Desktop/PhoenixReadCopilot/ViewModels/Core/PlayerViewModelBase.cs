@@ -151,7 +151,7 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     /// <summary>
     /// 当前媒体支持的循环模式列表.
     /// </summary>
-    public IReadOnlyList<VideoLoopType> AvailableLoopTypes { get; set; } =
+    public List<VideoLoopType> AvailableLoopTypes { get; set; } =
     [VideoLoopType.None, VideoLoopType.Single];
 
     /// <summary>
@@ -299,7 +299,7 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     [RelayCommand]
     private void CycleLoop()
     {
-        IReadOnlyList<VideoLoopType> options = AvailableLoopTypes;
+        List<VideoLoopType> options = AvailableLoopTypes;
         if (options.Count == 0)
         {
             return;

@@ -265,6 +265,13 @@ internal sealed class DanmakuScheduler : IDisposable
         {
             _danmakuList.AddRange(danmakuList);
             _danmakuList.Sort(static (a, b) => a.StartMs.CompareTo(b.StartMs));
+
+            // 若播放进度已推进（如网络请求在起播后才返回），重新定位索引，避免一次性倾泻大量历史弹幕
+            if (_lastTimeMs > 0)
+            {
+                uint windowStartMs = _lastTimeMs > 500 ? _lastTimeMs - 500 : 0;
+                _lastIndex = FindFirstIndexAtOrAfter(windowStartMs);
+            }
         }
     }
 

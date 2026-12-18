@@ -1,9 +1,12 @@
 using System.Runtime.CompilerServices;
 using Microsoft.UI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
+using Windows.Graphics;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 using Windows.Win32;
@@ -130,7 +133,10 @@ internal static class TitleBarHelper
         private XamlRoot? _xamlRoot;
         private AppWindow? _appWindow;
         private ColumnDefinition? _rightPaddingColumn;
+        private Button? _backButton;
         private long _widthCallbackToken;
+        private long _backButtonVisibleCallbackToken;
+        private RectInt32? _lastAddedBackRect;
         private bool _isAttached;
         private bool _isUpdating;
 
@@ -145,6 +151,10 @@ internal static class TitleBarHelper
             titleBar.Loaded += OnTitleBarLoaded;
             titleBar.Unloaded += OnTitleBarUnloaded;
             titleBar.SizeChanged += OnTitleBarSizeChanged;
+            _backButtonVisibleCallbackToken = titleBar.RegisterPropertyChangedCallback(
+                TitleBar.IsBackButtonVisibleProperty,
+                OnIsBackButtonVisibleChanged
+            );
 
             if (titleBar.IsLoaded)
             {
@@ -163,6 +173,11 @@ internal static class TitleBarHelper
             titleBar.Loaded -= OnTitleBarLoaded;
             titleBar.Unloaded -= OnTitleBarUnloaded;
             titleBar.SizeChanged -= OnTitleBarSizeChanged;
+            titleBar.UnregisterPropertyChangedCallback(
+                TitleBar.IsBackButtonVisibleProperty,
+                _backButtonVisibleCallbackToken
+            );
+            _backButtonVisibleCallbackToken = 0;
             UnhookWindow();
         }
 
@@ -170,11 +185,17 @@ internal static class TitleBarHelper
 
         private void OnTitleBarUnloaded(object sender, RoutedEventArgs e) => UnhookWindow();
 
-        private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs e) =>
+        private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs e)
+        {
             UpdateRightPadding();
+            ScheduleBackButtonPassthroughUpdate();
+        }
 
-        private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) =>
+        private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
+        {
             UpdateRightPadding();
+            ScheduleBackButtonPassthroughUpdate();
+        }
 
         private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args) =>
             UpdateRightPadding();
@@ -186,6 +207,12 @@ internal static class TitleBarHelper
                 UpdateRightPadding();
             }
         }
+
+        private void OnIsBackButtonVisibleChanged(DependencyObject sender, DependencyProperty dp) =>
+            ScheduleBackButtonPassthroughUpdate();
+
+        private void OnBackButtonSizeChanged(object sender, SizeChangedEventArgs e) =>
+            ScheduleBackButtonPassthroughUpdate();
 
         private void HookWindowAndUpdate()
         {
@@ -221,8 +248,9 @@ internal static class TitleBarHelper
                 }
             }
 
-            HookRightPaddingColumn();
+            HookTemplateParts();
             UpdateRightPadding();
+            ScheduleBackButtonPassthroughUpdate();
         }
 
         private void UnhookWindow()
@@ -239,29 +267,50 @@ internal static class TitleBarHelper
                 _appWindow = null;
             }
 
-            UnhookRightPaddingColumn();
+            UnhookTemplateParts();
         }
 
-        private void HookRightPaddingColumn()
+        private void HookTemplateParts()
         {
-            ColumnDefinition? column = FindRightPaddingColumn();
-            if (ReferenceEquals(_rightPaddingColumn, column))
+            ColumnDefinition? column = FindTemplatePart<ColumnDefinition>("RightPaddingColumn");
+            if (!ReferenceEquals(_rightPaddingColumn, column))
             {
-                return;
+                if (_rightPaddingColumn is not null)
+                {
+                    _rightPaddingColumn.UnregisterPropertyChangedCallback(
+                        ColumnDefinition.WidthProperty,
+                        _widthCallbackToken
+                    );
+                    _widthCallbackToken = 0;
+                }
+
+                _rightPaddingColumn = column;
+                if (_rightPaddingColumn is not null)
+                {
+                    _widthCallbackToken = _rightPaddingColumn.RegisterPropertyChangedCallback(
+                        ColumnDefinition.WidthProperty,
+                        OnRightPaddingWidthChanged
+                    );
+                }
             }
 
-            UnhookRightPaddingColumn();
-            _rightPaddingColumn = column;
-            if (_rightPaddingColumn is not null)
+            Button? backButton = FindTemplatePart<Button>("PART_BackButton");
+            if (!ReferenceEquals(_backButton, backButton))
             {
-                _widthCallbackToken = _rightPaddingColumn.RegisterPropertyChangedCallback(
-                    ColumnDefinition.WidthProperty,
-                    OnRightPaddingWidthChanged
-                );
+                if (_backButton is not null)
+                {
+                    _backButton.SizeChanged -= OnBackButtonSizeChanged;
+                }
+
+                _backButton = backButton;
+                if (_backButton is not null)
+                {
+                    _backButton.SizeChanged += OnBackButtonSizeChanged;
+                }
             }
         }
 
-        private void UnhookRightPaddingColumn()
+        private void UnhookTemplateParts()
         {
             if (_rightPaddingColumn is not null)
             {
@@ -272,6 +321,85 @@ internal static class TitleBarHelper
                 _rightPaddingColumn = null;
                 _widthCallbackToken = 0;
             }
+
+            if (_backButton is not null)
+            {
+                _backButton.SizeChanged -= OnBackButtonSizeChanged;
+                _backButton = null;
+            }
+
+            _lastAddedBackRect = null;
+        }
+
+        private void ScheduleBackButtonPassthroughUpdate()
+        {
+            if (!_isAttached)
+            {
+                return;
+            }
+
+            titleBar.DispatcherQueue?.TryEnqueue(EnsureBackButtonPassthrough);
+        }
+
+        private void EnsureBackButtonPassthrough()
+        {
+            if (!_isAttached || _xamlRoot is not { ContentIslandEnvironment: { } env } xamlRoot)
+            {
+                return;
+            }
+
+            HookTemplateParts();
+            InputNonClientPointerSource nonClientInput = InputNonClientPointerSource.GetForWindowId(
+                env.AppWindowId
+            );
+            RectInt32[] existing = nonClientInput.GetRegionRects(NonClientRegionKind.Passthrough);
+
+            if (
+                !titleBar.IsBackButtonVisible
+                || _backButton is not { Visibility: Visibility.Visible } backButton
+                || backButton.ActualWidth <= 0
+                || backButton.ActualHeight <= 0
+            )
+            {
+                if (_lastAddedBackRect is { } addedRect)
+                {
+                    RectInt32[] filtered = [.. existing.Where(r => r != addedRect)];
+                    if (filtered.Length != existing.Length)
+                    {
+                        nonClientInput.SetRegionRects(NonClientRegionKind.Passthrough, filtered);
+                    }
+                    _lastAddedBackRect = null;
+                }
+                return;
+            }
+
+            GeneralTransform transform = backButton.TransformToVisual(null);
+            Rect bounds = transform.TransformBounds(
+                new Rect(0, 0, backButton.ActualWidth, backButton.ActualHeight)
+            );
+            double scale = xamlRoot.RasterizationScale > 0 ? xamlRoot.RasterizationScale : 1.0;
+            RectInt32 backRect = new(
+                (int)Math.Floor(bounds.X * scale),
+                (int)Math.Floor(bounds.Y * scale),
+                (int)Math.Ceiling(bounds.Width * scale),
+                (int)Math.Ceiling(bounds.Height * scale)
+            );
+
+            bool alreadyCovered = existing.Any(r =>
+                r.X <= backRect.X
+                && r.Y <= backRect.Y
+                && r.X + r.Width >= backRect.X + backRect.Width
+                && r.Y + r.Height >= backRect.Y + backRect.Height
+            );
+
+            if (!alreadyCovered)
+            {
+                List<RectInt32> updated = _lastAddedBackRect is { } oldRect
+                    ? [.. existing.Where(r => r != oldRect), backRect]
+                    : [.. existing, backRect];
+                nonClientInput.SetRegionRects(NonClientRegionKind.Passthrough, [.. updated]);
+                _lastAddedBackRect = backRect;
+            }
         }
 
         private void UpdateRightPadding()
@@ -281,7 +409,7 @@ internal static class TitleBarHelper
                 return;
             }
 
-            HookRightPaddingColumn();
+            HookTemplateParts();
             if (
                 _xamlRoot is not { } xamlRoot
                 || _appWindow is not { } appWindow
@@ -323,15 +451,16 @@ internal static class TitleBarHelper
             }
         }
 
-        private ColumnDefinition? FindRightPaddingColumn()
+        private T? FindTemplatePart<T>(string name)
+            where T : class
         {
             if (
                 VisualTreeHelper.GetChildrenCount(titleBar) > 0
                 && VisualTreeHelper.GetChild(titleBar, 0) is FrameworkElement layoutRoot
-                && layoutRoot.FindName("RightPaddingColumn") is ColumnDefinition column
+                && layoutRoot.FindName(name) is T part
             )
             {
-                return column;
+                return part;
             }
 
             return null;

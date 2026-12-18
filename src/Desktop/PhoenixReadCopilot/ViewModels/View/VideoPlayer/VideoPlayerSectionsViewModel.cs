@@ -188,7 +188,7 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
     /// </summary>
     public void InsertPartSectionIfNeeded(Action<PlayerPartItem> onPartSelected)
     {
-        IReadOnlyList<PlayerPartItem>? parts = _playlist.Parts;
+        List<PlayerPartItem>? parts = _playlist.Parts;
         if (Sections is null || parts is null)
         {
             return;

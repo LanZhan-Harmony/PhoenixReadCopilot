@@ -6,12 +6,12 @@ namespace PhoenixReadCopilot.Core.Enums;
 public enum PlayerType
 {
     /// <summary>
-    /// FFmpeg 播放器.
-    /// </summary>
-    FFmpeg,
-
-    /// <summary>
     /// MPV 播放器.
     /// </summary>
     Mpv,
+
+    /// <summary>
+    /// FFmpeg 播放器.
+    /// </summary>
+    // FFmpeg,
 }

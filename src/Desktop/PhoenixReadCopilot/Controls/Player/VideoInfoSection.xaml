@@ -37,7 +37,6 @@
                         CornerRadius="6"
                         ToolTipService.ToolTip="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}">
                     <components:CoverImage Width="120"
-                                           MinHeight="150"
                                            CornerRadius="6"
                                            DecodePixelWidth="120"
                                            Source="{x:Bind ViewModel.Metadata.CoverUri, Mode=OneWay}"/>

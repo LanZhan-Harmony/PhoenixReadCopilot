@@ -239,6 +239,16 @@ public sealed partial class MpvClient
             "Mpv | set autocreate-playlist failed"
         );
 
+    /// <summary>
+    /// 设置是否预读播放列表中的下一项（--prefetch-playlist）.
+    /// </summary>
+    public Task SetPrefetchPlaylistAsync(bool enable) =>
+        SetStringOptionAsync(
+            "prefetch-playlist",
+            enable ? "yes" : "no",
+            "Mpv | set prefetch-playlist failed"
+        );
+
     private async Task SetStringOptionAsync(string optionName, string value, string errorMessage)
     {
         MpvError errorCode = MpvError.Success;

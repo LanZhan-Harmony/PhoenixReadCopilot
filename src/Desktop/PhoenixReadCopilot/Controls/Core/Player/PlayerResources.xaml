@@ -36,7 +36,7 @@
         <Setter Property="Padding" Value="12,10"/>
     </Style>
 
-    <Style TargetType="local:FFmpegPlayer">
+    <!--<Style TargetType="local:FFmpegPlayer">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:FFmpegPlayer">
@@ -44,7 +44,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>
+    </Style>-->
 
     <Style TargetType="local:MpvPlayer">
         <Setter Property="Template">

@@ -501,6 +501,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
 
         try
         {
+            _frameRasterizationCount = 0;
             _resourceManager.D2DContext.BeginDraw();
             _resourceManager.D2DContext.Clear(_clearColor); // 🚀 优化：使用预分配的 Color4
 

@@ -1,4 +1,3 @@
-using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Core;
@@ -32,5 +31,5 @@ internal sealed partial class PlayerPresenter : UserControl
     /// 尝试获取 FFmpeg 播放器.
     /// </summary>
     /// <returns>实例.</returns>
-    public FFmpegPlayer? TryGetFFmpegPlayer() => this.FindDescendant<FFmpegPlayer>();
+    //public FFmpegPlayer? TryGetFFmpegPlayer() => this.FindDescendant<FFmpegPlayer>();
 }

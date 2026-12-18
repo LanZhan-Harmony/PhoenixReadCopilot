@@ -448,6 +448,11 @@
                                     Command="{x:Bind ViewModel.ClearAuthenticationCredentialCommand}"
                                     Content="{x:Bind strings:Resources.Clear}"/>
                         </community:SettingsCard>
+                        <community:SettingsCard Description="{x:Bind strings:Resources.ClearCacheDescription}" Header="{x:Bind strings:Resources.ClearCache}">
+                            <Button x:Name="ClearCacheButton"
+                                    Command="{x:Bind ViewModel.ClearCacheCommand}"
+                                    Content="{x:Bind strings:Resources.Clear}"/>
+                        </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 

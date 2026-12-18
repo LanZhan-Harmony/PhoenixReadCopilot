@@ -11,8 +11,8 @@ internal static partial class Converter
     public static string PlayerTypeToText(PlayerType type) =>
         type switch
         {
-            PlayerType.FFmpeg => Resources.FFmpegPlayer,
+            // PlayerType.FFmpeg => Resources.FFmpegPlayer,
             PlayerType.Mpv => Resources.MpvPlayer,
-            _ => Resources.FFmpegPlayer,
+            _ => Resources.MpvPlayer,
         };
 }

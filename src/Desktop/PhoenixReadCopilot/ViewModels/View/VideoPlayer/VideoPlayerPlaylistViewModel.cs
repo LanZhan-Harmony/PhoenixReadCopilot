@@ -43,22 +43,12 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
     /// <summary>
     /// 分集列表.
     /// </summary>
-    public IReadOnlyList<PlayerPartItem>? Parts { get; private set; }
+    public List<PlayerPartItem>? Parts { get; private set; }
 
     /// <summary>
     /// 当前分集.
     /// </summary>
     public PlayerPartItem? CurrentPart { get; private set; }
-
-    /// <summary>
-    /// 短剧分集原始列表.
-    /// </summary>
-    public IReadOnlyList<Episode>? Episodes => _metadata.DramaDetails?.Episodes;
-
-    /// <summary>
-    /// 当前短剧分集.
-    /// </summary>
-    public Episode? CurrentEpisode => CurrentPart?.Episode;
 
     [ObservableProperty]
     public partial bool HasNextVideo { get; set; }
@@ -72,7 +62,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
     /// <summary>
     /// 设置分集列表.
     /// </summary>
-    public void SetParts(IReadOnlyList<PlayerPartItem>? parts) => Parts = parts;
+    public void SetParts(List<PlayerPartItem>? parts) => Parts = parts;
 
     /// <summary>
     /// 设置当前分集并同步元数据中的当前视频 ID.
@@ -115,7 +105,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
             return null;
         }
 
-        List<PlayerPartItem> list = [.. Parts];
+        List<PlayerPartItem> list = Parts;
         int index = list.FindIndex(e => e.VideoId == CurrentPart.VideoId);
         if (index >= 0 && index < list.Count - 1)
         {
@@ -141,7 +131,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
         }
 
         bool isListLoop = CurrentLoop == VideoLoopType.List;
-        List<PlayerPartItem> list = [.. Parts];
+        List<PlayerPartItem> list = Parts;
         int index = list.FindIndex(e => e.VideoId == CurrentPart.VideoId);
         if (index > 0)
         {

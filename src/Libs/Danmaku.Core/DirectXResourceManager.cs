@@ -21,6 +21,8 @@ internal sealed class DirectXResourceManager : IDisposable
     private float _dpi;
     private float _canvasWidth;
     private float _canvasHeight;
+    private uint _swapChainWidth;
+    private uint _swapChainHeight;
     private double _logicalWidth;
     private double _logicalHeight;
 
@@ -234,6 +236,8 @@ internal sealed class DirectXResourceManager : IDisposable
         // 超采样模式：使用物理像素大小创建 SwapChain 以获得更清晰的渲染效果
         uint bufferWidth = (uint)Math.Max(1, (int)_canvasWidth);
         uint bufferHeight = (uint)Math.Max(1, (int)_canvasHeight);
+        _swapChainWidth = bufferWidth;
+        _swapChainHeight = bufferHeight;
 
         SwapChainDescription1 swapChainDesc = new()
         {
@@ -419,15 +423,24 @@ internal sealed class DirectXResourceManager : IDisposable
             _canvasWidth = width * _scale;
             _canvasHeight = height * _scale;
 
+            // 超采样模式：SwapChain 使用物理像素大小
+            uint physicalWidth = (uint)Math.Max(1, (int)_canvasWidth);
+            uint physicalHeight = (uint)Math.Max(1, (int)_canvasHeight);
+
+            // 若物理缓冲区尺寸未发生变化，跳过昂贵的 ResizeBuffers 与清屏重绘，避免播放途中卡顿/闪烁
+            if (physicalWidth == _swapChainWidth && physicalHeight == _swapChainHeight)
+            {
+                return;
+            }
+
+            _swapChainWidth = physicalWidth;
+            _swapChainHeight = physicalHeight;
+
             D2DContext.Target = null;
             D2DTargetBitmap?.Dispose();
             D2DTargetBitmap = null;
             RenderTargetView?.Dispose();
             RenderTargetView = null;
-
-            // 超采样模式：SwapChain 使用物理像素大小
-            uint physicalWidth = (uint)Math.Max(1, (int)_canvasWidth);
-            uint physicalHeight = (uint)Math.Max(1, (int)_canvasHeight);
 
             SwapChain.ResizeBuffers(
                 2,
@@ -549,15 +562,30 @@ internal sealed class DirectXResourceManager : IDisposable
                                     double? rasterizationScale = _swapChainPanel
                                         .XamlRoot
                                         ?.RasterizationScale;
-                                    if (
+                                    bool scaleChanged =
                                         rasterizationScale.HasValue
-                                        && Math.Abs(rasterizationScale.Value - _scale) > 0.001f
-                                    )
+                                        && Math.Abs(rasterizationScale.Value - _scale) > 0.001f;
+                                    if (scaleChanged)
                                     {
-                                        UpdateScale((float)rasterizationScale.Value);
+                                        UpdateScale((float)rasterizationScale!.Value);
+                                        ScaleChanged?.Invoke(this, _scale);
                                     }
 
-                                    ResizeSwapChain((float)width, (float)height);
+                                    uint targetWidth = (uint)
+                                        Math.Max(1, (int)(_logicalWidth * _scale));
+                                    uint targetHeight = (uint)
+                                        Math.Max(1, (int)(_logicalHeight * _scale));
+                                    if (
+                                        scaleChanged
+                                        || targetWidth != _swapChainWidth
+                                        || targetHeight != _swapChainHeight
+                                    )
+                                    {
+                                        ResizeSwapChain(
+                                            (float)_logicalWidth,
+                                            (float)_logicalHeight
+                                        );
+                                    }
                                 }
                             }
                         );

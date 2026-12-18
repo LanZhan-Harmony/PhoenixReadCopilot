@@ -1,4 +1,4 @@
-﻿using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.ViewModels.Items;
 
 namespace PhoenixReadCopilot.ViewModels.View;
@@ -20,6 +20,6 @@ internal sealed class VideoPlayerDownloadViewModel(
     public string AuthorName => _metadata.AuthorName;
     public string Description => _metadata.Description;
     public Uri? CoverUri => _metadata.CoverUri;
-    public IReadOnlyList<PlayerPartItem>? Parts => _playlist.Parts;
+    public List<PlayerPartItem>? Parts => _playlist.Parts;
     public PlayerPartItem? CurrentPart => _playlist.CurrentPart;
 }

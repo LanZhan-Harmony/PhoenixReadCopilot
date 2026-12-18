@@ -236,7 +236,8 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
                 );
             }
 
-            // 添加表情分段
+            // 添加表情分段并在调度线程预解码 WebP 像素，避免渲染线程同步磁盘 I/O 与解码阻塞
+            EnsureRawPixelsLoaded(emojiName);
             segments.Add(
                 new DanmakuSegment(
                     DanmakuSegmentType.Emoji,
@@ -284,19 +285,13 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
 
         // 查找或解码原始像素数据
         if (
-            !_rawPixelCache.TryGetValue(
+            !TryGetOrLoadRawPixels(
                 emojiName,
                 out (byte[] PixelData, uint Width, uint Height) rawData
             )
         )
         {
-            (byte[] PixelData, uint Width, uint Height)? loaded = LoadWebpPixels(emojiName);
-            if (loaded is null)
-            {
-                return null;
-            }
-            rawData = loaded.Value;
-            _rawPixelCache[emojiName] = rawData;
+            return null;
         }
 
         // 在 Direct2D 上下文中创建 GPU 位图
@@ -327,6 +322,36 @@ internal sealed partial class DanmakuEmojiManager : IDisposable
             Logger.Log($"Failed to create D2D bitmap for emoji '{emojiName}': {ex.Message}");
             return null;
         }
+    }
+
+    /// <summary>
+    /// 预解码表情原始像素数据（可在非渲染线程调用，避免渲染帧卡顿）.
+    /// </summary>
+    private static void EnsureRawPixelsLoaded(string emojiName)
+    {
+        TryGetOrLoadRawPixels(emojiName, out _);
+    }
+
+    private static bool TryGetOrLoadRawPixels(
+        string emojiName,
+        out (byte[] PixelData, uint Width, uint Height) rawData
+    )
+    {
+        if (_rawPixelCache.TryGetValue(emojiName, out rawData))
+        {
+            return true;
+        }
+
+        (byte[] PixelData, uint Width, uint Height)? loaded = LoadWebpPixels(emojiName);
+        if (loaded is null)
+        {
+            rawData = default;
+            return false;
+        }
+
+        rawData = loaded.Value;
+        _rawPixelCache[emojiName] = rawData;
+        return true;
     }
 
     /// <summary>

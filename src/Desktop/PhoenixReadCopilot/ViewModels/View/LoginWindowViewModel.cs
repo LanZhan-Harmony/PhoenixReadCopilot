@@ -46,7 +46,7 @@ internal sealed partial class LoginWindowViewModel(
     [NotifyPropertyChangedFor(nameof(PhoneMaxLength))]
     public partial LoginRegion? SelectedRegion { get; set; }
 
-    public IReadOnlyList<LoginRegion> Regions { get; } = authService.GetLoginRegions();
+    public List<LoginRegion> Regions { get; } = [.. authService.GetLoginRegions()];
 
     public int PhoneMaxLength =>
         SelectedRegion is { MaxLength: > 0 } ? SelectedRegion.MaxLength : 11;

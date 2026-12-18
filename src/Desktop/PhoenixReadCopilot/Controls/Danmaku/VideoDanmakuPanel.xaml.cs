@@ -148,11 +148,11 @@ internal sealed partial class VideoDanmakuPanel : UserControl
         });
     }
 
-    private void OnDanmakuListAddedAsync(object? sender, IReadOnlyList<DanmakuItem> e)
+    private void OnDanmakuListAddedAsync(object? sender, List<DanmakuItem> e)
     {
         _cachedDanmakus = [.. _cachedDanmakus.Concat(e).DistinctBy(x => x.Id)];
         EnsureRendererCreated();
-        _danmakuRenderer?.AddDanmakuList(e as List<DanmakuItem> ?? [.. e]);
+        _danmakuRenderer?.AddDanmakuList(e);
         _danmakuRenderer?.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
         if (ViewModel is { IsPaused: false, IsShowDanmaku: true })
         {

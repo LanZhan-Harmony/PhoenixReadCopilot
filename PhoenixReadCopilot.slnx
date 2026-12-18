@@ -33,7 +33,9 @@
     <File Path=".gitignore" />
     <File Path="src/Directory.Packages.props" />
     <File Path="nuget.config" />
+    <File Path="CONTRIBUTING.md" />
     <File Path="LICENSE" />
+    <File Path="PRIVACY" />
     <File Path="README.md" />
     <File Path="AGENTS.md" />
   </Folder>

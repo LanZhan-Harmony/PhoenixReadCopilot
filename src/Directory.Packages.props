@@ -4,9 +4,9 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.OpacityMaskView" Version="0.1.261027-build.2704" />
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.MarqueeText" Version="0.1.230830" />
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Shimmer" Version="0.1.230830" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.MarqueeText" Version="0.1.250919-build.2256" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.OpacityMaskView" Version="0.1.261207-build.2773" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Shimmer" Version="0.1.250828-build.2223" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.3.261208" />
@@ -21,7 +21,7 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.371" />
+    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.374" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.1-experimental" />
@@ -32,7 +32,7 @@
     <PackageVersion Include="Microsoft.WindowsAppSDK.Widgets" Version="2.7.1-experimental" />
     <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.1-experimental" />
     <PackageVersion Include="Microsoft.Windows.AI.MachineLearning" Version="2.4.89" />
-    <PackageVersion Include="PhoenixReadApi" Version="0.1.1" />
+    <PackageVersion Include="PhoenixReadApi" Version="0.1.2" />
     <PackageVersion Include="ReswPlus" Version="0.6.1" />
     <PackageVersion Include="Semver" Version="3.0.0" />
     <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
@@ -40,7 +40,7 @@
     <PackageVersion Include="System.Drawing.Common" Version="11.0.1" />
     <PackageVersion Include="Vortice.Direct2D1" Version="3.9.0" />
     <PackageVersion Include="Vortice.Direct3D11" Version="3.9.0" />
-    <PackageVersion Include="WinUIEx" Version="2.9.3" />
+    <PackageVersion Include="WinUIEx" Version="2.10.0" />
     <PackageVersion Include="ZLogger" Version="2.6.2" />
   </ItemGroup>
 </Project>

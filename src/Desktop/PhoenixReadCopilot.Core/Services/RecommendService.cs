@@ -77,10 +77,7 @@ public sealed class RecommendService(
                     try
                     {
                         IReadOnlyList<DramaDetails> details =
-                            await _apiClient.GetBatchDramaDetailsWithEpisodesAsync(
-                                ids,
-                                cancellationToken
-                            );
+                            await _apiClient.GetBatchDramaDetailsAsync(ids, cancellationToken);
                         HashSet<string> aiDramaIds = [with(StringComparer.OrdinalIgnoreCase)];
                         foreach (DramaDetails detail in details)
                         {

@@ -662,6 +662,14 @@ internal partial class DanmakuDirectXRender
         }
         else
         {
+            // 帧预算控制：限制单帧离屏光栅化数量，超出部分顺延至下一帧（8-16ms 后），防止单帧耗时飙升
+            if (_frameRasterizationCount >= MaxRasterizationsPerFrame)
+            {
+                return;
+            }
+
+            _frameRasterizationCount++;
+
             // 纹理不存在，创建并缓存到对象池
             ID2D1Bitmap1? newBitmap = CreateTextBitmap(renderItem);
             if (newBitmap is not null)

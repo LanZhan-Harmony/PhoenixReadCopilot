@@ -179,13 +179,27 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         SelectedSection =
             sectionType == HomeSectionType.NewArrival ? _newArrivalSection : _recommendSection;
 
+        List<Task> tasks = [];
         if (CurrentVideos.Count == 0 && HasMoreCurrentVideos)
         {
-            await LoadVideosAsync();
+            tasks.Add(LoadVideosAsync());
         }
         else
         {
             VideoListUpdated?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (
+            !_hasLoadedCarousel
+            && (sectionType != HomeSectionType.Recommend || CurrentVideos.Count > 0)
+        )
+        {
+            tasks.Add(LoadCarouselAsync());
+        }
+
+        if (tasks.Count > 0)
+        {
+            await Task.WhenAll(tasks);
         }
     }
 
@@ -216,7 +230,13 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         }
         _hasLoadedCarousel = false;
 
-        await LoadVideosAsync();
+        List<Task> tasks = [LoadVideosAsync()];
+        if (SelectedSection?.SectionType == HomeSectionType.NewArrival)
+        {
+            tasks.Add(LoadCarouselAsync());
+        }
+
+        await Task.WhenAll(tasks);
     }
 
     /// <summary>

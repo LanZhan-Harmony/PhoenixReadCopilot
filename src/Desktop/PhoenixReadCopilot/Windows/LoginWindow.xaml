@@ -175,7 +175,6 @@
                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                        Style="{StaticResource CaptionTextBlockStyle}">
                 <Run Text="{x:Bind strings:Resources.Version}"/>
-                <Run Text=":"/>
                 <Run Text="{x:Bind ViewModel.Version, Mode=OneWay}"/>
             </TextBlock>
             <HyperlinkButton Grid.Column="1"

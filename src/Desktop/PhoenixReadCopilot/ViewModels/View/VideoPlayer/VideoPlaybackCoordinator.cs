@@ -430,13 +430,13 @@ internal sealed class VideoPlaybackCoordinator(
 
     private void CaptureFrozenFrameForDanmaku()
     {
-        if (_player is FFmpegPlayerViewModel ffmpegVm)
+        /*if (_player is FFmpegPlayerViewModel ffmpegVm)
         {
             byte[]? framePixels = ffmpegVm.CaptureCurrentFrame(out int frameW, out int frameH);
             if (framePixels is not null && frameW > 0 && frameH > 0)
             {
                 _session.Danmaku?.ShowFrozenFrame(framePixels, frameW, frameH);
             }
-        }
+        }*/
     }
 }

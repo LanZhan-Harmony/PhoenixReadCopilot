@@ -115,6 +115,16 @@ internal partial class DanmakuDirectXRender
     /// </summary>
     private readonly bool _enableTextureCache = true;
 
+    /// <summary>
+    /// 单帧最大离屏光栅化数量，防止突发大量新弹幕在同一帧集中创建纹理导致掉帧.
+    /// </summary>
+    private const int MaxRasterizationsPerFrame = 8;
+
+    /// <summary>
+    /// 当前帧已执行的离屏光栅化计数.
+    /// </summary>
+    private int _frameRasterizationCount;
+
     #endregion
 
     #region 异步任务和状态管理

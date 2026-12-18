@@ -223,15 +223,15 @@ public sealed class UserService(
         {
             foreach (string[] chunk in dramaIds.Chunk(50))
             {
-                IReadOnlyList<Drama> details = await _apiClient.GetBatchDramaDetailsAsync(
+                IReadOnlyList<DramaDetails> details = await _apiClient.GetBatchDramaDetailsAsync(
                     chunk,
                     ct
                 );
-                foreach (Drama d in details)
+                foreach (DramaDetails d in details)
                 {
-                    if (!string.IsNullOrWhiteSpace(d.Id))
+                    if (!string.IsNullOrWhiteSpace(d.Drama.Id))
                     {
-                        detailMap[d.Id] = d;
+                        detailMap[d.Drama.Id] = d.Drama;
                     }
                 }
             }

@@ -395,6 +395,16 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private async Task ClearCacheAsync()
+    {
+        try
+        {
+            Directory.Delete(_pathService.CacheFolderPath, true);
+        }
+        catch { }
+    }
+
+    [RelayCommand]
     private async Task OpenMpvConfigAsync()
     {
         string configPath = MpvConfigHelper.EnsureConfigFile(_pathService.SettingsFolderPath);
