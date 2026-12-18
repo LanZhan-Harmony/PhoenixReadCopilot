@@ -9,7 +9,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace PhoenixReadCopilot.Helpers;
 
-public static class CursorController
+public static partial class CursorController
 {
     private const string PopupBridgeClassName = "Microsoft.UI.Content.PopupWindowSiteBridge";
 
@@ -132,19 +132,40 @@ public static class CursorController
             return false;
         }
 
-        if (PInvoke.GetClassLongPtr(hwnd, GET_CLASS_LONG_INDEX.GCLP_HCURSOR) == 0)
+        bool hasCursor = Environment.Is64BitProcess
+            ? GetClassLongPtr((nint)hwnd.Value, (int)GET_CLASS_LONG_INDEX.GCLP_HCURSOR) != 0
+            : PInvoke.GetClassLong(hwnd, GET_CLASS_LONG_INDEX.GCLP_HCURSOR) != 0;
+
+        if (!hasCursor)
         {
             HCURSOR arrowCursor = PInvoke.LoadCursor(HINSTANCE.Null, PInvoke.IDC_ARROW);
             if (!arrowCursor.IsNull)
             {
-                PInvoke.SetClassLongPtr(
-                    hwnd,
-                    GET_CLASS_LONG_INDEX.GCLP_HCURSOR,
-                    (nint)arrowCursor.Value
-                );
+                if (Environment.Is64BitProcess)
+                {
+                    SetClassLongPtr(
+                        (nint)hwnd.Value,
+                        (int)GET_CLASS_LONG_INDEX.GCLP_HCURSOR,
+                        (nint)arrowCursor.Value
+                    );
+                }
+                else
+                {
+                    PInvoke.SetClassLong(
+                        hwnd,
+                        GET_CLASS_LONG_INDEX.GCLP_HCURSOR,
+                        unchecked((int)(nint)arrowCursor.Value)
+                    );
+                }
             }
         }
 
         return true;
     }
+
+    [LibraryImport("user32.dll", EntryPoint = "GetClassLongPtrW", SetLastError = true)]
+    private static partial nint GetClassLongPtr(nint hWnd, int nIndex);
+
+    [LibraryImport("user32.dll", EntryPoint = "SetClassLongPtrW", SetLastError = true)]
+    private static partial nint SetClassLongPtr(nint hWnd, int nIndex, nint dwNewLong);
 }

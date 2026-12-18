@@ -153,7 +153,6 @@ internal sealed class VideoSourceLoadCoordinator(
             _session.Metadata.CurrentVideoId = initialEpisodeId;
             _session.Interaction.SyncLikeState(initialEpisodeId);
             _session.Danmaku?.ResetData(dramaId, initialEpisodeId);
-            _ = _session.Danmaku?.LoadDanmakusAsync(0);
             _session.Subtitle?.ResetData(dramaId, initialEpisodeId);
             _ = _session.Subtitle?.InitializeAsync();
             _ = _session.Media.InitializeMediaByVideoIdAsync(dramaId, initialEpisodeId, pageToken);
@@ -226,7 +225,6 @@ internal sealed class VideoSourceLoadCoordinator(
             _session.Metadata.CurrentVideoId = initialVideoId;
             _session.Interaction.SyncLikeState(initialVideoId);
             _session.Danmaku?.ResetShortVideoData(initialVideoId);
-            _ = _session.Danmaku?.LoadDanmakusAsync(0);
             _ = _session.Media.InitializeMediaByVideoIdAsync(albumId, initialVideoId, pageToken);
         }
 
@@ -370,9 +368,13 @@ internal sealed class VideoSourceLoadCoordinator(
 
         _session.Interaction.SyncLikeState(videoId, _session.Metadata.CurrentShortVideo);
         _session.Danmaku?.ResetShortVideoData(videoId);
-        _ = _session.Danmaku?.LoadDanmakusAsync(
-            _session.Metadata.CurrentShortVideo?.Duration.Seconds ?? 0
+        int shortVideoDuration = (int)(
+            _session.Metadata.CurrentShortVideo?.Duration.TotalSeconds ?? 0
         );
+        if (shortVideoDuration > 0)
+        {
+            _ = _session.Danmaku?.LoadDanmakusAsync(shortVideoDuration);
+        }
         _session.SectionsVm.UpdateComments(
             CommentTarget.FromShortVideo(videoId),
             Strings.Resources.Comments
@@ -406,6 +408,13 @@ internal sealed class VideoSourceLoadCoordinator(
             }
         );
         _session.Metadata.ApplyShortVideoView(details);
+        if (
+            _session.Danmaku is { HasLoaded: false, IsLoading: false }
+            && details.Duration > TimeSpan.Zero
+        )
+        {
+            _ = _session.Danmaku.LoadDanmakusAsync((int)details.Duration.TotalSeconds);
+        }
         _session.Interaction.SyncLikeState(details.Id, details);
         _session.Interaction.SyncShortVideoFavoriteState(details);
         _session.Interaction.SyncRelatedDramaReservationState();
@@ -463,6 +472,10 @@ internal sealed class VideoSourceLoadCoordinator(
 
     private void FinishPrelaunchedPart(PlayerPartItem initialPart, CancellationToken pageToken)
     {
+        if (_session.Danmaku is { HasLoaded: false, IsLoading: false })
+        {
+            _ = _session.Danmaku.LoadDanmakusAsync((int)initialPart.Duration.TotalSeconds);
+        }
         _session.Playlist.UpdateNextVideoState();
         _session.SectionsVm.UpdateSelectedPartInSection(initialPart);
         _player.InitializeSmtc(

@@ -352,10 +352,12 @@ internal static class TitleBarHelper
             InputNonClientPointerSource nonClientInput = InputNonClientPointerSource.GetForWindowId(
                 env.AppWindowId
             );
-            RectInt32[] existing = nonClientInput.GetRegionRects(NonClientRegionKind.Passthrough);
+            RectInt32[] existing = nonClientInput.GetRegionRects(NonClientRegionKind.Passthrough)
+                ?? [];
 
             if (
                 !titleBar.IsBackButtonVisible
+                || titleBar.Visibility != Visibility.Visible
                 || _backButton is not { Visibility: Visibility.Visible } backButton
                 || backButton.ActualWidth <= 0
                 || backButton.ActualHeight <= 0

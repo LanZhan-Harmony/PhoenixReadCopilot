@@ -699,8 +699,12 @@ internal sealed partial class MpvPlayerViewModel(
                 return;
             }
 
-            string arch =
-                RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+            string arch = RuntimeInformation.ProcessArchitecture switch
+            {
+                Architecture.Arm64 => "arm64",
+                Architecture.X86 => "x86",
+                _ => "x64",
+            };
             string dllPath = Path.Combine(
                 AppContext.BaseDirectory,
                 "Assets",

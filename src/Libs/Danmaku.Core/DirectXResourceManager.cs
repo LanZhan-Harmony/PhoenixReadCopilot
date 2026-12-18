@@ -351,7 +351,8 @@ internal sealed class DirectXResourceManager : IDisposable
         D2DContext.Target = D2DTargetBitmap;
 
         D2DContext.AntialiasMode = AntialiasMode.PerPrimitive;
-        D2DContext.TextAntialiasMode = Vortice.Direct2D1.TextAntialiasMode.Cleartype;
+        // 透明 Premultiplied 背景的 SwapChain / 离屏位图严禁使用 Cleartype，否则 Alpha 通道异常导致文字消失或发虚发黑
+        D2DContext.TextAntialiasMode = Vortice.Direct2D1.TextAntialiasMode.Grayscale;
     }
 
     /// <summary>

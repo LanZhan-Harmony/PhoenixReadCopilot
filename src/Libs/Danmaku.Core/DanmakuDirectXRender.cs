@@ -33,7 +33,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
             _configState.RollingSpeed = (float)(config.RollingSpeedBase.Value * 0.02f * _scale);
         }
 
-        // 🚀 优化 #5：纹理缓存 + 自动清理
+        // 优化 #5：纹理缓存 + 自动清理
         // 策略：弹幕在屏幕上时使用缓存，消失后立即释放
         // 优点：保留性能优势，同时避免内存累积
         _enableTextureCache = true;
@@ -64,14 +64,15 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
             }
         }
 
-        // 🚀 GC 优化：预分配快照数组，避免每帧 ToArray()
+        // GC 优化：预分配快照数组，避免每帧 ToArray()
         _renderSnapshots = new DanmakuDirectXRenderItem[layerCount][];
+        _snapshotCounts = new int[layerCount];
         for (int i = 0; i < layerCount; i++)
         {
             _renderSnapshots[i] = new DanmakuDirectXRenderItem[128]; // 初始容量
         }
 
-        // 🚀 独立自主渲染架构：
+        // 独立自主渲染架构：
         // 策略：GameLoopThread 在高优先级独立工作线程自主循环，以 DXGI 硬件垂直同步 (VSync) 直接驱动，完全脱离 UI 线程
         // 优点：
         // - 100% 跑满显示器物理刷新率（60Hz/120Hz/144Hz/240Hz）
@@ -148,7 +149,6 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
 
         // 尺寸变化后，重置上一帧时间戳，并唤醒独立渲染线程重绘
         _lastFrameTime = _frameStopwatch.Elapsed;
-        _smoothedElapsedMs = 0f;
         _hasClearedScreen = false;
         _gameLoopThread?.Wake();
     }
@@ -170,7 +170,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
 
         DanmakuYSlotManager ySlotManager = _renderLayerList[layerId].YSlotManager;
 
-        // 🚀 对象池优化：从对象池租用 RenderItem
+        // 对象池优化：从对象池租用 RenderItem
         DanmakuDirectXRenderItem? renderItem = null;
         IDWriteTextLayout? textLayout = null;
         bool addedToRenderList = false;
@@ -203,7 +203,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                 : renderItem.Item.FontFamilyName;
             IDWriteTextFormat textFormat = GetOrCreateTextFormat(fontFamily, fontSize, isBold);
 
-            // 🎨 红果表情解析：如果包含 [表情名]，拆分为混合图文分段
+            // 红果表情解析：如果包含 [表情名]，拆分为混合图文分段
             if (DanmakuEmojiManager.HasEmojiPattern(renderItem.Item.Text))
             {
                 List<DanmakuSegment>? segments = _emojiManager.ParseSegments(
@@ -232,7 +232,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                 }
             }
 
-            // 🔤 纯文字弹幕：走标准的单个 TextLayout
+            // 纯文字弹幕：走标准的单个 TextLayout
             if (renderItem.Segments is null)
             {
                 textLayout = _resourceManager.DWriteFactory.CreateTextLayout(
@@ -475,9 +475,14 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
 
                 if (removeItem)
                 {
-                    // 🚀 对象池优化：归还 RenderItem 到对象池
-                    TextureCacheKey key = GetTextureCacheKey(renderItem);
-                    _resourceManager.ObjectPool.MarkTextureUnused(key);
+                    // 对象池优化：归还 RenderItem 到对象池（仅当持有纹理引用时才递减引用计数）
+                    renderItem.CachedBitmap = null;
+                    if (renderItem.HasIncrementedCacheRef)
+                    {
+                        TextureCacheKey key = GetTextureCacheKey(renderItem);
+                        _resourceManager.ObjectPool.MarkTextureUnused(key);
+                        renderItem.HasIncrementedCacheRef = false;
+                    }
                     _resourceManager.ObjectPool.ReturnRenderItem(renderItem);
 
                     renderList.RemoveAt(i);
@@ -502,13 +507,11 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         try
         {
             _frameRasterizationCount = 0;
-            _resourceManager.D2DContext.BeginDraw();
-            _resourceManager.D2DContext.Clear(_clearColor); // 🚀 优化：使用预分配的 Color4
 
-            int totalCount = 0;
-
+            // 1. 先拷贝各层当前帧快照，再在主 BeginDraw 前预光栅化缺失纹理（避免 CompatibleRenderTarget 分配）
             for (uint layerId = 0; layerId < _renderLayerList.Length; layerId++)
             {
+                _snapshotCounts[layerId] = 0;
                 if (!_renderLayerList[layerId].IsEnabled)
                 {
                     continue;
@@ -520,23 +523,40 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                     continue;
                 }
 
-                // 🚀 GC 优化：使用预分配数组替代 ToArray()，避免每帧分配
                 int count;
                 lock (renderList)
                 {
                     count = renderList.Count;
-
-                    // 如果预分配数组不够大，扩容（2倍增长）
                     if (_renderSnapshots[layerId].Length < count)
                     {
                         _renderSnapshots[layerId] = new DanmakuDirectXRenderItem[count * 2];
                     }
 
-                    // 快速复制到预分配数组（CopyTo 比 ToArray 快且无 GC）
                     renderList.CopyTo(_renderSnapshots[layerId], 0);
                 }
 
-                // 🎯 无锁渲染快照（不阻塞更新线程）
+                _snapshotCounts[layerId] = count;
+            }
+
+            if (_enableTextureCache)
+            {
+                PreRasterizeMissingTextures();
+            }
+
+            _resourceManager.D2DContext.BeginDraw();
+            _resourceManager.D2DContext.Clear(_clearColor); // 优化：使用预分配的 Color4
+
+            int totalCount = 0;
+
+            for (uint layerId = 0; layerId < _renderLayerList.Length; layerId++)
+            {
+                int count = _snapshotCounts[layerId];
+                if (count == 0)
+                {
+                    continue;
+                }
+
+                // 无锁渲染快照（不阻塞更新线程）
                 for (int i = 0; i < count; i++)
                 {
                     DanmakuDirectXRenderItem renderItem = _renderSnapshots[layerId][i];
@@ -814,16 +834,21 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         _lastFrameTime = _frameStopwatch.Elapsed;
         _frameStopwatch.Start();
 
+        bool hadFrozenFrame;
         lock (_resourceManager.RenderLock)
         {
             // 释放切集冻结帧
+            hadFrozenFrame = _frozenBitmap is not null;
             _frozenBitmap?.Dispose();
             _frozenBitmap = null;
         }
 
-        // 视频起播时立即提交一帧透明清除，使底层视频表面立刻透过 SwapChainPanel 展现
-        _hasClearedScreen = false;
-        ForceClearAndPresent(opaqueBlack: false);
+        // 仅当存在切集冻结帧时才在 UI 线程立即清屏透出底层视频，避免普通 Resume() 抢锁清屏造成卡顿
+        if (hadFrozenFrame)
+        {
+            _hasClearedScreen = false;
+            ForceClearAndPresent(opaqueBlack: false);
+        }
 
         if (_gameLoopThread is not null)
         {
@@ -989,7 +1014,6 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                     {
                         // 屏幕已清空，且当前无弹幕：重置上一帧时间戳，进入节能等待
                         _lastFrameTime = _frameStopwatch.Elapsed;
-                        _smoothedElapsedMs = 0f;
                         _gameLoopThread?.WaitForWork(40);
                         return;
                     }
@@ -1000,20 +1024,10 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                 _lastFrameTime = currentTime;
 
                 float rawMs = (float)rawElapsedTime.TotalMilliseconds;
-                if (rawMs > 100.0f || rawMs <= 0.0f || _smoothedElapsedMs <= 0.0f)
-                {
-                    rawMs = 16.666f;
-                    _smoothedElapsedMs = 16.666f;
-                }
-                else
-                {
-                    // 🚀 核心优化：时间步长低通滤波平滑 (EMA Filter)
-                    // 消除由于 Windows 线程调度微抖动产生的帧时间波动，保证每一帧弹幕移动距离完全均匀恒定
-                    _smoothedElapsedMs = (_smoothedElapsedMs * 0.85f) + (rawMs * 0.15f);
-                }
+                float effectiveMs = ResolveQuantizedFrameStep(rawMs);
 
-                TimeSpan smoothedElapsedTime = TimeSpan.FromMilliseconds(_smoothedElapsedMs);
-                _totalTime += smoothedElapsedTime;
+                TimeSpan effectiveElapsedTime = TimeSpan.FromMilliseconds(effectiveMs);
+                _totalTime += effectiveElapsedTime;
 
                 // 更新性能统计
                 UpdatePerformanceStats(rawElapsedTime);
@@ -1021,8 +1035,8 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                 if (activeCount > 0)
                 {
                     _hasClearedScreen = false;
-                    // 更新弹幕位置（使用平滑后的时间，确保亚像素运动绝对均匀）
-                    UpdateDanmaku(smoothedElapsedTime, _totalTime);
+                    // 更新弹幕位置（使用真实时间步长，保证恒定物理速度）
+                    UpdateDanmaku(effectiveElapsedTime, _totalTime);
                 }
                 else
                 {
@@ -1038,7 +1052,7 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
                 // 渲染弹幕
                 RenderDanmaku();
 
-                // 🚀 硬件垂直同步呈现：Present(1, PresentFlags.None)
+                // 硬件垂直同步呈现：Present(1, PresentFlags.None)
                 // 1. 由显卡/DWM 硬件垂直同步驱动，精准匹配显示器物理刷新率（60Hz/120Hz/144Hz/240Hz）
                 // 2. 在后台独立高优先级线程阻塞等待硬件 V-Blank，完全避开 WinUI 3 UI 消息循环抖动
                 Result? presentResult = _resourceManager.SwapChain?.Present(1, PresentFlags.None);
@@ -1058,6 +1072,59 @@ internal sealed partial class DanmakuDirectXRender : IDisposable
         {
             Logger.Log($"Render error: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// 将帧间隔量化到稳定的 V-Blank 周期，消除 Present(1) 返回时间微抖动导致的文本晃动，同时在跨帧/切屏时精确追齐时间.
+    /// </summary>
+    private float ResolveQuantizedFrameStep(float rawMs)
+    {
+        if (rawMs <= 0.0f)
+        {
+            return 0.0f;
+        }
+
+        if (rawMs > 200.0f)
+        {
+            _vsyncMismatchStreak = 0;
+            return 200.0f;
+        }
+
+        // 正常单 V-Blank 区间（±35% 容差，覆盖 60/120/144/240Hz 的 Present 返回微抖动）
+        if (rawMs >= _vsyncPeriodMs * 0.65f && rawMs <= _vsyncPeriodMs * 1.35f)
+        {
+            _vsyncMismatchStreak = 0;
+            _vsyncPeriodMs = (_vsyncPeriodMs * 0.95f) + (rawMs * 0.05f);
+            return _vsyncPeriodMs;
+        }
+
+        // 若连续 5 帧稳定在另一单帧周期（如切到高刷/低刷显示器或 VRR 稳定切换），重新锁定 V-Blank 周期
+        if (rawMs >= 3.0f && rawMs <= 35.0f)
+        {
+            _vsyncMismatchStreak++;
+            if (_vsyncMismatchStreak >= 5)
+            {
+                _vsyncPeriodMs = rawMs;
+                _vsyncMismatchStreak = 0;
+                return _vsyncPeriodMs;
+            }
+        }
+        else
+        {
+            _vsyncMismatchStreak = 0;
+        }
+
+        // 发生掉帧（例如 2x/3x V-Blank）时按整周期量化推进，避免半帧相位错位
+        float vblanks = MathF.Round(rawMs / _vsyncPeriodMs);
+        if (
+            vblanks >= 1.0f
+            && MathF.Abs(rawMs - (vblanks * _vsyncPeriodMs)) <= _vsyncPeriodMs * 0.35f
+        )
+        {
+            return Math.Min(vblanks * _vsyncPeriodMs, 200.0f);
+        }
+
+        return rawMs;
     }
 
     #endregion

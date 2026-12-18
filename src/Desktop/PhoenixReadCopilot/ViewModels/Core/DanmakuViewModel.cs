@@ -289,7 +289,7 @@ internal sealed partial class DanmakuViewModel(
 
         try
         {
-            long durationMs = duration > 0 ? duration * 1000L : 3600000L;
+            long durationMs = duration > 0 ? duration * 1000L : 300_000L;
             DanmakuPage page = currentIsShortVideo
                 ? await _danmakuService.GetShortVideoDanmakuAsync(
                     currentLoadingVideoId,

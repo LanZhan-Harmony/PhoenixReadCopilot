@@ -3,7 +3,6 @@ using Danmaku.Core.Enums;
 using Danmaku.Core.Models;
 using Microsoft.Extensions.ObjectPool;
 using Vortice.Direct2D1;
-using Vortice.DirectWrite;
 
 namespace Danmaku.Core;
 
@@ -20,7 +19,6 @@ internal sealed class ObjectPoolManager : IDisposable
 
     // 纹理缓存 - 使用 ConcurrentDictionary（纹理不适合对象池）
     private readonly ConcurrentDictionary<TextureCacheKey, TexturePoolEntry> _textureCache;
-    private readonly ConcurrentDictionary<TextureCacheKey, IDWriteTextLayout> _textLayoutCache;
 
     internal ObjectPoolManager()
     {
@@ -32,9 +30,8 @@ internal sealed class ObjectPoolManager : IDisposable
         DefaultObjectPoolProvider renderItemPolicy = new() { MaximumRetained = 2000 };
         _renderItemPool = renderItemPolicy.Create(new RenderItemPoolPolicy());
 
-        // 纹理缓存（不使用对象池，因为纹理生命周期复杂）
+        // 纹理缓存（使用引用计数，支持同屏重复弹幕共享纹理）
         _textureCache = new ConcurrentDictionary<TextureCacheKey, TexturePoolEntry>();
-        _textLayoutCache = new ConcurrentDictionary<TextureCacheKey, IDWriteTextLayout>();
     }
 
     /// <summary>
@@ -137,6 +134,8 @@ internal sealed class ObjectPoolManager : IDisposable
             obj.TextLayout?.Dispose();
             obj.TextLayout = null;
             obj.TextFormat = null;
+            obj.CachedBitmap = null;
+            obj.HasIncrementedCacheRef = false;
             obj.Item = EmptyDanmakuItem;
             if (obj.Segments is not null)
             {
@@ -184,16 +183,21 @@ internal sealed class ObjectPoolManager : IDisposable
             return;
         }
 
-        // 先清理纹理缓存
-        TextureCacheKey key = new(
-            item.Item.Text,
-            item.Item.TextColor,
-            item.Item.OutlineColor,
-            item.FontSize,
-            item.Item.HasOutline
-        );
+        // 先清理纹理缓存（仅当该项实际持有了纹理引用计数时才释放）
+        item.CachedBitmap = null;
+        if (item.HasIncrementedCacheRef)
+        {
+            TextureCacheKey key = new(
+                item.Item.Text,
+                item.Item.TextColor,
+                item.Item.OutlineColor,
+                item.FontSize,
+                item.Item.HasOutline
+            );
 
-        MarkTextureUnused(key);
+            MarkTextureUnused(key);
+            item.HasIncrementedCacheRef = false;
+        }
 
         // 再归还 RenderItem
         _renderItemPool.Return(item);
@@ -204,53 +208,63 @@ internal sealed class ObjectPoolManager : IDisposable
     #region 纹理缓存管理
 
     /// <summary>
-    /// 存储纹理到缓存（无引用计数模式）.
+    /// 存储纹理到缓存（引用计数初始为 1），并返回实际生效的位图实例.
     /// </summary>
-    internal void PreRenderTexture(
+    internal ID2D1Bitmap1 PreRenderTexture(
         TextureCacheKey key,
         ID2D1Bitmap1 bitmap,
         float width,
         float height
     )
     {
-        // 🔧 简化：弹幕已去重，不需要引用计数
-        // 每个 Bitmap 只被一个弹幕使用，消失时立即释放
-        _textureCache.TryAdd(
-            key,
-            new TexturePoolEntry
-            {
-                Bitmap = bitmap,
-                Width = width,
-                Height = height,
-                RefCount = 0, // 不再使用 RefCount
-            }
-        );
+        TexturePoolEntry newEntry = new()
+        {
+            Bitmap = bitmap,
+            Width = width,
+            Height = height,
+            RefCount = 1,
+        };
 
-        // 🔧 修复：不再缓存 TextLayout
-        // 原因：每个弹幕都应该有自己的 TextLayout，不应该共享
-        // TextLayout 会在 ReturnRenderItem 时被 Dispose
-        // _textLayoutCache.TryAdd(key, textLayout);
+        if (_textureCache.TryAdd(key, newEntry))
+        {
+            return bitmap;
+        }
+
+        // 若并发已写入同键条目，释放多余位图并增加现有条目引用计数
+        bitmap.Dispose();
+        if (
+            _textureCache.TryGetValue(key, out TexturePoolEntry? existing)
+            && existing.Bitmap is not null
+        )
+        {
+            Interlocked.Increment(ref existing.RefCount);
+            return existing.Bitmap;
+        }
+
+        return bitmap;
     }
 
     /// <summary>
-    /// 从缓存获取纹理（简化版：无引用计数）.
+    /// 从缓存获取纹理（支持按需递增引用计数）.
     /// </summary>
     internal bool TryGetTexture(
         TextureCacheKey key,
         out ID2D1Bitmap1? bitmap,
         out float width,
-        out float height
+        out float height,
+        bool incrementRef = false
     )
     {
         if (_textureCache.TryGetValue(key, out TexturePoolEntry? entry) && entry.Bitmap is not null)
         {
+            if (incrementRef)
+            {
+                Interlocked.Increment(ref entry.RefCount);
+            }
+
             bitmap = entry.Bitmap;
             width = entry.Width;
             height = entry.Height;
-
-            // 🔧 移除引用计数：弹幕已去重，每个 Bitmap 只被一个弹幕使用
-            // 不需要 RefCount，弹幕消失时直接释放
-
             return true;
         }
 
@@ -261,24 +275,20 @@ internal sealed class ObjectPoolManager : IDisposable
     }
 
     /// <summary>
-    /// 从缓存获取 TextLayout（无锁，高性能）.
-    /// </summary>
-    internal bool TryGetTextLayout(TextureCacheKey key, out IDWriteTextLayout? textLayout)
-    {
-        return _textLayoutCache.TryGetValue(key, out textLayout);
-    }
-
-    /// <summary>
-    /// 标记纹理为未使用状态，并立即释放资源（无缓存模式）.
+    /// 标记纹理引用计数减 1，仅当引用归零时才真正释放 GPU 资源.
     /// </summary>
     internal void MarkTextureUnused(TextureCacheKey key)
     {
-        // 优化：弹幕已去重，不需要缓存共享
-        // 弹幕消失后立即释放 Bitmap，避免进入 Gen2
-        if (_textureCache.TryRemove(key, out TexturePoolEntry? entry))
+        if (_textureCache.TryGetValue(key, out TexturePoolEntry? entry))
         {
-            entry.Bitmap?.Dispose();
-            entry.Bitmap = null;
+            if (Interlocked.Decrement(ref entry.RefCount) <= 0)
+            {
+                if (_textureCache.TryRemove(key, out TexturePoolEntry? removed))
+                {
+                    removed.Bitmap?.Dispose();
+                    removed.Bitmap = null;
+                }
+            }
         }
     }
 
@@ -297,7 +307,7 @@ internal sealed class ObjectPoolManager : IDisposable
     /// </summary>
     internal (int TextureCache, int TextLayoutCache) GetPoolStats()
     {
-        return (_textureCache.Count, _textLayoutCache.Count);
+        return (_textureCache.Count, 0);
     }
 
     #endregion
@@ -318,13 +328,6 @@ internal sealed class ObjectPoolManager : IDisposable
             entry.Bitmap?.Dispose();
         }
         _textureCache.Clear();
-
-        // 清空 TextLayout 缓存
-        foreach (IDWriteTextLayout layout in _textLayoutCache.Values)
-        {
-            layout?.Dispose();
-        }
-        _textLayoutCache.Clear();
 
         // 注意：Microsoft.Extensions.ObjectPool 会自动管理池中的对象
         // 不需要手动清理

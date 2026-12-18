@@ -6,7 +6,7 @@ CoTaskMemFree
 DefSubclassProc
 EnumThreadWindows
 GetActiveWindow
-GetClassLongPtr
+GetClassLong
 GetClassName
 GetCurrentPackageFullName
 GetCurrentThreadId
@@ -27,7 +27,7 @@ RegisterWindowMessage
 RemoveWindowSubclass
 SendMessage
 SetCurrentProcessExplicitAppUserModelID
-SetClassLongPtr
+SetClassLong
 SetWinEventHook
 SetWindowsHookEx
 SetWindowSubclass

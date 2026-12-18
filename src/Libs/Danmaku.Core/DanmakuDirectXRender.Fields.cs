@@ -73,11 +73,6 @@ internal partial class DanmakuDirectXRender
     private volatile bool _isPaused;
 
     /// <summary>
-    /// 平滑后的帧间隔时间（毫秒），用于低通滤波平滑弹幕位移.
-    /// </summary>
-    private float _smoothedElapsedMs = 16.666f;
-
-    /// <summary>
     /// 是否已经执行了清屏帧（用于无弹幕时的静默节能检测）.
     /// </summary>
     private volatile bool _hasClearedScreen;
@@ -116,14 +111,29 @@ internal partial class DanmakuDirectXRender
     private readonly bool _enableTextureCache = true;
 
     /// <summary>
-    /// 单帧最大离屏光栅化数量，防止突发大量新弹幕在同一帧集中创建纹理导致掉帧.
+    /// 单帧最大离屏光栅化数量上限（配合时间预算防止突发掉帧）.
     /// </summary>
-    private const int MaxRasterizationsPerFrame = 8;
+    private const int MaxRasterizationsPerFrame = 6;
+
+    /// <summary>
+    /// 单帧离屏光栅化最大时间预算（毫秒），防止冷启动或复杂弹幕挤占渲染帧时间导致错过 VSync.
+    /// </summary>
+    private const double MaxRasterizationMsPerFrame = 2.0;
 
     /// <summary>
     /// 当前帧已执行的离屏光栅化计数.
     /// </summary>
     private int _frameRasterizationCount;
+
+    /// <summary>
+    /// 自适应估算的显示器单帧 V-Blank 周期（毫秒），用于消除 Present(1) 返回抖动.
+    /// </summary>
+    private float _vsyncPeriodMs = 16.6667f;
+
+    /// <summary>
+    /// 连续偏离当前 V-Blank 周期的帧数（用于切屏/变频时快速重新锁定刷新率）.
+    /// </summary>
+    private int _vsyncMismatchStreak;
 
     #endregion
 
@@ -203,10 +213,15 @@ internal partial class DanmakuDirectXRender
     private static readonly Vortice.Mathematics.Color4 _blackColor = new(0, 0, 0, 1.0f);
 
     /// <summary>
-    /// 🚀 GC 优化：预分配快照数组，避免每帧 ToArray() 分配.
+    /// GC 优化：预分配快照数组，避免每帧 ToArray() 分配.
     /// 每层一个数组，容量动态调整.
     /// </summary>
     private readonly DanmakuDirectXRenderItem[][] _renderSnapshots;
+
+    /// <summary>
+    /// 每层当前帧快照有效元素数量.
+    /// </summary>
+    private readonly int[] _snapshotCounts;
 
     #endregion
 

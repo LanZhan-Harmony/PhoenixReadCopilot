@@ -6,8 +6,8 @@
     <RootNamespace>PhoenixReadCopilot</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Logo\Icon.ico</ApplicationIcon>
-    <Platforms>x64;ARM64</Platforms>
-    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <PublishProfile>win-$(Platform).pubxml</PublishProfile>
     <Features>$(Features);runtime-async=on</Features>
     <UseWinUI>true</UseWinUI>
@@ -22,7 +22,7 @@
     <LangVersion>preview</LangVersion>
     <MvvmToolkitEnableINotifyPropertyChangingSupport>false</MvvmToolkitEnableINotifyPropertyChangingSupport>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
-    <NoWarn>$(NoWarn);Cs8305</NoWarn>
+    <NoWarn>$(NoWarn);CsWinRT1032;Cs8305</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

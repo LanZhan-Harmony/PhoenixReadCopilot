@@ -36,7 +36,8 @@ internal sealed partial class VideoDanmakuPanel : UserControl
     private readonly ILogger<DanmakuRenderer> _danmakuLogger = Ioc.Default.GetRequiredService<
         ILogger<DanmakuRenderer>
     >();
-    private List<DanmakuItem> _cachedDanmakus = [];
+    private readonly List<DanmakuItem> _cachedDanmakus = [];
+    private readonly HashSet<string> _cachedDanmakuIds = [with(StringComparer.Ordinal)];
     private int _lastProgress;
     private DanmakuRenderer? _danmakuRenderer;
 
@@ -54,14 +55,12 @@ internal sealed partial class VideoDanmakuPanel : UserControl
 
         if (ViewModel.CurrentDanmakus.Count > 0)
         {
-            _cachedDanmakus =
-            [
-                .. _cachedDanmakus.Concat(ViewModel.CurrentDanmakus).DistinctBy(x => x.Id),
-            ];
+            AppendUniqueDanmakus(ViewModel.CurrentDanmakus);
         }
 
+        bool createdNow = _danmakuRenderer is null;
         EnsureRendererCreated();
-        if (_danmakuRenderer is not null && _cachedDanmakus.Count > 0)
+        if (!createdNow && _danmakuRenderer is not null && _cachedDanmakus.Count > 0)
         {
             _danmakuRenderer.AddDanmakuList(_cachedDanmakus);
             _danmakuRenderer.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
@@ -130,13 +129,14 @@ internal sealed partial class VideoDanmakuPanel : UserControl
 
         if (newValue.CurrentDanmakus.Count > 0)
         {
-            _cachedDanmakus =
-            [
-                .. _cachedDanmakus.Concat(newValue.CurrentDanmakus).DistinctBy(x => x.Id),
-            ];
+            List<DanmakuItem> added = AppendUniqueDanmakus(newValue.CurrentDanmakus);
+            bool createdNow = _danmakuRenderer is null;
             EnsureRendererCreated();
-            _danmakuRenderer?.AddDanmakuList(_cachedDanmakus);
-            _danmakuRenderer?.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
+            if (!createdNow && added.Count > 0)
+            {
+                _danmakuRenderer?.AddDanmakuList(added);
+                _danmakuRenderer?.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
+            }
         }
 
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
@@ -150,10 +150,14 @@ internal sealed partial class VideoDanmakuPanel : UserControl
 
     private void OnDanmakuListAddedAsync(object? sender, List<DanmakuItem> e)
     {
-        _cachedDanmakus = [.. _cachedDanmakus.Concat(e).DistinctBy(x => x.Id)];
+        List<DanmakuItem> added = AppendUniqueDanmakus(e);
+        bool createdNow = _danmakuRenderer is null;
         EnsureRendererCreated();
-        _danmakuRenderer?.AddDanmakuList(e);
-        _danmakuRenderer?.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
+        if (!createdNow && added.Count > 0)
+        {
+            _danmakuRenderer?.AddDanmakuList(added);
+            _danmakuRenderer?.UpdateTime(Convert.ToUInt32(_lastProgress * 1000));
+        }
         if (ViewModel is { IsPaused: false, IsShowDanmaku: true })
         {
             _danmakuRenderer?.Resume();
@@ -163,8 +167,23 @@ internal sealed partial class VideoDanmakuPanel : UserControl
     private void OnRequestClearDanmaku(object? sender, EventArgs e)
     {
         _cachedDanmakus.Clear();
+        _cachedDanmakuIds.Clear();
         _lastProgress = 0;
         _danmakuRenderer?.Clear();
+    }
+
+    private List<DanmakuItem> AppendUniqueDanmakus(IReadOnlyList<DanmakuItem> items)
+    {
+        List<DanmakuItem> added = [];
+        foreach (DanmakuItem item in items)
+        {
+            if (string.IsNullOrEmpty(item.Id) || _cachedDanmakuIds.Add(item.Id))
+            {
+                _cachedDanmakus.Add(item);
+                added.Add(item);
+            }
+        }
+        return added;
     }
 
     private void OnRequestAddSingleDanmaku(object? sender, string e)

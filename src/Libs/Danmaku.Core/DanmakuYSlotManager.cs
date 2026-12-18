@@ -39,13 +39,14 @@ internal sealed class DanmakuYSlotManager
             while (index + height < _ySlotArray.Length)
             {
                 bool found = true;
-                for (uint i = 0; i < height; i++)
+                // 反向探测：命中占用块时可直接跳过整个区间，减少高密度弹幕下的扫描次数
+                for (int i = (int)height - 1; i >= 0; i--)
                 {
-                    if (_ySlotArray[index + i].Length > 0)
+                    uint occupiedLen = _ySlotArray[index + (uint)i].Length;
+                    if (occupiedLen > 0)
                     {
-                        // Move to next available slot
                         found = false;
-                        index = index + i + _ySlotArray[index + i].Length;
+                        index = index + (uint)i + occupiedLen;
                         break;
                     }
                 }

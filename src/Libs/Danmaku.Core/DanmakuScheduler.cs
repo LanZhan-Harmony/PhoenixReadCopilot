@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Danmaku.Core.Enums;
 using Danmaku.Core.Models;
 
@@ -15,6 +16,9 @@ internal sealed class DanmakuScheduler : IDisposable
     private volatile bool _isClosing;
     private volatile int _lastIndex;
     private volatile uint _lastTimeMs;
+    private volatile uint _lastExternalTimeMs;
+    private volatile bool _isPaused = true;
+    private readonly Stopwatch _playStopwatch = new();
     private volatile bool _isTopEnabled = true;
     private volatile bool _isBottomEnabled = true;
     private volatile bool _isRollingEnabled = true;
@@ -98,6 +102,8 @@ internal sealed class DanmakuScheduler : IDisposable
     /// </summary>
     internal void Pause()
     {
+        _isPaused = true;
+        _playStopwatch.Stop();
         if (!_isClosing)
         {
             PauseRequested?.Invoke();
@@ -109,6 +115,8 @@ internal sealed class DanmakuScheduler : IDisposable
     /// </summary>
     internal void Resume()
     {
+        _isPaused = false;
+        _playStopwatch.Restart();
         ResumeRequested?.Invoke();
     }
 
@@ -118,6 +126,7 @@ internal sealed class DanmakuScheduler : IDisposable
     internal void Stop()
     {
         Pause();
+        _playStopwatch.Reset();
         StopRequested?.Invoke();
         lock (_updateTimeQueue)
         {
@@ -144,6 +153,7 @@ internal sealed class DanmakuScheduler : IDisposable
         {
             _lastIndex = FindFirstIndexAtOrAfter(targetMs);
             _lastTimeMs = targetMs;
+            _lastExternalTimeMs = targetMs;
             Resume();
             _isSeeking = false;
         }
@@ -190,6 +200,8 @@ internal sealed class DanmakuScheduler : IDisposable
             _danmakuList?.Clear();
             _lastIndex = 0;
             _lastTimeMs = 0;
+            _lastExternalTimeMs = 0;
+            _playStopwatch.Reset();
         }
         StopRequested?.Invoke();
     }
@@ -291,7 +303,8 @@ internal sealed class DanmakuScheduler : IDisposable
         {
             while (!_isClosing)
             {
-                _updateEvent.WaitOne();
+                // 每 200ms 唤醒一次进行亚秒级插值推进，打散整秒跳变时的集中派发
+                _updateEvent.WaitOne(200);
 
                 if (_isClosing)
                 {
@@ -305,6 +318,19 @@ internal sealed class DanmakuScheduler : IDisposable
                     if (_updateTimeQueue.Count > 0)
                     {
                         currentTimeMs = _updateTimeQueue.Dequeue();
+                        _lastExternalTimeMs = currentTimeMs;
+                        _playStopwatch.Restart();
+                        hasTime = true;
+                    }
+                }
+
+                if (!hasTime && !_isPaused && !_isSeeking)
+                {
+                    uint elapsed = (uint)Math.Min(950, _playStopwatch.ElapsedMilliseconds);
+                    uint interpolatedMs = _lastExternalTimeMs + elapsed;
+                    if (interpolatedMs > _lastTimeMs)
+                    {
+                        currentTimeMs = interpolatedMs;
                         hasTime = true;
                     }
                 }

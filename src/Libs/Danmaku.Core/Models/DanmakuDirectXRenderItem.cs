@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using Vortice.Direct2D1;
 using Vortice.DirectWrite;
 
 namespace Danmaku.Core.Models;
@@ -34,6 +35,7 @@ internal sealed class DanmakuDirectXRenderItem : IDisposable
         // 重置状态
         IsFirstRenderTimeSet = false;
         HasIncrementedCacheRef = false;
+        CachedBitmap = null;
         FirstRenderTime = TimeSpan.Zero;
         Width = 0;
         Height = 0;
@@ -76,6 +78,11 @@ internal sealed class DanmakuDirectXRenderItem : IDisposable
     /// 是否已增加缓存引用计数.
     /// </summary>
     internal volatile bool HasIncrementedCacheRef;
+
+    /// <summary>
+    /// 直接缓存的 GPU 位图引用（生命周期由 ObjectPoolManager 引用计数托管）.
+    /// </summary>
+    internal ID2D1Bitmap1? CachedBitmap;
 
     /// <summary>
     /// 首次渲染时间.

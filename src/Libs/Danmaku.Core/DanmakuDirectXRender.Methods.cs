@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Danmaku.Core.Enums;
 using Danmaku.Core.Models;
 using SharpGen.Runtime;
@@ -98,12 +99,103 @@ internal partial class DanmakuDirectXRender
     }
 
     /// <summary>
-    /// 创建文本的位图纹理（离屏渲染）.
+    /// 在主帧 BeginDraw 之前预光栅化缺失的弹幕纹理，直接以 BitmapOptions.Target 绘制并复用缓存画刷.
+    /// </summary>
+    private void PreRasterizeMissingTextures()
+    {
+        if (_resourceManager.D2DTargetBitmap is null)
+        {
+            return;
+        }
+
+        bool switchedTarget = false;
+        long startTimestamp = System.Diagnostics.Stopwatch.GetTimestamp();
+        double maxTicks =
+            MaxRasterizationMsPerFrame * System.Diagnostics.Stopwatch.Frequency / 1000.0;
+        try
+        {
+            for (uint layerId = 0; layerId < _renderLayerList.Length; layerId++)
+            {
+                int count = _snapshotCounts[layerId];
+                for (int i = 0; i < count; i++)
+                {
+                    if (_isStopped)
+                    {
+                        return;
+                    }
+
+                    DanmakuDirectXRenderItem renderItem = _renderSnapshots[layerId][i];
+                    if (
+                        renderItem.CachedBitmap is not null
+                        || !renderItem.IsFirstRenderTimeSet
+                        || (renderItem.TextLayout is null && renderItem.Segments is null)
+                    )
+                    {
+                        continue;
+                    }
+
+                    TextureCacheKey key = GetTextureCacheKey(renderItem);
+                    if (
+                        _resourceManager.ObjectPool.TryGetTexture(
+                            key,
+                            out ID2D1Bitmap1? existingBitmap,
+                            out _,
+                            out _,
+                            incrementRef: !renderItem.HasIncrementedCacheRef
+                        )
+                    )
+                    {
+                        renderItem.HasIncrementedCacheRef = true;
+                        renderItem.CachedBitmap = existingBitmap;
+                        continue;
+                    }
+
+                    if (
+                        _frameRasterizationCount >= MaxRasterizationsPerFrame
+                        || (
+                            _frameRasterizationCount > 0
+                            && (System.Diagnostics.Stopwatch.GetTimestamp() - startTimestamp)
+                                >= maxTicks
+                        )
+                    )
+                    {
+                        return;
+                    }
+
+                    _frameRasterizationCount++;
+                    switchedTarget = true;
+
+                    ID2D1Bitmap1? newBitmap = CreateTextBitmap(renderItem);
+                    if (newBitmap is not null)
+                    {
+                        renderItem.CachedBitmap = _resourceManager.ObjectPool.PreRenderTexture(
+                            key,
+                            newBitmap,
+                            renderItem.Width,
+                            renderItem.Height
+                        );
+                        renderItem.HasIncrementedCacheRef = true;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            if (switchedTarget && _resourceManager.D2DContext is not null)
+            {
+                _resourceManager.D2DContext.Target = _resourceManager.D2DTargetBitmap;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 创建文本的位图纹理（直接在 D2DContext 上使用 BitmapOptions.Target 离屏渲染，避免 CompatibleRenderTarget 分配）.
     /// </summary>
     /// <param name="renderItem">要渲染的弹幕项.</param>
     /// <returns>创建的位图，如果失败则返回 null.</returns>
     private ID2D1Bitmap1? CreateTextBitmap(DanmakuDirectXRenderItem renderItem)
     {
+        ID2D1Bitmap1? targetBitmap = null;
         try
         {
             if (renderItem.Item is null)
@@ -123,62 +215,66 @@ internal partial class DanmakuDirectXRender
                 return null;
             }
 
-            // 使用 CompatibleRenderTarget 而不是直接创建位图
-            // 这样可以避免 BeginDraw/EndDraw 嵌套问题
-            ID2D1BitmapRenderTarget compatibleTarget =
-                _resourceManager.D2DContext.CreateCompatibleRenderTarget(
-                    new Vortice.Mathematics.SizeI(width, height)
-                );
+            BitmapProperties1 bitmapProps = new(
+                new Vortice.DCommon.PixelFormat(
+                    Vortice.DXGI.Format.B8G8R8A8_UNorm,
+                    Vortice.DCommon.AlphaMode.Premultiplied
+                ),
+                96.0f,
+                96.0f,
+                BitmapOptions.Target
+            );
 
-            compatibleTarget.BeginDraw();
-            compatibleTarget.Clear(_clearColor); // 🚀 优化：使用预分配的 Color4
+            targetBitmap = _resourceManager.D2DContext.CreateBitmap(
+                new Vortice.Mathematics.SizeI(width, height),
+                bitmapProps
+            );
+
+            _resourceManager.D2DContext.Target = targetBitmap;
+            _resourceManager.D2DContext.TextAntialiasMode = Vortice
+                .Direct2D1
+                .TextAntialiasMode
+                .Grayscale;
+            _resourceManager.D2DContext.BeginDraw();
+            _resourceManager.D2DContext.Clear(_clearColor); // 优化：使用预分配的 Color4
 
             // 计算描边偏移（让文本居中，避免边缘截断）
             float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
 
             if (renderItem.Segments is { Count: > 0 } segments)
             {
-                // 🎨 混合图文弹幕渲染（文字 + 红果表情）
-                DrawSegmentedContent(compatibleTarget, renderItem, segments, offset);
+                // 混合图文弹幕渲染（文字 + 红果表情）
+                DrawSegmentedContent(_resourceManager.D2DContext, renderItem, segments, offset);
             }
             else if (renderItem.TextLayout is not null)
             {
                 // 🔤 纯文字弹幕渲染（原有极速路径）
-                DrawPlainTextContent(compatibleTarget, renderItem, offset);
+                DrawPlainTextContent(_resourceManager.D2DContext, renderItem, offset);
             }
 
-            Result result = compatibleTarget.EndDraw(out _, out _);
+            Result result = _resourceManager.D2DContext.EndDraw(out _, out _);
             if (result.Failure)
             {
                 Logger.Log($"CreateTextBitmap EndDraw failed: {result}");
-                compatibleTarget.Dispose();
+                targetBitmap.Dispose();
                 return null;
             }
 
-            // 获取位图（CompatibleRenderTarget.Bitmap 返回 ID2D1Bitmap，需要转换）
-            ID2D1Bitmap bitmap = compatibleTarget.Bitmap;
-
-            // 转换为 ID2D1Bitmap1
-            ID2D1Bitmap1 bitmap1 = bitmap.QueryInterface<ID2D1Bitmap1>();
-
-            // 释放原始位图引用（避免内存泄漏）
-            bitmap.Dispose();
-            compatibleTarget.Dispose();
-
-            return bitmap1;
+            return targetBitmap;
         }
         catch (Exception ex)
         {
             Logger.Log($"CreateTextBitmap failed: {ex.Message}");
+            targetBitmap?.Dispose();
             return null;
         }
     }
 
     /// <summary>
-    /// 绘制纯文本弹幕内容（描边 + 文本）.
+    /// 绘制纯文本弹幕内容（描边 + 文本，复用 D2DContext 缓存画刷）.
     /// </summary>
     private void DrawPlainTextContent(
-        ID2D1BitmapRenderTarget target,
+        ID2D1DeviceContext target,
         DanmakuDirectXRenderItem renderItem,
         float offset
     )
@@ -188,7 +284,7 @@ internal partial class DanmakuDirectXRender
             return;
         }
 
-        // 绘制描边（创建临时 Brush，使用完全不透明的颜色）
+        // 绘制描边（复用缓存画刷，使用完全不透明的颜色）
         if (renderItem.Item.HasOutline && _configState.OutlineSize > 0)
         {
             Color outlineColor =
@@ -200,55 +296,47 @@ internal partial class DanmakuDirectXRender
                     : renderItem.Item.OutlineColor;
             outlineColor.A = 255;
 
-            using ID2D1SolidColorBrush outlineBrush = target.CreateSolidColorBrush(
-                new Vortice.Mathematics.Color4(
-                    outlineColor.R / 255f,
-                    outlineColor.G / 255f,
-                    outlineColor.B / 255f,
-                    1.0f
-                )
-            );
-
-            float strokeWidth = (float)_configState.OutlineSize;
-            foreach (Vector2 off in _outlineOffsets)
+            ID2D1SolidColorBrush? outlineBrush = GetOrCreateBrush(outlineColor);
+            if (outlineBrush is not null)
             {
-                Vector2 outlineOffset = off * strokeWidth;
-                _reusableVector2.X = offset + outlineOffset.X;
-                _reusableVector2.Y = offset + outlineOffset.Y;
-                target.DrawTextLayout(
-                    _reusableVector2,
-                    renderItem.TextLayout,
-                    outlineBrush,
-                    DrawTextOptions.EnableColorFont
-                );
+                float strokeWidth = (float)_configState.OutlineSize;
+                for (int i = 0; i < _outlineOffsets.Length; i++)
+                {
+                    Vector2 outlineOffset = _outlineOffsets[i] * strokeWidth;
+                    _reusableVector2.X = offset + outlineOffset.X;
+                    _reusableVector2.Y = offset + outlineOffset.Y;
+                    target.DrawTextLayout(
+                        _reusableVector2,
+                        renderItem.TextLayout,
+                        outlineBrush,
+                        DrawTextOptions.EnableColorFont
+                    );
+                }
             }
         }
 
-        // 绘制主文本（创建临时 Brush，使用完全不透明的颜色）
-        using ID2D1SolidColorBrush textBrush = target.CreateSolidColorBrush(
-            new Vortice.Mathematics.Color4(
-                renderItem.Item.TextColor.R / 255f,
-                renderItem.Item.TextColor.G / 255f,
-                renderItem.Item.TextColor.B / 255f,
-                1.0f
-            )
-        );
-
-        _reusableVector2.X = offset;
-        _reusableVector2.Y = offset;
-        target.DrawTextLayout(
-            _reusableVector2,
-            renderItem.TextLayout,
-            textBrush,
-            DrawTextOptions.EnableColorFont
-        );
+        // 绘制主文本（复用缓存画刷，使用完全不透明的颜色）
+        Color textColor = renderItem.Item.TextColor;
+        textColor.A = 255;
+        ID2D1SolidColorBrush? textBrush = GetOrCreateBrush(textColor);
+        if (textBrush is not null)
+        {
+            _reusableVector2.X = offset;
+            _reusableVector2.Y = offset;
+            target.DrawTextLayout(
+                _reusableVector2,
+                renderItem.TextLayout,
+                textBrush,
+                DrawTextOptions.EnableColorFont
+            );
+        }
     }
 
     /// <summary>
-    /// 绘制混合图文弹幕内容（文字 + 红果表情 WebP）.
+    /// 绘制混合图文弹幕内容（文字 + 红果表情 WebP，复用 D2DContext 缓存画刷）.
     /// </summary>
     private void DrawSegmentedContent(
-        ID2D1BitmapRenderTarget target,
+        ID2D1DeviceContext target,
         DanmakuDirectXRenderItem renderItem,
         List<DanmakuSegment> segments,
         float baseOffset
@@ -261,23 +349,11 @@ internal partial class DanmakuDirectXRender
                 : renderItem.Item.OutlineColor;
         outlineColor.A = 255;
 
-        using ID2D1SolidColorBrush outlineBrush = target.CreateSolidColorBrush(
-            new Vortice.Mathematics.Color4(
-                outlineColor.R / 255f,
-                outlineColor.G / 255f,
-                outlineColor.B / 255f,
-                1.0f
-            )
-        );
+        Color textColor = renderItem.Item.TextColor;
+        textColor.A = 255;
 
-        using ID2D1SolidColorBrush textBrush = target.CreateSolidColorBrush(
-            new Vortice.Mathematics.Color4(
-                renderItem.Item.TextColor.R / 255f,
-                renderItem.Item.TextColor.G / 255f,
-                renderItem.Item.TextColor.B / 255f,
-                1.0f
-            )
-        );
+        ID2D1SolidColorBrush? outlineBrush = GetOrCreateBrush(outlineColor);
+        ID2D1SolidColorBrush? textBrush = GetOrCreateBrush(textColor);
 
         float strokeWidth = (float)_configState.OutlineSize;
         float currentX = baseOffset;
@@ -290,11 +366,15 @@ internal partial class DanmakuDirectXRender
                 float textY = baseOffset + MathF.Max(0, (totalHeight - seg.Height) / 2f);
 
                 // 绘制文字描边
-                if (renderItem.Item.HasOutline && _configState.OutlineSize > 0)
+                if (
+                    renderItem.Item.HasOutline
+                    && _configState.OutlineSize > 0
+                    && outlineBrush is not null
+                )
                 {
-                    foreach (Vector2 offset in _outlineOffsets)
+                    for (int i = 0; i < _outlineOffsets.Length; i++)
                     {
-                        Vector2 outlineOffset = offset * strokeWidth;
+                        Vector2 outlineOffset = _outlineOffsets[i] * strokeWidth;
                         _reusableVector2.X = currentX + outlineOffset.X;
                         _reusableVector2.Y = textY + outlineOffset.Y;
                         target.DrawTextLayout(
@@ -307,14 +387,17 @@ internal partial class DanmakuDirectXRender
                 }
 
                 // 绘制文字内容
-                _reusableVector2.X = currentX;
-                _reusableVector2.Y = textY;
-                target.DrawTextLayout(
-                    _reusableVector2,
-                    seg.TextLayout,
-                    textBrush,
-                    DrawTextOptions.EnableColorFont
-                );
+                if (textBrush is not null)
+                {
+                    _reusableVector2.X = currentX;
+                    _reusableVector2.Y = textY;
+                    target.DrawTextLayout(
+                        _reusableVector2,
+                        seg.TextLayout,
+                        textBrush,
+                        DrawTextOptions.EnableColorFont
+                    );
+                }
 
                 currentX += seg.Width;
             }
@@ -349,16 +432,14 @@ internal partial class DanmakuDirectXRender
     }
 
     /// <summary>
-    /// 🚀 GC 优化：生成纹理缓存的键（零分配，使用结构体）.
+    /// GC 优化：生成纹理缓存的键（零分配，使用结构体）.
     /// </summary>
     /// <param name="renderItem">渲染项.</param>
     /// <returns>缓存键结构体.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(
-        System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining
-    )]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static TextureCacheKey GetTextureCacheKey(DanmakuDirectXRenderItem renderItem)
     {
-        // 🚀 零分配：直接构造结构体，不使用 StringBuilder
+        // 零分配：直接构造结构体，不使用 StringBuilder
         return new TextureCacheKey(
             renderItem.Item.Text,
             renderItem.Item.TextColor,
@@ -395,14 +476,8 @@ internal partial class DanmakuDirectXRender
                 return;
             }
 
-            // 尝试使用纹理缓存（快速路径）
-            if (TryDrawCachedTexture(renderItem, x, y))
-            {
-                return;
-            }
-
-            // 缓存未命中：光栅化到纹理并缓存
-            DrawAndCacheTexture(renderItem, x, y);
+            // 尝试使用纹理缓存（快速路径）；若因本帧时间预算受限尚未光栅化，直接跳过等待下一帧即可
+            TryDrawCachedTexture(renderItem, x, y);
         }
         catch (Exception ex)
         {
@@ -551,7 +626,7 @@ internal partial class DanmakuDirectXRender
             ID2D1SolidColorBrush? outlineBrush = GetOrCreateBrush(outlineColor);
             float strokeWidth = (float)_configState.OutlineSize;
 
-            // 使用预计算的偏移量（🚀 优化：重用 Vector2，避免每次分配）
+            // 使用预计算的偏移量（优化：重用 Vector2，避免每次分配）
             foreach (Vector2 off in _outlineOffsets)
             {
                 Vector2 offset = off * strokeWidth;
@@ -587,54 +662,62 @@ internal partial class DanmakuDirectXRender
     /// <returns>如果成功使用缓存绘制返回 true，否则返回 false.</returns>
     private bool TryDrawCachedTexture(DanmakuDirectXRenderItem renderItem, float x, float y)
     {
-        TextureCacheKey cacheKey = GetTextureCacheKey(renderItem);
-
-        // 从对象池获取纹理
-        if (
-            _resourceManager.ObjectPool.TryGetTexture(
-                cacheKey,
-                out ID2D1Bitmap1? cachedBitmap,
-                out float width,
-                out float height
-            )
-        )
+        ID2D1Bitmap1? cachedBitmap = renderItem.CachedBitmap;
+        if (cachedBitmap is null)
         {
-            if (cachedBitmap is null)
+            TextureCacheKey cacheKey = GetTextureCacheKey(renderItem);
+            if (
+                !_resourceManager.ObjectPool.TryGetTexture(
+                    cacheKey,
+                    out cachedBitmap,
+                    out _,
+                    out _,
+                    incrementRef: !renderItem.HasIncrementedCacheRef
+                )
+            )
             {
                 return false;
             }
 
-            // 保存当前变换矩阵
-            Matrix3x2 prevTransform = _resourceManager.D2DContext.Transform;
-
-            // 计算绘制位置（需要减去描边偏移）
-            float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
-
-            // 设置到目标位置（🚀 优化：重用 Matrix3x2，避免分配）
-            _reusableMatrix.M11 = 1;
-            _reusableMatrix.M12 = 0;
-            _reusableMatrix.M21 = 0;
-            _reusableMatrix.M22 = 1;
-            _reusableMatrix.M31 = x - offset;
-            _reusableMatrix.M32 = y - offset;
-            _resourceManager.D2DContext.Transform = _reusableMatrix * prevTransform;
-
-            // 计算透明度（Subtitle 模式使用完全不透明）
-            float opacity =
-                renderItem.Item.Mode == DanmakuMode.Subtitle
-                    ? 1.0f
-                    : (float)_configState.TextOpacity;
-
-            // 直接绘制缓存的位图（应用真正的透明度！）
-            _resourceManager.D2DContext.DrawBitmap(cachedBitmap, opacity, InterpolationMode.Linear);
-
-            // 恢复变换矩阵
-            _resourceManager.D2DContext.Transform = prevTransform;
-
-            return true;
+            renderItem.HasIncrementedCacheRef = true;
+            renderItem.CachedBitmap = cachedBitmap;
         }
 
-        return false;
+        if (cachedBitmap is null)
+        {
+            return false;
+        }
+
+        // 计算绘制位置（需要减去描边偏移）
+        float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
+
+        // 计算透明度（Subtitle 模式使用完全不透明）
+        float opacity =
+            renderItem.Item.Mode == DanmakuMode.Subtitle ? 1.0f : (float)_configState.TextOpacity;
+
+        // 直接传目标矩形绘制，避免频繁修改 D2DContext.Transform 打断 GPU 贴图合批
+        Vortice.Mathematics.Size bmpSize = cachedBitmap.Size;
+        Vortice.Mathematics.Rect destRect = new(
+            x - offset,
+            y - offset,
+            bmpSize.Width,
+            bmpSize.Height
+        );
+        Vortice.Mathematics.Rect srcRect = new(
+            0,
+            0,
+            cachedBitmap.PixelSize.Width,
+            cachedBitmap.PixelSize.Height
+        );
+        _resourceManager.D2DContext.DrawBitmap(
+            cachedBitmap,
+            destRect,
+            opacity,
+            BitmapInterpolationMode.Linear,
+            srcRect
+        );
+
+        return true;
     }
 
     /// <summary>
@@ -717,7 +800,7 @@ internal partial class DanmakuDirectXRender
         // 计算绘制位置（需要减去描边偏移）
         float offset = renderItem.Item.HasOutline ? (float)_configState.OutlineSize : 0;
 
-        // 设置到目标位置（🚀 优化：重用 Matrix3x2）
+        // 设置到目标位置（优化：重用 Matrix3x2）
         _reusableMatrix.M11 = 1;
         _reusableMatrix.M12 = 0;
         _reusableMatrix.M21 = 0;
@@ -747,9 +830,7 @@ internal partial class DanmakuDirectXRender
     /// <param name="rollingSpeed">基础滚动速度.</param>
     /// <param name="width">弹幕宽度.</param>
     /// <returns>调整后的滚动速度.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(
-        System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining
-    )]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static float AdjustRollingSpeedByWidth(float rollingSpeed, float width)
     {
         return rollingSpeed * (Math.Min(width * 0.0015f, 0.2f) + 1f);

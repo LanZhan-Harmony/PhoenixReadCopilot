@@ -87,7 +87,7 @@ public sealed class DanmakuConfiguration
         {
             AutoControlDensity = true,
             IsTextBold = true,
-            NoOverlapSubtitle = false,
+            NoOverlapSubtitle = true,
             EnableParallelUpdate = true,
             RollingDensity = -1,
             FontSizeScale = 1.0,
