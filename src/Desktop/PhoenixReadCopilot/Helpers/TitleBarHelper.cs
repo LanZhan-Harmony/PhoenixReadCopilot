@@ -219,16 +219,10 @@ internal static class TitleBarHelper
             XamlRoot? xamlRoot = titleBar.XamlRoot;
             if (!ReferenceEquals(_xamlRoot, xamlRoot))
             {
-                if (_xamlRoot is not null)
-                {
-                    _xamlRoot.Changed -= OnXamlRootChanged;
-                }
+                _xamlRoot?.Changed -= OnXamlRootChanged;
 
                 _xamlRoot = xamlRoot;
-                if (_xamlRoot is not null)
-                {
-                    _xamlRoot.Changed += OnXamlRootChanged;
-                }
+                _xamlRoot?.Changed += OnXamlRootChanged;
             }
 
             AppWindow? appWindow = xamlRoot?.ContentIslandEnvironment is { } env
@@ -236,16 +230,10 @@ internal static class TitleBarHelper
                 : null;
             if (!ReferenceEquals(_appWindow, appWindow))
             {
-                if (_appWindow is not null)
-                {
-                    _appWindow.Changed -= OnAppWindowChanged;
-                }
+                _appWindow?.Changed -= OnAppWindowChanged;
 
                 _appWindow = appWindow;
-                if (_appWindow is not null)
-                {
-                    _appWindow.Changed += OnAppWindowChanged;
-                }
+                _appWindow?.Changed += OnAppWindowChanged;
             }
 
             HookTemplateParts();
@@ -255,17 +243,10 @@ internal static class TitleBarHelper
 
         private void UnhookWindow()
         {
-            if (_xamlRoot is not null)
-            {
-                _xamlRoot.Changed -= OnXamlRootChanged;
-                _xamlRoot = null;
-            }
-
-            if (_appWindow is not null)
-            {
-                _appWindow.Changed -= OnAppWindowChanged;
-                _appWindow = null;
-            }
+            _xamlRoot?.Changed -= OnXamlRootChanged;
+            _xamlRoot = null;
+            _appWindow?.Changed -= OnAppWindowChanged;
+            _appWindow = null;
 
             UnhookTemplateParts();
         }
@@ -297,16 +278,10 @@ internal static class TitleBarHelper
             Button? backButton = FindTemplatePart<Button>("PART_BackButton");
             if (!ReferenceEquals(_backButton, backButton))
             {
-                if (_backButton is not null)
-                {
-                    _backButton.SizeChanged -= OnBackButtonSizeChanged;
-                }
+                _backButton?.SizeChanged -= OnBackButtonSizeChanged;
 
                 _backButton = backButton;
-                if (_backButton is not null)
-                {
-                    _backButton.SizeChanged += OnBackButtonSizeChanged;
-                }
+                _backButton?.SizeChanged += OnBackButtonSizeChanged;
             }
         }
 
@@ -322,11 +297,8 @@ internal static class TitleBarHelper
                 _widthCallbackToken = 0;
             }
 
-            if (_backButton is not null)
-            {
-                _backButton.SizeChanged -= OnBackButtonSizeChanged;
-                _backButton = null;
-            }
+            _backButton?.SizeChanged -= OnBackButtonSizeChanged;
+            _backButton = null;
 
             _lastAddedBackRect = null;
         }

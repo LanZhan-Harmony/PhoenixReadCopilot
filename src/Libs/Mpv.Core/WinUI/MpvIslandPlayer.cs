@@ -177,11 +177,8 @@ public sealed partial class MpvIslandPlayer : Control
             _observedAppWindow = null;
         }
 
-        if (_observedWindow is not null)
-        {
-            _observedWindow.Closed -= OnAttachedWindowClosed;
-            _observedWindow = null;
-        }
+        _observedWindow?.Closed -= OnAttachedWindowClosed;
+        _observedWindow = null;
 
         if (IsLoaded && newValue is not null)
         {
@@ -255,11 +252,8 @@ public sealed partial class MpvIslandPlayer : Control
             _observedAppWindow = null;
         }
 
-        if (_observedWindow is not null)
-        {
-            _observedWindow.Closed -= OnAttachedWindowClosed;
-            _observedWindow = null;
-        }
+        _observedWindow?.Closed -= OnAttachedWindowClosed;
+        _observedWindow = null;
     }
 
     private void EnsureHostCreated()

@@ -101,13 +101,13 @@
                                            FontSize="11"
                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                            Symbol="MoviesAndTv"/>
-                            <community:MarqueeText Grid.Column="1"
-                                                   VerticalAlignment="Center"
-                                                   Behavior="Looping"
-                                                   FontSize="12"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   RepeatBehavior="Forever"
-                                                   Text="{x:Bind RepresentativeWorkDisplay}"/>
+                            <components:MarqueeText Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    Behavior="Looping"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    RepeatBehavior="Forever"
+                                                    Text="{x:Bind RepresentativeWorkDisplay}"/>
                         </Grid>
                     </Grid>
 

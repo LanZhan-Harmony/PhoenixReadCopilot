@@ -3,9 +3,9 @@ using Microsoft.UI;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using PhoenixReadCopilot.Helpers.Animations;
 using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -15,8 +15,6 @@ internal partial class HoverLight : XamlLight
     private static readonly string Id = typeof(HoverLight).FullName!;
 
     private UIElement? _coordinateElement;
-    private ScalarKeyFrameAnimation? _intensityForwardAnimation;
-    private ScalarKeyFrameAnimation? _intensityBackwardAnimation;
     private PointerEventHandler? _onPointerEntered;
     private PointerEventHandler? _onPointerMoved;
     private PointerEventHandler? _onPointerExited;
@@ -59,9 +57,7 @@ internal partial class HoverLight : XamlLight
 
             // Create SpotLight and bind its coordinate space to the coordinate element
             SpotLight spotLight = compositor.CreateSpotLight();
-            spotLight.CoordinateSpace = ElementCompositionPreview.GetElementVisual(
-                coordinateElement
-            );
+            spotLight.CoordinateSpace = coordinateElement.GetElementVisual();
             spotLight.InnerConeAngleInDegrees = 50f;
             spotLight.InnerConeColor = Colors.FloralWhite;
             spotLight.OuterConeAngleInDegrees = 20f;
@@ -73,14 +69,6 @@ internal partial class HoverLight : XamlLight
             spotLight.IsEnabled = false;
 
             CompositionLight = spotLight;
-
-            _intensityForwardAnimation = compositor.CreateScalarKeyFrameAnimation();
-            _intensityForwardAnimation.InsertKeyFrame(1f, 1f);
-            _intensityForwardAnimation.Duration = TimeSpan.FromMilliseconds(150);
-
-            _intensityBackwardAnimation = compositor.CreateScalarKeyFrameAnimation();
-            _intensityBackwardAnimation.InsertKeyFrame(1f, 0f);
-            _intensityBackwardAnimation.Duration = TimeSpan.FromMilliseconds(300);
 
             _onPointerEntered = OnPointerEntered;
             _onPointerMoved = OnPointerMoved;
@@ -133,11 +121,11 @@ internal partial class HoverLight : XamlLight
         UpdateLightPosition(element, e);
         spotLight.IsEnabled = true;
 
-        if (_intensityForwardAnimation is not null)
-        {
-            spotLight.StartAnimation("InnerConeIntensity", _intensityForwardAnimation);
-            spotLight.StartAnimation("OuterConeIntensity", _intensityForwardAnimation);
-        }
+        ScalarKeyFrameAnimation forwardAnimation = GetIntensityForwardAnimation(
+            spotLight.Compositor
+        );
+        spotLight.StartAnimation("InnerConeIntensity", forwardAnimation);
+        spotLight.StartAnimation("OuterConeIntensity", forwardAnimation);
     }
 
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
@@ -175,19 +163,14 @@ internal partial class HoverLight : XamlLight
         _isPointerInside = false;
         int currentVersion = ++_fadeVersion;
 
-        if (_intensityBackwardAnimation is null)
-        {
-            spotLight.InnerConeIntensity = 0f;
-            spotLight.OuterConeIntensity = 0f;
-            spotLight.IsEnabled = false;
-            return;
-        }
-
+        ScalarKeyFrameAnimation backwardAnimation = GetIntensityBackwardAnimation(
+            spotLight.Compositor
+        );
         CompositionScopedBatch batch = spotLight.Compositor.CreateScopedBatch(
             CompositionBatchTypes.Animation
         );
-        spotLight.StartAnimation("InnerConeIntensity", _intensityBackwardAnimation);
-        spotLight.StartAnimation("OuterConeIntensity", _intensityBackwardAnimation);
+        spotLight.StartAnimation("InnerConeIntensity", backwardAnimation);
+        spotLight.StartAnimation("OuterConeIntensity", backwardAnimation);
         batch.End();
 
         batch.Completed += (_, _) =>
@@ -233,12 +216,17 @@ internal partial class HoverLight : XamlLight
 
         CompositionLight?.Dispose();
         CompositionLight = null;
-
-        _intensityForwardAnimation?.Dispose();
-        _intensityForwardAnimation = null;
-        _intensityBackwardAnimation?.Dispose();
-        _intensityBackwardAnimation = null;
     }
+
+    private static ScalarKeyFrameAnimation GetIntensityForwardAnimation(Compositor compositor) =>
+        compositor.GetCached("HoverLightIntensityForward", () =>
+            compositor.CreateScalarKeyFrameAnimation().AddKeyFrame(1f, 1f).SetDuration(0.15)
+        );
+
+    private static ScalarKeyFrameAnimation GetIntensityBackwardAnimation(Compositor compositor) =>
+        compositor.GetCached("HoverLightIntensityBackward", () =>
+            compositor.CreateScalarKeyFrameAnimation().AddKeyFrame(1f, 0f).SetDuration(0.3)
+        );
 
     protected override string GetId()
     {

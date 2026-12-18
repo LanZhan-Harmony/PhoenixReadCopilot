@@ -4,7 +4,6 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.MarqueeText" Version="0.1.250919-build.2256" />
     <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.OpacityMaskView" Version="0.1.261207-build.2773" />
     <PackageVersion Include="CommunityToolkit.Labs.WinUI.Shimmer" Version="0.1.250828-build.2223" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />

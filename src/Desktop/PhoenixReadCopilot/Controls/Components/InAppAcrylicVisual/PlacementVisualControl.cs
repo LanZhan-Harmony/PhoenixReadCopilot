@@ -2,7 +2,7 @@ using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Hosting;
+using PhoenixReadCopilot.Helpers.Animations;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
@@ -28,12 +28,7 @@ public abstract partial class PlacementVisualControl : Control
             );
         }
 
-        Visual hostVisual = ElementCompositionPreview.GetElementVisual(this);
-        ExpressionAnimation sizeAnimation = hostVisual.Compositor.CreateExpressionAnimation(
-            "host.Size"
-        );
-        sizeAnimation.SetReferenceParameter("host", hostVisual);
-        PlacementVisual.StartAnimation("Size", sizeAnimation);
+        PlacementVisual.LinkSize(this);
 
         if (HasNonZeroCornerRadius(CornerRadius) || _clip is not null)
         {
@@ -83,21 +78,20 @@ public abstract partial class PlacementVisualControl : Control
     {
         if (_clip is null)
         {
-            Visual hostVisual = ElementCompositionPreview.GetElementVisual(this);
-            Compositor compositor = hostVisual.Compositor;
-            _clip = compositor.CreateRectangleClip();
-
-            ExpressionAnimation rightAnimation = compositor.CreateExpressionAnimation(
-                "host.Size.X"
+            Visual hostVisual = this.GetElementVisual()!;
+            _clip = hostVisual.Compositor.CreateRectangleClip();
+            _clip.StartAnimation(
+                _clip
+                    .CreateExpressionAnimation("Right")
+                    .SetExpression("host.Size.X")
+                    .SetParameter("host", hostVisual)
             );
-            rightAnimation.SetReferenceParameter("host", hostVisual);
-            _clip.StartAnimation("Right", rightAnimation);
-
-            ExpressionAnimation bottomAnimation = compositor.CreateExpressionAnimation(
-                "host.Size.Y"
+            _clip.StartAnimation(
+                _clip
+                    .CreateExpressionAnimation("Bottom")
+                    .SetExpression("host.Size.Y")
+                    .SetParameter("host", hostVisual)
             );
-            bottomAnimation.SetReferenceParameter("host", hostVisual);
-            _clip.StartAnimation("Bottom", bottomAnimation);
         }
 
         PlacementVisual?.Clip = _clip;

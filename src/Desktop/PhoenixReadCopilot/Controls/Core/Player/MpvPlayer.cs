@@ -45,10 +45,7 @@ internal sealed partial class MpvPlayer : Control
     {
         base.OnApplyTemplate();
         Grid? rootGrid = GetTemplateChild("RootGrid") as Grid;
-        if (_islandPlayer is not null)
-        {
-            _islandPlayer.HostReady -= OnHostReady;
-        }
+        _islandPlayer?.HostReady -= OnHostReady;
 
         _islandPlayer = new MpvIslandPlayer
         {
@@ -75,15 +72,9 @@ internal sealed partial class MpvPlayer : Control
 
     private void OnViewModelChanged(MpvPlayerViewModel? oldValue, MpvPlayerViewModel? newValue)
     {
-        if (oldValue is not null)
-        {
-            oldValue.PropertyChanged -= OnViewModelPropertyChanged;
-        }
+        oldValue?.PropertyChanged -= OnViewModelPropertyChanged;
 
-        if (newValue is not null)
-        {
-            newValue.PropertyChanged += OnViewModelPropertyChanged;
-        }
+        newValue?.PropertyChanged += OnViewModelPropertyChanged;
 
         SyncControlProperties();
         CheckAndInitializePlayer();

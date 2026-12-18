@@ -249,7 +249,8 @@ public sealed partial class MpvClient
                 "ytdl",
                 options.EnableYtdl.Value ? "yes" : "no"
             );
-            if (err != MpvError.Success)
+            // 未编译 Lua（ytdl_hook）时 mpv 不存在 ytdl 选项，视为已禁用并忽略 OptionNotFound
+            if (err is not MpvError.Success and not MpvError.OptionNotFound)
             {
                 return (err, "Mpv | set ytdl failed", commandArgs);
             }

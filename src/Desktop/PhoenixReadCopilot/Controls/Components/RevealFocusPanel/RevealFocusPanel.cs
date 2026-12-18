@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Helpers.Animations;
 using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -425,7 +426,7 @@ public sealed partial class RevealFocusPanel : Grid
             return;
         }
 
-        _compositor ??= ElementCompositionPreview.GetElementVisual(this).Compositor;
+        _compositor ??= this.GetElementVisual()!.Compositor;
         Background ??= new SolidColorBrush(Colors.Transparent);
 
         if (_backgroundCanvas is null)
@@ -448,44 +449,41 @@ public sealed partial class RevealFocusPanel : Grid
         _globalPropertySet.InsertVector2("MousePosition", InitialMousePosition);
 
         // 与 HoverLight 淡入淡出时长保持一致，观感同步
-        _opacityForwardAnimation = _compositor.CreateScalarKeyFrameAnimation();
-        _opacityForwardAnimation.InsertKeyFrame(1f, 0.4f);
-        _opacityForwardAnimation.Duration = TimeSpan.FromMilliseconds(150);
+        _opacityForwardAnimation = _compositor
+            .CreateScalarKeyFrameAnimation()
+            .SetTarget(nameof(Visual.Opacity))
+            .AddKeyFrame(1f, 0.4f)
+            .SetDuration(0.15);
 
-        _opacityBackwardAnimation = _compositor.CreateScalarKeyFrameAnimation();
-        _opacityBackwardAnimation.InsertKeyFrame(1f, 0f);
-        _opacityBackwardAnimation.Duration = TimeSpan.FromMilliseconds(300);
+        _opacityBackwardAnimation = _compositor
+            .CreateScalarKeyFrameAnimation()
+            .SetTarget(nameof(Visual.Opacity))
+            .AddKeyFrame(1f, 0f)
+            .SetDuration(0.3);
 
-        _revealBrushRadiusForwardAnimation = _compositor.CreateVector2KeyFrameAnimation();
-        _revealBrushRadiusForwardAnimation.InsertKeyFrame(1f, RevealBrush.NormalRevealRadius * 3);
-        _revealBrushRadiusForwardAnimation.Duration = TimeSpan.FromSeconds(3);
+        _revealBrushRadiusForwardAnimation = _compositor
+            .CreateVector2KeyFrameAnimation()
+            .SetTarget(nameof(CompositionRadialGradientBrush.EllipseRadius))
+            .AddKeyFrame(1f, RevealBrush.NormalRevealRadius * 3)
+            .SetDuration(3.0);
 
-        _revealBrushRadiusBackwardAnimation = _compositor.CreateVector2KeyFrameAnimation();
-        _revealBrushRadiusBackwardAnimation.InsertKeyFrame(1f, RevealBrush.NormalRevealRadius);
+        _revealBrushRadiusBackwardAnimation = _compositor
+            .CreateVector2KeyFrameAnimation()
+            .SetTarget(nameof(CompositionRadialGradientBrush.EllipseRadius))
+            .AddKeyFrame(1f, RevealBrush.NormalRevealRadius);
 
-        _ellipseCenterExpressionAnimation = _compositor.CreateExpressionAnimation(
-            EllipseCenterExpression
-        );
-        _ellipseCenterExpressionAnimation.SetReferenceParameter(
-            "globalProperty",
-            _globalPropertySet
-        );
+        _ellipseCenterExpressionAnimation = _globalPropertySet
+            .CreateExpressionAnimation(nameof(CompositionRadialGradientBrush.EllipseCenter))
+            .SetExpression(EllipseCenterExpression)
+            .SetParameter("globalProperty", _globalPropertySet);
 
-        Visual panelVisual = ElementCompositionPreview.GetElementVisual(this);
-        ExpressionAnimation sizeExpression = _compositor.CreateExpressionAnimation(
-            "panelVisual.Size"
-        );
-        sizeExpression.SetReferenceParameter("panelVisual", panelVisual);
-
-        _backgroundContainer = _compositor.CreateContainerVisual();
-        _backgroundContainer.StartAnimation("Size", sizeExpression);
+        _backgroundContainer = _compositor.CreateContainerVisual().LinkSize(this);
         _backgroundContainer.Clip = _compositor.CreateInsetClip();
-        ElementCompositionPreview.SetElementChildVisual(_backgroundCanvas, _backgroundContainer);
+        _backgroundCanvas.SetChildVisual(_backgroundContainer);
 
-        _foregroundContainer = _compositor.CreateContainerVisual();
-        _foregroundContainer.StartAnimation("Size", sizeExpression);
+        _foregroundContainer = _compositor.CreateContainerVisual().LinkSize(this);
         _foregroundContainer.Clip = _compositor.CreateInsetClip();
-        ElementCompositionPreview.SetElementChildVisual(_foregroundCanvas, _foregroundContainer);
+        _foregroundCanvas.SetChildVisual(_foregroundContainer);
 
         _onUpdateMousePosition ??= OnUpdateMousePosition;
         _onPanelPointerExited ??= OnPanelPointerExited;
@@ -771,11 +769,12 @@ public sealed partial class RevealFocusPanel : Grid
             _localProperty = compositor.CreatePropertySet();
             _localProperty.InsertVector2("elementPosition", Vector2.Zero);
 
-            panel._ellipseCenterExpressionAnimation!.SetReferenceParameter(
-                "localProperty",
-                _localProperty
+            _brush.Brush.StartAnimation(
+                panel._ellipseCenterExpressionAnimation!.SetParameter(
+                    "localProperty",
+                    _localProperty
+                )
             );
-            _brush.StartAnimation("EllipseCenter", panel._ellipseCenterExpressionAnimation);
 
             _onLoaded = OnLoaded;
             _onUnloaded = OnUnloaded;
@@ -1050,7 +1049,7 @@ public sealed partial class RevealFocusPanel : Grid
             _fadeVersion++;
             EnsureBoundsUpToDate();
             SetOverlayVisible(true);
-            _overlayVisual.StartAnimation("Opacity", _panel._opacityForwardAnimation!);
+            _overlayVisual.StartAnimation(_panel._opacityForwardAnimation!);
         }
 
         private void OnPointerExited(object sender, PointerRoutedEventArgs args)
@@ -1064,7 +1063,7 @@ public sealed partial class RevealFocusPanel : Grid
             CompositionScopedBatch batch = _panel._compositor!.CreateScopedBatch(
                 CompositionBatchTypes.Animation
             );
-            _overlayVisual.StartAnimation("Opacity", _panel._opacityBackwardAnimation!);
+            _overlayVisual.StartAnimation(_panel._opacityBackwardAnimation!);
             batch.End();
 
             batch.Completed += (_, _) =>
@@ -1086,7 +1085,7 @@ public sealed partial class RevealFocusPanel : Grid
             }
 
             _isPressed = true;
-            _brush.StartAnimation("EllipseRadius", _panel._revealBrushRadiusForwardAnimation!);
+            _brush.Brush.StartAnimation(_panel._revealBrushRadiusForwardAnimation!);
             UpdateBorderVisibility(_panel._lastMousePosition, _panel._isPointerInside);
         }
 
@@ -1098,7 +1097,7 @@ public sealed partial class RevealFocusPanel : Grid
             }
 
             _isPressed = false;
-            _brush.StartAnimation("EllipseRadius", _panel._revealBrushRadiusBackwardAnimation!);
+            _brush.Brush.StartAnimation(_panel._revealBrushRadiusBackwardAnimation!);
         }
 
         public void UpdateLights()
