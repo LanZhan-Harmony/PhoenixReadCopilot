@@ -371,8 +371,8 @@ internal sealed partial class MpvPlayerViewModel(
                 _settings.MpvDecodeMode switch
                 {
                     MpvDecodeMode.Nvdec => (
-                        GpuApiType.D3D11,
-                        GpuContextType.D3D11,
+                        GpuApiType.Vulkan,
+                        GpuContextType.WindowsVulkan,
                         HardwareDecodeType.Nvdec
                     ),
                     MpvDecodeMode.Vulkan => (

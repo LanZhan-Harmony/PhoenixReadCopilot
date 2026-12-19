@@ -17,12 +17,12 @@ internal static unsafe class AppIdentityHelper
     /// <summary>
     /// 应用统一 AUMID.
     /// </summary>
-    public const string AppUserModelId = "PhoenixReadCopilot";
+    internal const string AppUserModelId = "PhoenixReadCopilot";
 
     /// <summary>
     /// 在非打包运行时为当前进程设置 AUMID 并确保开始菜单快捷方式存在，以便 SMTC 正确识别应用名与图标.
     /// </summary>
-    public static void EnsureUnpackagedIdentity()
+    internal static void EnsureUnpackagedIdentity()
     {
         if (RuntimeHelper.IsMSIX)
         {
@@ -32,7 +32,6 @@ internal static unsafe class AppIdentityHelper
         try
         {
             _ = PInvoke.SetCurrentProcessExplicitAppUserModelID(AppUserModelId);
-            // EnsureStartMenuShortcut();
         }
         catch
         {
@@ -40,21 +39,40 @@ internal static unsafe class AppIdentityHelper
         }
     }
 
-    private static void EnsureStartMenuShortcut()
+    /// <summary>
+    /// 检查指向当前程序的开始菜单快捷方式是否已存在.
+    /// </summary>
+    internal static bool HasStartMenuShortcut()
     {
         string? exePath = Environment.ProcessPath;
-        if (string.IsNullOrEmpty(exePath))
+        string? shortcutPath = GetStartMenuShortcutPath();
+        return !string.IsNullOrEmpty(exePath)
+            && !string.IsNullOrEmpty(shortcutPath)
+            && File.Exists(shortcutPath)
+            && ShortcutMatchesTarget(shortcutPath, exePath);
+    }
+
+    /// <summary>
+    /// 删除当前程序的开始菜单快捷方式.
+    /// </summary>
+    internal static void DeleteStartMenuShortcut()
+    {
+        string? shortcutPath = GetStartMenuShortcutPath();
+        if (!string.IsNullOrEmpty(shortcutPath) && File.Exists(shortcutPath))
+        {
+            File.Delete(shortcutPath);
+        }
+    }
+
+    internal static void EnsureStartMenuShortcut()
+    {
+        string? exePath = Environment.ProcessPath;
+        string? shortcutPath = GetStartMenuShortcutPath();
+        if (string.IsNullOrEmpty(exePath) || string.IsNullOrEmpty(shortcutPath))
         {
             return;
         }
 
-        string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-        if (string.IsNullOrEmpty(programsDir))
-        {
-            return;
-        }
-
-        string shortcutPath = Path.Combine(programsDir, $"{Resources.AppName}.lnk");
         if (File.Exists(shortcutPath) && ShortcutMatchesTarget(shortcutPath, exePath))
         {
             return;
@@ -124,6 +142,14 @@ internal static unsafe class AppIdentityHelper
         {
             shellLink->Release();
         }
+    }
+
+    private static string? GetStartMenuShortcutPath()
+    {
+        string programsDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        return string.IsNullOrEmpty(programsDir)
+            ? null
+            : Path.Combine(programsDir, $"{Resources.AppName}.lnk");
     }
 
     private static bool ShortcutMatchesTarget(string shortcutPath, string exePath)

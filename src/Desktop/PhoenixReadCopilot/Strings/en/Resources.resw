@@ -1637,4 +1637,19 @@
   <data name="LoginRequiredToReply" xml:space="preserve">
     <value>Please sign in to post a reply</value>
   </data>
+  <data name="StartMenuShortcut" xml:space="preserve">
+    <value>Start Menu shortcut</value>
+  </data>
+  <data name="StartMenuShortcutDescription" xml:space="preserve">
+    <value>Create a Start Menu shortcut with AUMID to fix SMTC showing as an unknown app</value>
+  </data>
+  <data name="CreateShortcut" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="StartMenuShortcutCreatedSucceed" xml:space="preserve">
+    <value>Start Menu shortcut created</value>
+  </data>
+  <data name="StartMenuShortcutDeletedSucceed" xml:space="preserve">
+    <value>Start Menu shortcut deleted</value>
+  </data>
 </root>

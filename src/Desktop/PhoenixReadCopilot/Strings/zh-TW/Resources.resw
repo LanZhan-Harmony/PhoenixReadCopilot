@@ -1637,4 +1637,19 @@
   <data name="LoginRequiredToReply" xml:space="preserve">
     <value>請先登入後再發布回覆</value>
   </data>
+  <data name="StartMenuShortcut" xml:space="preserve">
+    <value>開始功能表捷徑</value>
+  </data>
+  <data name="StartMenuShortcutDescription" xml:space="preserve">
+    <value>建立帶有 AUMID 的開始功能表捷徑，修復系統媒體控制（SMTC）顯示為「未知應用程式」的問題</value>
+  </data>
+  <data name="CreateShortcut" xml:space="preserve">
+    <value>建立</value>
+  </data>
+  <data name="StartMenuShortcutCreatedSucceed" xml:space="preserve">
+    <value>開始功能表捷徑已建立</value>
+  </data>
+  <data name="StartMenuShortcutDeletedSucceed" xml:space="preserve">
+    <value>開始功能表捷徑已刪除</value>
+  </data>
 </root>

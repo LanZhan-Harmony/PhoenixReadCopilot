@@ -129,6 +129,18 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     /// </summary>
     public bool IsCheckUpdateVisible => !RuntimeHelper.IsMSIX;
 
+    /// <summary>
+    /// 是否显示开始菜单快捷方式设置卡片 (仅在非 MSIX 环境下显示).
+    /// </summary>
+    public bool IsStartMenuShortcutVisible => !RuntimeHelper.IsMSIX;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StartMenuShortcutButtonText))]
+    public partial bool HasStartMenuShortcut { get; set; }
+
+    public string StartMenuShortcutButtonText =>
+        HasStartMenuShortcut ? Resources.Delete : Resources.CreateShortcut;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CheckUpdateButtonText))]
     public partial bool IsCheckingUpdate { get; set; }
@@ -245,6 +257,7 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         _materialSelectorService = materialSelectorService;
         _dialogService = dialogService;
         _appUpdateService = appUpdateService;
+        HasStartMenuShortcut = !RuntimeHelper.IsMSIX && AppIdentityHelper.HasStartMenuShortcut();
         _materialSelectorService.AppearanceChanged += OnMaterialAppearanceChanged;
         Settings.PropertyChanged += (s, e) =>
         {
@@ -406,6 +419,37 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
             Resources.CacheEmptied,
             NotificationType.Success
         );
+    }
+
+    [RelayCommand]
+    private void ToggleStartMenuShortcut()
+    {
+        if (RuntimeHelper.IsMSIX)
+        {
+            return;
+        }
+
+        if (AppIdentityHelper.HasStartMenuShortcut())
+        {
+            AppIdentityHelper.DeleteStartMenuShortcut();
+            HasStartMenuShortcut = AppIdentityHelper.HasStartMenuShortcut();
+            _notificationService.ShowInAppNotification(
+                Resources.StartMenuShortcutDeletedSucceed,
+                NotificationType.Success
+            );
+        }
+        else
+        {
+            AppIdentityHelper.EnsureStartMenuShortcut();
+            HasStartMenuShortcut = AppIdentityHelper.HasStartMenuShortcut();
+            if (HasStartMenuShortcut)
+            {
+                _notificationService.ShowInAppNotification(
+                    Resources.StartMenuShortcutCreatedSucceed,
+                    NotificationType.Success
+                );
+            }
+        }
     }
 
     [RelayCommand]

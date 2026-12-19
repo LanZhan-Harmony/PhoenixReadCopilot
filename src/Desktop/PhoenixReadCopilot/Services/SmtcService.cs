@@ -231,10 +231,7 @@ internal sealed partial class SmtcService(
     {
         try
         {
-            RandomAccessStreamReference uriRef = RandomAccessStreamReference.CreateFromUri(
-                coverUri
-            );
-            using IRandomAccessStreamWithContentType sourceStream = await uriRef.OpenReadAsync();
+            using IRandomAccessStream sourceStream = await OpenCoverStreamAsync(coverUri);
 
             InMemoryRandomAccessStream memoryStream = new();
             try
@@ -281,5 +278,28 @@ internal sealed partial class SmtcService(
         {
             _logger.ZLogWarning(ex, $"加载 SMTC 封面流失败: {coverUri}");
         }
+    }
+
+    private static async Task<IRandomAccessStream> OpenCoverStreamAsync(Uri coverUri)
+    {
+        if (coverUri.IsFile)
+        {
+            string localPath = coverUri.LocalPath;
+            if (!File.Exists(localPath))
+            {
+                throw new FileNotFoundException("SMTC 本地封面文件不存在", localPath);
+            }
+
+            FileStream fileStream = new(
+                localPath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete
+            );
+            return fileStream.AsRandomAccessStream();
+        }
+
+        RandomAccessStreamReference uriRef = RandomAccessStreamReference.CreateFromUri(coverUri);
+        return await uriRef.OpenReadAsync();
     }
 }

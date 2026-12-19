@@ -310,7 +310,7 @@
                                             Header="{x:Bind strings:Resources.MpvExtraSetting}"
                                             IsEnabled="{x:Bind ViewModel.IsMpvPlayerSelected, Mode=OneWay}">
                     <community:SettingsExpander.HeaderIcon>
-                        <ic:SymbolIcon Symbol="FilmstripPlay"/>
+                        <ic:SymbolIcon Symbol="PlaySettings"/>
                     </community:SettingsExpander.HeaderIcon>
                     <community:SettingsExpander.Items>
                         <community:SettingsCard Description="{x:Bind strings:Resources.MpvDecodeModeDescription}" Header="{x:Bind strings:Resources.MpvDecodeMode}">
@@ -415,6 +415,15 @@
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
+
+                <community:SettingsCard Description="{x:Bind strings:Resources.StartMenuShortcutDescription}"
+                                        Header="{x:Bind strings:Resources.StartMenuShortcut}"
+                                        Visibility="{x:Bind ViewModel.IsStartMenuShortcutVisible}">
+                    <community:SettingsCard.HeaderIcon>
+                        <ic:SymbolIcon Symbol="ArrowSquareUpRight"/>
+                    </community:SettingsCard.HeaderIcon>
+                    <Button Command="{x:Bind ViewModel.ToggleStartMenuShortcutCommand}" Content="{x:Bind ViewModel.StartMenuShortcutButtonText, Mode=OneWay}"/>
+                </community:SettingsCard>
 
                 <community:SettingsExpander Header="{x:Bind strings:Resources.LoggerModule}">
                     <Button x:Name="OpenLoggerFolderButton"
