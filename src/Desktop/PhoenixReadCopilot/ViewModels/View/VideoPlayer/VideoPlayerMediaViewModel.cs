@@ -277,22 +277,13 @@ internal sealed partial class VideoPlayerMediaViewModel(
     }
 
     /// <summary>
-    /// 后台预加载下一集媒体元数据（并在最后一集且允许连播时预取播完推荐短剧）.
+    /// 后台预解析下一集媒体元数据（并在最后一集且允许连播时预取播完推荐短剧）.
     /// </summary>
     public void PreloadNextEpisodeMedia(CancellationToken pageToken)
     {
-        if (!_settingsService.Settings.AutoPreloadNextEpisode)
-        {
-            return;
-        }
-
         PlayerPartItem? nextEpisode = _playlist.FindNextEpisodePart();
         if (_metadata.IsLocalMode)
         {
-            if (nextEpisode is not null)
-            {
-                PreloadNextLocalEpisodeMedia(nextEpisode);
-            }
             return;
         }
 
@@ -364,104 +355,6 @@ internal sealed partial class VideoPlayerMediaViewModel(
                     {
                         _preloadedEpisodeVideoId = nextVideoId;
                         _preloadedMediaList = mediaList;
-
-                        PlaybackMedia? matchedMedia = MediaQualityHelper.SelectBestMedia(
-                            mediaList,
-                            _settingsService.Settings.PlaybackPreferQuality
-                        );
-
-                        if (matchedMedia is not null && !string.IsNullOrEmpty(matchedMedia.Url))
-                        {
-                            /*if (Player is FFmpegPlayerViewModel ffmpegVm)
-                            {
-                                await ffmpegVm.PreloadSourceAsync(
-                                    matchedMedia.Url,
-                                    matchedMedia.DecryptionKey,
-                                    matchedMedia.Referer
-                                );
-                            }*/
-                            if (Player is MpvPlayerViewModel mpvVm)
-                            {
-                                await mpvVm.PreloadSourceAsync(
-                                    matchedMedia.Url,
-                                    matchedMedia.DecryptionKey,
-                                    matchedMedia.Referer
-                                );
-                            }
-                        }
-                    }
-                }
-                catch { }
-            },
-            token
-        );
-    }
-
-    /// <summary>
-    /// 后台预加载本地下一集媒体源.
-    /// </summary>
-    private void PreloadNextLocalEpisodeMedia(PlayerPartItem nextEpisode)
-    {
-        if (
-            _metadata.LocalEntry is not { } localEntry
-            || Player
-                is not (
-                    MpvPlayerViewModel
-                // or FFmpegPlayerViewModel
-                )
-        )
-        {
-            return;
-        }
-
-        LocalEpisodeMetadata? nextLocalEp = localEntry.AvailableEpisodes.FirstOrDefault(e =>
-            e.Index == nextEpisode.Number
-        );
-        if (nextLocalEp is null)
-        {
-            return;
-        }
-
-        string nextFilePath = Path.Combine(localEntry.FolderPath, nextLocalEp.FileName);
-        if (!File.Exists(nextFilePath))
-        {
-            return;
-        }
-
-        string nextUrl = new Uri(Path.GetFullPath(nextFilePath)).AbsoluteUri;
-        bool alreadyPreloaded = Player switch
-        {
-            MpvPlayerViewModel mpvVm => mpvVm.HasPreloadedUrl(nextUrl),
-            // FFmpegPlayerViewModel ffmpegVm => ffmpegVm.HasPreloadedUrl(nextUrl),
-            _ => true,
-        };
-        if (alreadyPreloaded)
-        {
-            return;
-        }
-
-        CancelPreload();
-        _preloadCancellationTokenSource = new CancellationTokenSource();
-        CancellationToken token = _preloadCancellationTokenSource.Token;
-
-        _ = Task.Run(
-            async () =>
-            {
-                try
-                {
-                    await Task.Delay(100, token);
-                    if (token.IsCancellationRequested)
-                    {
-                        return;
-                    }
-
-                    /*if (Player is FFmpegPlayerViewModel currentFFmpegVm)
-                    {
-                        await currentFFmpegVm.PreloadSourceAsync(nextUrl, null, null);
-                    }*/
-                    if (Player is MpvPlayerViewModel currentMpvVm)
-                    {
-                        await currentMpvVm.PreloadSourceAsync(nextUrl, null, null);
                     }
                 }
                 catch { }

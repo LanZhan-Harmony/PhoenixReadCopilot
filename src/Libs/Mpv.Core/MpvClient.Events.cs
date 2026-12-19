@@ -46,6 +46,7 @@ public sealed partial class MpvClient
                 );
                 Interlocked.Exchange(ref _currentPlaylistEntryId, startFile.PlaylistEntryId);
                 Interlocked.Increment(ref _stateQuerySeq);
+                _cachedDuration = default;
                 ReachFileLoading?.Invoke(this, EventArgs.Empty);
                 break;
             }
@@ -115,17 +116,18 @@ public sealed partial class MpvClient
         {
             await NotifyPlayerStateChangedAsync();
         }
-        else if (eventProp.Name == Volume)
+        else if (eventProp.Name == Volume && eventProp.Format == MpvFormat.Double)
         {
             double volume = Marshal.PtrToStructure<double>(eventProp.DataPtr);
             SendNotify(MpvClientEventId.VolumeChanged, volume);
         }
-        else if (eventProp.Name == Duration)
+        else if (eventProp.Name == Duration && eventProp.Format == MpvFormat.Double)
         {
             double duration = Marshal.PtrToStructure<double>(eventProp.DataPtr);
+            _cachedDuration = duration > 0 ? duration : null;
             SendNotify(MpvClientEventId.DurationChanged, duration);
         }
-        else if (eventProp.Name == TimePosition)
+        else if (eventProp.Name == TimePosition && eventProp.Format == MpvFormat.Double)
         {
             double position = Marshal.PtrToStructure<double>(eventProp.DataPtr);
             SendNotify(MpvClientEventId.PositionChanged, position);
@@ -140,7 +142,7 @@ public sealed partial class MpvClient
             MpvNode isOnTop = Marshal.PtrToStructure<MpvNode>(eventProp.DataPtr);
             SendNotify(MpvClientEventId.CompactOverlayChanged, isOnTop.Flag != 0);
         }
-        else if (eventProp.Name == Speed)
+        else if (eventProp.Name == Speed && eventProp.Format == MpvFormat.Double)
         {
             double speed = Marshal.PtrToStructure<double>(eventProp.DataPtr);
             SendNotify(MpvClientEventId.SpeedChanged, speed);

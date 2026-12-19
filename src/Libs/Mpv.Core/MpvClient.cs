@@ -22,7 +22,6 @@ public sealed partial class MpvClient : IAsyncDisposable
     private long _currentPlaylistEntryId;
     private long _stateQuerySeq;
     private nint _lastWindowHandle;
-    private string? _preloadedPlaylistUrl;
 
     /// <summary>
     /// Initialize a new instance of the <see cref="MpvClient"/> class.

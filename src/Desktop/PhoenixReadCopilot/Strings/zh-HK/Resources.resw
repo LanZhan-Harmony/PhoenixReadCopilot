@@ -342,6 +342,9 @@
   <data name="LogEmptied" xml:space="preserve">
     <value>已清除日誌紀錄</value>
   </data>
+  <data name="CacheEmptied" xml:space="preserve">
+    <value>已清除快取</value>
+  </data>
   <data name="LoggerModule" xml:space="preserve">
     <value>日誌紀錄</value>
   </data>
@@ -685,12 +688,6 @@
   </data>
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
-  </data>
-  <data name="PreloadNextEpisode" xml:space="preserve">
-    <value>預載下一集</value>
-  </data>
-  <data name="PreloadNextEpisodeDescription" xml:space="preserve">
-    <value>播放時自動在後台預解析或預緩衝下一集媒體資源，提升切集速度</value>
   </data>
   <data name="MpvExtraSetting" xml:space="preserve">
     <value>MPV 附加設定</value>

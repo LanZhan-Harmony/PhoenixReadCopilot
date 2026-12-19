@@ -2,13 +2,15 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Items;
 using Windows.Foundation;
 
@@ -34,7 +36,9 @@ internal sealed partial class HeaderCarousel : UserControl
     private int _currentIndex;
     private CancellationTokenSource? _tileCts;
     private INotifyCollectionChanged? _subscribedCollection;
-    private Storyboard? _titleStoryboard;
+    private HoverLight? _sharedHoverLight;
+    private AmbLight? _sharedAmbLight;
+    private bool? _useLightTitle;
     private bool _isPaused;
 
     /// <summary>
@@ -120,6 +124,7 @@ internal sealed partial class HeaderCarousel : UserControl
         DetachCollectionChanged();
         Pause();
         UnsubscribeToEvents();
+        ReleaseSharedLights();
         _luminanceCache.Clear();
     }
 
@@ -140,6 +145,7 @@ internal sealed partial class HeaderCarousel : UserControl
         }
 
         ApplyTitleForegroundMode();
+        UpdateSharedLights();
 
         if (enabled && _selectedTile is not null)
         {
@@ -147,17 +153,79 @@ internal sealed partial class HeaderCarousel : UserControl
         }
     }
 
+    private void UpdateSharedLights()
+    {
+        if (IsAdvancedVisualEffectsEnabled && IsLoaded)
+        {
+            EnsureSharedLights();
+            foreach (HeaderTile tile in TilePanel.Children.OfType<HeaderTile>())
+            {
+                tile.SetSharedLights(_sharedHoverLight, _sharedAmbLight);
+            }
+        }
+        else
+        {
+            ReleaseSharedLights();
+        }
+    }
+
+    private void EnsureSharedLights()
+    {
+        if (_sharedAmbLight is null)
+        {
+            _sharedAmbLight = new AmbLight { AutoTargetConnectedElement = false };
+            TilePanel.Lights.Add(_sharedAmbLight);
+        }
+
+        if (_sharedHoverLight is null)
+        {
+            _sharedHoverLight = new HoverLight
+            {
+                AutoTargetConnectedElement = false,
+                CoordinateSource = TilePanel,
+            };
+            TilePanel.Lights.Add(_sharedHoverLight);
+        }
+    }
+
+    private void ReleaseSharedLights()
+    {
+        foreach (HeaderTile tile in TilePanel.Children.OfType<HeaderTile>())
+        {
+            tile.SetSharedLights(null, null);
+        }
+
+        if (_sharedAmbLight is not null)
+        {
+            TilePanel.Lights.Remove(_sharedAmbLight);
+            _sharedAmbLight = null;
+        }
+
+        if (_sharedHoverLight is not null)
+        {
+            TilePanel.Lights.Remove(_sharedHoverLight);
+            _sharedHoverLight = null;
+        }
+    }
+
     private void ApplyTitleForegroundMode()
     {
         if (!IsAdvancedVisualEffectsEnabled)
         {
-            _titleStoryboard?.Stop();
-            // 清除内联画刷，恢复 TextBlock 默认的 TextFillColorPrimaryBrush（自动适配主题）
-            TitleTextBlock.ClearValue(TextBlock.ForegroundProperty);
+            StopTitleFadeAndSnap();
+            TitleTextBlock.Visibility = Visibility.Visible;
+            DarkTitleTextBlock.Visibility = Visibility.Collapsed;
+            LightTitleTextBlock.Visibility = Visibility.Collapsed;
         }
         else
         {
-            TitleTextBlock.Foreground = AnimatedGradientBrush;
+            TitleTextBlock.Visibility = Visibility.Collapsed;
+            DarkTitleTextBlock.Visibility = Visibility.Visible;
+            LightTitleTextBlock.Visibility = Visibility.Visible;
+            ApplyTitleGradient(
+                _useLightTitle ?? (ActualTheme == ElementTheme.Dark),
+                animate: false
+            );
         }
     }
 
@@ -175,7 +243,7 @@ internal sealed partial class HeaderCarousel : UserControl
         CancelPendingSelection();
         _selectionTimer.Stop();
         _deselectionTimer.Stop();
-        _titleStoryboard?.Stop();
+        StopTitleFadeAndSnap();
     }
 
     /// <summary>
@@ -207,14 +275,11 @@ internal sealed partial class HeaderCarousel : UserControl
             && _luminanceCache.TryGetValue(url, out bool isLight)
         )
         {
-            ApplyTitleForegroundBrush(ResolveContrastBrush(isLight));
+            ApplyTitleGradient(!isLight, animate: true);
             return;
         }
 
-        if (IsAdvancedVisualEffectsEnabled)
-        {
-            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
-        }
+        ApplyTitleGradient(ActualTheme == ElementTheme.Dark, animate: true);
     }
 
     private void OnItemsSourceChanged(
@@ -254,6 +319,11 @@ internal sealed partial class HeaderCarousel : UserControl
     {
         CancelPendingSelection();
         UnsubscribeToEvents();
+        foreach (HeaderTile tile in TilePanel.Children.OfType<HeaderTile>())
+        {
+            tile.SetSharedLights(null, null);
+        }
+
         _selectedTile = null;
         TilePanel.Children.Clear();
         _luminanceCache.Clear();
@@ -265,13 +335,20 @@ internal sealed partial class HeaderCarousel : UserControl
 
         if (IsAdvancedVisualEffectsEnabled)
         {
-            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+            ApplyTitleGradient(ActualTheme == ElementTheme.Dark, animate: true);
         }
 
         int count = Math.Min(ItemsSource.Count, MaxTileCount);
         for (int i = 0; i < count; i++)
         {
-            TilePanel.Children.Add(CreateHeaderTile(ItemsSource[i]));
+            HeaderTile tile = CreateHeaderTile(ItemsSource[i]);
+            if (IsAdvancedVisualEffectsEnabled && IsLoaded)
+            {
+                EnsureSharedLights();
+                tile.SetSharedLights(_sharedHoverLight, _sharedAmbLight);
+            }
+
+            TilePanel.Children.Add(tile);
         }
 
         if (IsLoaded && TilePanel.Children.Count > 0)
@@ -295,7 +372,7 @@ internal sealed partial class HeaderCarousel : UserControl
         bool wasEmpty = TilePanel.Children.Count == 0;
         if (wasEmpty && IsAdvancedVisualEffectsEnabled)
         {
-            ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
+            ApplyTitleGradient(ActualTheme == ElementTheme.Dark, animate: true);
         }
 
         foreach (object? item in newItems)
@@ -311,6 +388,12 @@ internal sealed partial class HeaderCarousel : UserControl
             }
 
             HeaderTile tile = CreateHeaderTile(drama);
+            if (IsAdvancedVisualEffectsEnabled && IsLoaded)
+            {
+                EnsureSharedLights();
+                tile.SetSharedLights(_sharedHoverLight, _sharedAmbLight);
+            }
+
             TilePanel.Children.Add(tile);
             if (!wasEmpty && IsLoaded)
             {
@@ -342,24 +425,64 @@ internal sealed partial class HeaderCarousel : UserControl
         };
     }
 
-    private LinearGradientBrush? ResolveContrastBrush(bool isLightBackground)
+    private void StopTitleFadeAndSnap()
     {
-        string key = isLightBackground ? "DarkTextGradient" : "LightTextGradient";
-        return Resources.TryGetValue(key, out object brush) ? brush as LinearGradientBrush : null;
-    }
+        bool useLight = _useLightTitle ?? (ActualTheme == ElementTheme.Dark);
+        Visual? darkVisual = DarkTitleTextBlock.GetElementVisual();
+        Visual? lightVisual = LightTitleTextBlock.GetElementVisual();
 
-    private LinearGradientBrush? ResolveThemeFallbackBrush()
-    {
-        string key = ActualTheme == ElementTheme.Dark ? "LightTextGradient" : "DarkTextGradient";
-        return Resources.TryGetValue(key, out object brush) ? brush as LinearGradientBrush : null;
-    }
-
-    private void ApplyTitleForegroundBrush(LinearGradientBrush? brush)
-    {
-        if (brush is not null)
+        if (darkVisual is not null)
         {
-            AnimateTitleGradient(brush);
+            darkVisual.StopAnimation(nameof(Visual.Opacity));
+            darkVisual.Opacity = useLight ? 0f : 1f;
         }
+
+        if (lightVisual is not null)
+        {
+            lightVisual.StopAnimation(nameof(Visual.Opacity));
+            lightVisual.Opacity = useLight ? 1f : 0f;
+        }
+    }
+
+    private void ApplyTitleGradient(bool useLightGradient, bool animate)
+    {
+        if (!IsAdvancedVisualEffectsEnabled)
+        {
+            _useLightTitle = useLightGradient;
+            return;
+        }
+
+        if (animate && _useLightTitle == useLightGradient)
+        {
+            return;
+        }
+
+        _useLightTitle = useLightGradient;
+        Visual? darkVisual = DarkTitleTextBlock.GetElementVisual();
+        Visual? lightVisual = LightTitleTextBlock.GetElementVisual();
+        if (darkVisual is null || lightVisual is null)
+        {
+            return;
+        }
+
+        float targetDark = useLightGradient ? 0f : 1f;
+        float targetLight = useLightGradient ? 1f : 0f;
+
+        if (!animate)
+        {
+            darkVisual.StopAnimation(nameof(Visual.Opacity));
+            lightVisual.StopAnimation(nameof(Visual.Opacity));
+            darkVisual.Opacity = targetDark;
+            lightVisual.Opacity = targetLight;
+            return;
+        }
+
+        darkVisual.StartAnimation(
+            CompositionFactory.CreateFade(darkVisual.Compositor, targetDark, null, 500)
+        );
+        lightVisual.StartAnimation(
+            CompositionFactory.CreateFade(lightVisual.Compositor, targetLight, null, 500)
+        );
     }
 
     private void SubscribeToEvents()
@@ -464,6 +587,12 @@ internal sealed partial class HeaderCarousel : UserControl
 
         if (TilePanel.Children[index] is HeaderTile tile)
         {
+            _deselectionTimer.Stop();
+            if (_selectedTile is not null && _selectedTile != tile)
+            {
+                _selectedTile.IsSelected = false;
+            }
+
             _selectedTile = tile;
 
             try
@@ -551,6 +680,14 @@ internal sealed partial class HeaderCarousel : UserControl
             return;
         }
 
+        foreach (HeaderTile tile in TilePanel.Children.OfType<HeaderTile>())
+        {
+            if (tile != _selectedTile && tile.IsSelected)
+            {
+                tile.IsSelected = false;
+            }
+        }
+
         _selectedTile.IsSelected = true;
 
         if (!IsAdvancedVisualEffectsEnabled)
@@ -579,16 +716,13 @@ internal sealed partial class HeaderCarousel : UserControl
         string url = tile.ImageUri ?? string.Empty;
         if (!string.IsNullOrEmpty(url) && _luminanceCache.TryGetValue(url, out bool cachedIsLight))
         {
-            ApplyTitleForegroundBrush(ResolveContrastBrush(cachedIsLight));
+            ApplyTitleGradient(!cachedIsLight, animate: true);
             return;
         }
 
         if (!tile.IsImageLoaded)
         {
-            if (IsAdvancedVisualEffectsEnabled)
-            {
-                ApplyTitleForegroundBrush(ResolveThemeFallbackBrush());
-            }
+            ApplyTitleGradient(ActualTheme == ElementTheme.Dark, animate: true);
             return;
         }
 
@@ -603,43 +737,20 @@ internal sealed partial class HeaderCarousel : UserControl
             return;
         }
 
-        LinearGradientBrush? targetBrush = isLight.HasValue
-            ? ResolveContrastBrush(isLight.Value)
-            : ResolveThemeFallbackBrush();
-        ApplyTitleForegroundBrush(targetBrush);
-    }
-
-    private void AnimateTitleGradient(LinearGradientBrush brush)
-    {
-        if (brush.GradientStops.Count == 0 || AnimatedGradientBrush.GradientStops.Count == 0)
-        {
-            return;
-        }
-
-        _titleStoryboard?.Stop();
-        Storyboard storyboard = new();
-        int count = Math.Min(brush.GradientStops.Count, AnimatedGradientBrush.GradientStops.Count);
-        for (int i = 0; i < count; i++)
-        {
-            ColorAnimation colorAnimation = new()
-            {
-                To = brush.GradientStops[i].Color,
-                Duration = new Duration(TimeSpan.FromMilliseconds(500)),
-                EnableDependentAnimation = true,
-            };
-            Storyboard.SetTarget(colorAnimation, AnimatedGradientBrush.GradientStops[i]);
-            Storyboard.SetTargetProperty(colorAnimation, "Color");
-            storyboard.Children.Add(colorAnimation);
-        }
-
-        _titleStoryboard = storyboard;
-        storyboard.Begin();
+        bool useLight = isLight.HasValue ? !isLight.Value : ActualTheme == ElementTheme.Dark;
+        ApplyTitleGradient(useLight, animate: true);
     }
 
     private void Tile_PointerExited(object sender, PointerRoutedEventArgs e)
     {
         CancelPendingSelection();
-        ((HeaderTile)sender).IsSelected = false;
+        HeaderTile tile = (HeaderTile)sender;
+        tile.IsSelected = false;
+        if (ReferenceEquals(_selectedTile, tile))
+        {
+            _selectedTile = null;
+        }
+
         if (!_isPaused)
         {
             _selectionTimer.Start();
@@ -710,7 +821,13 @@ internal sealed partial class HeaderCarousel : UserControl
     private void Tile_LostFocus(object sender, RoutedEventArgs e)
     {
         CancelPendingSelection();
-        ((HeaderTile)sender).IsSelected = false;
+        HeaderTile tile = (HeaderTile)sender;
+        tile.IsSelected = false;
+        if (ReferenceEquals(_selectedTile, tile))
+        {
+            _selectedTile = null;
+        }
+
         if (!_isPaused)
         {
             _selectionTimer.Start();

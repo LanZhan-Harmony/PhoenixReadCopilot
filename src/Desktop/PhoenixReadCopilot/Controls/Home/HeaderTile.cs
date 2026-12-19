@@ -1,14 +1,12 @@
 using System.Buffers;
-using System.ComponentModel;
+using System.Numerics;
 using System.Runtime.InteropServices.WindowsRuntime;
-using CommunityToolkit.Mvvm.DependencyInjection;
-using CommunityToolkit.WinUI.Animations;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Controls.Components;
-using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Models.Settings;
+using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Items;
 using Windows.Storage.Streams;
 
@@ -19,10 +17,26 @@ internal partial class HeaderTile : Button
     private const int SampleSize = 16;
     private const int LightLuminanceThreshold = 140;
 
+    private static readonly Vector3 SelectedScale = Vector3.One;
+    private static readonly Vector3 DeselectedScale = new(0.8f, 0.8f, 1f);
+    private static readonly Vector3 HiddenTextTranslation = new(0f, 200f, 0f);
+    private static readonly TimeSpan SelectScaleDuration = TimeSpan.FromMilliseconds(600);
+    private static readonly TimeSpan DeselectScaleDuration = TimeSpan.FromMilliseconds(350);
+    private static readonly TimeSpan TextSlideDuration = TimeSpan.FromMilliseconds(600);
+    private const int TextShowFadeMs = 400;
+    private const int TextHideFadeMs = 350;
+
     private Grid? _rootGrid;
     private Image? _image;
+    private StackPanel? _textPanel;
+    private Visual? _tileVisual;
+    private Visual? _textPanelVisual;
+    private HoverLight? _sharedHoverLight;
+    private AmbLight? _sharedAmbLight;
+    private CompositionScopedBatch? _deselectBatch;
+    private int _selectionVersion;
+    private bool _hasLightsAttached;
     private bool _isImageLoaded;
-    private ISettingsService? _settingsService;
 
     /// <summary>
     /// 关联的短剧视图模型.
@@ -128,6 +142,8 @@ internal partial class HeaderTile : Button
     {
         base.OnApplyTemplate();
 
+        DetachLights();
+
         if (_image is not null)
         {
             _image.ImageOpened -= OnImageOpened;
@@ -136,6 +152,8 @@ internal partial class HeaderTile : Button
 
         _rootGrid = GetTemplateChild("PART_RootGrid") as Grid;
         _image = GetTemplateChild("PART_Image") as Image;
+        _textPanel = GetTemplateChild("TextPanel") as StackPanel;
+
         if (_image is not null)
         {
             _image.ImageOpened += OnImageOpened;
@@ -143,58 +161,100 @@ internal partial class HeaderTile : Button
             UpdateImageSource();
         }
 
-        UpdateLights();
-    }
-
-    private void OnLoaded(object sender, RoutedEventArgs e)
-    {
-        _settingsService ??= Ioc.Default.GetService<ISettingsService>();
-        if (_settingsService is not null)
+        if (_rootGrid is not null && CornerRadius.TopLeft > 0)
         {
-            _settingsService.Settings.PropertyChanged -= OnSettingsPropertyChanged;
-            _settingsService.Settings.PropertyChanged += OnSettingsPropertyChanged;
+            CompositionFactory.SetCornerRadius(_rootGrid, (float)CornerRadius.TopLeft);
         }
 
-        UpdateLights();
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        _settingsService?.Settings.PropertyChanged -= OnSettingsPropertyChanged;
-    }
-
-    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(AppSettings.EnableAdvancedVisualEffects))
+        _tileVisual = this.GetElementVisual();
+        if (_tileVisual is not null)
         {
-            DispatcherQueue.TryEnqueue(UpdateLights);
+            CompositionFactory.StartCentering(_tileVisual);
+            _tileVisual.Scale = IsSelected ? SelectedScale : DeselectedScale;
+        }
+
+        if (_textPanel is not null)
+        {
+            _textPanel.EnableCompositionTranslation();
+            _textPanelVisual = _textPanel.GetElementVisual();
+            if (_textPanelVisual is not null)
+            {
+                _textPanelVisual.Opacity = IsSelected ? 1f : 0f;
+                _textPanelVisual.SetTranslation(IsSelected ? Vector3.Zero : HiddenTextTranslation);
+            }
+        }
+        else
+        {
+            _textPanelVisual = null;
+        }
+
+        if (IsLoaded)
+        {
+            AttachLights();
         }
     }
 
-    private void UpdateLights()
+    internal void SetSharedLights(HoverLight? hoverLight, AmbLight? ambLight)
     {
-        if (_rootGrid is null)
+        if (
+            ReferenceEquals(_sharedHoverLight, hoverLight)
+            && ReferenceEquals(_sharedAmbLight, ambLight)
+        )
         {
             return;
         }
 
-        bool enabled = (_settingsService ??= Ioc.Default.GetService<ISettingsService>())
-            ?.Settings
-            .EnableAdvancedVisualEffects
-            ?? true;
+        DetachLights();
+        _sharedHoverLight = hoverLight;
+        _sharedAmbLight = ambLight;
 
-        if (enabled)
+        if (IsLoaded)
         {
-            if (_rootGrid.Lights.Count == 0)
-            {
-                _rootGrid.Lights.Add(new HoverLight());
-                _rootGrid.Lights.Add(new AmbLight());
-            }
+            AttachLights();
         }
-        else if (_rootGrid.Lights.Count > 0)
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        AttachLights();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        DetachLights();
+        DetachDeselectBatch();
+        _tileVisual?.StopAnimation(nameof(Visual.Scale));
+        _textPanelVisual?.StopAnimation(nameof(Visual.Opacity));
+        _textPanelVisual?.StopAnimation(CompositionFactory.TRANSLATION);
+    }
+
+    private void AttachLights()
+    {
+        if (
+            _hasLightsAttached
+            || _rootGrid is null
+            || _sharedHoverLight is null
+            || _sharedAmbLight is null
+        )
         {
-            _rootGrid.Lights.Clear();
+            return;
         }
+
+        _sharedHoverLight.AttachTarget(_rootGrid);
+        _sharedAmbLight.AttachTarget(_rootGrid);
+        _hasLightsAttached = true;
+    }
+
+    private void DetachLights()
+    {
+        if (!_hasLightsAttached || _rootGrid is null)
+        {
+            return;
+        }
+
+        _sharedHoverLight?.DetachTarget(_rootGrid);
+        _sharedAmbLight?.DetachTarget(_rootGrid);
+        _hasLightsAttached = false;
     }
 
     /// <summary>
@@ -336,32 +396,113 @@ internal partial class HeaderTile : Button
 
     private void OnIsSelectedChanged()
     {
+        if (_tileVisual is null)
+        {
+            Canvas.SetZIndex(this, IsSelected ? 10 : 0);
+            return;
+        }
+
+        int currentVersion = ++_selectionVersion;
+        DetachDeselectBatch();
+
+        Compositor compositor = _tileVisual.Compositor;
+
         if (IsSelected)
         {
             Canvas.SetZIndex(this, 10);
-            VisualStateManager.GoToState(this, "Selected", true);
-            AnimationSet selectAnimation =
-            [
-                new ScaleAnimation { To = "1.0", Duration = TimeSpan.FromMilliseconds(600) },
-                new OpacityDropShadowAnimation { To = 0.4 },
-                new BlurRadiusDropShadowAnimation { To = 24 },
-            ];
-            selectAnimation.Start(this);
+            _tileVisual.StartAnimation(GetScaleAnimation(compositor, selected: true));
+
+            if (_textPanelVisual is not null)
+            {
+                _textPanelVisual.StartAnimation(
+                    CompositionFactory.CreateFade(compositor, 1f, null, TextShowFadeMs)
+                );
+                _textPanelVisual.StartAnimation(
+                    GetTextTranslationAnimation(compositor, show: true)
+                );
+            }
         }
         else
         {
-            VisualStateManager.GoToState(this, "NotSelected", true);
-            AnimationSet deselectAnimation =
-            [
-                new ScaleAnimation { To = "0.8", Duration = TimeSpan.FromMilliseconds(350) },
-                new OpacityDropShadowAnimation { To = 0.2 },
-                new BlurRadiusDropShadowAnimation { To = 12 },
-            ];
-            deselectAnimation.Completed += (s, e) =>
+            CompositionScopedBatch batch = compositor.CreateScopedBatch(
+                CompositionBatchTypes.Animation
+            );
+            _deselectBatch = batch;
+            batch.Completed += (_, _) => OnDeselectBatchCompleted(batch, currentVersion);
+
+            _tileVisual.StartAnimation(GetScaleAnimation(compositor, selected: false));
+
+            if (_textPanelVisual is not null)
             {
-                Canvas.SetZIndex(this, 0);
-            };
-            deselectAnimation.Start(this);
+                _textPanelVisual.StartAnimation(
+                    CompositionFactory.CreateFade(compositor, 0f, null, TextHideFadeMs)
+                );
+                _textPanelVisual.StartAnimation(
+                    GetTextTranslationAnimation(compositor, show: false)
+                );
+            }
+
+            batch.End();
         }
     }
+
+    private void OnDeselectBatchCompleted(CompositionScopedBatch batch, int version)
+    {
+        if (ReferenceEquals(_deselectBatch, batch))
+        {
+            DetachDeselectBatch();
+        }
+        else
+        {
+            batch.Dispose();
+        }
+
+        if (_selectionVersion == version && !IsSelected)
+        {
+            Canvas.SetZIndex(this, 0);
+        }
+    }
+
+    private void DetachDeselectBatch()
+    {
+        if (_deselectBatch is null)
+        {
+            return;
+        }
+
+        _deselectBatch.Dispose();
+        _deselectBatch = null;
+    }
+
+    private static Vector3KeyFrameAnimation GetScaleAnimation(
+        Compositor compositor,
+        bool selected
+    ) =>
+        compositor.GetCached(selected ? "HeaderTileScaleSelect" : "HeaderTileScaleDeselect", () =>
+            compositor
+                .CreateVector3KeyFrameAnimation()
+                .SetTarget(nameof(Visual.Scale))
+                .AddKeyFrame(
+                    1f,
+                    selected ? SelectedScale : DeselectedScale,
+                    CubicBezierPoints.FluentDecelerate
+                )
+                .SetDuration(selected ? SelectScaleDuration : DeselectScaleDuration)
+        );
+
+    private static Vector3KeyFrameAnimation GetTextTranslationAnimation(
+        Compositor compositor,
+        bool show
+    ) =>
+        compositor.GetCached(show ? "HeaderTileTextShow" : "HeaderTileTextHide", () =>
+            compositor
+                .CreateVector3KeyFrameAnimation()
+                .SetTarget(CompositionFactory.TRANSLATION)
+                .AddKeyFrame(
+                    1f,
+                    show ? Vector3.Zero : HiddenTextTranslation,
+                    CubicBezierPoints.FluentDecelerate
+                )
+                .SetDuration(TextSlideDuration)
+        );
 }

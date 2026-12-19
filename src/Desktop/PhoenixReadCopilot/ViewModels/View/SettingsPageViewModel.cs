@@ -402,6 +402,10 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
             Directory.Delete(_pathService.CacheFolderPath, true);
         }
         catch { }
+        _notificationService.ShowInAppNotification(
+            Resources.CacheEmptied,
+            NotificationType.Success
+        );
     }
 
     [RelayCommand]

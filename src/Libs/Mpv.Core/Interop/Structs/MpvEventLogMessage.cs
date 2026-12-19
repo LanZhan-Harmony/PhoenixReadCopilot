@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Mpv.Core.Interop;
 
@@ -8,6 +9,11 @@ namespace Mpv.Core.Interop;
 [StructLayout(LayoutKind.Sequential, Size = 32)]
 internal struct MpvEventLogMessage
 {
+    private static readonly UTF8Encoding StrictUtf8 = new(
+        encoderShouldEmitUTF8Identifier: false,
+        throwOnInvalidBytes: true
+    );
+
     internal nint _prefixPtr;
 
     /// <summary>
@@ -33,11 +39,35 @@ internal struct MpvEventLogMessage
     /// <para>a newline character. (Before API version 1.6, it could contain multiple</para>
     /// <para>or partial lines.)</para>
     /// </summary>
-    public readonly string Text => Marshal.PtrToStringUTF8(_textPtr) ?? string.Empty;
+    public readonly string Text => DecodeUtf8OrAnsi(_textPtr);
 
     /// <summary>
     /// <para>The same contents as the level field, but as a numeric ID.</para>
     /// <para>Since API version 1.6.</para>
     /// </summary>
     public MpvLogLevel LogLevel;
+
+    // mpv 部分底层 Windows API 错误信息使用系统 ANSI 代码页（如 GBK）输出，严格 UTF-8 失败时回退 ANSI 解码
+    private static string DecodeUtf8OrAnsi(nint ptr)
+    {
+        if (ptr == nint.Zero)
+        {
+            return string.Empty;
+        }
+
+        ReadOnlySpan<byte> bytes = MemoryMarshal.CreateReadOnlySpanFromNullTerminated((byte*)ptr);
+        if (bytes.IsEmpty)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            return Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
+        }
+    }
 }

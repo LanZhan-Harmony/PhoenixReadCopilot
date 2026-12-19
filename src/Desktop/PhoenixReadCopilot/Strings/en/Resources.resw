@@ -342,6 +342,9 @@
   <data name="LogEmptied" xml:space="preserve">
     <value>Logs cleared</value>
   </data>
+  <data name="CacheEmptied" xml:space="preserve">
+    <value>Cache cleared</value>
+  </data>
   <data name="LoggerModule" xml:space="preserve">
     <value>Logging</value>
   </data>
@@ -685,12 +688,6 @@
   </data>
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
-  </data>
-  <data name="PreloadNextEpisode" xml:space="preserve">
-    <value>Preload next episode</value>
-  </data>
-  <data name="PreloadNextEpisodeDescription" xml:space="preserve">
-    <value>Pre-resolve or buffer the next episode in the background during playback</value>
   </data>
   <data name="MpvExtraSetting" xml:space="preserve">
     <value>MPV advanced settings</value>

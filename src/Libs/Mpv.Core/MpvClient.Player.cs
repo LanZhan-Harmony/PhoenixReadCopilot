@@ -16,7 +16,6 @@ public sealed partial class MpvClient
     {
         string normalizedPath = NormalizeMediaPath(filePath);
         Interlocked.Increment(ref _stateQuerySeq);
-        Volatile.Write(ref _preloadedPlaylistUrl, null);
         _cachedDuration = default;
         _cachedSnapshot = new(normalizedPath, options);
 
@@ -56,40 +55,14 @@ public sealed partial class MpvClient
     }
 
     /// <summary>
-    /// 同步快速切换或加载媒体（无 async/await 让渡 UI 线程，优先命中已预加载的播放列表项）.
+    /// 同步快速切换或加载媒体（无 async/await 让渡 UI 线程）.
     /// </summary>
     public void PlayFast(string filePath, MpvPlayOptions? options = null)
     {
         string normalizedPath = NormalizeMediaPath(filePath);
         Interlocked.Increment(ref _stateQuerySeq);
-        string? preloadedUrl = Interlocked.Exchange(ref _preloadedPlaylistUrl, null);
         _cachedDuration = default;
         _cachedSnapshot = new(normalizedPath, options);
-
-        if (
-            string.Equals(preloadedUrl, normalizedPath, StringComparison.Ordinal)
-            && options?.StartPosition is null or <= 0
-        )
-        {
-            if (options?.WindowHandle is { } wid && wid != _lastWindowHandle)
-            {
-                MpvNode widNode = new(wid.ToInt64());
-                ThrowIfFailed(
-                    MpvNative.SetOption(_handle, "wid", MpvFormat.Int64, ref widNode),
-                    "Mpv | set wid failed"
-                );
-                _lastWindowHandle = wid;
-            }
-
-            ThrowIfFailed(
-                MpvNative.SetCommandAsync(_handle, 0, ["playlist-next", "weak", null]),
-                "Mpv | playlist-next failed"
-            );
-
-            ApplyGlobalPlaybackProperties(options, async: true);
-            MpvNative.SetCommandAsync(_handle, 0, ["playlist-clear", null]);
-            return;
-        }
 
         (MpvError errorCode, string? failedMessage, List<string> commandArgs) =
             ApplyPlayOptionsAndBuildArgs(normalizedPath, options);
@@ -110,96 +83,19 @@ public sealed partial class MpvClient
     }
 
     /// <summary>
-    /// 检查指定地址是否已在当前播放列表末尾预加载.
-    /// </summary>
-    public bool HasPreloadedUrl(string filePath) =>
-        string.Equals(
-            Volatile.Read(ref _preloadedPlaylistUrl),
-            NormalizeMediaPath(filePath),
-            StringComparison.Ordinal
-        );
-
-    /// <summary>
-    /// 后台将下一集追加到播放列表以配合 prefetch-playlist 预缓冲.
-    /// </summary>
-    public async Task PreloadNextAsync(
-        string filePath,
-        string? referer = null,
-        string? decryptionKey = null
-    )
-    {
-        if (IsDisposed || string.IsNullOrEmpty(filePath))
-        {
-            return;
-        }
-
-        string normalizedPath = NormalizeMediaPath(filePath);
-        if (
-            string.Equals(
-                Volatile.Read(ref _preloadedPlaylistUrl),
-                normalizedPath,
-                StringComparison.Ordinal
-            )
-        )
-        {
-            return;
-        }
-
-        long seq = Interlocked.Read(ref _stateQuerySeq);
-        MpvError errorCode = MpvError.Success;
-        await Task.Run(() =>
-        {
-            if (IsDisposed || seq != Interlocked.Read(ref _stateQuerySeq))
-            {
-                return;
-            }
-
-            MpvNative.SetCommand(_handle, ["playlist-clear", null]);
-
-            if (!string.IsNullOrEmpty(referer))
-            {
-                MpvNative.SetOptionString(_handle, "referrer", referer);
-            }
-
-            if (!string.IsNullOrEmpty(decryptionKey))
-            {
-                MpvNative.SetOptionString(
-                    _handle,
-                    "demuxer-lavf-o",
-                    $"decryption_key={decryptionKey}"
-                );
-            }
-
-            if (IsDisposed || seq != Interlocked.Read(ref _stateQuerySeq))
-            {
-                return;
-            }
-
-            errorCode = MpvNative.SetCommand(_handle, ["loadfile", normalizedPath, "append", null]);
-            if (errorCode == MpvError.Success && seq == Interlocked.Read(ref _stateQuerySeq))
-            {
-                Volatile.Write(ref _preloadedPlaylistUrl, normalizedPath);
-            }
-        });
-
-        if (errorCode != MpvError.Success && !IsDisposed)
-        {
-            ThrowIfFailed(errorCode, "Mpv | preload loadfile append failed");
-        }
-    }
-
-    /// <summary>
     /// 快速向 MPV 队列发送停止指令而不阻塞调用线程.
     /// </summary>
     public void StopFast()
     {
         Interlocked.Increment(ref _stateQuerySeq);
-        Volatile.Write(ref _preloadedPlaylistUrl, null);
         if (!IsDisposed)
         {
             MpvNative.SetCommandAsync(_handle, 0, ["stop", null]);
         }
     }
+
+    private static string FormatLoadFileOption(string key, string value) =>
+        $"{key}=%{System.Text.Encoding.UTF8.GetByteCount(value)}%{value}";
 
     private static string NormalizeMediaPath(string filePath)
     {
@@ -280,11 +176,7 @@ public sealed partial class MpvClient
 
         if (!string.IsNullOrEmpty(options.Referer))
         {
-            MpvError err = MpvNative.SetOptionString(_handle, "referrer", options.Referer);
-            if (err != MpvError.Success)
-            {
-                return (err, "Mpv | set referrer failed", commandArgs);
-            }
+            commandOptions.Add(FormatLoadFileOption("referrer", options.Referer));
         }
 
         if (options.HttpHeaders is { Count: > 0 })
@@ -300,12 +192,9 @@ public sealed partial class MpvClient
 
         if (!string.IsNullOrEmpty(options.DecryptionKey))
         {
-            string lavfOpts = $"decryption_key={options.DecryptionKey}";
-            MpvError err = MpvNative.SetOptionString(_handle, "demuxer-lavf-o", lavfOpts);
-            if (err != MpvError.Success)
-            {
-                return (err, "Mpv | set demuxer-lavf-o failed", commandArgs);
-            }
+            commandOptions.Add(
+                FormatLoadFileOption("demuxer-lavf-o", $"decryption_key={options.DecryptionKey}")
+            );
         }
 
         if (options.StartPosition is > 0)
@@ -558,7 +447,14 @@ public sealed partial class MpvClient
                 errorCode = MpvNative.GetProperty(_handle, Duration, MpvFormat.Double, out result)
             );
             ThrowIfFailed(errorCode, "Mpv | get duration failed");
-            _cachedDuration = result.DoubleValue;
+            if (result.DoubleValue > 0)
+            {
+                _cachedDuration = result.DoubleValue;
+            }
+            else
+            {
+                return 0;
+            }
         }
 
         return _cachedDuration.Value;

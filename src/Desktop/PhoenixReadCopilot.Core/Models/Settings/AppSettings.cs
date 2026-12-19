@@ -18,9 +18,6 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool AutoPlayNextEpisode { get; set; } = true;
 
-    [ObservableProperty]
-    public partial bool AutoPreloadNextEpisode { get; set; } = true;
-
     // ================= MPV 附加设置 =================
     [ObservableProperty]
     public partial MpvDecodeMode MpvDecodeMode { get; set; } = MpvDecodeMode.D3D11;

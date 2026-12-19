@@ -104,39 +104,6 @@ internal sealed partial class MpvPlayerViewModel(
     protected override bool IsMediaLoaded() =>
         !_isDisposed && _client is { IsDisposed: false } && _hasLoadedCurrentMedia;
 
-    /// <summary>
-    /// 检查指定媒体地址是否已预加载.
-    /// </summary>
-    public bool HasPreloadedUrl(string url) =>
-        !_isDisposed && _client is { IsDisposed: false } client && client.HasPreloadedUrl(url);
-
-    /// <summary>
-    /// 预加载下一集媒体源到 MPV 播放列表队列以利用 prefetch-playlist 提前缓冲.
-    /// </summary>
-    public async Task PreloadSourceAsync(
-        string url,
-        string? decryptionKey = null,
-        string? referer = null
-    )
-    {
-        if (_isDisposed || _isClosed || string.IsNullOrEmpty(url))
-        {
-            return;
-        }
-
-        if (_client is not { IsDisposed: false } client)
-        {
-            return;
-        }
-
-        bool isLocal = IsLocalSource(url);
-        string? resolvedReferer = isLocal
-            ? null
-            : (!string.IsNullOrEmpty(referer) ? referer : "https://novel.snssdk.com");
-
-        await client.PreloadNextAsync(url, resolvedReferer, !isLocal ? decryptionKey : null);
-    }
-
     /// <inheritdoc/>
     protected override async Task OnLoadPlayDataAsync()
     {
@@ -465,7 +432,6 @@ internal sealed partial class MpvPlayerViewModel(
         await client.SetLogLevelAsync(logLevel);
         await client.UseIdleAsync(true);
         await client.UseKeepOpenAsync(true, always: true);
-        await client.SetPrefetchPlaylistAsync(true);
         await client.SetTlsVerifyAsync(false);
         await client.SetAutoCreatePlaylistAsync(false);
         await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
@@ -610,7 +576,7 @@ internal sealed partial class MpvPlayerViewModel(
             case MpvClientEventId.PositionChanged when e.Data is double posSeconds:
             {
                 int pos = Convert.ToInt32(Math.Max(0, posSeconds));
-                UpdatePosition(pos, Duration > 0 ? Duration : null);
+                UpdatePosition(pos, null);
                 break;
             }
             case MpvClientEventId.DurationChanged when e.Data is double durSeconds:
