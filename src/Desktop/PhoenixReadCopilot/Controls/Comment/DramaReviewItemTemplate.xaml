@@ -34,14 +34,15 @@
             </Grid.ColumnDefinitions>
 
             <!--  左侧头像  -->
-            <StackPanel>
-                <Button VerticalAlignment="Top" Style="{StaticResource AvatarButtonStyle}">
-                    <PersonPicture Width="40"
-                                   Height="40"
-                                   DisplayName="{x:Bind UserName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40), Mode=OneWay}"/>
-                </Button>
-            </StackPanel>
+            <Button x:Name="UserButton"
+                    VerticalAlignment="Top"
+                    Command="{x:Bind ShowUserSpaceCommand, Mode=OneWay}"
+                    Style="{StaticResource AvatarButtonStyle}">
+                <PersonPicture Width="40"
+                               Height="40"
+                               DisplayName="{x:Bind UserName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(AvatarUri, 40), Mode=OneWay}"/>
+            </Button>
 
             <!--  右侧内容区域（3行：用户名+时间、评语文本、点赞行）  -->
             <Grid Grid.Column="1" RowSpacing="8">
@@ -96,10 +97,10 @@
                             Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsLiked), Mode=OneWay}">
                         <comp:IconTextBlock IconSize="12"
-                                                  IconTextSpacing="8"
-                                                  IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
-                                                  Symbol="ThumbLike"
-                                                  Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
+                                            IconTextSpacing="8"
+                                            IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
+                                            Symbol="ThumbLike"
+                                            Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
                     </Button>
 
                     <!--  回复条数链接  -->

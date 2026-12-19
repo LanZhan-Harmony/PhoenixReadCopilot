@@ -19,7 +19,7 @@ internal partial class HeaderTile : Button
 
     private static readonly Vector3 SelectedScale = Vector3.One;
     private static readonly Vector3 DeselectedScale = new(0.8f, 0.8f, 1f);
-    private static readonly Vector3 HiddenTextTranslation = new(0f, 200f, 0f);
+    private static readonly Vector3 HiddenTextTranslation = new(0f, 110f, 0f);
     private static readonly TimeSpan SelectScaleDuration = TimeSpan.FromMilliseconds(600);
     private static readonly TimeSpan DeselectScaleDuration = TimeSpan.FromMilliseconds(350);
     private static readonly TimeSpan TextSlideDuration = TimeSpan.FromMilliseconds(600);

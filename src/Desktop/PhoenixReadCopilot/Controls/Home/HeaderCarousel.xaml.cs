@@ -441,15 +441,8 @@ internal sealed partial class HeaderCarousel : UserControl
         DarkTitleTextBlock.Opacity = targetDark;
         LightTitleTextBlock.Opacity = targetLight;
 
-        if (darkVisual is not null)
-        {
-            darkVisual.Opacity = targetDark;
-        }
-
-        if (lightVisual is not null)
-        {
-            lightVisual.Opacity = targetLight;
-        }
+        darkVisual?.Opacity = targetDark;
+        lightVisual?.Opacity = targetLight;
     }
 
     private void ApplyTitleGradient(bool useLightGradient, bool animate)

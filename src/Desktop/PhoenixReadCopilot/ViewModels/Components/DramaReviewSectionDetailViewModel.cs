@@ -220,6 +220,17 @@ internal sealed partial class DramaReviewItemViewModel : ViewModelBase
     [RelayCommand]
     private Task DeleteAsync() =>
         CanDelete && _deleteAction is not null ? _deleteAction(this) : Task.CompletedTask;
+
+    [RelayCommand]
+    private void ShowUserSpace()
+    {
+        if (string.IsNullOrWhiteSpace(UserId))
+        {
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(Pages.UserSpacePage), UserId);
+    }
 }
 
 /// <summary>

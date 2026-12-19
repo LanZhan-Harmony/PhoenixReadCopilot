@@ -37,12 +37,10 @@
                 VerticalAlignment="Top"
                 Command="{x:Bind ViewModel.ShowUserSpaceCommand, Mode=OneWay}"
                 Style="{StaticResource AvatarButtonStyle}">
-            <Grid>
-                <PersonPicture Width="40"
-                               Height="40"
-                               DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
-                               ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AvatarUri, 40), Mode=OneWay}"/>
-            </Grid>
+            <PersonPicture Width="40"
+                           Height="40"
+                           DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
+                           ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AvatarUri, 40), Mode=OneWay}"/>
         </Button>
         <Grid Grid.Column="1" RowSpacing="8">
             <Grid.RowDefinitions>
