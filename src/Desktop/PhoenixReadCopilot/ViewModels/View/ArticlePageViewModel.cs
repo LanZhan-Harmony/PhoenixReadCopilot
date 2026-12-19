@@ -433,6 +433,10 @@ internal sealed partial class ArticlePageViewModel(
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"点赞图文帖子失败: {_postId}");
+            _notificationService.ShowInAppNotification(
+                Resources.LikeFailed,
+                NotificationType.Error
+            );
         }
     }
 
@@ -472,6 +476,10 @@ internal sealed partial class ArticlePageViewModel(
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"收藏图文帖子失败: {_postId}");
+            _notificationService.ShowInAppNotification(
+                Resources.FavoriteFailed,
+                NotificationType.Error
+            );
         }
     }
 

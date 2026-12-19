@@ -18,7 +18,6 @@
                 <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Core/Player/PlayerResources.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Home/HeaderTile.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Controls/Components/CommentLikeButton/CommentLikeButton.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/CoverImage/CoverImage.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/EmotePanel/EmotePanel.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/EmptyHolder/EmptyHolder.xaml"/>

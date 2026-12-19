@@ -2,7 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.User.UserMainHeader"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,7 +19,7 @@
         </Grid.ColumnDefinitions>
 
         <!--  当前选中的 Section 标题  -->
-        <components:IconTextBlock Grid.Column="0"
+        <comp:IconTextBlock Grid.Column="0"
                                   Margin="2,0,0,0"
                                   VerticalAlignment="Center"
                                   IconSize="14"
@@ -82,7 +82,7 @@
                             VerticalAlignment="Center"
                             Command="{x:Bind ViewModel.DeleteSelectedCommand}"
                             IsEnabled="{x:Bind cvt:Converter.IntCountToBool(ViewModel.SelectedCount), Mode=OneWay}">
-                        <components:IconTextBlock IconSize="13"
+                        <comp:IconTextBlock IconSize="13"
                                                   IconTextSpacing="6"
                                                   Symbol="Dismiss"
                                                   Text="{x:Bind strings:Resources.Delete}"
@@ -101,7 +101,7 @@
                     Command="{x:Bind ViewModel.ClearSearchCommand}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.ClearSearch}"
                     Visibility="{x:Bind ViewModel.IsSearchActive, Mode=OneWay}">
-                <components:IconTextBlock IconSize="13"
+                <comp:IconTextBlock IconSize="13"
                                           IconTextSpacing="6"
                                           Symbol="Dismiss"
                                           Text="{x:Bind strings:Resources.ClearSearch}"
@@ -110,7 +110,7 @@
             <Button AutomationProperties.Name="{x:Bind strings:Resources.Refresh}"
                     Command="{x:Bind ViewModel.RefreshCommand}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.Refresh}">
-                <components:IconTextBlock IconSize="13"
+                <comp:IconTextBlock IconSize="13"
                                           IconTextSpacing="6"
                                           Symbol="ArrowClockwise"
                                           Text="{x:Bind strings:Resources.Refresh}"

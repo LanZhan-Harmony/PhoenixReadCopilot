@@ -282,9 +282,6 @@
   <data name="Favorite" xml:space="preserve">
     <value>收藏</value>
   </data>
-  <data name="FeaturedRecommend" xml:space="preserve">
-    <value>精选推荐</value>
-  </data>
   <data name="FixContent" xml:space="preserve">
     <value>固定内容</value>
   </data>
@@ -569,9 +566,6 @@
   </data>
   <data name="TimelineHasNoVideo" xml:space="preserve">
     <value>这一天没有新的内容</value>
-  </data>
-  <data name="Top" xml:space="preserve">
-    <value>置顶</value>
   </data>
   <data name="UnfixContent" xml:space="preserve">
     <value>取消固定</value>
@@ -1301,9 +1295,6 @@
   <data name="Today" xml:space="preserve">
     <value>今天</value>
   </data>
-  <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
-    <value>请先登录后再收藏</value>
-  </data>
   <data name="FilterAll" xml:space="preserve">
     <value>全部</value>
   </data>
@@ -1481,9 +1472,6 @@
   <data name="UnlikeSucceed" xml:space="preserve">
     <value>取消点赞成功</value>
   </data>
-  <data name="FetchUserWorksFailedLog" xml:space="preserve">
-    <value>获取用户作品列表失败: {UserId}, SubTab={SubTab}</value>
-  </data>
   <data name="MoreReplyDisplaySingular" xml:space="preserve">
     <value>共 {0} 条回复</value>
   </data>
@@ -1540,9 +1528,6 @@
   </data>
   <data name="DownloadPostSucceed" xml:space="preserve">
     <value>图文已保存至本地</value>
-  </data>
-  <data name="DownloadPostFailed" xml:space="preserve">
-    <value>图文下载失败</value>
   </data>
   <data name="Downloaded" xml:space="preserve">
     <value>已下载</value>

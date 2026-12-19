@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:animations="using:CommunityToolkit.WinUI.Animations"
              xmlns:community="using:CommunityToolkit.WinUI.Controls"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
@@ -197,17 +197,18 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <ToggleButton Height="32"
-                          HorizontalAlignment="Stretch"
-                          Command="{x:Bind ViewModel.ToggleFollowCommand}"
-                          CornerRadius="16"
-                          IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}">
-                <components:IconTextBlock IconSize="13"
-                                          IconTextSpacing="6"
-                                          IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
-                                          Symbol="Heart"
-                                          Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowed), Mode=OneWay}"/>
-            </ToggleButton>
+            <Button x:Name="FollowButton"
+                    Height="32"
+                    HorizontalAlignment="Stretch"
+                    Command="{x:Bind ViewModel.ToggleFollowCommand}"
+                    CornerRadius="16"
+                    Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="6"
+                                    IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
+                                    Symbol="Heart"
+                                    Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowed), Mode=OneWay}"/>
+            </Button>
 
             <Button Grid.Column="1"
                     Width="32"
@@ -228,12 +229,12 @@
                 Command="{x:Bind ViewModel.LoginCommand}"
                 Style="{StaticResource AccentButtonStyle}"
                 Visibility="{x:Bind ViewModel.IsAnonymous, Mode=OneWay}">
-            <components:IconTextBlock HorizontalAlignment="Center"
-                                      IconSize="14"
-                                      IconTextSpacing="6"
-                                      Symbol="PersonKey"
-                                      Text="{x:Bind strings:Resources.SignIn}"
-                                      TextSize="14"/>
+            <comp:IconTextBlock HorizontalAlignment="Center"
+                                IconSize="14"
+                                IconTextSpacing="6"
+                                Symbol="PersonKey"
+                                Text="{x:Bind strings:Resources.SignIn}"
+                                TextSize="14"/>
         </Button>
 
         <animations:Implicit.ShowAnimations>

@@ -2,7 +2,7 @@
 <ResourceDictionary x:Class="PhoenixReadCopilot.Controls.Calendar.CalendarDramaItemTemplate"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+                    xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
@@ -39,7 +39,7 @@
                 </Grid.RowDefinitions>
 
                 <!--  海报封面容器  -->
-                <components:CoverImage x:Name="CoverImage"
+                <comp:CoverImage x:Name="CoverImage"
                                        Grid.Row="0"
                                        Margin="6"
                                        CornerRadius="5"
@@ -68,7 +68,7 @@
                         Background="#B0D32F2F"
                         CornerRadius="{StaticResource ControlCornerRadius}"
                         Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
-                    <components:IconTextBlock Foreground="Gold"
+                    <comp:IconTextBlock Foreground="Gold"
                                               IconSize="{StaticResource CaptionTextBlockFontSize}"
                                               IconTextSpacing="3"
                                               IconVarient="Filled"
@@ -124,7 +124,7 @@
                                ToolTipService.ToolTip="{x:Bind Title}"/>
 
                     <!--  题材分类  -->
-                    <components:IconTextBlock Grid.Row="1"
+                    <comp:IconTextBlock Grid.Row="1"
                                               IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                               Symbol="Tag"
                                               Text="{x:Bind Tag}"
@@ -138,7 +138,7 @@
                             Command="{x:Bind cvt:Converter.CalendarActionCommand(IsOnline, PlayCommand, ToggleReservationCommand)}"
                             IsEnabled="{x:Bind cvt:Converter.CalendarActionEnabled(IsOnline, IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.CalendarActionStyle(IsOnline, IsReserved), Mode=OneWay}">
-                        <components:IconTextBlock IconSize="12"
+                        <comp:IconTextBlock IconSize="12"
                                                   IconTextSpacing="6"
                                                   IconVarient="{x:Bind cvt:Converter.CalendarActionIconVariant(IsOnline)}"
                                                   Symbol="{x:Bind cvt:Converter.CalendarActionSymbol(IsOnline, IsReserved), Mode=OneWay}"

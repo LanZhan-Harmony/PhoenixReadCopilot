@@ -2,7 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Core.VideoTransportControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
@@ -14,7 +14,7 @@
           BorderThickness="1"
           CornerRadius="{StaticResource OverlayCornerRadius}">
 
-        <components:InAppAcrylicVisual CornerRadius="{StaticResource OverlayCornerRadius}"
+        <comp:InAppAcrylicVisual CornerRadius="{StaticResource OverlayCornerRadius}"
                                        LuminosityOpacity="0.7"
                                        TintOpacity="0"/>
 

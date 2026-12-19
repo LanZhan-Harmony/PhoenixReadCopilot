@@ -282,9 +282,6 @@
   <data name="Favorite" xml:space="preserve">
     <value>收藏</value>
   </data>
-  <data name="FeaturedRecommend" xml:space="preserve">
-    <value>精選推薦</value>
-  </data>
   <data name="FixContent" xml:space="preserve">
     <value>釘選內容</value>
   </data>
@@ -569,9 +566,6 @@
   </data>
   <data name="TimelineHasNoVideo" xml:space="preserve">
     <value>這一天沒有新上架的內容</value>
-  </data>
-  <data name="Top" xml:space="preserve">
-    <value>置頂</value>
   </data>
   <data name="UnfixContent" xml:space="preserve">
     <value>取消釘選</value>
@@ -1301,9 +1295,6 @@
   <data name="Today" xml:space="preserve">
     <value>今天</value>
   </data>
-  <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
-    <value>請先登入後再收藏</value>
-  </data>
   <data name="FilterAll" xml:space="preserve">
     <value>全部</value>
   </data>
@@ -1481,9 +1472,6 @@
   <data name="UnlikeSucceed" xml:space="preserve">
     <value>已取消按讚</value>
   </data>
-  <data name="FetchUserWorksFailedLog" xml:space="preserve">
-    <value>取得使用者作品列表失敗: {UserId}, SubTab={SubTab}</value>
-  </data>
   <data name="MoreReplyDisplaySingular" xml:space="preserve">
     <value>共 {0} 則回覆</value>
   </data>
@@ -1540,9 +1528,6 @@
   </data>
   <data name="DownloadPostSucceed" xml:space="preserve">
     <value>圖文已儲存至本機</value>
-  </data>
-  <data name="DownloadPostFailed" xml:space="preserve">
-    <value>圖文下載失敗</value>
   </data>
   <data name="Downloaded" xml:space="preserve">
     <value>已下載</value>

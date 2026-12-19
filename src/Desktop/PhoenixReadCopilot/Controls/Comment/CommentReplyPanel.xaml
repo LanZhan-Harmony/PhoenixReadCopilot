@@ -2,7 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Comment.CommentReplyPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
@@ -37,14 +37,14 @@
                 </ItemsRepeater>
             </StackPanel>
         </ScrollViewer>
-        <components:EmptyHolder Grid.Row="0" Description="{x:Bind strings:Resources.NoReply}"
+        <comp:EmptyHolder Grid.Row="0" Description="{x:Bind strings:Resources.NoReply}"
                                 Symbol="CommentLink"
                                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
-            <components:EmptyHolder.ActionElement>
+            <comp:EmptyHolder.ActionElement>
                 <HyperlinkButton Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" Content="{x:Bind strings:Resources.Refresh}"/>
-            </components:EmptyHolder.ActionElement>
-        </components:EmptyHolder>
-        <components:LoadingWidget Grid.Row="0" Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
+            </comp:EmptyHolder.ActionElement>
+        </comp:EmptyHolder>
+        <comp:LoadingWidget Grid.Row="0" Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
         <local:CommentTextBox Grid.Row="1"
                               Margin="12,0"
                               InputMode="Reply"

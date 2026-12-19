@@ -428,19 +428,27 @@ internal sealed partial class HeaderCarousel : UserControl
     private void StopTitleFadeAndSnap()
     {
         bool useLight = _useLightTitle ?? (ActualTheme == ElementTheme.Dark);
+        float targetDark = useLight ? 0f : 1f;
+        float targetLight = useLight ? 1f : 0f;
+
         Visual? darkVisual = DarkTitleTextBlock.GetElementVisual();
         Visual? lightVisual = LightTitleTextBlock.GetElementVisual();
 
+        // 同时同步 XAML Opacity 与 Visual.Opacity，避免 XAML 树连接/布局提交时用旧属性值覆盖 Visual.Opacity
+        darkVisual?.StopAnimation(nameof(Visual.Opacity));
+        lightVisual?.StopAnimation(nameof(Visual.Opacity));
+
+        DarkTitleTextBlock.Opacity = targetDark;
+        LightTitleTextBlock.Opacity = targetLight;
+
         if (darkVisual is not null)
         {
-            darkVisual.StopAnimation(nameof(Visual.Opacity));
-            darkVisual.Opacity = useLight ? 0f : 1f;
+            darkVisual.Opacity = targetDark;
         }
 
         if (lightVisual is not null)
         {
-            lightVisual.StopAnimation(nameof(Visual.Opacity));
-            lightVisual.Opacity = useLight ? 1f : 0f;
+            lightVisual.Opacity = targetLight;
         }
     }
 
@@ -472,6 +480,8 @@ internal sealed partial class HeaderCarousel : UserControl
         {
             darkVisual.StopAnimation(nameof(Visual.Opacity));
             lightVisual.StopAnimation(nameof(Visual.Opacity));
+            DarkTitleTextBlock.Opacity = targetDark;
+            LightTitleTextBlock.Opacity = targetLight;
             darkVisual.Opacity = targetDark;
             lightVisual.Opacity = targetLight;
             return;

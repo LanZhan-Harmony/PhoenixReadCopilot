@@ -282,9 +282,6 @@
   <data name="Favorite" xml:space="preserve">
     <value>Favorite</value>
   </data>
-  <data name="FeaturedRecommend" xml:space="preserve">
-    <value>Featured</value>
-  </data>
   <data name="FixContent" xml:space="preserve">
     <value>Pin item</value>
   </data>
@@ -569,9 +566,6 @@
   </data>
   <data name="TimelineHasNoVideo" xml:space="preserve">
     <value>No new releases on this day</value>
-  </data>
-  <data name="Top" xml:space="preserve">
-    <value>Pin</value>
   </data>
   <data name="UnfixContent" xml:space="preserve">
     <value>Unpin</value>
@@ -1301,9 +1295,6 @@
   <data name="Today" xml:space="preserve">
     <value>Today</value>
   </data>
-  <data name="LoginRequiredBeforeFavorite" xml:space="preserve">
-    <value>Please sign in to favorite</value>
-  </data>
   <data name="FilterAll" xml:space="preserve">
     <value>All</value>
   </data>
@@ -1481,9 +1472,6 @@
   <data name="UnlikeSucceed" xml:space="preserve">
     <value>Like removed</value>
   </data>
-  <data name="FetchUserWorksFailedLog" xml:space="preserve">
-    <value>Failed to fetch user works: {UserId}, SubTab={SubTab}</value>
-  </data>
   <data name="MoreReplyDisplaySingular" xml:space="preserve">
     <value>View {0} reply</value>
   </data>
@@ -1540,9 +1528,6 @@
   </data>
   <data name="DownloadPostSucceed" xml:space="preserve">
     <value>Post saved locally</value>
-  </data>
-  <data name="DownloadPostFailed" xml:space="preserve">
-    <value>Failed to download post</value>
   </data>
   <data name="Downloaded" xml:space="preserve">
     <value>Downloaded</value>

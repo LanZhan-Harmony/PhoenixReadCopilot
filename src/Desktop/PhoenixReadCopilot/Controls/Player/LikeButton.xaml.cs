@@ -22,7 +22,7 @@ internal sealed partial class LikeButton : UserControl
         nameof(IsLiked),
         typeof(bool),
         typeof(LikeButton),
-        new PropertyMetadata(null)
+        new PropertyMetadata(false)
     );
 
     /// <summary>
@@ -35,7 +35,7 @@ internal sealed partial class LikeButton : UserControl
     }
 
     public static readonly DependencyProperty TipProperty = DependencyProperty.Register(
-        nameof(LikeButton),
+        nameof(Tip),
         typeof(string),
         typeof(LikeButton),
         new PropertyMetadata(null)

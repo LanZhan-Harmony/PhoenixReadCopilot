@@ -3,7 +3,6 @@
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
-                    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:ic="using:FluentIcons.WinUI"
                     xmlns:items="using:PhoenixReadCopilot.ViewModels.Components"
@@ -93,15 +92,15 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <ToggleButton VerticalAlignment="Center"
-                                  Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
-                                  IsChecked="{x:Bind IsLiked, Mode=OneWay}">
-                        <components:IconTextBlock IconSize="12"
+                    <Button VerticalAlignment="Center"
+                            Command="{x:Bind ToggleLikeCommand, Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsLiked), Mode=OneWay}">
+                        <comp:IconTextBlock IconSize="12"
                                                   IconTextSpacing="8"
                                                   IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(IsLiked), Mode=OneWay}"
                                                   Symbol="ThumbLike"
                                                   Text="{x:Bind cvt:Converter.LongCountToText(LikeCount), Mode=OneWay}"/>
-                    </ToggleButton>
+                    </Button>
 
                     <!--  回复条数链接  -->
                     <StackPanel Grid.Column="1"

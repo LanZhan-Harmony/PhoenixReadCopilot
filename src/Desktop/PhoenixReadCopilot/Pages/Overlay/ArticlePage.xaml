@@ -4,7 +4,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:api="using:PhoenixReadApi"
       xmlns:comment="using:PhoenixReadCopilot.Controls.Comment"
-      xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+      xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:ic="using:FluentIcons.WinUI"
@@ -141,19 +141,19 @@
                                Text="{x:Bind ViewModel.PublishTime, Mode=OneWay}"/>
                 </StackPanel>
 
-                <ToggleButton Grid.Column="2"
-                              Height="32"
-                              Padding="12,0"
-                              VerticalAlignment="Center"
-                              Command="{x:Bind ViewModel.ToggleFollowCommand}"
-                              CornerRadius="16"
-                              IsChecked="{x:Bind ViewModel.IsFollowed, Mode=OneWay}"
-                              Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
-                    <components:IconTextBlock IconSize="12"
-                                              IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
-                                              Symbol="Heart"
-                                              Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
-                </ToggleButton>
+                <Button Grid.Column="2"
+                        Height="32"
+                        Padding="12,0"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.ToggleFollowCommand}"
+                        CornerRadius="16"
+                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                    <comp:IconTextBlock IconSize="12"
+                                        IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
+                                        Symbol="Heart"
+                                        Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
+                </Button>
             </Grid>
 
             <!--  2. 正文与关联短剧  -->
@@ -184,26 +184,28 @@
                     <StackPanel Orientation="Horizontal"
                                 Spacing="4"
                                 Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
-                        <ToggleButton Height="30"
-                                      Padding="10,0"
-                                      Command="{x:Bind ViewModel.ToggleLikeCommand}"
-                                      CornerRadius="15"
-                                      IsChecked="{x:Bind ViewModel.IsLiked, Mode=OneWay}">
-                            <components:IconTextBlock IconSize="13"
-                                                      IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
-                                                      Symbol="ThumbLike"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
-                        </ToggleButton>
-                        <ToggleButton Height="30"
-                                      Padding="10,0"
-                                      Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
-                                      CornerRadius="15"
-                                      IsChecked="{x:Bind ViewModel.IsFavorited, Mode=OneWay}">
-                            <components:IconTextBlock IconSize="13"
-                                                      IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
-                                                      Symbol="Star"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
-                        </ToggleButton>
+                        <Button x:Name="LikeButton"
+                                Height="30"
+                                Padding="10,0"
+                                Command="{x:Bind ViewModel.ToggleLikeCommand}"
+                                CornerRadius="15"
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}">
+                            <comp:IconTextBlock IconSize="13"
+                                                IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
+                                                Symbol="ThumbLike"
+                                                Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
+                        </Button>
+                        <Button x:Name="FavoriteButton"
+                                Height="30"
+                                Padding="10,0"
+                                Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
+                                CornerRadius="15"
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFavorited), Mode=OneWay}">
+                            <comp:IconTextBlock IconSize="13"
+                                                IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
+                                                Symbol="Star"
+                                                Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
+                        </Button>
                         <Button Height="30"
                                 Padding="10,0"
                                 Command="{x:Bind ViewModel.DownloadPostCommand, Mode=OneWay}"
@@ -213,19 +215,19 @@
                                               Height="13"
                                               IsActive="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"
                                               Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"/>
-                                <components:IconTextBlock IconSize="13"
-                                                          Symbol="ArrowDownload"
-                                                          Text="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
-                                                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsDownloading), Mode=OneWay}"/>
+                                <comp:IconTextBlock IconSize="13"
+                                                    Symbol="ArrowDownload"
+                                                    Text="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
+                                                    Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsDownloading), Mode=OneWay}"/>
                             </StackPanel>
                         </Button>
                         <Button Height="30"
                                 Padding="10,0"
                                 Command="{x:Bind ViewModel.ShareCommand}"
                                 CornerRadius="15">
-                            <components:IconTextBlock IconSize="13"
-                                                      Symbol="Share"
-                                                      Text="{x:Bind strings:Resources.Share}"/>
+                            <comp:IconTextBlock IconSize="13"
+                                                Symbol="Share"
+                                                Text="{x:Bind strings:Resources.Share}"/>
                         </Button>
                     </StackPanel>
 
@@ -322,9 +324,9 @@
         </Grid>
 
         <!--  加载动画  -->
-        <components:LoadingWidget Grid.Column="0"
-                                  Grid.ColumnSpan="3"
-                                  Text="{x:Bind strings:Resources.LoadingAndWait}"
-                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
+        <comp:LoadingWidget Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Text="{x:Bind strings:Resources.LoadingAndWait}"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>
 </Page>

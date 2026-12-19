@@ -10,21 +10,21 @@
                             mc:Ignorable="d">
 
     <StackPanel Spacing="8">
-        <ToggleButton x:Name="Btn"
-                      Width="48"
-                      Height="48"
-                      Padding="0"
-                      HorizontalAlignment="Center"
-                      HorizontalContentAlignment="Center"
-                      VerticalContentAlignment="Center"
-                      Command="{x:Bind Command, Mode=OneWay}"
-                      CornerRadius="24"
-                      IsChecked="{x:Bind IsFavorited, Mode=OneWay}"
-                      ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}">
+        <Button x:Name="Btn"
+                Width="48"
+                Height="48"
+                Padding="0"
+                HorizontalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Command="{x:Bind Command, Mode=OneWay}"
+                CornerRadius="24"
+                Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFavorited), Mode=OneWay}"
+                ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}">
             <ic:SymbolIcon FontSize="16"
                            IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(IsFavorited), Mode=OneWay}"
                            Symbol="Star"/>
-        </ToggleButton>
+        </Button>
         <TextBlock HorizontalAlignment="Center"
                    Style="{StaticResource CaptionTextBlockStyle}"
                    Text="{x:Bind Tip, Mode=OneWay}"/>

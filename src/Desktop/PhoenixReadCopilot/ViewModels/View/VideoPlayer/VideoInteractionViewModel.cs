@@ -232,6 +232,10 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"尝试点赞/取消点赞失败.");
+            _notificationService.ShowInAppNotification(
+                Strings.Resources.LikeOperationFailed,
+                NotificationType.Error
+            );
         }
     }
 

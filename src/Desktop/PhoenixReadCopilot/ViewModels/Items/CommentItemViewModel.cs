@@ -202,7 +202,16 @@ internal sealed partial class CommentItemViewModel : ViewModelBase
     [RelayCommand]
     private async Task ToggleLikeAsync()
     {
-        if (!_authService.IsAuthenticated || Target is null)
+        if (!_authService.IsAuthenticated)
+        {
+            ItemServices.Notification.ShowInAppNotification(
+                Strings.Resources.LoginRequiredBeforeLike,
+                NotificationType.Warning
+            );
+            return;
+        }
+
+        if (Target is null)
         {
             return;
         }

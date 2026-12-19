@@ -3,7 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:animations="using:CommunityToolkit.WinUI.Animations"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:PhoenixReadCopilot.Controls"
@@ -16,7 +16,7 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="AppNavItemTemplate" x:DataType="viewmodels:AppNavigationItemViewModel">
-            <components:AppNavigationViewItem Content="{x:Bind Title}"
+            <comp:AppNavigationViewItem Content="{x:Bind Title}"
                                               IsSelected="{x:Bind IsSelected, Mode=TwoWay}"
                                               SelectsOnInvoked="True"
                                               ShowUnread="{x:Bind ShowUnread, Mode=OneWay}"
@@ -76,19 +76,19 @@
                             Orientation="Horizontal"
                             Spacing="2"
                             Visibility="{x:Bind ViewModel.IsTopNavBarShown, Mode=OneWay}">
-                    <components:TopNavigationItem Click="OnHistoryButtonClick"
+                    <comp:TopNavigationItem Click="OnHistoryButtonClick"
                                                   Symbol="History"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.History}"/>
-                    <components:TopNavigationItem Click="OnFavoriteButtonClick"
+                    <comp:TopNavigationItem Click="OnFavoriteButtonClick"
                                                   Symbol="StarLineHorizontal3"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}"/>
-                    <components:TopNavigationItem Click="OnViewLaterButtonClick"
+                    <comp:TopNavigationItem Click="OnViewLaterButtonClick"
                                                   Symbol="CalendarClock"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.ViewLater}"/>
                 </StackPanel>
             </TitleBar.LeftHeader>
 
-            <components:AppSearchBox x:Name="SearchBox"
+            <comp:AppSearchBox x:Name="SearchBox"
                                      MinWidth="380"
                                      MaxWidth="500"
                                      Margin="20,0"
@@ -102,7 +102,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <local:Pinner Grid.Column="0" VerticalAlignment="Center"/>
-                    <components:HeaderAccountControl Grid.Column="1"/>
+                    <comp:HeaderAccountControl Grid.Column="1"/>
                 </Grid>
             </TitleBar.RightHeader>
         </TitleBar>
@@ -142,7 +142,7 @@
                                                      Duration="0:0:0.26"/>
                     </animations:Implicit.ShowAnimations>
                 </Grid>
-                <components:ShimmerLayout x:Name="InitialShimmer"
+                <comp:ShimmerLayout x:Name="InitialShimmer"
                                           HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch"
                                           IsActive="{x:Bind ViewModel.IsInitialLoading, Mode=OneWay}"
@@ -152,7 +152,7 @@
                                                      To="0"
                                                      Duration="0:0:0.26"/>
                     </animations:Implicit.HideAnimations>
-                </components:ShimmerLayout>
+                </comp:ShimmerLayout>
             </Grid>
         </NavigationView>
     </Grid>

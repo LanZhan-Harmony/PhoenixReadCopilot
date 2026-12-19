@@ -59,7 +59,6 @@
                        FontSize="40"
                        FontWeight="Bold"
                        Foreground="{StaticResource DarkTextGradient}"
-                       Opacity="0"
                        Text="{x:Bind strings:Resources.RecommendedForYou}"
                        TextAlignment="Center"/>
             <TextBlock x:Name="LightTitleTextBlock"
@@ -67,7 +66,6 @@
                        FontSize="40"
                        FontWeight="Bold"
                        Foreground="{StaticResource LightTextGradient}"
-                       Opacity="0"
                        Text="{x:Bind strings:Resources.RecommendedForYou}"
                        TextAlignment="Center"/>
         </Grid>

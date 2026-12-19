@@ -2,7 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Search.UserSectionDetailControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -20,7 +20,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <components:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
+        <comp:RevealFocusPanel x:Name="GridViewRevealFocusPanel">
             <ScrollViewer x:Name="UserScrollView"
                           SizeChanged="OnScrollViewSizeChanged"
                           Style="{StaticResource PageScrollViewerStyle}"
@@ -40,12 +40,12 @@
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
             </ScrollViewer>
-        </components:RevealFocusPanel>
+        </comp:RevealFocusPanel>
 
-        <components:EmptyHolder Description="{x:Bind strings:Resources.NoUsers}"
+        <comp:EmptyHolder Description="{x:Bind strings:Resources.NoUsers}"
                                 Symbol="PeopleSearch"
                                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
 
-        <components:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
     </Grid>
 </UserControl>

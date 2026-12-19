@@ -3,7 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:community="using:CommunityToolkit.WinUI.Controls"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
@@ -36,10 +36,10 @@
                         Click="OnCoverClick"
                         CornerRadius="6"
                         ToolTipService.ToolTip="{x:Bind ViewModel.Metadata.Title, Mode=OneWay}">
-                    <components:CoverImage Width="120"
-                                           CornerRadius="6"
-                                           DecodePixelWidth="120"
-                                           Source="{x:Bind ViewModel.Metadata.CoverUri, Mode=OneWay}"/>
+                    <comp:CoverImage Width="120"
+                                     CornerRadius="6"
+                                     DecodePixelWidth="120"
+                                     Source="{x:Bind ViewModel.Metadata.CoverUri, Mode=OneWay}"/>
                 </Button>
                 <StackPanel Grid.Column="1" Spacing="8">
                     <TextBlock FontSize="16"
@@ -185,21 +185,18 @@
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.Interaction.IsRelatedDramaReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ReservationActionStyle(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.Metadata.CanReserveRelatedDrama, Mode=OneWay}">
-                        <components:IconTextBlock IconSize="13"
-                                                  IconTextSpacing="6"
-                                                  Symbol="{x:Bind cvt:Converter.ReservationActionSymbol(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"
-                                                  Text="{x:Bind cvt:Converter.ReservationActionText(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"/>
+                        <TextBlock Text="{x:Bind cvt:Converter.ReservationActionText(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"/>
                     </Button>
                     <Button Grid.Column="2"
                             Padding="12,5"
                             VerticalAlignment="Center"
                             Command="{x:Bind ViewModel.Interaction.PlayRelatedDramaCommand, Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.Metadata.CanPlayRelatedDrama, Mode=OneWay}">
-                        <components:IconTextBlock IconSize="13"
-                                                  IconTextSpacing="6"
-                                                  IconVarient="Filled"
-                                                  Symbol="Play"
-                                                  Text="{x:Bind strings:Resources.PlayNow}"/>
+                        <comp:IconTextBlock IconSize="13"
+                                            IconTextSpacing="6"
+                                            IconVarient="Filled"
+                                            Symbol="Play"
+                                            Text="{x:Bind strings:Resources.PlayNow}"/>
                     </Button>
                 </Grid>
             </Border>
@@ -256,7 +253,7 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.DramaCredit}"
                        Visibility="{x:Bind ViewModel.Metadata.HasCredits, Mode=OneWay}"/>
-            <components:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
+            <comp:RevealFocusPanel x:Name="ListViewRevealFocusPanel">
                 <ItemsRepeater x:Name="DramaCreditRepeater"
                                ElementClearing="DramaCreditRepeater_ElementClearing"
                                ElementPrepared="DramaCreditRepeater_ElementPrepared"
@@ -266,7 +263,7 @@
                         <StackLayout Spacing="2"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
-            </components:RevealFocusPanel>
+            </comp:RevealFocusPanel>
         </StackPanel>
     </ScrollView>
 </UserControl>

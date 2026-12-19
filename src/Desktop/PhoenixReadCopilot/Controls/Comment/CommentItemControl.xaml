@@ -79,7 +79,15 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <comp:CommentLikeButton ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+                <Button VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.ToggleLikeCommand, Mode=OneWay}"
+                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}">
+                    <comp:IconTextBlock IconSize="12"
+                                        IconTextSpacing="8"
+                                        IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
+                                        Symbol="ThumbLike"
+                                        Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
+                </Button>
 
                 <HyperlinkButton x:Name="MoreButton"
                                  Grid.Column="1"

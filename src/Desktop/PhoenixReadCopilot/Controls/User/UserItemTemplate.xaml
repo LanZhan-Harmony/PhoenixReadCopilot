@@ -2,7 +2,7 @@
 <ResourceDictionary x:Class="PhoenixReadCopilot.Controls.User.UserItemTemplate"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+                    xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
                     xmlns:cvt="using:PhoenixReadCopilot.Converters"
                     xmlns:helper="using:PhoenixReadCopilot.Helpers"
                     xmlns:ic="using:FluentIcons.WinUI"
@@ -11,7 +11,7 @@
 
     <DataTemplate x:Key="UserItemTemplate" x:DataType="items:UserItemViewModel">
         <Button Padding="10,0"
-                components:RevealFocusPanel.EnableItemLight="False"
+                comp:RevealFocusPanel.EnableItemLight="False"
                 helper:HoverSelectionHelper.Enable="True"
                 Command="{x:Bind ShowUserSpaceCommand}"
                 DataContext="{x:Bind}"
@@ -54,21 +54,23 @@
                            Text="{x:Bind Name}"
                            TextTrimming="CharacterEllipsis"
                            TextWrapping="Wrap"/>
-                <ToggleButton x:Name="FollowButton"
-                              Grid.Column="2"
-                              Width="40"
-                              Height="30"
-                              Padding="0"
-                              VerticalAlignment="Center"
-                              HorizontalContentAlignment="Center"
-                              VerticalContentAlignment="Center"
-                              Command="{x:Bind ToggleFollowCommand}"
-                              CornerRadius="4">
+                <Button x:Name="FollowButton"
+                        Grid.Column="2"
+                        Width="40"
+                        Height="30"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Command="{x:Bind ToggleFollowCommand}"
+                        CornerRadius="4"
+                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFollowed), Mode=OneWay}">
                     <ic:SymbolIcon x:Name="FollowIcon"
                                    FontSize="16"
+                                   IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(IsFollowed), Mode=OneWay}"
                                    Symbol="Heart"
                                    ToolTipService.ToolTip="{x:Bind strings:Resources.Follow}"/>
-                </ToggleButton>
+                </Button>
             </Grid>
         </Button>
     </DataTemplate>

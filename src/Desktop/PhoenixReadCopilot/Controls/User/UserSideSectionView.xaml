@@ -3,7 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:animations="using:CommunityToolkit.WinUI.Animations"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -15,14 +15,14 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                       HorizontalScrollMode="Disabled"
                       VerticalScrollBarVisibility="Auto">
-            <components:RevealFocusPanel x:Name="SectionRevealFocusPanel">
+            <comp:RevealFocusPanel x:Name="SectionRevealFocusPanel">
                 <ItemsRepeater x:Name="SectionRepeater"
                                ElementClearing="SectionRepeater_ElementClearing"
                                ElementPrepared="SectionRepeater_ElementPrepared"
                                ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}">
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="items:UserSpaceSectionItemViewModel">
-                            <components:SelectableButton Height="40"
+                            <comp:SelectableButton Height="40"
                                                          MinWidth="0"
                                                          MinHeight="0"
                                                          Margin="0,2"
@@ -31,7 +31,7 @@
                                                          Click="OnSectionButtonClick"
                                                          DataContext="{x:Bind}"
                                                          Style="{StaticResource SideSelectableItemStyle}">
-                                <components:IconTextBlock x:Name="TemplateContent"
+                                <comp:IconTextBlock x:Name="TemplateContent"
                                                           Margin="12,0"
                                                           VerticalAlignment="Center"
                                                           IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
@@ -40,14 +40,14 @@
                                                           Symbol="{x:Bind Symbol}"
                                                           Text="{x:Bind Title}"
                                                           TextSize="14"/>
-                            </components:SelectableButton>
+                            </comp:SelectableButton>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                     <ItemsRepeater.Layout>
                         <StackLayout Spacing="4"/>
                     </ItemsRepeater.Layout>
                 </ItemsRepeater>
-            </components:RevealFocusPanel>
+            </comp:RevealFocusPanel>
         </ScrollViewer>
 
         <animations:Implicit.ShowAnimations>

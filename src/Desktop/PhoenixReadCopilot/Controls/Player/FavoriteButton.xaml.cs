@@ -22,7 +22,7 @@ internal sealed partial class FavoriteButton : UserControl
         nameof(IsFavorited),
         typeof(bool),
         typeof(FavoriteButton),
-        new PropertyMetadata(null)
+        new PropertyMetadata(false)
     );
 
     /// <summary>
@@ -35,7 +35,7 @@ internal sealed partial class FavoriteButton : UserControl
     }
 
     public static readonly DependencyProperty TipProperty = DependencyProperty.Register(
-        nameof(FavoriteButton),
+        nameof(Tip),
         typeof(string),
         typeof(FavoriteButton),
         new PropertyMetadata(null)

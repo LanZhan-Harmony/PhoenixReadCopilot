@@ -2,7 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Player.VideoStatControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -10,32 +10,32 @@
              mc:Ignorable="d">
 
     <StackPanel Spacing="4">
-        <components:IconTextBlock VerticalAlignment="Center"
+        <comp:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                   Symbol="PlayCircle"
                                   Text="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.PlayCount), Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                   ToolTipService.ToolTip="{x:Bind strings:Resources.PlayCount}"/>
-        <components:IconTextBlock VerticalAlignment="Center"
+        <comp:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Comment"
                                   Text="{x:Bind cvt:Converter.DoubleCountToText(ViewModel.CommentCount), Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                   ToolTipService.ToolTip="{x:Bind strings:Resources.CommentCount}"/>
-        <components:IconTextBlock VerticalAlignment="Center"
+        <comp:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Fire"
                                   Text="{x:Bind ViewModel.HeatCountText, Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.HeatCountText), Mode=OneWay}"/>
-        <components:IconTextBlock VerticalAlignment="Center"
+        <comp:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Timer"
                                   Text="{x:Bind ViewModel.TotalDurationText, Mode=OneWay}"
                                   TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                                   ToolTipService.ToolTip="{x:Bind strings:Resources.TotalDuration}"
                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.TotalDurationText), Mode=OneWay}"/>
-        <components:IconTextBlock VerticalAlignment="Center"
+        <comp:IconTextBlock VerticalAlignment="Center"
                                   IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                                   Symbol="Clock"
                                   Text="{x:Bind ViewModel.PublishRelativeTime, Mode=OneWay}"

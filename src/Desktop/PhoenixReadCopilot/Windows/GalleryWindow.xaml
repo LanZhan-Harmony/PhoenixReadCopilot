@@ -3,7 +3,7 @@
                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                   xmlns:animations="using:CommunityToolkit.WinUI.Animations"
-                  xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+                  xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
                   xmlns:cvt="using:PhoenixReadCopilot.Converters"
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                   xmlns:ic="using:FluentIcons.WinUI"
@@ -187,7 +187,7 @@
                           HorizontalScrollMode="Auto"
                           VerticalScrollBarVisibility="Disabled"
                           VerticalScrollMode="Disabled">
-                <components:RevealFocusPanel x:Name="ImageRevealFocusPanel">
+                <comp:RevealFocusPanel x:Name="ImageRevealFocusPanel">
                     <ItemsRepeater x:Name="ImageRepeater"
                                    ElementClearing="ImageRepeater_ElementClearing"
                                    ElementPrepared="ImageRepeater_ElementPrepared"
@@ -197,21 +197,21 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="sys:Uri">
-                                <components:SelectableButton MinWidth="0"
+                                <comp:SelectableButton MinWidth="0"
                                                              MinHeight="0"
                                                              BorderThickness="0"
                                                              Click="OnImageButtonClick"
                                                              DataContext="{x:Bind}"
                                                              Style="{StaticResource GridRepeaterSelectableItemStyle}">
-                                    <components:CoverImage x:Name="TemplateContent"
+                                    <comp:CoverImage x:Name="TemplateContent"
                                                            Width="100"
                                                            Height="80"
                                                            Source="{x:Bind}"/>
-                                </components:SelectableButton>
+                                </comp:SelectableButton>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
-                </components:RevealFocusPanel>
+                </comp:RevealFocusPanel>
             </ScrollViewer>
 
             <animations:Implicit.ShowAnimations>
