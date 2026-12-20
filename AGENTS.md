@@ -6,8 +6,7 @@
 
 ## 1. 项目概述与核心约束
 
-- **技术栈**：.NET 11 + WinUI 3 (Windows App SDK 2.6) + C# 15 + CommunityToolkit.Mvvm 8.4+。
-- **本地 API 依赖**：`PhoenixReadApi` 本地 NuGet 包已在项目中配置就绪，命名空间为 `using PhoenixReadApi;`，严禁再引入旧版第三方接口依赖。
+- **技术栈**：.NET 11 + WinUI 3 + C# 15。
 - **编译性能基准**：本项目多平台（x86/x64/ARM64）配置庞大，**构建和调试时必须显式指定 `x64` 平台**以实现最快编译速度：
 
   ```powershell
@@ -25,26 +24,30 @@
 项目划分为桌面主工程（Desktop）、底层类库（Libs）与独立工具（Updater）：
 
 ```text
-d:\code\WinUI\PhoenixReadCopilot\
+PhoenixReadCopilot/
 ├── src/
+│   ├── Directory.Packages.props                # [中央包管理] 统一管理全方案 NuGet 包版本
 │   ├── Desktop/
 │   │   ├── PhoenixReadCopilot/                 # [核心应用工程] WinUI 3 界面交互与业务逻辑
 │   │   │   ├── Activation/                     # 应用生命周期与激活调度（协议、命令行等激活器）
+│   │   │   ├── Assets/                         # 静态资源（Logo, Emoji, Runtime, Player）
+│   │   │   ├── Contracts/                      # 主工程服务与 ViewModel 契约接口（Services, ViewModels）
 │   │   │   ├── Controls/                       # 自定义控件与复合组件（按业务模块聚合，直接继承原生控件）
 │   │   │   ├── Converters/                     # XAML x:Bind 专用静态分部类 Converter（各文件定义 partial 方法）
-│   │   │   ├── Forms/                          # 独立弹出框、ContentDialog、确认弹窗
 │   │   │   ├── Helpers/                        # UI 层通用无状态辅助类（动画、颜色、字体、服务定位等）
 │   │   │   ├── Models/                         # UI 专用常量、设置模型与配置映射
 │   │   │   ├── Pages/                          # 顶级导航页面（RankPage, SettingsPage, UserSpacePage 等）
 │   │   │   │   └── Overlay/                    # 浮层与二级页面（播放页等）
+│   │   │   ├── Properties/                     # 项目发布配置（PublishProfiles/win-*.pubxml 等）
 │   │   │   ├── Services/                       # 业务服务层实现（依赖注入托管，有状态及生命周期管理）
 │   │   │   ├── Strings/                        # ReswPlus 多语言本地化资源
 │   │   │   ├── Styles/                         # XAML 样式与 ResourceDictionary 资源字典
-│   │   │   └── ViewModels/                     # MVVM 视图模型（按业务彻底解耦）
-│   │   │       ├── Core/                       # 应用级核心 ViewModel（App, Navigation, Player 等）
-│   │   │       ├── View/                       # 页面级 ViewModel
-│   │   │       ├── Components/                 # 组件级 ViewModel（评论区、搜索框等）
-│   │   │       └── Items/                      # 列表项/卡片级 ViewModel（各业务独立声明模型）
+│   │   │   ├── ViewModels/                     # MVVM 视图模型（按业务彻底解耦）
+│   │   │   │   ├── Core/                       # 应用级核心 ViewModel（App, Navigation, Player 等）
+│   │   │   │   ├── View/                       # 页面级 ViewModel
+│   │   │   │   ├── Components/                 # 组件级 ViewModel（评论区、搜索框等）
+│   │   │   │   └── Items/                      # 列表项/卡片级 ViewModel（各业务独立声明模型）
+│   │   │   └── Windows/                        # 窗口组件
 │   │   │
 │   │   └── PhoenixReadCopilot.Core/            # [轻量共享模型库] 进程内跨模块共享的基础模型、契约与工具
 │   │       ├── Contracts/                      # 核心服务契约接口
@@ -54,7 +57,8 @@ d:\code\WinUI\PhoenixReadCopilot\
 │   │       └── Services/                       # 平台无关通用服务基础类
 │   │
 │   ├── Libs/
-│   │   └── Danmaku.Core/                       # [弹幕引擎] 弹幕协议解析与弹幕轨道渲染模型
+│   │   ├── Danmaku.Core/                       # [弹幕引擎] 弹幕协议解析与弹幕轨道渲染模型
+│   │   └── Mpv.Core/                           # [媒体引擎] libmpv 的 WinUI 托管封装与 P/Invoke 互操作层
 │   │
 │   └── Updater/
 │       └── PhoenixReadCopilot.Updater/         # [独立更新器] 独立进程更新与安装引导程序
@@ -191,7 +195,7 @@ private void SelectEpisode(EpisodeItemViewModel episode)
 
 1. **命名结尾**：异步方法名必须以 `Async` 结尾；
 2. **返回类型**：
-   - 必须返回 `Task` 或 `Task<T>`；
+   - 必须返回 `Task` 或 `Task<T>` 或 `ValueTask` 或 `ValueTask<T>`；
    - **严禁使用 `async void`**（仅允许在无法修改签名的原生 XAML 事件处理函数中使用，且内部必须使用 `try-catch` 全面拦截异常）；
 3. **取消令牌与生命周期**：
    - 跨网络异步请求必须支持传入或持有 `CancellationToken`；
@@ -204,7 +208,7 @@ private void SelectEpisode(EpisodeItemViewModel episode)
 ### 5.4 异常处理与日志记录
 
 - 核心 ViewModel 均需注入 `ILogger<T>`；
-- 业务请求必须进行有节制的异常兜底，严禁静默吞掉异常并记录详细日志。
+- 业务请求必须进行有节制的异常兜底，严禁静默吞掉异常，捕获后需记录详细日志。
 
 ### 5.5 本地化与字符串资源
 
@@ -227,10 +231,7 @@ private void SelectEpisode(EpisodeItemViewModel episode)
    - 注册 `PhoenixReadApiClient` 为单例；
    - 会话状态持久化文件统一写入 `PathHelper.AuthFolderPath` 目录。
 2. **媒体播放与 CENC 解密**：
-   - 从 `client.ResolveMediaAsync(dramaId, videoId)` 获取 `PlaybackMedia` 后，检查 `DecryptionKey`；若非空，将 AES-128 解密密钥作为参数传递给播放器：
-     ```csharp
-     config.FFmpegOptions["decryption_key"] = media.DecryptionKey;
-     ```
+   - 从 `client.ResolveMediaAsync(dramaId, videoId)` 获取 `PlaybackMedia` 后，检查 `DecryptionKey`；若非空，将 AES-128 解密密钥作为参数传递给播放器。
 3. **分页游标规范**：
    - 红果接口返回分页游标 `NextOffset`（而非固定的 PageIndex）；
    - ViewModel 维护 `_offset`，首次传 0，后续翻页传入上一次响应的 `page.NextOffset`，结合 `page.HasMore` 控制加载状态。
