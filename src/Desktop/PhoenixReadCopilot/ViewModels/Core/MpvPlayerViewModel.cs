@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Xaml;
 using Mpv.Core;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
@@ -60,21 +59,10 @@ internal sealed partial class MpvPlayerViewModel(
     public override string? DecryptionKey { get; set; }
 
     /// <summary>
-    /// 叠加在视频之上的 XAML 内容（弹幕、控制栏等）.
-    /// </summary>
-    [ObservableProperty]
-    public partial UIElement? OverlayContent { get; set; }
-
-    /// <summary>
     /// 宿主子窗口是否可见（用于浮层隐藏复用）.
     /// </summary>
     [ObservableProperty]
     public partial bool IsHostVisible { get; set; } = true;
-
-    /// <summary>
-    /// 绑定叠加层控件.
-    /// </summary>
-    public void AttachOverlay(UIElement? overlayContent) => OverlayContent = overlayContent;
 
     /// <summary>
     /// 控制宿主子窗口显示或隐藏.

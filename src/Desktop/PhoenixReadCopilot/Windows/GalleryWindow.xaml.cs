@@ -78,6 +78,11 @@ internal sealed partial class GalleryWindow : WindowEx, ITipWindow
         ViewModel.IsMenuHide = !ViewModel.IsMenuHide;
     }
 
+    private void OnToggleMenuClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.IsMenuHide = !ViewModel.IsMenuHide;
+    }
+
     private void CheckButtonStatus()
     {
         ZoomOutButton.IsEnabled = ImageScrollView.ZoomFactor > 0.2;

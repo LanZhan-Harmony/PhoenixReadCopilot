@@ -126,7 +126,6 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         if (isDeactivated)
         {
             _keyboardHookService.KeyDown -= OnWindowKeyDown;
-            _keyboardHookService.KeyUp -= OnWindowKeyUp;
             _keyboardHookService.Stop();
         }
         else
@@ -134,7 +133,6 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
             _windowService.ActiveWindow = this;
             _keyboardHookService.Start();
             _keyboardHookService.KeyDown += OnWindowKeyDown;
-            _keyboardHookService.KeyUp += OnWindowKeyUp;
         }
     }
 
@@ -242,30 +240,6 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
             }
 
             e.Handled = RootLayout.TryTogglePlayPauseIfInPlayer();
-        }
-        else if (e.Key == VirtualKey.Right)
-        {
-            object focusEle = FocusManager.GetFocusedElement(RootLayout.XamlRoot);
-            if (focusEle is TextBox)
-            {
-                return;
-            }
-
-            e.Handled = RootLayout.TryMarkRightArrowPressedTime();
-        }
-    }
-
-    private void OnWindowKeyUp(object? sender, PlayerKeyboardEventArgs e)
-    {
-        if (e.Key == VirtualKey.Right)
-        {
-            object focusEle = FocusManager.GetFocusedElement(RootLayout.XamlRoot);
-            if (focusEle is TextBox)
-            {
-                return;
-            }
-
-            e.Handled = RootLayout.TryCancelRightArrow();
         }
     }
 

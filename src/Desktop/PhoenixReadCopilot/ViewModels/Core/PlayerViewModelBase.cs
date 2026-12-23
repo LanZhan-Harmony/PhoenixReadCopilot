@@ -2,7 +2,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Microsoft.UI.Xaml;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -180,9 +179,9 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// 播放器关联的窗口.
+    /// 播放器关联的窗口句柄.
     /// </summary>
-    public Window? AttachedWindow { get; set; }
+    public nint AttachedWindowHandle { get; set; }
 
     /// <summary>
     /// 初始化系统播放控制器.
@@ -218,8 +217,12 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     {
         _isClosed = false;
         AttachSmtcEvents();
-        AttachedWindow ??= _windowService.ActiveWindow;
-        nint currentWindow = AttachedWindow?.GetWindowHandle() ?? 0;
+        if (AttachedWindowHandle == 0)
+        {
+            AttachedWindowHandle = _windowService.ActiveWindow?.GetWindowHandle() ?? 0;
+        }
+
+        nint currentWindow = AttachedWindowHandle;
         _smtcService.Initialize(currentWindow);
 
         if (currentWindow != 0)
@@ -340,7 +343,7 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     public Task CloseAsync()
     {
         _isClosed = true;
-        AttachedWindow = null;
+        AttachedWindowHandle = 0;
         DetachSmtcEvents();
         _smtcService.Reset();
 

@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Helpers;
@@ -53,6 +54,7 @@ internal sealed partial class EmotePanel : Control
             EmojiItem emoji = EmojiHelper.AllEmojis[args.Index];
             button.Tag = emoji;
             ToolTipService.SetToolTip(button, emoji.Name);
+            AutomationProperties.SetName(button, emoji.Name);
             button.Click -= OnEmoteButtonClick;
             button.Click += OnEmoteButtonClick;
 

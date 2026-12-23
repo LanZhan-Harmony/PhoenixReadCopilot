@@ -185,44 +185,6 @@ internal sealed partial class RootLayout : UserControl
         return false;
     }
 
-    /// <summary>
-    /// 尝试标记右箭头按下时间.
-    /// </summary>
-    /// <returns>是否处理.</returns>
-    public bool TryMarkRightArrowPressedTime()
-    {
-        if (!ViewModel.IsOverlayOpen)
-        {
-            return false;
-        }
-
-        if (OverlayFrame.Content is VideoPlayerPage vPage)
-        {
-            return vPage.MarkRightArrowPressed();
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// 尝试取消右箭头按下.
-    /// </summary>
-    /// <returns>是否处理.</returns>
-    public bool TryCancelRightArrow()
-    {
-        if (!ViewModel.IsOverlayOpen)
-        {
-            return false;
-        }
-
-        if (OverlayFrame.Content is VideoPlayerPage vPage)
-        {
-            return vPage.CancelRightArrow();
-        }
-
-        return false;
-    }
-
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_navigationService is NavigationService navService)

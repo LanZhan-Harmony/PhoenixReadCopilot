@@ -12,7 +12,8 @@
         <Button Padding="16,10"
                 Command="{x:Bind ShowUserSpaceCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource ListRepeaterItemStyle}">
+                Style="{StaticResource ListRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Name}">
             <Grid x:Name="TemplateContent"
                   VerticalAlignment="Center"
                   ColumnSpacing="16">

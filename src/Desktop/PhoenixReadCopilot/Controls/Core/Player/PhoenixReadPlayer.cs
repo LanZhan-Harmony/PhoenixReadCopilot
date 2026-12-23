@@ -56,7 +56,6 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     private bool _manipulationBeforeIsPlay;
     private PlayerManipulationType _manipulationType = PlayerManipulationType.None;
     private DateTimeOffset? _lastPressedTime;
-    private DateTimeOffset? _lastRightArrowPressedTime;
     private bool? _isPointerHasPressed;
     private int _wheelDeltaAccumulator;
     private DateTimeOffset _lastWheelTriggerTime = DateTimeOffset.MinValue;
@@ -74,39 +73,6 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     public bool IsTextBoxFocused() =>
         _overlayContainer is not null
         && FocusManager.GetFocusedElement(_overlayContainer.XamlRoot) is TextBox;
-
-    /// <summary>
-    /// 标记右箭头按下时间.
-    /// </summary>
-    public void MarkRightArrowKeyPressedTime()
-    {
-        if (_lastRightArrowPressedTime is not null)
-        {
-            return;
-        }
-
-        _lastRightArrowPressedTime = DateTimeOffset.Now;
-    }
-
-    /// <summary>
-    /// 取消右箭头按下.
-    /// </summary>
-    public void CancelRightArrowKey()
-    {
-        if (_isHolding)
-        {
-            ToggleTripleSpeed(false);
-        }
-        else if (
-            _lastPressedTime is null
-            || DateTimeOffset.Now - _lastPressedTime < TimeSpan.FromSeconds(1)
-        )
-        {
-            ViewModel?.ForwardSkip();
-        }
-
-        _lastRightArrowPressedTime = null;
-    }
 
     /// <summary>
     /// 暂停播放器内部计时器（用于浮层隐藏复用时省电）.
@@ -244,6 +210,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     private void HookInteractionControlEvents(Rectangle interactionControl)
     {
         interactionControl.DoubleTapped += OnCoreDoubleTapped;
+        interactionControl.RightTapped += OnInteractionControlRightTapped;
         interactionControl.ManipulationMode =
             ManipulationModes.TranslateX | ManipulationModes.TranslateY;
         interactionControl.ManipulationStarted += OnInteractionControlManipulationStarted;
@@ -257,6 +224,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
         if (_interactionControl is not null)
         {
             _interactionControl.DoubleTapped -= OnCoreDoubleTapped;
+            _interactionControl.RightTapped -= OnInteractionControlRightTapped;
             _interactionControl.ManipulationStarted -= OnInteractionControlManipulationStarted;
             _interactionControl.ManipulationDelta -= OnInteractionControlManipulationDelta;
             _interactionControl.ManipulationCompleted -= OnInteractionControlManipulationCompleted;
@@ -332,10 +300,10 @@ internal sealed partial class PhoenixReadPlayer : UserControl
         }
 
         CursorGrid overlayContainer = CreateOverlayContainer();
-        if (ViewModel is MpvPlayerViewModel mpvVm)
+        if (ViewModel is MpvPlayerViewModel)
         {
             overlayContainer.Children.Add(CreateHiddenControlsContainer());
-            mpvVm.AttachOverlay(overlayContainer);
+            PlayerPresenter.TryAttachOverlay(overlayContainer);
         }
         else
         {

@@ -164,16 +164,6 @@ internal sealed partial class PhoenixReadPlayer
             ToggleTripleSpeed(true);
         }
 
-        if (
-            _lastRightArrowPressedTime is not null
-            && DateTimeOffset.Now - _lastRightArrowPressedTime > TimeSpan.FromSeconds(1)
-            && !_isHolding
-        )
-        {
-            _isHolding = true;
-            ToggleTripleSpeed(true);
-        }
-
         CheckTransportControlVisibility();
         if (
             _cursorStayTime >= 2
@@ -345,7 +335,6 @@ internal sealed partial class PhoenixReadPlayer
     private void OnRootPointerCanceled(object sender, PointerRoutedEventArgs e)
     {
         _lastPressedTime = null;
-        _lastRightArrowPressedTime = null;
         if (_isHolding)
         {
             ToggleTripleSpeed(false);
@@ -354,16 +343,29 @@ internal sealed partial class PhoenixReadPlayer
         HandlePointerEvent(e, !(ViewModel?.IsDanmakuInputFocused ?? false));
     }
 
+    private void OnInteractionControlRightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        _lastPressedTime = null;
+        _isPointerHasPressed = null;
+        if (_isHolding)
+        {
+            ToggleTripleSpeed(false);
+        }
+
+        if (_contextFlyout is not null && _interactionControl is not null)
+        {
+            Point position = e.GetPosition(_interactionControl);
+            FlyoutShowOptions options = new() { Position = position };
+            _contextFlyout.ShowAt(_interactionControl, options);
+            e.Handled = true;
+        }
+    }
+
     private void OnRootPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         PointerPoint point = e.GetCurrentPoint((UIElement)sender);
         if (point.Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
         {
-            if (_contextFlyout is not null && _interactionControl is not null)
-            {
-                FlyoutShowOptions options = new() { Position = point.Position };
-                _contextFlyout.ShowAt(_interactionControl, options);
-            }
             return;
         }
 
@@ -377,7 +379,6 @@ internal sealed partial class PhoenixReadPlayer
     private void OnRootPointerExited(object sender, PointerRoutedEventArgs e)
     {
         _lastPressedTime = null;
-        _lastRightArrowPressedTime = null;
         if (_isHolding)
         {
             ToggleTripleSpeed(false);
@@ -405,7 +406,6 @@ internal sealed partial class PhoenixReadPlayer
 
         _isPointerHasPressed = null;
         _lastPressedTime = null;
-        _lastRightArrowPressedTime = null;
         if (_isHolding)
         {
             ToggleTripleSpeed(false);

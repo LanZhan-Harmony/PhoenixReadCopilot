@@ -40,6 +40,15 @@
                 <KeyboardAccelerator Key="Left" IsEnabled="True"/>
             </Button.KeyboardAccelerators>
         </Button>
+        <Button x:Name="ToggleMenuButton"
+                AutomationProperties.AccessibilityView="Raw"
+                Click="OnToggleMenuClick"
+                IsTabStop="False"
+                Style="{StaticResource HiddenButtonStyle}">
+            <Button.KeyboardAccelerators>
+                <KeyboardAccelerator Key="H" IsEnabled="True"/>
+            </Button.KeyboardAccelerators>
+        </Button>
 
         <ScrollView x:Name="ImageScrollView"
                     HorizontalScrollBarVisibility="Auto"
@@ -201,10 +210,12 @@
                             <DataTemplate x:DataType="sys:Uri">
                                 <comp:SelectableButton MinWidth="0"
                                                              MinHeight="0"
+                                                             AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
                                                              BorderThickness="0"
                                                              Click="OnImageButtonClick"
                                                              DataContext="{x:Bind}"
-                                                             Style="{StaticResource GridRepeaterSelectableItemStyle}">
+                                                             Style="{StaticResource GridRepeaterSelectableItemStyle}"
+                                                             ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
                                     <comp:CoverImage x:Name="TemplateContent"
                                                            Width="100"
                                                            Height="80"

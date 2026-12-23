@@ -14,6 +14,7 @@
         <DataTemplate x:Name="IndexTemplate" x:DataType="items:PlayerPartItem">
             <comp:SelectableButton MinWidth="0"
                                          MinHeight="0"
+                                         AutomationProperties.Name="{x:Bind Number}"
                                          BorderThickness="0"
                                          Click="OnPartButtonClick"
                                          DataContext="{x:Bind}"

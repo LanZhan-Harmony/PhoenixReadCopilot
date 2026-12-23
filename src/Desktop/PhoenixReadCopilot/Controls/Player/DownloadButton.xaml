@@ -10,6 +10,7 @@
     <Grid>
         <DropDownButton x:Name="Btn"
                         HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind strings:Resources.DownloadVideo}"
                         Click="OnBtnClick"
                         Style="{StaticResource AccentDropDownButtonStyle}">
             <StackPanel>

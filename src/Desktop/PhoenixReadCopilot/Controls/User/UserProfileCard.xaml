@@ -147,6 +147,7 @@
             <Button Padding="6,6"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.MyFollow}"
                     Background="Transparent"
                     BorderThickness="0"
                     Command="{x:Bind ViewModel.OpenFollowsCommand}"
@@ -168,6 +169,7 @@
                     Padding="6,6"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.MyFans}"
                     Background="Transparent"
                     BorderThickness="0"
                     Command="{x:Bind ViewModel.OpenFansCommand}"
@@ -242,6 +244,7 @@
                 Height="34"
                 Margin="12,0,12,12"
                 HorizontalAlignment="Stretch"
+                AutomationProperties.Name="{x:Bind strings:Resources.SignIn}"
                 Command="{x:Bind ViewModel.LoginCommand}"
                 Style="{StaticResource AccentButtonStyle}"
                 Visibility="{x:Bind ViewModel.IsAnonymous, Mode=OneWay}">

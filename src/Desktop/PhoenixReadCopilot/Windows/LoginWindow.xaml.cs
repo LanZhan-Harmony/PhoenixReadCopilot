@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -42,9 +44,39 @@ internal sealed partial class LoginWindow : WindowEx
         _windowContextMenu = new WindowContextMenu(this);
         _windowService.RegisterWindow(this);
 
-        _ = ViewModel.InitializeAsync(QRCodeImage);
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _ = ViewModel.InitializeAsync();
         Closed += OnClosed;
         ViewModel.RequestClose += OnRequestClose;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LoginWindowViewModel.QrCodeBytes))
+        {
+            _ = RenderQrCodeAsync(ViewModel.QrCodeBytes);
+        }
+    }
+
+    private async Task RenderQrCodeAsync(byte[]? imageData)
+    {
+        try
+        {
+            if (imageData is not { Length: > 0 })
+            {
+                QRCodeImage.Source = null;
+                return;
+            }
+
+            using MemoryStream stream = new(imageData);
+            BitmapImage bitmap = new();
+            await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
+            QRCodeImage.Source = bitmap;
+        }
+        finally
+        {
+            ViewModel.IsQRCodeLoading = false;
+        }
     }
 
     private async void OnRefreshQRButtonClick(object sender, RoutedEventArgs e)
@@ -59,6 +91,7 @@ internal sealed partial class LoginWindow : WindowEx
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.RequestClose -= OnRequestClose;
         _windowService.UnregisterWindow(this);
         Closed -= OnClosed;

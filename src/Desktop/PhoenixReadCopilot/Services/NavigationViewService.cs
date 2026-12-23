@@ -216,10 +216,10 @@ internal sealed class NavigationViewService : INavigationViewService
     {
         return
         [
-            GetItem<HomePage>(Resources.Home, Symbol.Home),
-            GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar),
-            GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar),
-            GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch),
+            GetItem<HomePage>(Resources.Home, Symbol.Home, accessKey: "NH"),
+            GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar, accessKey: "NR"),
+            GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar, accessKey: "NC"),
+            GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch, accessKey: "NF"),
         ];
     }
 
@@ -227,8 +227,8 @@ internal sealed class NavigationViewService : INavigationViewService
     {
         List<AppNavigationItemViewModel> list =
         [
-            GetItem<UserSpacePage>(Resources.PersonalSpace, Symbol.Person),
-            GetItem<SettingsPage>(Resources.Settings, Symbol.Settings),
+            GetItem<UserSpacePage>(Resources.PersonalSpace, Symbol.Person, accessKey: "NP"),
+            GetItem<SettingsPage>(Resources.Settings, Symbol.Settings, accessKey: "NS"),
         ];
         return list;
     }
@@ -236,7 +236,8 @@ internal sealed class NavigationViewService : INavigationViewService
     private AppNavigationItemViewModel GetItem<TPage>(
         string title,
         Symbol symbol,
-        bool isSelected = false
+        bool isSelected = false,
+        string accessKey = ""
     )
         where TPage : Page
     {
@@ -247,6 +248,7 @@ internal sealed class NavigationViewService : INavigationViewService
             title,
             symbol,
             isSelected,
+            accessKey: accessKey,
             isVisible: isVisible
         );
     }

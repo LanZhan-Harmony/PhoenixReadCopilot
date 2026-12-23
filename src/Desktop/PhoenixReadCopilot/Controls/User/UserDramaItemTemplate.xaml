@@ -13,7 +13,8 @@
         <Button helper:HoverSelectionHelper.Enable="True"
                 Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource GridRepeaterItemStyle}">
+                Style="{StaticResource GridRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">

@@ -157,7 +157,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         AppWindow.Closing -= OnAppWindowClosing;
         _inputActivationListener.InputActivationChanged -= OnInputActivationChanged;
         _keyboardHookService.KeyDown -= OnWindowKeyDown;
-        _keyboardHookService.KeyUp -= OnWindowKeyUp;
         Activated -= OnActivated;
         Closed -= OnClosed;
 
@@ -180,7 +179,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         if (isDeactivated)
         {
             _keyboardHookService.KeyDown -= OnWindowKeyDown;
-            _keyboardHookService.KeyUp -= OnWindowKeyUp;
             _keyboardHookService.Stop();
         }
         else
@@ -188,7 +186,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
             _windowService.ActiveWindow = this;
             _keyboardHookService.Start();
             _keyboardHookService.KeyDown += OnWindowKeyDown;
-            _keyboardHookService.KeyUp += OnWindowKeyUp;
         }
     }
 
@@ -208,26 +205,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         if (MainFrame.Content is VideoPlayerPage vPage)
         {
             return vPage.ViewModel.Player.TryTogglePlayPause();
-        }
-
-        return false;
-    }
-
-    private bool TryMarkRightArrowPressedTime()
-    {
-        if (MainFrame.Content is VideoPlayerPage vPage)
-        {
-            return vPage.MarkRightArrowPressed();
-        }
-
-        return false;
-    }
-
-    private bool TryCancelRightArrow()
-    {
-        if (MainFrame.Content is VideoPlayerPage vPage)
-        {
-            return vPage.CancelRightArrow();
         }
 
         return false;
@@ -261,18 +238,6 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
             }
 
             e.Handled = TryTogglePlayPauseIfInPlayer();
-        }
-        else if (e.Key == VirtualKey.Right)
-        {
-            e.Handled = TryMarkRightArrowPressedTime();
-        }
-    }
-
-    private void OnWindowKeyUp(object? sender, PlayerKeyboardEventArgs e)
-    {
-        if (e.Key == VirtualKey.Right)
-        {
-            e.Handled = TryCancelRightArrow();
         }
     }
 

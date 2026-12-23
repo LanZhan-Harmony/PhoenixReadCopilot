@@ -80,6 +80,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Button VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind strings:Resources.Like}"
                         Command="{x:Bind ViewModel.ToggleLikeCommand, Mode=OneWay}"
                         Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}">
                     <comp:IconTextBlock IconSize="12"
@@ -92,6 +93,7 @@
                 <HyperlinkButton x:Name="MoreButton"
                                  Grid.Column="1"
                                  HorizontalAlignment="Left"
+                                 AutomationProperties.Name="{x:Bind cvt:Converter.ReplyCommentText(ViewModel.ReplyCount), Mode=OneWay}"
                                  Command="{x:Bind ShowMoreCommand, Mode=OneWay}"
                                  Visibility="{x:Bind cvt:Converter.BoolAndLongCountToVisibility(IsMoreEnabled, ViewModel.ReplyCount), Mode=OneWay}">
                     <comp:IconTextBlock IconSize="12"

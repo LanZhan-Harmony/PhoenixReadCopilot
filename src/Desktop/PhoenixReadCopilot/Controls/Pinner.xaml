@@ -59,6 +59,7 @@
 
     <Button Width="32"
             Height="32"
+            AccessKey="Q"
             AutomationProperties.Name="{x:Bind strings:Resources.FixContent}"
             CornerRadius="14"
             Style="{StaticResource IconButtonStyle}"

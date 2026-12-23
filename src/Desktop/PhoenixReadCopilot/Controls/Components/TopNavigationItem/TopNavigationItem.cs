@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Symbol = FluentIcons.Common.Symbol;
 
@@ -47,6 +48,25 @@ internal sealed partial class TopNavigationItem : Control
 
         _button = GetTemplateChild(ButtonPartName) as Button;
         _button?.Click += OnItemClick;
+        UpdateAutomationName();
+    }
+
+    private void UpdateAutomationName()
+    {
+        if (_button is not null)
+        {
+            string name = AutomationProperties.GetName(this);
+            if (!string.IsNullOrEmpty(name))
+            {
+                AutomationProperties.SetName(_button, name);
+            }
+
+            if (!string.IsNullOrEmpty(AccessKey))
+            {
+                _button.AccessKey = AccessKey;
+                AccessKey = string.Empty;
+            }
+        }
     }
 
     private void OnItemClick(object sender, RoutedEventArgs e)

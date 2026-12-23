@@ -15,6 +15,7 @@
             <Button x:Name="PlayPreviousButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.PlayPreviousCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="Up" IsEnabled="True"/>
@@ -23,6 +24,7 @@
             <Button x:Name="PlayNextButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.PlayNextCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="Down" IsEnabled="True"/>
@@ -31,6 +33,7 @@
             <Button x:Name="ForwardSkipButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.ForwardSkipCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="Right" IsEnabled="True"/>
@@ -39,6 +42,7 @@
             <Button x:Name="BackwardSkipButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.BackwardSkipCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="Left" IsEnabled="True"/>
@@ -47,6 +51,7 @@
             <Button x:Name="HiddenMiniViewButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="M"
@@ -58,6 +63,7 @@
             <Button x:Name="HiddenFullWindowButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="F10" IsEnabled="True"/>
@@ -66,6 +72,7 @@
             <Button x:Name="HiddenFullScreenButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="F11" IsEnabled="True"/>
@@ -74,6 +81,7 @@
             <Button x:Name="BackToDefaultButton"
                     AutomationProperties.AccessibilityView="Raw"
                     Command="{x:Bind ViewModel.BackToDefaultModeCommand, Mode=OneWay}"
+                    IsTabStop="False"
                     Style="{StaticResource HiddenButtonStyle}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="Escape" IsEnabled="True"/>

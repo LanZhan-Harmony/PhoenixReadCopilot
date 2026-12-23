@@ -11,7 +11,8 @@
     <DataTemplate x:Key="FilterDramaItemTemplate" x:DataType="items:DramaItemViewModel">
         <Button Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource GridRepeaterItemStyle}">
+                Style="{StaticResource GridRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">

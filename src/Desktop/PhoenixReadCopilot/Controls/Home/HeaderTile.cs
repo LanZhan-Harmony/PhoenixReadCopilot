@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Controls.Components;
@@ -77,7 +78,7 @@ internal partial class HeaderTile : Button
         nameof(Header),
         typeof(string),
         typeof(HeaderTile),
-        new PropertyMetadata(null)
+        new PropertyMetadata(null, (d, _) => ((HeaderTile)d).UpdateAutomationName())
     );
 
     public string Description
@@ -153,6 +154,8 @@ internal partial class HeaderTile : Button
         _rootGrid = GetTemplateChild("PART_RootGrid") as Grid;
         _image = GetTemplateChild("PART_Image") as Image;
         _textPanel = GetTemplateChild("TextPanel") as StackPanel;
+
+        UpdateAutomationName();
 
         if (_image is not null)
         {
@@ -354,6 +357,14 @@ internal partial class HeaderTile : Button
     private void OnImageUrlChanged()
     {
         UpdateImageSource();
+    }
+
+    private void UpdateAutomationName()
+    {
+        if (!string.IsNullOrEmpty(Header))
+        {
+            AutomationProperties.SetName(this, Header);
+        }
     }
 
     private void UpdateImageSource()

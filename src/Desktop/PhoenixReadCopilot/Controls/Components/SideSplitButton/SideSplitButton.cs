@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadCopilot.Strings;
 using FluentSymbolIcon = FluentIcons.WinUI.SymbolIcon;
 using Symbol = FluentIcons.Common.Symbol;
 
@@ -96,6 +95,12 @@ internal sealed partial class SideSplitButton : Control
                 : Strings.Resources.CollapseSidePanel;
             ToolTipService.SetToolTip(_button, tip);
             AutomationProperties.SetName(_button, tip);
+
+            if (!string.IsNullOrEmpty(AccessKey))
+            {
+                _button.AccessKey = AccessKey;
+                AccessKey = string.Empty;
+            }
         }
     }
 

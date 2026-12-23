@@ -290,6 +290,7 @@ internal static class TitleBarHelper
             {
                 ToolTipService.SetToolTip(_backButton, Resources.Back);
                 AutomationProperties.SetName(_backButton, Resources.Back);
+                _backButton.AccessKey = "B";
             }
 
             if (FindTemplatePart<Button>("PART_PaneToggleButton") is { } paneToggleButton)

@@ -27,6 +27,7 @@
                         <DataTemplate x:DataType="items:TimelineItemViewModel">
                             <comp:SelectableButton MinWidth="0"
                                                          MinHeight="0"
+                                                         AutomationProperties.Name="{x:Bind DayOfWeek}"
                                                          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                                          BorderThickness="0"
                                                          Click="OnTimelineButtonClick"

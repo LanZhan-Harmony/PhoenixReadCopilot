@@ -29,6 +29,7 @@
                     Orientation="Horizontal"
                     Spacing="4">
             <Button VerticalAlignment="Center"
+                    AccessKey="O"
                     AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
                     Style="{StaticResource IconButtonStyle}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
@@ -49,7 +50,9 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
-            <comp:SideSplitButton IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=TwoWay}" IsInvertDirection="True"/>
+            <comp:SideSplitButton AccessKey="U"
+                                  IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=TwoWay}"
+                                  IsInvertDirection="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

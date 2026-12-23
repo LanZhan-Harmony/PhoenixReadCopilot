@@ -11,7 +11,8 @@
     <DataTemplate x:Key="SearchBookItemTemplate" x:DataType="items:SearchBookItemViewModel">
         <Button Command="{x:Bind OpenCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource GridRepeaterItemStyle}">
+                Style="{StaticResource GridRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">

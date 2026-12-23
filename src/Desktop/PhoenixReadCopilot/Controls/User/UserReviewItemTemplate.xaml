@@ -11,7 +11,8 @@
                 comp:RevealFocusPanel.EnableItemLight="False"
                 Command="{x:Bind PlayDramaCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource ListRepeaterItemStyle}">
+                Style="{StaticResource ListRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind DramaTitle}">
             <Grid x:Name="TemplateContent" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>

@@ -42,36 +42,6 @@ internal sealed partial class VideoPlayerPage : Page
     public void ExitPlayerHostMode() => VisualStateManager.GoToState(this, "DefaultState", false);
 
     /// <summary>
-    /// 标记右箭头按下.
-    /// </summary>
-    /// <returns>是否成功.</returns>
-    public bool MarkRightArrowPressed()
-    {
-        if (ViewModel.Player.IsPaused)
-        {
-            return false;
-        }
-
-        PhoenixReadPlayer.MarkRightArrowKeyPressedTime();
-        return true;
-    }
-
-    /// <summary>
-    /// 取消右箭头按下.
-    /// </summary>
-    /// <returns>是否成功.</returns>
-    public bool CancelRightArrow()
-    {
-        if (ViewModel.Player.IsPaused)
-        {
-            return false;
-        }
-
-        PhoenixReadPlayer.CancelRightArrowKey();
-        return true;
-    }
-
-    /// <summary>
     /// 浮层隐藏时暂停内部计时器，保留实例以便快速复用.
     /// </summary>
     public void OnOverlayHidden()

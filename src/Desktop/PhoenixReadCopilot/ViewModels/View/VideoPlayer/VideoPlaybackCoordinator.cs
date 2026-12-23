@@ -73,7 +73,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// <summary>
     /// 切换当前分集.
     /// </summary>
-    public void ChangePart(PlayerPartItem part, bool captureFrozenFrame = true)
+    public void ChangePart(PlayerPartItem part)
     {
         if (part is null)
         {
@@ -81,10 +81,6 @@ internal sealed class VideoPlaybackCoordinator(
         }
 
         _session.StatisticsTracker.OnPartChanging();
-        if (captureFrozenFrame)
-        {
-            CaptureFrozenFrameForDanmaku();
-        }
         _player.ReleaseCurrentSource(clearSource: false);
 
         if (_session.Media.InitialProgress == 0)
@@ -169,7 +165,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// <summary>
     /// 播放下一集或播完推荐短剧.
     /// </summary>
-    public async Task PlayNextVideoAsync(bool captureFrozenFrame = true)
+    public async Task PlayNextVideoAsync()
     {
         if (_player.IsPlayerDataLoading)
         {
@@ -191,7 +187,7 @@ internal sealed class VideoPlaybackCoordinator(
 
         if (nextPart is PlayerPartItem part)
         {
-            ChangePart(part, captureFrozenFrame);
+            ChangePart(part);
         }
         else if (nextPart is Drama rec)
         {
@@ -332,7 +328,6 @@ internal sealed class VideoPlaybackCoordinator(
         _dispatcherQueue.TryEnqueue(async () =>
         {
             _session.StatisticsTracker.OnMediaEnded();
-            CaptureFrozenFrameForDanmaku();
             _session.Subtitle.ClearSubtitle();
             _ = ReportProgressIfValidAsync(_player.Duration);
 
@@ -354,7 +349,7 @@ internal sealed class VideoPlaybackCoordinator(
                     )
                 )
                 {
-                    await PlayNextVideoAsync(captureFrozenFrame: false);
+                    await PlayNextVideoAsync();
                     return;
                 }
 
@@ -377,7 +372,7 @@ internal sealed class VideoPlaybackCoordinator(
                     return;
                 }
 
-                await PlayNextVideoAsync(captureFrozenFrame: false);
+                await PlayNextVideoAsync();
                 return;
             }
 
@@ -426,17 +421,5 @@ internal sealed class VideoPlaybackCoordinator(
             _getPageToken(),
             forceRefresh: true
         );
-    }
-
-    private void CaptureFrozenFrameForDanmaku()
-    {
-        /*if (_player is FFmpegPlayerViewModel ffmpegVm)
-        {
-            byte[]? framePixels = ffmpegVm.CaptureCurrentFrame(out int frameW, out int frameH);
-            if (framePixels is not null && frameW > 0 && frameH > 0)
-            {
-                _session.Danmaku?.ShowFrozenFrame(framePixels, frameW, frameH);
-            }
-        }*/
     }
 }

@@ -1,3 +1,4 @@
+using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Core;
@@ -28,8 +29,16 @@ internal sealed partial class PlayerPresenter : UserControl
     }
 
     /// <summary>
-    /// 尝试获取 FFmpeg 播放器.
+    /// 附加覆盖层内容到当前 MPV 播放器控件.
     /// </summary>
-    /// <returns>实例.</returns>
-    //public FFmpegPlayer? TryGetFFmpegPlayer() => this.FindDescendant<FFmpegPlayer>();
+    public bool TryAttachOverlay(UIElement overlayContent)
+    {
+        if (this.FindDescendant<MpvPlayer>() is { } mpvPlayer)
+        {
+            mpvPlayer.OverlayContent = overlayContent;
+            return true;
+        }
+
+        return false;
+    }
 }

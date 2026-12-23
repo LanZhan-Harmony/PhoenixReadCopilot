@@ -21,6 +21,7 @@
                           Padding="0"
                           HorizontalContentAlignment="Center"
                           VerticalContentAlignment="Center"
+                          AccessKey="D"
                           AutomationProperties.Name="{x:Bind strings:Resources.DanmakuSwitch}"
                           CornerRadius="18"
                           FontWeight="Black"
@@ -29,6 +30,7 @@
                 <ic:SymbolIcon FontSize="14" Symbol="Subtitles"/>
             </ToggleButton>
             <Button x:Name="DanmakuOptionButton"
+                    AccessKey="DO"
                     AutomationProperties.Name="{x:Bind strings:Resources.DanmakuDisplaySettings}"
                     Style="{StaticResource CircleIconButtonStyle}"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.DanmakuDisplaySettings}">

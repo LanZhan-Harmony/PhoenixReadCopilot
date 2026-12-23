@@ -73,6 +73,11 @@
                 <FlipView.Resources>
                     <SolidColorBrush x:Key="FlipViewBackground" Color="Transparent"/>
                 </FlipView.Resources>
+                <FlipView.ItemContainerStyle>
+                    <Style TargetType="FlipViewItem">
+                        <Setter Property="AutomationProperties.Name" Value="{x:Bind strings:Resources.ViewImage}"/>
+                    </Style>
+                </FlipView.ItemContainerStyle>
                 <FlipView.ItemTemplate>
                     <DataTemplate x:DataType="api:CircleImage">
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -157,6 +162,7 @@
                         Height="32"
                         Padding="12,0"
                         VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind ViewModel.FollowText, Mode=OneWay}"
                         Command="{x:Bind ViewModel.ToggleFollowCommand}"
                         CornerRadius="16"
                         Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}"
@@ -199,9 +205,11 @@
                         <Button x:Name="LikeButton"
                                 Height="30"
                                 Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Like}"
                                 Command="{x:Bind ViewModel.ToggleLikeCommand}"
                                 CornerRadius="15"
-                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}">
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Like}">
                             <comp:IconTextBlock IconSize="13"
                                                 IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
                                                 Symbol="ThumbLike"
@@ -210,9 +218,11 @@
                         <Button x:Name="FavoriteButton"
                                 Height="30"
                                 Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Favorite}"
                                 Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
                                 CornerRadius="15"
-                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFavorited), Mode=OneWay}">
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFavorited), Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}">
                             <comp:IconTextBlock IconSize="13"
                                                 IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
                                                 Symbol="Star"
@@ -220,8 +230,10 @@
                         </Button>
                         <Button Height="30"
                                 Padding="10,0"
+                                AutomationProperties.Name="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
                                 Command="{x:Bind ViewModel.DownloadPostCommand, Mode=OneWay}"
-                                CornerRadius="15">
+                                CornerRadius="15"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ProgressRing Width="13"
                                               Height="13"
@@ -235,8 +247,10 @@
                         </Button>
                         <Button Height="30"
                                 Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Share}"
                                 Command="{x:Bind ViewModel.ShareCommand}"
-                                CornerRadius="15">
+                                CornerRadius="15"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Share}">
                             <comp:IconTextBlock IconSize="13"
                                                 Symbol="Share"
                                                 Text="{x:Bind strings:Resources.Share}"/>

@@ -16,7 +16,8 @@
 
     <UserControl.Resources>
         <DataTemplate x:Key="AppNavItemTemplate" x:DataType="viewmodels:AppNavigationItemViewModel">
-            <comp:AppNavigationViewItem Content="{x:Bind Title}"
+            <comp:AppNavigationViewItem AccessKey="{x:Bind AccessKey}"
+                                              Content="{x:Bind Title}"
                                               IsSelected="{x:Bind IsSelected, Mode=TwoWay}"
                                               SelectsOnInvoked="True"
                                               ShowUnread="{x:Bind ShowUnread, Mode=OneWay}"
@@ -76,13 +77,19 @@
                             Orientation="Horizontal"
                             Spacing="2"
                             Visibility="{x:Bind ViewModel.IsTopNavBarShown, Mode=OneWay}">
-                    <comp:TopNavigationItem Click="OnHistoryButtonClick"
+                    <comp:TopNavigationItem AccessKey="TH"
+                                                  AutomationProperties.Name="{x:Bind strings:Resources.History}"
+                                                  Click="OnHistoryButtonClick"
                                                   Symbol="History"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.History}"/>
-                    <comp:TopNavigationItem Click="OnFavoriteButtonClick"
+                    <comp:TopNavigationItem AccessKey="TF"
+                                                  AutomationProperties.Name="{x:Bind strings:Resources.Favorite}"
+                                                  Click="OnFavoriteButtonClick"
                                                   Symbol="StarLineHorizontal3"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}"/>
-                    <comp:TopNavigationItem Click="OnViewLaterButtonClick"
+                    <comp:TopNavigationItem AccessKey="TL"
+                                                  AutomationProperties.Name="{x:Bind strings:Resources.ViewLater}"
+                                                  Click="OnViewLaterButtonClick"
                                                   Symbol="CalendarClock"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.ViewLater}"/>
                 </StackPanel>

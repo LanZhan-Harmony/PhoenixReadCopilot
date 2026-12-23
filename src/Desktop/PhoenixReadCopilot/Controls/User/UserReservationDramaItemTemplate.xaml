@@ -14,7 +14,8 @@
                 Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 DataContextChanged="OnItemDataContextChanged"
-                Style="{StaticResource GridRepeaterItemStyle}">
+                Style="{StaticResource GridRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout Opening="OnContextFlyoutOpening" ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
@@ -127,12 +128,14 @@
                                MaxLines="2"
                                Text="{x:Bind Title}"
                                TextTrimming="CharacterEllipsis"
-                               TextWrapping="Wrap"/>
+                               TextWrapping="Wrap"
+                               ToolTipService.ToolTip="{x:Bind Title}"/>
 
                     <!--  操作按钮区：保留未预约/预约交互  -->
                     <Button Grid.Row="1"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Bottom"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"
                             Command="{x:Bind ToggleReservationCommand}"
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}">

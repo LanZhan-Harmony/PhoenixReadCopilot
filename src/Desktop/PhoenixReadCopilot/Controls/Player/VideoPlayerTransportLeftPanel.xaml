@@ -11,6 +11,7 @@
     <Grid Margin="-6,0,0,0">
         <Button
             VerticalAlignment="Center"
+            AccessKey="N"
             AutomationProperties.Name="{x:Bind ViewModel.NextVideoTip, Mode=OneWay}"
             Command="{x:Bind ViewModel.PlayNextVideoCommand, Mode=OneWay}"
             Style="{StaticResource CircleIconButtonStyle}"

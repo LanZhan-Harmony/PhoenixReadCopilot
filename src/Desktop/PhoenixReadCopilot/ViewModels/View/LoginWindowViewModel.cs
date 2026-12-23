@@ -2,9 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -25,7 +22,7 @@ internal sealed partial class LoginWindowViewModel(
     DispatcherQueue dispatcherQueue
 ) : ViewModelBase
 {
-    private DispatcherTimer? _countdownTimer;
+    private DispatcherQueueTimer? _countdownTimer;
     private readonly IAuthenticationService _authService = authService;
     private readonly ILogger<LoginWindowViewModel> _logger = logger;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
@@ -84,9 +81,10 @@ internal sealed partial class LoginWindowViewModel(
         SendCodeCountdown > 0 ? $"{SendCodeCountdown}s" : Resources.GetVerificationCode;
 
     /// <summary>
-    /// 二维码图片控件.
+    /// 二维码图片字节数据.
     /// </summary>
-    public Image? QRCodeImage { get; private set; }
+    [ObservableProperty]
+    public partial byte[]? QrCodeBytes { get; set; }
 
     /// <summary>
     /// 请求关闭视图或弹窗.
@@ -96,7 +94,7 @@ internal sealed partial class LoginWindowViewModel(
     /// <summary>
     /// 初始化视图模型.
     /// </summary>
-    public async Task InitializeAsync(Image qrcodeImageControl)
+    public async Task InitializeAsync()
     {
         Version = RuntimeHelper.AppVersion;
         if (SelectedRegion is null && Regions.Count > 0)
@@ -105,7 +103,6 @@ internal sealed partial class LoginWindowViewModel(
                 string.Equals(r.Code, "86", StringComparison.Ordinal)
             ) ?? Regions[0];
         }
-        QRCodeImage = qrcodeImageControl;
         await ReloadQRCodeAsync();
     }
 
@@ -129,10 +126,11 @@ internal sealed partial class LoginWindowViewModel(
             QrCodeLoginSession session = await _authService.CreateQrCodeLoginAsync(ct);
             if (session.QrCodeImageBytes is { Length: > 0 })
             {
-                RenderQRCode(session.QrCodeImageBytes);
+                QrCodeBytes = session.QrCodeImageBytes;
             }
             else
             {
+                QrCodeBytes = null;
                 IsQRCodeLoading = false;
             }
 
@@ -284,16 +282,21 @@ internal sealed partial class LoginWindowViewModel(
     {
         _countdownTimer?.Stop();
         SendCodeCountdown = seconds;
-        _countdownTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _countdownTimer.Tick += (s, e) =>
-        {
-            SendCodeCountdown--;
-            if (SendCodeCountdown <= 0)
-            {
-                _countdownTimer.Stop();
-            }
-        };
+        _countdownTimer ??= _dispatcherQueue.CreateTimer();
+        _countdownTimer.Interval = TimeSpan.FromSeconds(1);
+        _countdownTimer.IsRepeating = true;
+        _countdownTimer.Tick -= OnCountdownTimerTick;
+        _countdownTimer.Tick += OnCountdownTimerTick;
         _countdownTimer.Start();
+    }
+
+    private void OnCountdownTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        SendCodeCountdown--;
+        if (SendCodeCountdown <= 0)
+        {
+            sender.Stop();
+        }
     }
 
     [RelayCommand]
@@ -367,22 +370,5 @@ internal sealed partial class LoginWindowViewModel(
         {
             _lifecycleService.Restart();
         }
-    }
-
-    public void RenderQRCode(byte[] imageData)
-    {
-        if (QRCodeImage is null)
-        {
-            return;
-        }
-
-        _dispatcherQueue.TryEnqueue(async () =>
-        {
-            using MemoryStream stream = new(imageData);
-            BitmapImage bitmap = new();
-            await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
-            QRCodeImage.Source = bitmap;
-            IsQRCodeLoading = false;
-        });
     }
 }

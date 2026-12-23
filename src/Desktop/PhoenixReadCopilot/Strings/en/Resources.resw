@@ -677,9 +677,6 @@
   <data name="MTCBehaviorDescription" xml:space="preserve">
     <value>Choose automatic (show on mouse move) or manual (show on click)</value>
   </data>
-  <data name="FFmpegPlayer" xml:space="preserve">
-    <value>FFmpeg</value>
-  </data>
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
   </data>

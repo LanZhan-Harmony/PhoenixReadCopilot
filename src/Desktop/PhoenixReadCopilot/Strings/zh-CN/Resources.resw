@@ -677,9 +677,6 @@
   <data name="MTCBehaviorDescription" xml:space="preserve">
     <value>选择自动弹出（鼠标移动即显示）还是手动呼出（点击播放器才显示）</value>
   </data>
-  <data name="FFmpegPlayer" xml:space="preserve">
-    <value>FFmpeg</value>
-  </data>
   <data name="MpvPlayer" xml:space="preserve">
     <value>MPV</value>
   </data>

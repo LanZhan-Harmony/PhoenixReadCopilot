@@ -15,7 +15,8 @@
                 helper:HoverSelectionHelper.Enable="True"
                 Command="{x:Bind ShowUserSpaceCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource GridRepeaterItemStyle}">
+                Style="{StaticResource GridRepeaterItemStyle}"
+                AutomationProperties.Name="{x:Bind Name}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind DeleteItemCommand}"

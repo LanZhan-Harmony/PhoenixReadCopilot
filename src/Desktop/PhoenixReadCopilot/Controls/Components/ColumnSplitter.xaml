@@ -21,9 +21,10 @@
                 Visibility="{x:Bind cvt:Converter.InvertVisibility(IsHide), Mode=OneWay}"/>
         <community:PropertySizer x:Name="Sizer"
                                  HorizontalAlignment="Center"
+                                 AutomationProperties.Name="{x:Bind ShowTip, Mode=OneWay}"
                                  Binding="{x:Bind ColumnWidth, Mode=TwoWay}"
                                  IsFocusEngagementEnabled="False"
-                                 IsTabStop="False"
+                                 IsTabStop="True"
                                  Maximum="{x:Bind MaxColumnWidth, Mode=OneWay}"
                                  Minimum="{x:Bind MinColumnWidth, Mode=OneWay}"
                                  Visibility="{x:Bind cvt:Converter.InvertVisibility(IsHide), Mode=OneWay}"/>

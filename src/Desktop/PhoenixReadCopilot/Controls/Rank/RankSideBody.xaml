@@ -28,6 +28,7 @@
                                                          MinWidth="0"
                                                          MinHeight="0"
                                                          Margin="8,0"
+                                                         AutomationProperties.Name="{x:Bind Title}"
                                                          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                                          BorderThickness="0"
                                                          Click="OnSectionButtonClick"

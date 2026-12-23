@@ -9,9 +9,4 @@ public enum PlayerType
     /// MPV 播放器.
     /// </summary>
     Mpv,
-
-    /// <summary>
-    /// FFmpeg 播放器.
-    /// </summary>
-    // FFmpeg,
 }

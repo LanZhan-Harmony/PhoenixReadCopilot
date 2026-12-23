@@ -4,6 +4,7 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.ViewModels.Core;
+using WinUIEx;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -28,12 +29,11 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
 
         Player = playerType switch
         {
-            // PlayerType.FFmpeg => Ioc.Default.GetRequiredService<FFmpegPlayerViewModel>(),
             PlayerType.Mpv => Ioc.Default.GetRequiredService<MpvPlayerViewModel>(),
             _ => Ioc.Default.GetRequiredService<MpvPlayerViewModel>(),
         };
 
-        Player.AttachedWindow = windowService.ActiveWindow;
+        Player.AttachedWindowHandle = windowService.ActiveWindow?.GetWindowHandle() ?? 0;
     }
 
     /// <summary>
@@ -43,7 +43,6 @@ internal abstract partial class PlayerPageViewModelBase : LayoutPageViewModelBas
         _settings.PlayerType switch
         {
             PlayerType.Mpv => Player is MpvPlayerViewModel,
-            // PlayerType.FFmpeg => Player is FFmpegPlayerViewModel,
             _ => Player is MpvPlayerViewModel,
         };
 }

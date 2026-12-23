@@ -241,6 +241,7 @@ internal sealed partial class PhoenixReadPlayer
         Button playPreviousBtn = CreateHiddenButton(VirtualKey.Up, ViewModel?.PlayPreviousCommand);
         Button playNextBtn = CreateHiddenButton(VirtualKey.Down, ViewModel?.PlayNextCommand);
         Button backwardBtn = CreateHiddenButton(VirtualKey.Left, ViewModel?.BackwardSkipCommand);
+        Button forwardBtn = CreateHiddenButton(VirtualKey.Right, ViewModel?.ForwardSkipCommand);
         Button miniBtn = CreateHiddenButton(VirtualKey.F9, ViewModel?.ToggleCompactOverlayCommand);
         Button fullBtn = CreateHiddenButton(VirtualKey.F11, ViewModel?.ToggleFullScreenCommand);
         Button fullWindowBtn = CreateHiddenButton(
@@ -251,6 +252,7 @@ internal sealed partial class PhoenixReadPlayer
         grid.Children.Add(playPreviousBtn);
         grid.Children.Add(playNextBtn);
         grid.Children.Add(backwardBtn);
+        grid.Children.Add(forwardBtn);
         grid.Children.Add(miniBtn);
         grid.Children.Add(fullBtn);
         grid.Children.Add(fullWindowBtn);

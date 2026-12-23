@@ -8,23 +8,5 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              mc:Ignorable="d">
-
-    <UserControl.Resources>
-        <DataTemplate x:Key="FFmpegTemplate">
-            <!--<local:FFmpegPlayer ViewModel="{x:Bind Mode=OneWay}"/>-->
-        </DataTemplate>
-        <DataTemplate x:Key="MpvTemplate" x:DataType="core:MpvPlayerViewModel">
-            <local:MpvPlayer ViewModel="{x:Bind Mode=OneWay}"/>
-        </DataTemplate>
-        <selector:PlayerTemplateSelector x:Key="PlayerTemplateSelector"
-                                         FFmpegTemplate="{StaticResource FFmpegTemplate}"
-                                         MpvTemplate="{StaticResource MpvTemplate}"/>
-    </UserControl.Resources>
-
-    <Grid Background="Black">
-        <ContentControl x:Name="PlayerContainer"
-                        Content="{x:Bind ViewModel, Mode=OneWay}"
-                        ContentTemplateSelector="{StaticResource PlayerTemplateSelector}"
-                        Style="{StaticResource AppContentControlStyle}"/>
-    </Grid>
+    <local:MpvPlayer ViewModel="{x:Bind (core:MpvPlayerViewModel)ViewModel, Mode=OneWay}"/>
 </UserControl>

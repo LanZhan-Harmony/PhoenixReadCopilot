@@ -85,6 +85,7 @@
                       VerticalAlignment="Center"
                       IsActive="{x:Bind ViewModel.IsInitializing, Mode=OneWay}"/>
         <Button x:Name="AvatarButton"
+                AccessKey="A"
                 AutomationProperties.Name="{x:Bind strings:Resources.AccountMenu}"
                 Click="OnAvatarButtonClick"
                 Style="{StaticResource AvatarButtonStyle}"

@@ -15,8 +15,8 @@
           CornerRadius="{StaticResource OverlayCornerRadius}">
 
         <comp:InAppAcrylicVisual CornerRadius="{StaticResource OverlayCornerRadius}"
-                                       LuminosityOpacity="0.7"
-                                       TintOpacity="0"/>
+                                 LuminosityOpacity="0.7"
+                                 TintOpacity="0"/>
 
         <Grid Padding="12,8" RowSpacing="4">
             <Grid.RowDefinitions>
@@ -31,12 +31,13 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="ProgressText"
                            VerticalAlignment="Center"
-                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Style="{ThemeResource CaptionTextBlockStyle}"
                            Text="{x:Bind cvt:Converter.DurationToText(ViewModel.Position), Mode=OneWay}"/>
                 <Slider x:Name="ProgressSlider"
                         Grid.Column="1"
                         MinHeight="0"
                         HorizontalAlignment="Stretch"
+                        AccessKey="Z"
                         AutomationProperties.Name="{x:Bind strings:Resources.PlaybackProgress}"
                         IsThumbToolTipEnabled="False"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
@@ -66,12 +67,16 @@
                                   Visibility="{x:Bind ViewModel.IsBuffering, Mode=OneWay}"/>
                     <Button HorizontalAlignment="Center"
                             VerticalAlignment="Center"
+                            AccessKey="P"
                             AutomationProperties.Name="{x:Bind cvt:Converter.PlayPauseTooltip(ViewModel.IsPaused), Mode=OneWay}"
                             Background="{ThemeResource ButtonBackground}"
                             Command="{x:Bind ViewModel.TogglePlayPauseCommand, Mode=OneWay}"
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsBuffering), Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.PlayPauseTooltip(ViewModel.IsPaused), Mode=OneWay}">
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="P" Modifiers="Control"/>
+                        </Button.KeyboardAccelerators>
                         <Grid>
                             <ic:SymbolIcon FontSize="14"
                                            IconVariant="Filled"
@@ -97,9 +102,11 @@
                                 Grid.Column="3"
                                 Content="{x:Bind RightContent, Mode=OneWay}"
                                 Style="{StaticResource AppContentControlStyle}"/>
+
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
                     <!--  音量  -->
                     <Button Margin="0,0,8,0"
+                            AccessKey="V"
                             AutomationProperties.Name="{x:Bind strings:Resources.CurrentVolume}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.CurrentVolume}">
@@ -123,8 +130,10 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+
                     <!--  倍速  -->
                     <Button Margin="0,0,8,0"
+                            AccessKey="S"
                             AutomationProperties.Name="{x:Bind strings:Resources.PlaybackRate}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.PlaybackRate}">
@@ -154,24 +163,33 @@
 
                     <!--  循环播放  -->
                     <Button Margin="0,0,8,0"
+                            AccessKey="T"
                             AutomationProperties.Name="{x:Bind cvt:Converter.LoopTypeToText(ViewModel.LoopType), Mode=OneWay}"
                             Command="{x:Bind ViewModel.CycleLoopCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.LoopTypeToText(ViewModel.LoopType), Mode=OneWay}">
                         <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.LoopTypeToSymbol(ViewModel.LoopType), Mode=OneWay}"/>
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="T" Modifiers="Control"/>
+                        </Button.KeyboardAccelerators>
                     </Button>
 
                     <!--  小窗  -->
                     <Button Margin="0,0,8,0"
+                            AccessKey="M"
                             AutomationProperties.Name="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
                         <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="M" Modifiers="Control"/>
+                        </Button.KeyboardAccelerators>
                     </Button>
 
                     <!--  全窗口  -->
                     <Button Margin="0,0,8,0"
+                            AccessKey="W"
                             AutomationProperties.Name="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
@@ -180,7 +198,8 @@
                     </Button>
 
                     <!--  全屏  -->
-                    <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                    <Button AccessKey="F"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">

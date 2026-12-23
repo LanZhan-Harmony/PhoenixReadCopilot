@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.UI.Xaml;
+using Microsoft.UI.Dispatching;
 using PhoenixReadCopilot.Core.Models.Player;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
@@ -10,7 +10,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// </summary>
 internal sealed partial class PlayerNotificationItemViewModel : ViewModelBase
 {
-    private readonly DispatcherTimer _timer;
+    private readonly DispatcherQueueTimer _timer;
 
     private DateTimeOffset _startTime;
     private bool _isCancelled;
@@ -35,7 +35,9 @@ internal sealed partial class PlayerNotificationItemViewModel : ViewModelBase
     public PlayerNotificationItemViewModel(PlayerNotification notification)
     {
         Data = notification;
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(100);
+        _timer.IsRepeating = true;
         _timer.Tick += OnTimerTick;
     }
 
@@ -73,7 +75,7 @@ internal sealed partial class PlayerNotificationItemViewModel : ViewModelBase
         IsNotificationVisible = false;
     }
 
-    private void OnTimerTick(object? sender, object e)
+    private void OnTimerTick(DispatcherQueueTimer sender, object args)
     {
         int p = (int)(DateTimeOffset.Now - _startTime).TotalMilliseconds;
         if (p >= DurationInMilliseconds)

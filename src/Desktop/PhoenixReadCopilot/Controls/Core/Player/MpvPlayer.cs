@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Mpv.Core.WinUI;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.ViewModels.Core;
+using WinUIEx;
 
 namespace PhoenixReadCopilot.Controls.Core;
 
@@ -11,7 +14,27 @@ namespace PhoenixReadCopilot.Controls.Core;
 /// </summary>
 internal sealed partial class MpvPlayer : Control
 {
+    private readonly IWindowService _windowService =
+        Ioc.Default.GetRequiredService<IWindowService>();
     private MpvIslandPlayer? _islandPlayer;
+
+    /// <summary>
+    /// 叠加在视频之上的 XAML 内容（弹幕、控制栏等）.
+    /// </summary>
+    public UIElement? OverlayContent
+    {
+        get => (UIElement?)GetValue(OverlayContentProperty);
+        set => SetValue(OverlayContentProperty, value);
+    }
+
+    public static readonly DependencyProperty OverlayContentProperty = DependencyProperty.Register(
+        nameof(OverlayContent),
+        typeof(UIElement),
+        typeof(MpvPlayer),
+        new PropertyMetadata(null, (d, e) =>
+            ((MpvPlayer)d).OnOverlayContentChanged((UIElement?)e.NewValue)
+        )
+    );
 
     /// <summary>
     /// 视图模型.
@@ -80,6 +103,14 @@ internal sealed partial class MpvPlayer : Control
         CheckAndInitializePlayer();
     }
 
+    private void OnOverlayContentChanged(UIElement? overlayContent)
+    {
+        if (_islandPlayer is not null)
+        {
+            _islandPlayer.OverlayContent = overlayContent;
+        }
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_islandPlayer is null || ViewModel is null)
@@ -87,20 +118,9 @@ internal sealed partial class MpvPlayer : Control
             return;
         }
 
-        if (e.PropertyName == nameof(MpvPlayerViewModel.OverlayContent))
-        {
-            _islandPlayer.OverlayContent = ViewModel.OverlayContent;
-        }
-        else if (e.PropertyName == nameof(MpvPlayerViewModel.IsHostVisible))
+        if (e.PropertyName == nameof(MpvPlayerViewModel.IsHostVisible))
         {
             _islandPlayer.IsHostVisible = ViewModel.IsHostVisible;
-        }
-        else if (
-            e.PropertyName == nameof(MpvPlayerViewModel.AttachedWindow)
-            && ViewModel.AttachedWindow is not null
-        )
-        {
-            _islandPlayer.AttachedWindow = ViewModel.AttachedWindow;
         }
     }
 
@@ -113,13 +133,30 @@ internal sealed partial class MpvPlayer : Control
             return;
         }
 
-        if (ViewModel.AttachedWindow is not null)
+        Window? targetWindow = ResolveAttachedWindow();
+        if (targetWindow is not null)
         {
-            _islandPlayer.AttachedWindow = ViewModel.AttachedWindow;
+            _islandPlayer.AttachedWindow = targetWindow;
         }
 
         _islandPlayer.IsHostVisible = ViewModel.IsHostVisible;
-        _islandPlayer.OverlayContent = ViewModel.OverlayContent;
+        _islandPlayer.OverlayContent = OverlayContent;
+    }
+
+    private Window? ResolveAttachedWindow()
+    {
+        if (ViewModel is not null && ViewModel.AttachedWindowHandle != 0)
+        {
+            Window? matched = _windowService.Windows.FirstOrDefault(w =>
+                w.GetWindowHandle() == ViewModel.AttachedWindowHandle
+            );
+            if (matched is not null)
+            {
+                return matched;
+            }
+        }
+
+        return _windowService.ActiveWindow;
     }
 
     private void CheckAndInitializePlayer()

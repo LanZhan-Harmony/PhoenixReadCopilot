@@ -19,7 +19,8 @@
     </Style>
 
     <DataTemplate x:Key="PlayerShortVideoPlaylistItemTemplate" x:DataType="view:ShortVideoPlaylistItemViewModel">
-        <comp:SelectableButton Command="{x:Bind SelectCommand}"
+        <comp:SelectableButton AutomationProperties.Name="{x:Bind Title}"
+                                     Command="{x:Bind SelectCommand}"
                                      DataContext="{x:Bind}"
                                      IsSelected="{x:Bind IsPlaying, Mode=OneWay}"
                                      Style="{StaticResource PlayerShortVideoPlaylistItemStyle}">
