@@ -208,43 +208,49 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{x:Bind strings:Resources.Author}"
                        Visibility="{x:Bind ViewModel.Metadata.HasAuthor, Mode=OneWay}"/>
-            <Button Padding="12,6"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Command="{x:Bind ViewModel.Interaction.OpenAuthorSpaceCommand, Mode=OneWay}"
-                    CornerRadius="4"
-                    Visibility="{x:Bind ViewModel.Metadata.HasAuthor, Mode=OneWay}">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <PersonPicture Width="40"
-                                   Height="40"
-                                   DisplayName="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Metadata.AuthorAvatar, 40), Mode=OneWay}"/>
-                    <StackPanel Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Spacing="2">
-                        <TextBlock FontSize="14"
-                                   FontWeight="SemiBold"
-                                   Text="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="{x:Bind strings:Resources.Author}"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-                    <Button Grid.Column="2"
-                            Padding="16,4"
-                            VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.Interaction.ToggleAuthorFollowCommand, Mode=OneWay}"
-                            Content="{x:Bind ViewModel.Metadata.AuthorFollowText, Mode=OneWay}"/>
-                </Grid>
-            </Button>
+            <Grid ColumnSpacing="8" Visibility="{x:Bind ViewModel.Metadata.HasAuthor, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Padding="12,6"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind strings:Resources.AuthorSpace}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Command="{x:Bind ViewModel.Interaction.OpenAuthorSpaceCommand, Mode=OneWay}"
+                        CornerRadius="4">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <PersonPicture Width="40"
+                                       Height="40"
+                                       DisplayName="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
+                                       ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Metadata.AuthorAvatar, 40), Mode=OneWay}"/>
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                            <TextBlock FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{x:Bind strings:Resources.Author}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1"
+                        Margin="0,0,12,0"
+                        Padding="16,4"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.Interaction.ToggleAuthorFollowCommand, Mode=OneWay}"
+                        Content="{x:Bind ViewModel.Metadata.AuthorFollowText, Mode=OneWay}"/>
+            </Grid>
 
             <!--  演职人员  -->
             <TextBlock Margin="0,10,0,0"

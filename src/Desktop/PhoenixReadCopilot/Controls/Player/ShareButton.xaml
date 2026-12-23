@@ -16,6 +16,7 @@
                 HorizontalAlignment="Center"
                 HorizontalContentAlignment="Center"
                 VerticalContentAlignment="Center"
+                AutomationProperties.Name="{x:Bind strings:Resources.Share}"
                 Command="{x:Bind Command, Mode=OneWay}"
                 CornerRadius="24"
                 ToolTipService.ToolTip="{x:Bind strings:Resources.Share}">

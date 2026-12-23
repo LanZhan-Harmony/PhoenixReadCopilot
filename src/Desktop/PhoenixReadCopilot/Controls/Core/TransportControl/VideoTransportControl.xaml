@@ -37,6 +37,7 @@
                         Grid.Column="1"
                         MinHeight="0"
                         HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind strings:Resources.PlaybackProgress}"
                         IsThumbToolTipEnabled="False"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
                         PointerCaptureLost="OnProgressSliderPointerCaptureLost"
@@ -65,10 +66,12 @@
                                   Visibility="{x:Bind ViewModel.IsBuffering, Mode=OneWay}"/>
                     <Button HorizontalAlignment="Center"
                             VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.PlayPauseTooltip(ViewModel.IsPaused), Mode=OneWay}"
                             Background="{ThemeResource ButtonBackground}"
                             Command="{x:Bind ViewModel.TogglePlayPauseCommand, Mode=OneWay}"
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsBuffering), Mode=OneWay}"
-                            Style="{StaticResource CircleIconButtonStyle}">
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind cvt:Converter.PlayPauseTooltip(ViewModel.IsPaused), Mode=OneWay}">
                         <Grid>
                             <ic:SymbolIcon FontSize="14"
                                            IconVariant="Filled"
@@ -97,6 +100,7 @@
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
                     <!--  音量  -->
                     <Button Margin="0,0,8,0"
+                            AutomationProperties.Name="{x:Bind strings:Resources.CurrentVolume}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.CurrentVolume}">
                         <ic:SymbolIcon FontSize="14" Symbol="Speaker2"/>
@@ -105,12 +109,9 @@
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>
-                                    <TextBlock HorizontalAlignment="Left"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               Style="{StaticResource CaptionTextBlockStyle}"
-                                               Text="{x:Bind strings:Resources.CurrentVolume}"/>
                                     <Slider x:Name="VolumeSlider"
                                             Width="200"
+                                            Header="{x:Bind strings:Resources.CurrentVolume}"
                                             IsThumbToolTipEnabled="True"
                                             Maximum="100"
                                             Minimum="0"
@@ -124,6 +125,7 @@
                     </Button>
                     <!--  倍速  -->
                     <Button Margin="0,0,8,0"
+                            AutomationProperties.Name="{x:Bind strings:Resources.PlaybackRate}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.PlaybackRate}">
                         <TextBlock FontSize="14">
@@ -134,12 +136,9 @@
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>
-                                    <TextBlock HorizontalAlignment="Left"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               Style="{StaticResource CaptionTextBlockStyle}"
-                                               Text="{x:Bind strings:Resources.PlaybackRate}"/>
                                     <Slider x:Name="SpeedSlider"
                                             Width="360"
+                                            Header="{x:Bind strings:Resources.PlaybackRate}"
                                             IsThumbToolTipEnabled="True"
                                             Maximum="{x:Bind ViewModel.MaxSpeed, Mode=OneWay}"
                                             Minimum="{x:Bind ViewModel.SpeedStep, Mode=OneWay}"
@@ -155,6 +154,7 @@
 
                     <!--  循环播放  -->
                     <Button Margin="0,0,8,0"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.LoopTypeToText(ViewModel.LoopType), Mode=OneWay}"
                             Command="{x:Bind ViewModel.CycleLoopCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.LoopTypeToText(ViewModel.LoopType), Mode=OneWay}">
@@ -163,6 +163,7 @@
 
                     <!--  小窗  -->
                     <Button Margin="0,0,8,0"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
@@ -171,6 +172,7 @@
 
                     <!--  全窗口  -->
                     <Button Margin="0,0,8,0"
+                            AutomationProperties.Name="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                             Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
@@ -178,7 +180,8 @@
                     </Button>
 
                     <!--  全屏  -->
-                    <Button Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                    <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">
                         <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>

@@ -53,6 +53,7 @@
                         <Image x:Name="QRCodeImage"
                                HorizontalAlignment="Stretch"
                                VerticalAlignment="Stretch"
+                               AutomationProperties.Name="{x:Bind strings:Resources.QrCodeImage}"
                                Stretch="Uniform"
                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsQRCodeLoading), Mode=OneWay}">
                             <animations:Implicit.ShowAnimations>
@@ -111,6 +112,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox MaxWidth="95"
+                              AutomationProperties.Name="{x:Bind strings:Resources.CountryCode}"
                               ItemsSource="{x:Bind ViewModel.Regions, Mode=OneWay}"
                               SelectedItem="{x:Bind ViewModel.SelectedRegion, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
@@ -122,6 +124,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <TextBox Grid.Column="1"
+                             AutomationProperties.Name="{x:Bind strings:Resources.PhoneNumber}"
                              InputScope="TelephoneNumber"
                              MaxLength="{x:Bind ViewModel.PhoneMaxLength, Mode=OneWay}"
                              PlaceholderText="{x:Bind strings:Resources.PhoneNumberPlaceholder}"
@@ -133,7 +136,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox InputScope="Number"
+                    <TextBox AutomationProperties.Name="{x:Bind strings:Resources.VerificationCode}"
+                             InputScope="Number"
                              MaxLength="6"
                              PlaceholderText="{x:Bind strings:Resources.SmsCodePlaceholder}"
                              Text="{x:Bind ViewModel.VerificationCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>

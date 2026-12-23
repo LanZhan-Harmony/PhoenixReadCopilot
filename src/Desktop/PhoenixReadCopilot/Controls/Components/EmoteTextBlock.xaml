@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
              xmlns:sys="using:System"
              Loaded="OnLoaded"
              mc:Ignorable="d">
@@ -33,17 +34,28 @@
                     <Border Width="120"
                             Height="120"
                             CornerRadius="{StaticResource ControlCornerRadius}">
-                        <Image HorizontalAlignment="Stretch"
-                               VerticalAlignment="Stretch"
-                               DataContext="{x:Bind}"
-                               Stretch="UniformToFill"
-                               Tapped="OnImageTapped">
-                            <Image.Source>
-                                <BitmapImage DecodePixelType="Logical"
-                                             DecodePixelWidth="120"
-                                             UriSource="{x:Bind}"/>
-                            </Image.Source>
-                        </Image>
+                        <Button Padding="0"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Click="OnImageClick"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                DataContext="{x:Bind}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
+                            <Image HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Stretch"
+                                   Stretch="UniformToFill">
+                                <Image.Source>
+                                    <BitmapImage DecodePixelType="Logical"
+                                                 DecodePixelWidth="120"
+                                                 UriSource="{x:Bind}"/>
+                                </Image.Source>
+                            </Image>
+                        </Button>
                     </Border>
                 </DataTemplate>
             </ItemsRepeater.ItemTemplate>

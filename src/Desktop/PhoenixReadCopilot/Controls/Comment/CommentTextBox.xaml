@@ -41,11 +41,13 @@
                     Height="20"
                     Padding="0"
                     VerticalAlignment="Top"
+                    AutomationProperties.Name="{x:Bind strings:Resources.CancelReply}"
                     Background="Transparent"
                     BorderBrush="Transparent"
                     BorderThickness="0"
                     Command="{x:Bind ResetSelectedCommand, Mode=OneWay}"
-                    CornerRadius="10">
+                    CornerRadius="10"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.CancelReply}">
                 <ic:SymbolIcon FontSize="10" Symbol="Dismiss"/>
             </Button>
         </Grid>
@@ -56,6 +58,7 @@
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         AllowFocusOnInteraction="True"
+                        AutomationProperties.Name="{x:Bind strings:Resources.CommentInput}"
                         Background="Transparent"
                         BorderThickness="0"
                         QuerySubmitted="OnReplySubmittedAsync"
@@ -88,6 +91,7 @@
                 Margin="4,2,0,0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
+                AutomationProperties.Name="{x:Bind strings:Resources.Emote}"
                 Style="{StaticResource SmallIconButtonStyle}"
                 ToolTipService.ToolTip="{x:Bind strings:Resources.Emote}">
             <ic:SymbolIcon FontSize="14" Symbol="Emoji"/>

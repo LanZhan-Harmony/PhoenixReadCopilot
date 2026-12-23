@@ -28,7 +28,10 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="4">
-            <Button VerticalAlignment="Center" Style="{StaticResource IconButtonStyle}">
+            <Button VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
                 <ic:SymbolIcon FontSize="14" Symbol="MoreHorizontal"/>
                 <Button.Flyout>
                     <MenuFlyout Placement="Bottom">

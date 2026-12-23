@@ -24,6 +24,7 @@
         </Grid.Resources>
 
         <Button x:Name="NextButton"
+                AutomationProperties.AccessibilityView="Raw"
                 Command="{x:Bind ViewModel.NextImageCommand, Mode=OneWay}"
                 Style="{StaticResource HiddenButtonStyle}">
             <Button.KeyboardAccelerators>
@@ -31,6 +32,7 @@
             </Button.KeyboardAccelerators>
         </Button>
         <Button x:Name="PrevButton"
+                AutomationProperties.AccessibilityView="Raw"
                 Command="{x:Bind ViewModel.PreviousImageCommand, Mode=OneWay}"
                 IsTabStop="False"
                 Style="{StaticResource HiddenButtonStyle}">

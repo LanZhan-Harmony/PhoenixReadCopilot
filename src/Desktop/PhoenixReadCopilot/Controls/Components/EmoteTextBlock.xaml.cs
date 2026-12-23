@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Helpers;
@@ -218,9 +217,9 @@ internal sealed partial class EmoteTextBlock : UserControl
             : Strings.Resources.ExpandFullText;
     }
 
-    private void OnImageTapped(object sender, TappedRoutedEventArgs e)
+    private void OnImageClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as Image)?.DataContext is Uri image && Text?.Pictures is not null)
+        if ((sender as FrameworkElement)?.DataContext is Uri image && Text?.Pictures is not null)
         {
             new GalleryWindow(image, [.. Text.Pictures]).Activate();
         }

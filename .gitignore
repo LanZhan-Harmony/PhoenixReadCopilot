@@ -45,6 +45,9 @@ nuget-packages/
 # Scripts
 scripts
 
+# Promote
+.video
+
 # Key
 *.pfx
 

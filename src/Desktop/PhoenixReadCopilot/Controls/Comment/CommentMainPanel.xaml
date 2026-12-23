@@ -44,6 +44,7 @@
                       Grid.Column="1"
                       MinWidth="100"
                       VerticalAlignment="Center"
+                      AutomationProperties.Name="{x:Bind strings:Resources.SortOrder}"
                       IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.IsLoading), Mode=OneWay}"
                       ItemsSource="{x:Bind ViewModel.Sorts, Mode=OneWay}"
                       SelectedItem="{x:Bind ViewModel.SortType, Mode=OneWay}"

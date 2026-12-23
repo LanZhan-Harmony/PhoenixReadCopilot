@@ -3,8 +3,10 @@ using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using PhoenixReadCopilot.Strings;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.UI;
@@ -282,6 +284,18 @@ internal static class TitleBarHelper
 
                 _backButton = backButton;
                 _backButton?.SizeChanged += OnBackButtonSizeChanged;
+            }
+
+            if (_backButton is not null)
+            {
+                ToolTipService.SetToolTip(_backButton, Resources.Back);
+                AutomationProperties.SetName(_backButton, Resources.Back);
+            }
+
+            if (FindTemplatePart<Button>("PART_PaneToggleButton") is { } paneToggleButton)
+            {
+                ToolTipService.SetToolTip(paneToggleButton, Resources.Navigation);
+                AutomationProperties.SetName(paneToggleButton, Resources.Navigation);
             }
         }
 

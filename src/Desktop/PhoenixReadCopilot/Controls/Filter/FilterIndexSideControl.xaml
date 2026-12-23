@@ -33,6 +33,7 @@
                                       Grid.Column="1"
                                       Width="120"
                                       VerticalAlignment="Center"
+                                      AutomationProperties.Name="{x:Bind Data.Name, Mode=OneWay}"
                                       ItemsSource="{x:Bind Conditions, Mode=OneWay}"
                                       SelectedItem="{x:Bind CurrentCondition, Mode=OneWay}"
                                       SelectionChanged="OnSelectionChanged"

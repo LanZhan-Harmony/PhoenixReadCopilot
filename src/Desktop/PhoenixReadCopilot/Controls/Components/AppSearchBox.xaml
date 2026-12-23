@@ -55,6 +55,7 @@
 
     <AutoSuggestBox x:Name="Box"
                     HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.Search}"
                     GettingFocus="OnBoxGettingFocus"
                     IsTabStop="True"
                     ItemTemplateSelector="{StaticResource SuggestSelector}"

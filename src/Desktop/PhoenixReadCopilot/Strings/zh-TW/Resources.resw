@@ -1652,4 +1652,70 @@
   <data name="StartMenuShortcutDeletedSucceed" xml:space="preserve">
     <value>開始功能表捷徑已刪除</value>
   </data>
+  <data name="Pause" xml:space="preserve">
+    <value>暫停</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>導覽</value>
+  </data>
+  <data name="CancelReply" xml:space="preserve">
+    <value>取消回覆</value>
+  </data>
+  <data name="AccountMenu" xml:space="preserve">
+    <value>帳戶選單</value>
+  </data>
+  <data name="PlaybackProgress" xml:space="preserve">
+    <value>播放進度</value>
+  </data>
+  <data name="ExpandSidePanel" xml:space="preserve">
+    <value>展開側邊欄</value>
+  </data>
+  <data name="CollapseSidePanel" xml:space="preserve">
+    <value>收起側邊欄</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>排序方式</value>
+  </data>
+  <data name="CountryCode" xml:space="preserve">
+    <value>國家或地區區號</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>手機號碼</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>驗證碼</value>
+  </data>
+  <data name="QrCodeImage" xml:space="preserve">
+    <value>登入二維碼</value>
+  </data>
+  <data name="ViewImage" xml:space="preserve">
+    <value>檢視圖片</value>
+  </data>
+  <data name="ViewAvatar" xml:space="preserve">
+    <value>檢視頭像</value>
+  </data>
+  <data name="ViewBackgroundCover" xml:space="preserve">
+    <value>檢視背景封面</value>
+  </data>
+  <data name="ImageCarousel" xml:space="preserve">
+    <value>圖片輪播</value>
+  </data>
+  <data name="ImagePageIndicator" xml:space="preserve">
+    <value>圖片頁碼</value>
+  </data>
+  <data name="DownloadEpisodesInput" xml:space="preserve">
+    <value>下載分集範圍</value>
+  </data>
+  <data name="CommentInput" xml:space="preserve">
+    <value>評論輸入框</value>
+  </data>
+  <data name="DanmakuInput" xml:space="preserve">
+    <value>彈幕輸入框</value>
+  </data>
+  <data name="AuthorSpace" xml:space="preserve">
+    <value>作者主頁</value>
+  </data>
 </root>

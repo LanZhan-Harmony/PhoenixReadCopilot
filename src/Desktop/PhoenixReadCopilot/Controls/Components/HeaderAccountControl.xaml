@@ -85,8 +85,10 @@
                       VerticalAlignment="Center"
                       IsActive="{x:Bind ViewModel.IsInitializing, Mode=OneWay}"/>
         <Button x:Name="AvatarButton"
+                AutomationProperties.Name="{x:Bind strings:Resources.AccountMenu}"
                 Click="OnAvatarButtonClick"
-                Style="{StaticResource AvatarButtonStyle}">
+                Style="{StaticResource AvatarButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind strings:Resources.AccountMenu}">
             <Grid Width="28" Height="28">
                 <PersonPicture Width="28"
                                Height="28"

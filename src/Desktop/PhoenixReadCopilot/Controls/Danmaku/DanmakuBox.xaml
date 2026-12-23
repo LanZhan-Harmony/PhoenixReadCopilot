@@ -83,6 +83,7 @@
                         Grid.Column="1"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind strings:Resources.DanmakuInput}"
                         GotFocus="OnInputFocus"
                         LostFocus="OnInputLostFocus"
                         PlaceholderText="{x:Bind strings:Resources.DanmakuPlaceholder}"

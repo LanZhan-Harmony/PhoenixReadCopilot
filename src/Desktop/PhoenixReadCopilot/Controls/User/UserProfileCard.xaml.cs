@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using PhoenixReadCopilot.ViewModels.View;
 using PhoenixReadCopilot.Windows;
 
@@ -32,7 +31,7 @@ internal sealed partial class UserProfileCard : UserControl
         InitializeComponent();
     }
 
-    private void BackgroundCover_Tapped(object sender, TappedRoutedEventArgs e)
+    private void OnBackgroundCoverClick(object sender, RoutedEventArgs e)
     {
         if (
             ViewModel?.BackgroundCoverUrl is not null
@@ -43,7 +42,7 @@ internal sealed partial class UserProfileCard : UserControl
         }
     }
 
-    private void Avatar_Tapped(object sender, TappedRoutedEventArgs e)
+    private void OnAvatarClick(object sender, RoutedEventArgs e)
     {
         if (
             ViewModel?.AvatarUrl is not null

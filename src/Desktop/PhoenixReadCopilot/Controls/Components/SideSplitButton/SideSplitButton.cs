@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Strings;
 using FluentSymbolIcon = FluentIcons.WinUI.SymbolIcon;
 using Symbol = FluentIcons.Common.Symbol;
 
@@ -86,6 +88,15 @@ internal sealed partial class SideSplitButton : Control
             : IsInvertDirection
                 ? Symbol.PanelRightContract
                 : Symbol.PanelLeftContract;
+
+        if (_button is not null)
+        {
+            string tip = IsHide
+                ? Strings.Resources.ExpandSidePanel
+                : Strings.Resources.CollapseSidePanel;
+            ToolTipService.SetToolTip(_button, tip);
+            AutomationProperties.SetName(_button, tip);
+        }
     }
 
     private void OnBtnClick(object sender, RoutedEventArgs e) => IsHide = !IsHide;

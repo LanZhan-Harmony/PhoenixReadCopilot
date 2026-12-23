@@ -1652,4 +1652,70 @@
   <data name="StartMenuShortcutDeletedSucceed" xml:space="preserve">
     <value>开始菜单快捷方式已删除</value>
   </data>
+  <data name="Pause" xml:space="preserve">
+    <value>暂停</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>导航</value>
+  </data>
+  <data name="CancelReply" xml:space="preserve">
+    <value>取消回复</value>
+  </data>
+  <data name="AccountMenu" xml:space="preserve">
+    <value>账户菜单</value>
+  </data>
+  <data name="PlaybackProgress" xml:space="preserve">
+    <value>播放进度</value>
+  </data>
+  <data name="ExpandSidePanel" xml:space="preserve">
+    <value>展开侧边栏</value>
+  </data>
+  <data name="CollapseSidePanel" xml:space="preserve">
+    <value>收起侧边栏</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>排序方式</value>
+  </data>
+  <data name="CountryCode" xml:space="preserve">
+    <value>国家或地区区号</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>手机号码</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>验证码</value>
+  </data>
+  <data name="QrCodeImage" xml:space="preserve">
+    <value>登录二维码</value>
+  </data>
+  <data name="ViewImage" xml:space="preserve">
+    <value>查看图片</value>
+  </data>
+  <data name="ViewAvatar" xml:space="preserve">
+    <value>查看头像</value>
+  </data>
+  <data name="ViewBackgroundCover" xml:space="preserve">
+    <value>查看背景封面</value>
+  </data>
+  <data name="ImageCarousel" xml:space="preserve">
+    <value>图片轮播</value>
+  </data>
+  <data name="ImagePageIndicator" xml:space="preserve">
+    <value>图片页码</value>
+  </data>
+  <data name="DownloadEpisodesInput" xml:space="preserve">
+    <value>下载分集范围</value>
+  </data>
+  <data name="CommentInput" xml:space="preserve">
+    <value>评论输入框</value>
+  </data>
+  <data name="DanmakuInput" xml:space="preserve">
+    <value>弹幕输入框</value>
+  </data>
+  <data name="AuthorSpace" xml:space="preserve">
+    <value>作者主页</value>
+  </data>
 </root>

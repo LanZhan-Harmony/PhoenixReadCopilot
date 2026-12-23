@@ -2,7 +2,6 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
@@ -182,11 +181,11 @@ internal sealed partial class ArticlePage : Page
         _isRestoringScrollOffset = false;
     }
 
-    private void CircleImage_Tapped(object sender, TappedRoutedEventArgs e)
+    private void OnCircleImageClick(object sender, RoutedEventArgs e)
     {
         if (
             !Uri.TryCreate(
-                (sender as Image)?.DataContext as string,
+                (sender as FrameworkElement)?.DataContext as string,
                 UriKind.Absolute,
                 out Uri? image
             )

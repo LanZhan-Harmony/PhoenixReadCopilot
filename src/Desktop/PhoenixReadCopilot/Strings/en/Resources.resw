@@ -1652,4 +1652,70 @@
   <data name="StartMenuShortcutDeletedSucceed" xml:space="preserve">
     <value>Start Menu shortcut deleted</value>
   </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="CancelReply" xml:space="preserve">
+    <value>Cancel reply</value>
+  </data>
+  <data name="AccountMenu" xml:space="preserve">
+    <value>Account menu</value>
+  </data>
+  <data name="PlaybackProgress" xml:space="preserve">
+    <value>Playback progress</value>
+  </data>
+  <data name="ExpandSidePanel" xml:space="preserve">
+    <value>Expand side panel</value>
+  </data>
+  <data name="CollapseSidePanel" xml:space="preserve">
+    <value>Collapse side panel</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Sort order</value>
+  </data>
+  <data name="CountryCode" xml:space="preserve">
+    <value>Country or region code</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="QrCodeImage" xml:space="preserve">
+    <value>Sign-in QR code</value>
+  </data>
+  <data name="ViewImage" xml:space="preserve">
+    <value>View image</value>
+  </data>
+  <data name="ViewAvatar" xml:space="preserve">
+    <value>View avatar</value>
+  </data>
+  <data name="ViewBackgroundCover" xml:space="preserve">
+    <value>View background cover</value>
+  </data>
+  <data name="ImageCarousel" xml:space="preserve">
+    <value>Image carousel</value>
+  </data>
+  <data name="ImagePageIndicator" xml:space="preserve">
+    <value>Image page indicator</value>
+  </data>
+  <data name="DownloadEpisodesInput" xml:space="preserve">
+    <value>Download episode range</value>
+  </data>
+  <data name="CommentInput" xml:space="preserve">
+    <value>Comment input</value>
+  </data>
+  <data name="DanmakuInput" xml:space="preserve">
+    <value>Danmaku input</value>
+  </data>
+  <data name="AuthorSpace" xml:space="preserve">
+    <value>Author profile</value>
+  </data>
 </root>

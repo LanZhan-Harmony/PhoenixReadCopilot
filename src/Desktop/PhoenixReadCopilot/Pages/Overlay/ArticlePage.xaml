@@ -66,6 +66,7 @@
             <FlipView x:Name="ImageFlipView"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
+                      AutomationProperties.Name="{x:Bind strings:Resources.ImageCarousel}"
                       ItemsSource="{x:Bind ViewModel.Images, Mode=OneWay}"
                       SelectedIndex="{x:Bind ViewModel.SelectedImageIndex, Mode=OneWay}"
                       SelectionChanged="OnImageFlipViewSelectionChanged">
@@ -75,15 +76,25 @@
                 <FlipView.ItemTemplate>
                     <DataTemplate x:DataType="api:CircleImage">
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                            <Image HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   DataContext="{x:Bind Url}"
-                                   Stretch="Uniform"
-                                   Tapped="CircleImage_Tapped">
-                                <Image.Source>
-                                    <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(Url)}"/>
-                                </Image.Source>
-                            </Image>
+                            <Button Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="OnCircleImageClick"
+                                    DataContext="{x:Bind Url}"
+                                    ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
+                                <Image HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Stretch="Uniform">
+                                    <Image.Source>
+                                        <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(Url)}"/>
+                                    </Image.Source>
+                                </Image>
+                            </Button>
                         </Grid>
                     </DataTemplate>
                 </FlipView.ItemTemplate>
@@ -93,6 +104,7 @@
             <PipsPager Margin="0,0,0,16"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Bottom"
+                       AutomationProperties.Name="{x:Bind strings:Resources.ImagePageIndicator}"
                        NextButtonVisibility="VisibleOnPointerOver"
                        NumberOfPages="{x:Bind ViewModel.PipsPageCount, Mode=OneWay}"
                        PreviousButtonVisibility="VisibleOnPointerOver"

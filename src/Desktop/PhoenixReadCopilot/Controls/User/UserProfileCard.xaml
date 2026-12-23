@@ -29,11 +29,21 @@
 
         <!--  顶部背景封面 (若有)  -->
         <Border CornerRadius="8,8,0,0" Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.BackgroundCoverUrl), Mode=OneWay}">
-            <Image Stretch="UniformToFill" Tapped="BackgroundCover_Tapped">
-                <Image.Source>
-                    <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(ViewModel.BackgroundCoverUrl), Mode=OneWay}"/>
-                </Image.Source>
-            </Image>
+            <Button Padding="0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.ViewBackgroundCover}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Click="OnBackgroundCoverClick"
+                    CornerRadius="8,8,0,0"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.ViewBackgroundCover}">
+                <Image Stretch="UniformToFill">
+                    <Image.Source>
+                        <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(ViewModel.BackgroundCoverUrl), Mode=OneWay}"/>
+                    </Image.Source>
+                </Image>
+            </Button>
         </Border>
 
         <!--  头像与核心信息  -->
@@ -45,12 +55,17 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <PersonPicture Width="52"
-                           Height="52"
-                           VerticalAlignment="Top"
-                           DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
-                           ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 52), Mode=OneWay}"
-                           Tapped="Avatar_Tapped"/>
+            <Button Padding="0"
+                    VerticalAlignment="Top"
+                    AutomationProperties.Name="{x:Bind strings:Resources.ViewAvatar}"
+                    Click="OnAvatarClick"
+                    Style="{StaticResource AvatarButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.ViewAvatar}">
+                <PersonPicture Width="52"
+                               Height="52"
+                               DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AvatarUrl, 52), Mode=OneWay}"/>
+            </Button>
 
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center"
@@ -214,6 +229,7 @@
                     Width="32"
                     Height="32"
                     Padding="0"
+                    AutomationProperties.Name="{x:Bind strings:Resources.Fixed}"
                     Command="{x:Bind ViewModel.PinCommand}"
                     CornerRadius="16"
                     ToolTipService.ToolTip="{x:Bind strings:Resources.Fixed}">

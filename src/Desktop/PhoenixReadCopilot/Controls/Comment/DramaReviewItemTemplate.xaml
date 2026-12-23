@@ -36,8 +36,10 @@
             <!--  左侧头像  -->
             <Button x:Name="UserButton"
                     VerticalAlignment="Top"
+                    AutomationProperties.Name="{x:Bind UserName, Mode=OneWay}"
                     Command="{x:Bind ShowUserSpaceCommand, Mode=OneWay}"
-                    Style="{StaticResource AvatarButtonStyle}">
+                    Style="{StaticResource AvatarButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind UserName, Mode=OneWay}">
                 <PersonPicture Width="40"
                                Height="40"
                                DisplayName="{x:Bind UserName, Mode=OneWay}"
@@ -121,6 +123,7 @@
                                 Orientation="Horizontal"
                                 Spacing="4">
                         <Button VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
                                 Style="{StaticResource SmallIconButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}"
                                 Visibility="{x:Bind CanDelete, Mode=OneWay}">
@@ -136,6 +139,7 @@
                             <ic:SymbolIcon FontSize="12" Symbol="MoreHorizontal"/>
                         </Button>
                         <Button VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Reply}"
                                 Command="{x:Bind MarkReplyTargetCommand, Mode=OneWay}"
                                 Style="{StaticResource SmallIconButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}">

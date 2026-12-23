@@ -17,6 +17,7 @@
                 HorizontalAlignment="Center"
                 HorizontalContentAlignment="Center"
                 VerticalContentAlignment="Center"
+                AutomationProperties.Name="{x:Bind strings:Resources.Like}"
                 Command="{x:Bind Command, Mode=OneWay}"
                 CornerRadius="24"
                 Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsLiked), Mode=OneWay}"

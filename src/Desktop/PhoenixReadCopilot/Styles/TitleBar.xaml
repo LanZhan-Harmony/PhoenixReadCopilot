@@ -196,14 +196,12 @@
                                 Grid.Column="1"
                                 IsEnabled="{TemplateBinding IsBackButtonEnabled}"
                                 Style="{ThemeResource TitleBarBackButtonStyle}"
-                                ToolTipService.ToolTip="Back"
                                 Visibility="Collapsed"/>
 
                         <Button x:Name="PART_PaneToggleButton"
                                 Grid.Column="2"
                                 x:DeferLoadStrategy="Lazy"
                                 Style="{ThemeResource TitleBarPaneToggleButtonStyle}"
-                                ToolTipService.ToolTip="Navigation"
                                 Visibility="Collapsed"/>
 
                         <!--  图标移至 Column 4  -->

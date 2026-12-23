@@ -35,8 +35,10 @@
         </Grid.ColumnDefinitions>
         <Button x:Name="UserButton"
                 VerticalAlignment="Top"
+                AutomationProperties.Name="{x:Bind ViewModel.UserName, Mode=OneWay}"
                 Command="{x:Bind ViewModel.ShowUserSpaceCommand, Mode=OneWay}"
-                Style="{StaticResource AvatarButtonStyle}">
+                Style="{StaticResource AvatarButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind ViewModel.UserName, Mode=OneWay}">
             <PersonPicture Width="40"
                            Height="40"
                            DisplayName="{x:Bind ViewModel.UserName, Mode=OneWay}"
@@ -103,6 +105,7 @@
                             Orientation="Horizontal">
                     <Button x:Name="MoreActionButton"
                             VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
                             Style="{StaticResource SmallIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}"
                             Visibility="{x:Bind ViewModel.CanDelete, Mode=OneWay}">
@@ -119,6 +122,7 @@
                     </Button>
                     <Button x:Name="ReplyButton"
                             VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind strings:Resources.Reply}"
                             Command="{x:Bind ViewModel.MarkReplyTargetCommand, Mode=OneWay}"
                             Style="{StaticResource SmallIconButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.Reply}"
