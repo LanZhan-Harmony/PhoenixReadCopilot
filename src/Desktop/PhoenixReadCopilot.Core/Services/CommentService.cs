@@ -52,7 +52,7 @@ public sealed class CommentService(
     /// <inheritdoc/>
     public async Task<DramaReview> SendDramaReviewAsync(
         string dramaId,
-        double rating,
+        int rating,
         string text,
         CancellationToken cancellationToken = default
     )

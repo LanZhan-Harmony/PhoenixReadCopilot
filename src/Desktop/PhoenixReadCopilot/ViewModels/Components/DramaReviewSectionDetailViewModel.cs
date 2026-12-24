@@ -422,7 +422,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
                 return;
             }
 
-            double sendRating = Math.Clamp(Math.Round(Rating * 2.0) / 2.0, 0.5, 5.0);
+            int sendRating = (int)Math.Clamp(Math.Round(Rating * 2.0), 1, 10);
             DramaReview created = await _commentService.SendDramaReviewAsync(
                 DramaId,
                 sendRating,

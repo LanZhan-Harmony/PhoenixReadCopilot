@@ -19,11 +19,11 @@ public interface ICommentService
     );
 
     /// <summary>
-    /// 发送剧评（评分与评语）.
+    /// 发送剧评（10 分制评分与评语）.
     /// </summary>
     Task<DramaReview> SendDramaReviewAsync(
         string dramaId,
-        double rating,
+        int rating,
         string text,
         CancellationToken cancellationToken = default
     );
