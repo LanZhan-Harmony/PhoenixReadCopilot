@@ -64,6 +64,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     {
         _settings = Ioc.Default.GetRequiredService<ISettingsService>().Settings;
         InitializeComponent();
+        AttachKeyboardAccelerators(RootGrid);
     }
 
     /// <summary>
@@ -302,7 +303,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
         CursorGrid overlayContainer = CreateOverlayContainer();
         if (ViewModel is MpvPlayerViewModel)
         {
-            overlayContainer.Children.Add(CreateHiddenControlsContainer());
+            AttachKeyboardAccelerators(overlayContainer);
             PlayerPresenter.TryAttachOverlay(overlayContainer);
         }
         else

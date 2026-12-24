@@ -27,7 +27,11 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     private readonly IMaterialSelectorService _materialSelectorService;
     private readonly IDialogService _dialogService;
     private readonly AppUpdateService _appUpdateService;
+    private readonly IBossKeyService _bossKeyService;
     public AppSettings Settings;
+
+    [ObservableProperty]
+    public partial List<object> BossKeyVisuals { get; set; } = [];
 
     /// <summary>
     /// 可选应用主题列表.
@@ -237,10 +241,13 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         IThemeSelectorService themeSelectorService,
         IMaterialSelectorService materialSelectorService,
         IDialogService dialogService,
-        AppUpdateService appUpdateService
+        AppUpdateService appUpdateService,
+        IBossKeyService bossKeyService
     )
     {
         Settings = settingsService.Settings;
+        _bossKeyService = bossKeyService;
+        BossKeyVisuals = _bossKeyService.ParseShortcutKeys(Settings.BossKey);
         PlayerDisplayModeCollection = [.. Enum.GetValues<PlayerDisplayMode>()];
         PreferQualityCollection =
         [
@@ -292,6 +299,9 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
                     break;
                 case nameof(AppSettings.MpvMaxCacheSeconds):
                     OnPropertyChanged(nameof(MpvMaxCacheSeconds));
+                    break;
+                case nameof(AppSettings.BossKey):
+                    BossKeyVisuals = _bossKeyService.ParseShortcutKeys(Settings.BossKey);
                     break;
             }
         };

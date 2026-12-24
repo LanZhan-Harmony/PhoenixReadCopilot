@@ -2,6 +2,7 @@ using System.Globalization;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 using Mpv.Core.Models;
+using ZLogger;
 using static Mpv.Core.Enums.MpvClientProperties;
 
 namespace Mpv.Core;
@@ -16,6 +17,7 @@ public sealed partial class MpvClient
     {
         string normalizedPath = NormalizeMediaPath(filePath);
         Interlocked.Increment(ref _stateQuerySeq);
+        Interlocked.Exchange(ref _currentPlaylistEntryId, -1);
         _cachedDuration = default;
         _cachedSnapshot = new(normalizedPath, options);
 
@@ -32,12 +34,25 @@ public sealed partial class MpvClient
                 return;
             }
 
-            MpvNative.SetCommand(_handle, ["playlist-clear", null]);
+            MpvError clearErr = MpvNative.SetCommand(_handle, ["playlist-clear", null]);
+            if (clearErr != MpvError.Success)
+            {
+                _logger.ZLogWarning($"playlist-clear failed error={clearErr}");
+            }
 
             if (options?.StartPaused == true)
             {
                 MpvNode pauseBeforeNode = new(true);
-                MpvNative.SetProperty(_handle, Pause, MpvFormat.Flag, ref pauseBeforeNode);
+                MpvError pauseErr = MpvNative.SetProperty(
+                    _handle,
+                    Pause,
+                    MpvFormat.Flag,
+                    ref pauseBeforeNode
+                );
+                if (pauseErr != MpvError.Success)
+                {
+                    _logger.ZLogWarning($"set pause before load failed error={pauseErr}");
+                }
             }
 
             // 使用数组形式的命令 (mpv_command) 而非字符串命令 (mpv_command_string)
@@ -61,6 +76,7 @@ public sealed partial class MpvClient
     {
         string normalizedPath = NormalizeMediaPath(filePath);
         Interlocked.Increment(ref _stateQuerySeq);
+        Interlocked.Exchange(ref _currentPlaylistEntryId, -1);
         _cachedDuration = default;
         _cachedSnapshot = new(normalizedPath, options);
 
@@ -71,10 +87,24 @@ public sealed partial class MpvClient
         if (options?.StartPaused == true)
         {
             MpvNode pauseBeforeNode = new(true);
-            MpvNative.SetPropertyAsync(_handle, 0, Pause, MpvFormat.Flag, ref pauseBeforeNode);
+            MpvError pauseErr = MpvNative.SetPropertyAsync(
+                _handle,
+                0,
+                Pause,
+                MpvFormat.Flag,
+                ref pauseBeforeNode
+            );
+            if (pauseErr != MpvError.Success)
+            {
+                _logger.ZLogWarning($"set pause async before load failed error={pauseErr}");
+            }
         }
 
-        MpvNative.SetCommandAsync(_handle, 0, ["playlist-clear", null]);
+        MpvError clearErr = MpvNative.SetCommandAsync(_handle, 0, ["playlist-clear", null]);
+        if (clearErr != MpvError.Success)
+        {
+            _logger.ZLogWarning($"playlist-clear async failed error={clearErr}");
+        }
         ThrowIfFailed(
             MpvNative.SetCommandAsync(_handle, 0, [.. commandArgs, null]),
             "Mpv | loadfile async failed"
@@ -88,6 +118,7 @@ public sealed partial class MpvClient
     public void StopFast()
     {
         Interlocked.Increment(ref _stateQuerySeq);
+        Interlocked.Exchange(ref _currentPlaylistEntryId, -1);
         if (!IsDisposed)
         {
             MpvNative.SetCommandAsync(_handle, 0, ["stop", null]);
@@ -242,13 +273,14 @@ public sealed partial class MpvClient
 
         void SetFlagOrDoubleProperty(string name, MpvFormat format, MpvNode node)
         {
-            if (async)
+            MpvError err = async
+                ? MpvNative.SetPropertyAsync(_handle, 0, name, format, ref node)
+                : MpvNative.SetProperty(_handle, name, format, ref node);
+            if (err != MpvError.Success)
             {
-                MpvNative.SetPropertyAsync(_handle, 0, name, format, ref node);
-            }
-            else
-            {
-                MpvNative.SetProperty(_handle, name, format, ref node);
+                _logger.ZLogWarning(
+                    $"set global property failed name={name} async={async} error={err}"
+                );
             }
         }
     }

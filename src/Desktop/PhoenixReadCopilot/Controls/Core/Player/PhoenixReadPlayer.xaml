@@ -1,92 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <UserControl x:Class="PhoenixReadCopilot.Controls.Core.PhoenixReadPlayer"
-                         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-                         xmlns:local="using:PhoenixReadCopilot.Controls.Core"
-                         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                         Loaded="OnLoaded"
-                         Unloaded="OnUnloaded"
-                         mc:Ignorable="d">
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="using:PhoenixReadCopilot.Controls.Core"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
 
     <Grid x:Name="RootGrid" Background="Black">
         <local:PlayerPresenter x:Name="PlayerPresenter"/>
-        <Grid x:Name="HiddenControlsContainer">
-            <Button x:Name="PlayPreviousButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.PlayPreviousCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Up" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="PlayNextButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.PlayNextCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Down" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="ForwardSkipButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.ForwardSkipCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Right" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="BackwardSkipButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.BackwardSkipCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Left" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="HiddenMiniViewButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="M"
-                                         IsEnabled="True"
-                                         Modifiers="Control"/>
-                    <KeyboardAccelerator Key="F9" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="HiddenFullWindowButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="F10" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="HiddenFullScreenButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="F11" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Name="BackToDefaultButton"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Command="{x:Bind ViewModel.BackToDefaultModeCommand, Mode=OneWay}"
-                    IsTabStop="False"
-                    Style="{StaticResource HiddenButtonStyle}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Escape" IsEnabled="True"/>
-                </Button.KeyboardAccelerators>
-            </Button>
-        </Grid>
     </Grid>
 </UserControl>

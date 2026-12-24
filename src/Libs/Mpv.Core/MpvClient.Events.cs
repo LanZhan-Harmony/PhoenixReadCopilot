@@ -69,18 +69,29 @@ public sealed partial class MpvClient
                 break;
             }
             case MpvEventId.LogMessage:
+            {
                 MpvEventLogMessage logMessage = Marshal.PtrToStructure<MpvEventLogMessage>(
                     @event.DataPtr
                 );
-#if DEBUG
-                System.Diagnostics.Debug.WriteLine(
-                    $"[MPV] Log message: {logMessage.Level} - {logMessage.Text}"
-                );
-#endif
-                _logger.ZLogInformation(
-                    $"[MPV] Log message: {logMessage.Level} - {logMessage.Text}"
-                );
+                string text = logMessage.Text?.TrimEnd('\r', '\n') ?? string.Empty;
+                switch (logMessage.LogLevel)
+                {
+                    case MpvLogLevel.Fatal:
+                    case MpvLogLevel.Error:
+                        _logger.ZLogError($"mpv level={logMessage.Level} msg={text}");
+                        break;
+                    case MpvLogLevel.Warn:
+                        _logger.ZLogWarning($"mpv level={logMessage.Level} msg={text}");
+                        break;
+                    case MpvLogLevel.Info:
+                        _logger.ZLogInformation($"mpv level={logMessage.Level} msg={text}");
+                        break;
+                    default:
+                        _logger.ZLogDebug($"mpv level={logMessage.Level} msg={text}");
+                        break;
+                }
                 break;
+            }
             case MpvEventId.FileLoaded:
                 ReachFileLoaded?.Invoke(this, EventArgs.Empty);
                 break;
@@ -169,7 +180,7 @@ public sealed partial class MpvClient
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"[MPV] Failed to get player state.");
+            _logger.ZLogError(ex, $"Failed to get player state");
         }
     }
 }

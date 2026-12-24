@@ -7,6 +7,7 @@ using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DirectWrite;
 using Vortice.DXGI;
+using Windows.Foundation.Diagnostics;
 using WinRT;
 
 namespace Danmaku.Core;
@@ -189,7 +190,10 @@ internal sealed class DirectXResourceManager : IDisposable
                 SwapChain.Present(0, PresentFlags.None);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.Log($"初始化清除透明帧失败: {ex.Message}", LoggingLevel.Warning);
+        }
     }
 
     /// <summary>
@@ -468,7 +472,10 @@ internal sealed class DirectXResourceManager : IDisposable
                     SwapChain.Present(0, PresentFlags.None);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Logger.Log($"重建渲染目标后清除透明帧失败: {ex.Message}", LoggingLevel.Warning);
+            }
         }
     }
 

@@ -1715,4 +1715,49 @@
   <data name="AuthorSpace" xml:space="preserve">
     <value>作者主页</value>
   </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="BaseShortcutTitle" xml:space="preserve">
+    <value>按下组合键以修改此快捷键</value>
+  </data>
+  <data name="BaseShortcutErrorTitle" xml:space="preserve">
+    <value>快捷键无效</value>
+  </data>
+  <data name="BaseShortcutInfoTitle" xml:space="preserve">
+    <value>快捷键需以 Ctrl、Alt、Shift 或 Windows 键开头。</value>
+  </data>
+  <data name="BaseShortcutWarningTitle" xml:space="preserve">
+    <value>可能与部分外文键盘的字符输入冲突</value>
+  </data>
+  <data name="BaseShortcutWarningToolTip" xml:space="preserve">
+    <value>部分欧洲/国际键盘的右 Alt 键（Alt Gr）用于输入特殊字符，而 Windows 会将 Ctrl + Alt 视作该键，可能影响这些键盘的正常输入。常见的美式键盘不受影响。</value>
+  </data>
+  <data name="ShortcutContentDialogTitle" xml:space="preserve">
+    <value>设置快捷键</value>
+  </data>
+  <data name="ShortcutWarningTitle" xml:space="preserve">
+    <value>使用单个按键可能会干扰正常打字或系统操作。</value>
+  </data>
+  <data name="ShortcutWarningToolTip" xml:space="preserve">
+    <value>建议搭配修饰键（如 Ctrl、Alt 或 Win）一起使用。</value>
+  </data>
+  <data name="BossKeyHeader" xml:space="preserve">
+    <value>老板键</value>
+  </data>
+  <data name="BossKeyDescription" xml:space="preserve">
+    <value>在应用内或应用外按下全局组合键，立即暂停所有播放的视频并最小化所有窗口</value>
+  </data>
+  <data name="BossKeyShortcutHeader" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="BossKeyDialogTitle" xml:space="preserve">
+    <value>设置老板键</value>
+  </data>
+  <data name="BossKeyModifierRequiredError" xml:space="preserve">
+    <value>老板键必须包含至少一个修饰键（Ctrl、Alt、Shift 或 Win）和一个普通按键</value>
+  </data>
+  <data name="BossKeyRegisterFailedFormat" xml:space="preserve">
+    <value>老板键 {0} 注册失败，可能已被其他程序占用</value>
+  </data>
 </root>

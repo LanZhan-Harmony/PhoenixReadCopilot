@@ -99,12 +99,18 @@ public partial class InAppAcrylicVisual : PlacementVisualControl
     {
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        SizeChanged += OnSizeChanged;
         ActualThemeChanged += OnActualThemeChanged;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        InitializeBackdrop();
+        TryInitializeBackdrop();
+    }
+
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        TryInitializeBackdrop();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -137,6 +143,16 @@ public partial class InAppAcrylicVisual : PlacementVisualControl
         {
             control.UpdateBrushColors();
         }
+    }
+
+    private void TryInitializeBackdrop()
+    {
+        if (!IsLoaded || ActualWidth <= 0 || ActualHeight <= 0)
+        {
+            return;
+        }
+
+        InitializeBackdrop();
     }
 
     private void InitializeBackdrop()

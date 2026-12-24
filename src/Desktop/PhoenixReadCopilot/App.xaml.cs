@@ -28,6 +28,8 @@ public sealed partial class App : Application
         ServiceHelper.ConfigureServices();
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         UnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
     }
 
     /// <summary>
@@ -45,7 +47,11 @@ public sealed partial class App : Application
             await Ioc.Default.GetRequiredService<IActivationService>().ActivateAsync(args);
 
             MainWindow? mainWindow = GetMainWindow();
-            mainWindow?.Closed += OnMainWindowClosed;
+            if (mainWindow is not null)
+            {
+                mainWindow.Closed += OnMainWindowClosed;
+                Ioc.Default.GetRequiredService<IBossKeyService>().Initialize(mainWindow);
+            }
         }
         else
         {
@@ -99,5 +105,30 @@ public sealed partial class App : Application
                 string.Empty;
             Ioc.Default.GetRequiredService<IAppLifecycleService>().Restart();
         }
+    }
+
+    private void OnDomainUnhandledException(object sender, System.UnhandledExceptionEventArgs e)
+    {
+        ILogger<App> logger = Ioc.Default.GetRequiredService<ILogger<App>>();
+        if (e.ExceptionObject is Exception ex)
+        {
+            logger.ZLogCritical(
+                ex,
+                $"AppDomain unhandled exception (isTerminating={e.IsTerminating})."
+            );
+        }
+        else
+        {
+            logger.ZLogCritical(
+                $"AppDomain unhandled non-exception object: {e.ExceptionObject} (isTerminating={e.IsTerminating})."
+            );
+        }
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Ioc.Default.GetRequiredService<ILogger<App>>()
+            .ZLogError(e.Exception, $"Unobserved task exception occurred.");
+        e.SetObserved();
     }
 }

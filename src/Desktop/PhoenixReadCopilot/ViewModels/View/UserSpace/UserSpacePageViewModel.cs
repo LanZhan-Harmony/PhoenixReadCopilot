@@ -37,7 +37,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly DispatcherQueue _dispatcherQueue;
 
     private CancellationTokenSource? _loadingCts;
-    private readonly DownloadFolderWatcher _downloadWatcher = new();
+    private readonly DownloadFolderWatcher _downloadWatcher;
     private long _currentRequestId;
     private string _userId = string.Empty;
     private object? _lastNavigationParameter;
@@ -227,6 +227,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _notificationService = notificationService;
         _pinnerViewModel = pinnerViewModel;
         _logger = logger;
+        _downloadWatcher = new DownloadFolderWatcher(logger);
         _dispatcherQueue = dispatcherQueue;
 
         _followsSection = new("Follows", Resources.Follow, Symbol.PeopleEye, pageViewModel: this);
@@ -249,6 +250,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
         _followService.FollowChanged += OnFollowServiceChanged;
         _likeService.LikeChanged += OnLikeServiceChanged;
+        _historyService.HistoryChanged += OnHistoryServiceChanged;
         _authService.StateChanged += OnAuthStateChanged;
         _downloadWatcher.FolderChanged += OnDownloadWatcherFolderChanged;
 
@@ -358,6 +360,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         StopDownloadFolderWatcher();
         _followService.FollowChanged -= OnFollowServiceChanged;
         _likeService.LikeChanged -= OnLikeServiceChanged;
+        _historyService.HistoryChanged -= OnHistoryServiceChanged;
         _authService.StateChanged -= OnAuthStateChanged;
         _reservationService.ReservationChanged -= OnReservationServiceChanged;
         _loadingCts?.Cancel();
@@ -387,6 +390,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _followService.FollowChanged += OnFollowServiceChanged;
         _likeService.LikeChanged -= OnLikeServiceChanged;
         _likeService.LikeChanged += OnLikeServiceChanged;
+        _historyService.HistoryChanged -= OnHistoryServiceChanged;
+        _historyService.HistoryChanged += OnHistoryServiceChanged;
         _authService.StateChanged -= OnAuthStateChanged;
         _authService.StateChanged += OnAuthStateChanged;
         _reservationService.ReservationChanged -= OnReservationServiceChanged;
@@ -396,6 +401,38 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         {
             StartDownloadFolderWatcher();
         }
+        else if (IsMe && SelectedSection?.Id == "History")
+        {
+            _ = LoadSectionDataAsync(
+                SelectedSection,
+                SelectedSection.SelectedSubTab,
+                reset: true,
+                forceRefresh: true
+            );
+        }
+    }
+
+    private void OnHistoryServiceChanged(object? sender, EventArgs e)
+    {
+        if (_isUninitializing || !IsMe || SelectedSection?.Id != "History" || IsSelectionMode)
+        {
+            return;
+        }
+
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            if (_isUninitializing || !IsMe || SelectedSection?.Id != "History" || IsSelectionMode)
+            {
+                return;
+            }
+
+            _ = LoadSectionDataAsync(
+                SelectedSection,
+                SelectedSection.SelectedSubTab,
+                reset: true,
+                forceRefresh: true
+            );
+        });
     }
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated) =>

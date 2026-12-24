@@ -361,7 +361,7 @@ public sealed class Debouncer : IDisposable
         if (_onError is null)
         {
             // Do not allow exceptions to escape to the thread pool
-            _logger.ZLogError(ex, $"[Debouncer] Unhandled callback exception");
+            _logger.ZLogError(ex, $"Unhandled callback exception");
             return;
         }
 
@@ -371,7 +371,7 @@ public sealed class Debouncer : IDisposable
         }
         catch (Exception he)
         {
-            _logger.ZLogError(he, $"[Debouncer] Error handler threw an exception");
+            _logger.ZLogError(he, $"Error handler threw an exception");
         }
     }
 

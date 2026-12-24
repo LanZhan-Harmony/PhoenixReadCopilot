@@ -278,7 +278,7 @@ internal sealed class TenMicaEffectFactory
 
     internal void OnDeviceLost(TenMicaEffect effectToReset, TenMicaAppearanceOptions appearance)
     {
-        _logger.ZLogWarning($"[TenMicaEffectFactory] OnDeviceLost: resetting wallpaper surfaces.");
+        _logger.ZLogWarning($"OnDeviceLost: resetting wallpaper surfaces");
 
         TenMicaWallpaperManager wallpaperManager = WallpaperManager;
         if (wallpaperManager.Wallpapers.Count == 0)

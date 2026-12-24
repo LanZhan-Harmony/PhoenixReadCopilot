@@ -107,10 +107,12 @@ internal sealed partial class VideoPlayerMediaViewModel(
             IsMediaLoading = true;
         }
 
+        CancellationTokenSource? currentCts = null;
         try
         {
-            _dashLoadCancellationTokenSource = new CancellationTokenSource();
-            CancellationToken token = _dashLoadCancellationTokenSource.Token;
+            currentCts = new CancellationTokenSource();
+            _dashLoadCancellationTokenSource = currentCts;
+            CancellationToken token = currentCts.Token;
             _metadata.CurrentVideoId = videoId;
 
             IReadOnlyList<PlaybackMedia>? mediaList;
@@ -149,13 +151,16 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
             if (mediaList is null || mediaList.Count == 0)
             {
+                _logger.ZLogWarning(
+                    $"解析媒体源返回空列表 ({_metadata.CurrentMediaType}: {mediaId} | {videoId}, forceRefresh={forceRefresh})."
+                );
                 IsMediaLoading = false;
                 Player.IsPlayerDataLoading = false;
                 return;
             }
 
             _currentMediaList = mediaList;
-            InitializePlaybackMedias(mediaList, pageToken);
+            InitializePlaybackMedias(mediaList, pageToken, token);
             IsMediaLoading = false;
         }
         catch (Exception ex)
@@ -167,7 +172,10 @@ internal sealed partial class VideoPlayerMediaViewModel(
         }
         finally
         {
-            IsMediaLoading = false;
+            if (ReferenceEquals(_dashLoadCancellationTokenSource, currentCts))
+            {
+                IsMediaLoading = false;
+            }
         }
     }
 
@@ -184,6 +192,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
         string filePath = Path.Combine(entry.FolderPath, ep.FileName);
         if (!File.Exists(filePath))
         {
+            _logger.ZLogWarning($"本地剧集文件不存在: {filePath}");
             IsMediaLoadFailed = true;
             Player.IsPlayerDataLoading = false;
             return;
@@ -206,12 +215,14 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// </summary>
     public async Task ChangeFormatAsync(
         PlayerFormatItemViewModel vm,
-        CancellationToken pageToken = default
+        CancellationToken pageToken = default,
+        CancellationToken loadToken = default
     )
     {
         if (
             Player is null
             || vm is null
+            || loadToken.IsCancellationRequested
             || Equals(vm, SelectedFormat)
             || (
                 SelectedFormat is not null
@@ -223,11 +234,24 @@ internal sealed partial class VideoPlayerMediaViewModel(
             return;
         }
 
+        string targetMediaId = _metadata.DramaId;
+        string targetVideoId = _metadata.CurrentVideoId;
+
         IsFormatChanging = true;
         bool isFirstSet = SelectedFormat is null;
         SelectedFormat = vm;
         PlaybackMedia? media = vm.PlaybackMedia ?? _currentMediaList?.FirstOrDefault();
         if (media is null)
+        {
+            IsFormatChanging = false;
+            return;
+        }
+
+        if (
+            loadToken.IsCancellationRequested
+            || _metadata.DramaId != targetMediaId
+            || _metadata.CurrentVideoId != targetVideoId
+        )
         {
             IsFormatChanging = false;
             return;
@@ -357,7 +381,14 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         _preloadedMediaList = mediaList;
                     }
                 }
-                catch { }
+                catch (OperationCanceledException) { }
+                catch (Exception ex)
+                {
+                    _logger.ZLogDebug(
+                        ex,
+                        $"预加载下一集媒体源失败 ({mediaType}: {mediaId} | {nextVideoId})."
+                    );
+                }
             },
             token
         );
@@ -594,7 +625,8 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
     private void InitializePlaybackMedias(
         IReadOnlyList<PlaybackMedia> mediaList,
-        CancellationToken pageToken
+        CancellationToken pageToken,
+        CancellationToken loadToken = default
     )
     {
         List<PlaybackMedia> distinctMedias =
@@ -621,7 +653,11 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
         if (selectedFormat is not null)
         {
-            _ = ChangeFormatAsync(selectedFormat, pageToken);
+            _ = ChangeFormatAsync(selectedFormat, pageToken, loadToken);
+        }
+        else if (Player is not null)
+        {
+            Player.IsPlayerDataLoading = false;
         }
     }
 }

@@ -57,6 +57,11 @@ internal sealed partial class MpvPlayer : Control
         )
     );
 
+    /// <summary>
+    /// 刷新叠加层 XAML 岛的合成状态.
+    /// </summary>
+    public void RefreshOverlay() => _islandPlayer?.RefreshOverlay();
+
     public MpvPlayer()
     {
         DefaultStyleKey = typeof(MpvPlayer);

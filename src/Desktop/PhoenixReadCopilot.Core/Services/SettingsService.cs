@@ -38,7 +38,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
         _logger = logger;
         _filePath = Path.Combine(pathService.SettingsFolderPath, "settings.json");
         _writeSettingsDebouncer = new Debouncer(TimeSpan.FromMilliseconds(500), ex =>
-            _logger.ZLogError(ex, $"[SettingsService] Failed to save settings to disk")
+            _logger.ZLogError(ex, $"Failed to save settings to disk")
         );
         Settings = LoadFromDisk();
     }
@@ -103,7 +103,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"[SettingsService] Failed to save settings to disk");
+            _logger.ZLogError(ex, $"Failed to save settings to disk");
         }
     }
 
@@ -122,7 +122,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
         }
         catch (Exception ex)
         {
-            _logger.ZLogWarning(ex, $"[SettingsService] Failed to backup corrupted settings file");
+            _logger.ZLogWarning(ex, $"Failed to backup corrupted settings file");
         }
     }
 

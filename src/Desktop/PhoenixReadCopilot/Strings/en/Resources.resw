@@ -1715,4 +1715,49 @@
   <data name="AuthorSpace" xml:space="preserve">
     <value>Author profile</value>
   </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="BaseShortcutTitle" xml:space="preserve">
+    <value>Press a combination of keys to change this shortcut</value>
+  </data>
+  <data name="BaseShortcutErrorTitle" xml:space="preserve">
+    <value>Invalid shortcut</value>
+  </data>
+  <data name="BaseShortcutInfoTitle" xml:space="preserve">
+    <value>Only shortcuts that start with Windows key, Ctrl, Alt or Shift are valid.</value>
+  </data>
+  <data name="BaseShortcutWarningTitle" xml:space="preserve">
+    <value>Possible conflict with international keyboard character input</value>
+  </data>
+  <data name="BaseShortcutWarningToolTip" xml:space="preserve">
+    <value>On some international keyboards, Right Alt (Alt Gr) is used to type special characters, and Windows treats Ctrl + Alt as that key, which may affect typing.</value>
+  </data>
+  <data name="ShortcutContentDialogTitle" xml:space="preserve">
+    <value>Activation shortcut</value>
+  </data>
+  <data name="ShortcutWarningTitle" xml:space="preserve">
+    <value>Using a single key as a shortcut may interfere with regular typing or system behavior.</value>
+  </data>
+  <data name="ShortcutWarningToolTip" xml:space="preserve">
+    <value>It's recommended to use a modifier key (like Ctrl, Alt, or Win) along with it.</value>
+  </data>
+  <data name="BossKeyHeader" xml:space="preserve">
+    <value>Boss key</value>
+  </data>
+  <data name="BossKeyDescription" xml:space="preserve">
+    <value>Press a global shortcut anywhere to pause all playing videos and minimize all windows immediately</value>
+  </data>
+  <data name="BossKeyShortcutHeader" xml:space="preserve">
+    <value>Shortcut</value>
+  </data>
+  <data name="BossKeyDialogTitle" xml:space="preserve">
+    <value>Set boss key</value>
+  </data>
+  <data name="BossKeyModifierRequiredError" xml:space="preserve">
+    <value>The boss key must include at least one modifier key (Ctrl, Alt, Shift, or Win) and one regular key</value>
+  </data>
+  <data name="BossKeyRegisterFailedFormat" xml:space="preserve">
+    <value>Failed to register boss key {0}. It may already be in use by another app.</value>
+  </data>
 </root>

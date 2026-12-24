@@ -25,6 +25,7 @@
                 <ResourceDictionary Source="ms-appx:///Controls/Components/MarqueeText/MarqueeText.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/NavigationView/NavigationView.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/ShimmerLayout/ShimmerLayout.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Controls/Components/Shortcut/Shortcut.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideBottomLoadingWidget/SideBottomLoadingWidget.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/SideSplitButton/SideSplitButton.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Controls/Components/StatusTip/StatusTip.xaml"/>

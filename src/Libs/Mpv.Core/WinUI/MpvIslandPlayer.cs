@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
 using WinRT.Interop;
+using ZLogger;
 
 namespace Mpv.Core.WinUI;
 
@@ -77,6 +78,7 @@ public sealed partial class MpvIslandPlayer : Control
         DefaultStyleKey = typeof(MpvIslandPlayer);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        ActualThemeChanged += OnActualThemeChanged;
     }
 
     /// <summary>
@@ -88,6 +90,17 @@ public sealed partial class MpvIslandPlayer : Control
     /// 当前宿主子窗口句柄.
     /// </summary>
     public nint HostWindowHandle => _host?.WindowHandle ?? 0;
+
+    /// <summary>
+    /// 刷新叠加层 XAML 岛的合成状态（仅作用于叠加层窗口）.
+    /// </summary>
+    public void RefreshOverlay()
+    {
+        if (_host is { IsCreated: true } && IsLoaded && IsHostVisible)
+        {
+            _host.RefreshOverlayComposition();
+        }
+    }
 
     /// <summary>
     /// 主动释放宿主窗口资源.
@@ -154,10 +167,13 @@ public sealed partial class MpvIslandPlayer : Control
         EnsureHostCreated();
         HookWindowAndLayout();
         _host?.SetVisible(IsHostVisible);
+        SyncOverlayTheme();
         UpdateHostBounds();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => DisposeHost();
+
+    private void OnActualThemeChanged(FrameworkElement sender, object args) => SyncOverlayTheme();
 
     private void OnPlayerSizeChanged(object sender, SizeChangedEventArgs e) => UpdateHostBounds();
 
@@ -188,7 +204,19 @@ public sealed partial class MpvIslandPlayer : Control
         }
     }
 
-    private void OnOverlayContentChanged(UIElement? newValue) => _host?.SetOverlayContent(newValue);
+    private void OnOverlayContentChanged(UIElement? newValue)
+    {
+        SyncOverlayTheme();
+        _host?.SetOverlayContent(newValue);
+    }
+
+    private void SyncOverlayTheme()
+    {
+        if (OverlayContent is FrameworkElement overlay && overlay.RequestedTheme != ActualTheme)
+        {
+            overlay.RequestedTheme = ActualTheme;
+        }
+    }
 
     private void OnIsHostVisibleChanged(bool isVisible)
     {
@@ -266,6 +294,7 @@ public sealed partial class MpvIslandPlayer : Control
         nint parentHwnd = ResolveParentWindowHandle();
         if (parentHwnd == 0)
         {
+            MpvIslandHost.Logger?.ZLogWarning($"Cannot create host parentHwnd=0");
             return;
         }
 

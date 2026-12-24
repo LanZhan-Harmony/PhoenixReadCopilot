@@ -74,6 +74,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             settingsService,
             notificationService,
             dispatcherQueue,
+            loggerFactory.CreateLogger<VideoPlaybackCoordinator>(),
             () => _pageLoadCancellationTokenSource?.Token ?? CancellationToken.None,
             InitializePageAsync,
             (vid, token) => _sourceLoader!.RefreshShortVideoDetailsAsync(vid, token),
@@ -84,7 +85,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             Player,
             dispatcherQueue,
             loggerFactory.CreateLogger<VideoSourceLoadCoordinator>(),
-            part => _playbackCoordinator.ChangePart(part),
+            part => _playbackCoordinator.ChangePart(part, "Init"),
             _playbackCoordinator.InitializeLoops,
             SyncPlayerTitleAndHeight,
             () => ViewInitialized?.Invoke(this, EventArgs.Empty)
@@ -149,6 +150,9 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         Metadata.ApplyInitialPlayableData(playable);
         _session.StatisticsTracker.SyncPlayableMetadata(playable);
+        _logger.ZLogInformation(
+            $"打开媒体 type={playable.Type} id={playable.MediaId} title={playable.Title} local={playable.LocalEntry is not null} initialEp={playable.InitialEpisodeId ?? "<none>"}"
+        );
         SyncPlayerTitleAndHeight();
         Media.InitialProgress = playable.InitialPositionMs is > 0
             ? (int)(playable.InitialPositionMs.Value / 1000L)

@@ -12,6 +12,6 @@
 
     <Grid PointerPressed="OnPointerPressed">
         <controls:RootLayout x:Name="RootLayout"/>
-        <Grid x:Name="TipContainer" Visibility="Collapsed"/>
+        <Grid x:Name="TipContainer" IsHitTestVisible="False"/>
     </Grid>
 </winuiex:WindowEx>

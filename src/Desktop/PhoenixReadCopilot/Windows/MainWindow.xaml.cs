@@ -80,6 +80,14 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
         SetTitleBar(RootLayout.GetMainTitleBar());
     }
 
+    /// <summary>
+    /// 若当前处于播放器页面且正在播放，则暂停播放.
+    /// </summary>
+    public void PauseIfInPlayer()
+    {
+        RootLayout.PauseIfInPlayer();
+    }
+
     /// <inheritdoc/>
     public async Task ShowTipAsync(string text, InfoType type = InfoType.Error)
     {
@@ -102,12 +110,7 @@ internal sealed partial class MainWindow : WindowEx, IPlayerHostWindow, ITipWind
             return;
         }
 
-        TipPopup popup = new() { Text = text };
-        TipContainer.Visibility = Visibility.Visible;
-        TipContainer.Children.Add(popup);
-        await popup.ShowAsync(type);
-        TipContainer.Children.Remove(popup);
-        TipContainer.Visibility = Visibility.Collapsed;
+        await TipPopup.ShowInPopupAsync(TipContainer, text, type);
     }
 
     private PointInt32 GetSavedWindowPosition()

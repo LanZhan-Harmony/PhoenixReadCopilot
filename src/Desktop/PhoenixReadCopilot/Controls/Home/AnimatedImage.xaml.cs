@@ -367,7 +367,7 @@ internal partial class AnimatedImage : UserControl
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"[AnimatedImage] Failed to create GaussianBlur effect factory.");
+            _logger.ZLogError(ex, $"Failed to create GaussianBlur effect factory");
             _effectFactory = null;
             _effectFactoryBlurAmount = -1f;
         }

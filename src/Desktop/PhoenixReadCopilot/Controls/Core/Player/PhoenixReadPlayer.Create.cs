@@ -226,7 +226,11 @@ internal sealed partial class PhoenixReadPlayer
 
             if (!vm.IsPlayerDataLoading)
             {
-                DispatcherQueue.TryEnqueue(ArrangeSubtitleSize);
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    ArrangeSubtitleSize();
+                    PlayerPresenter.RefreshOverlay();
+                });
             }
         }
         else if (e.PropertyName == nameof(vm.IsDanmakuInputFocused))
@@ -235,34 +239,26 @@ internal sealed partial class PhoenixReadPlayer
         }
     }
 
-    private Grid CreateHiddenControlsContainer()
+    private void AttachKeyboardAccelerators(UIElement target)
     {
-        Grid grid = new();
-        Button playPreviousBtn = CreateHiddenButton(VirtualKey.Up, ViewModel?.PlayPreviousCommand);
-        Button playNextBtn = CreateHiddenButton(VirtualKey.Down, ViewModel?.PlayNextCommand);
-        Button backwardBtn = CreateHiddenButton(VirtualKey.Left, ViewModel?.BackwardSkipCommand);
-        Button forwardBtn = CreateHiddenButton(VirtualKey.Right, ViewModel?.ForwardSkipCommand);
-        Button miniBtn = CreateHiddenButton(VirtualKey.F9, ViewModel?.ToggleCompactOverlayCommand);
-        Button fullBtn = CreateHiddenButton(VirtualKey.F11, ViewModel?.ToggleFullScreenCommand);
-        Button fullWindowBtn = CreateHiddenButton(
-            VirtualKey.F10,
-            ViewModel?.ToggleFullWindowCommand
+        target.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+        AddAccelerator(VirtualKey.Up, () => ViewModel?.PlayPreviousCommand);
+        AddAccelerator(VirtualKey.Down, () => ViewModel?.PlayNextCommand);
+        AddAccelerator(VirtualKey.Left, () => ViewModel?.BackwardSkipCommand);
+        AddAccelerator(VirtualKey.Right, () => ViewModel?.ForwardSkipCommand);
+        AddAccelerator(VirtualKey.F9, () => ViewModel?.ToggleCompactOverlayCommand);
+        AddAccelerator(
+            VirtualKey.M,
+            () => ViewModel?.ToggleCompactOverlayCommand,
+            VirtualKeyModifiers.Control
         );
-        Button backBtn = CreateHiddenButton(VirtualKey.Escape, ViewModel?.BackToDefaultModeCommand);
-        grid.Children.Add(playPreviousBtn);
-        grid.Children.Add(playNextBtn);
-        grid.Children.Add(backwardBtn);
-        grid.Children.Add(forwardBtn);
-        grid.Children.Add(miniBtn);
-        grid.Children.Add(fullBtn);
-        grid.Children.Add(fullWindowBtn);
-        grid.Children.Add(backBtn);
+        AddAccelerator(VirtualKey.F10, () => ViewModel?.ToggleFullWindowCommand);
+        AddAccelerator(VirtualKey.F11, () => ViewModel?.ToggleFullScreenCommand);
+        AddAccelerator(VirtualKey.Escape, () => ViewModel?.BackToDefaultModeCommand);
 
-        return grid;
-
-        static Button CreateHiddenButton(
+        void AddAccelerator(
             VirtualKey key,
-            ICommand? command,
+            Func<ICommand?> commandProvider,
             VirtualKeyModifiers modifiers = VirtualKeyModifiers.None
         )
         {
@@ -273,21 +269,28 @@ internal sealed partial class PhoenixReadPlayer
                 IsEnabled = true,
             };
 
-            Button btn = new()
+            accelerator.Invoked += (_, args) =>
             {
-                Background = new SolidColorBrush(Colors.Transparent),
-                Width = 1,
-                Height = 1,
-                BorderThickness = new Thickness(0),
-                IsTabStop = false,
-                TabFocusNavigation = KeyboardNavigationMode.Once,
-                TabNavigation = KeyboardNavigationMode.Once,
-                XYFocusKeyboardNavigation = XYFocusKeyboardNavigationMode.Disabled,
-                Command = command,
+                if (
+                    key is VirtualKey.Up or VirtualKey.Down or VirtualKey.Left or VirtualKey.Right
+                    && target.XamlRoot is not null
+                    && FocusManager.GetFocusedElement(target.XamlRoot)
+                        is TextBox
+                            or Slider
+                            or ComboBox
+                )
+                {
+                    return;
+                }
+
+                if (commandProvider() is { } command && command.CanExecute(null))
+                {
+                    command.Execute(null);
+                    args.Handled = true;
+                }
             };
 
-            btn.KeyboardAccelerators.Add(accelerator);
-            return btn;
+            target.KeyboardAccelerators.Add(accelerator);
         }
     }
 }

@@ -17,28 +17,24 @@ internal static class Logger
     internal static void Log(
         string message,
         LoggingLevel level = LoggingLevel.Information,
-        [CallerMemberName] string? memberName = null,
-        [CallerFilePath] string? filePath = null,
-        [CallerLineNumber] int lineNumber = 0
+        [CallerMemberName] string? memberName = null
     )
     {
-        if (!string.IsNullOrWhiteSpace(filePath))
-        {
-            filePath = Path.GetFileName(filePath);
-        }
-
-        message =
-            $"[Danmaku] {filePath ?? string.Empty}({lineNumber})->{memberName ?? string.Empty}(): {message ?? string.Empty}";
+        string formatted = $"{memberName ?? "Unknown"}: {message ?? string.Empty}";
 
         if (_logger is { } logger)
         {
             if (level == LoggingLevel.Error)
             {
-                logger.ZLogError($"{message}");
+                logger.ZLogError($"{formatted}");
+            }
+            else if (level == LoggingLevel.Warning)
+            {
+                logger.ZLogWarning($"{formatted}");
             }
             else
             {
-                logger.ZLogInformation($"{message}");
+                logger.ZLogInformation($"{formatted}");
             }
         }
     }

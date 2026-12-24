@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -7,6 +8,7 @@ using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
+using ZLogger;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -19,6 +21,7 @@ internal sealed class VideoPlaybackCoordinator(
     ISettingsService settingsService,
     INotificationService notificationService,
     DispatcherQueue dispatcherQueue,
+    ILogger<VideoPlaybackCoordinator> logger,
     Func<CancellationToken> getPageToken,
     Func<PlayableMedia, Task> initializePageAsync,
     Func<string, CancellationToken, Task> refreshShortVideoDetailsAsync,
@@ -30,6 +33,7 @@ internal sealed class VideoPlaybackCoordinator(
     private readonly ISettingsService _settingsService = settingsService;
     private readonly INotificationService _notificationService = notificationService;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
+    private readonly ILogger<VideoPlaybackCoordinator> _logger = logger;
     private readonly Func<CancellationToken> _getPageToken = getPageToken;
     private readonly Func<PlayableMedia, Task> _initializePageAsync = initializePageAsync;
     private readonly Func<string, CancellationToken, Task> _refreshShortVideoDetailsAsync =
@@ -37,13 +41,15 @@ internal sealed class VideoPlaybackCoordinator(
     private readonly Func<LocalLibraryEntry, LocalEpisodeMetadata, Task> _loadLocalEpisodeAsync =
         loadLocalEpisodeAsync;
 
+    private bool _isAdvancingEpisode;
+
     /// <summary>
     /// 绑定播放器核心回调与播放列表事件.
     /// </summary>
     public void Attach()
     {
         _session.Media.Player = _player;
-        _session.Playlist.PlayNextRequested = () => PlayNextVideoAsync();
+        _session.Playlist.PlayNextRequested = () => PlayNextVideoAsync("ManualNext");
         _session.Playlist.PlayPreviousRequested = PlayPreviousVideoAsync;
         _session.Playlist.PropertyChanged += (_, e) =>
         {
@@ -66,19 +72,24 @@ internal sealed class VideoPlaybackCoordinator(
         _player.SetSpeedAction(OnSpeedChanged);
         _player.SetWindowStateChangeAction(() => _session.StatisticsTracker.OnConfigChanged());
         _player.SetLoopTypeAction(value => _session.Playlist.CurrentLoop = value);
-        _player.SetPlayNextAction(() => _ = PlayNextVideoAsync());
+        _player.SetPlayNextAction(() => _ = PlayNextVideoAsync("ManualNext"));
         _player.SetPlayPreviousAction(() => _ = PlayPreviousVideoAsync());
     }
 
     /// <summary>
     /// 切换当前分集.
     /// </summary>
-    public void ChangePart(PlayerPartItem part)
+    public void ChangePart(PlayerPartItem part, string reason = "Manual")
     {
         if (part is null)
         {
             return;
         }
+
+        PlayerPartItem? previousPart = _session.Playlist.CurrentPart;
+        _logger.ZLogInformation(
+            $"切换分集 reason={reason} type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} title={_session.Metadata.DramaTitle} from=#{previousPart?.Number ?? 0}/{previousPart?.VideoId ?? "<none>"} to=#{part.Number}/{part.VideoId} initialPos={_session.Media.InitialProgress}"
+        );
 
         _session.StatisticsTracker.OnPartChanging();
         _player.ReleaseCurrentSource(clearSource: false);
@@ -165,45 +176,59 @@ internal sealed class VideoPlaybackCoordinator(
     /// <summary>
     /// 播放下一集或播完推荐短剧.
     /// </summary>
-    public async Task PlayNextVideoAsync()
+    public async Task PlayNextVideoAsync(string reason = "ManualNext")
     {
-        if (_player.IsPlayerDataLoading)
+        if (_player.IsPlayerDataLoading || _isAdvancingEpisode)
         {
             return;
         }
 
-        object? nextPart = await _session.Playlist.ResolveNextPlayTargetAsync(_getPageToken());
-        if (nextPart is null)
+        _isAdvancingEpisode = true;
+        string startVideoId = _session.Metadata.CurrentVideoId;
+        try
         {
-            _notificationService.ShowInAppNotification(
-                Strings.Resources.AlreadyLastEpisode,
-                NotificationType.Information
-            );
-            _player.BackToDefaultMode();
-            return;
-        }
+            object? nextPart = await _session.Playlist.ResolveNextPlayTargetAsync(_getPageToken());
+            if (_session.Metadata.CurrentVideoId != startVideoId)
+            {
+                return;
+            }
 
-        _session.Media.InitialProgress = 0;
+            if (nextPart is null)
+            {
+                _notificationService.ShowInAppNotification(
+                    Strings.Resources.AlreadyLastEpisode,
+                    NotificationType.Information
+                );
+                _player.BackToDefaultMode();
+                return;
+            }
 
-        if (nextPart is PlayerPartItem part)
-        {
-            ChangePart(part);
+            _session.Media.InitialProgress = 0;
+
+            if (nextPart is PlayerPartItem part)
+            {
+                ChangePart(part, reason);
+            }
+            else if (nextPart is Drama rec)
+            {
+                _ = _initializePageAsync(
+                    new PlayableMedia(
+                        rec.Id,
+                        rec.Title,
+                        UriHelper.TryCreateAbsolute(rec.CoverUrl),
+                        MediaType.Drama,
+                        Drama: rec
+                    )
+                );
+            }
+            else
+            {
+                _player.BackToDefaultMode();
+            }
         }
-        else if (nextPart is Drama rec)
+        finally
         {
-            _ = _initializePageAsync(
-                new PlayableMedia(
-                    rec.Id,
-                    rec.Title,
-                    UriHelper.TryCreateAbsolute(rec.CoverUrl),
-                    MediaType.Drama,
-                    Drama: rec
-                )
-            );
-        }
-        else
-        {
-            _player.BackToDefaultMode();
+            _isAdvancingEpisode = false;
         }
     }
 
@@ -212,7 +237,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// </summary>
     public Task PlayPreviousVideoAsync()
     {
-        if (_session.Playlist.Parts is null || _player.IsPlayerDataLoading)
+        if (_session.Playlist.Parts is null || _player.IsPlayerDataLoading || _isAdvancingEpisode)
         {
             return Task.CompletedTask;
         }
@@ -228,7 +253,7 @@ internal sealed class VideoPlaybackCoordinator(
         }
 
         _session.Media.InitialProgress = 0;
-        ChangePart(prevPart);
+        ChangePart(prevPart, "Previous");
         return Task.CompletedTask;
     }
 
@@ -325,46 +350,57 @@ internal sealed class VideoPlaybackCoordinator(
 
     private void OnMediaEnded()
     {
+        string endedVideoId = _session.Metadata.CurrentVideoId;
         _dispatcherQueue.TryEnqueue(async () =>
         {
-            _session.StatisticsTracker.OnMediaEnded();
-            _session.Subtitle.ClearSubtitle();
-            _ = ReportProgressIfValidAsync(_player.Duration);
-
-            if (_session.Playlist.CurrentLoop == VideoLoopType.Single)
+            try
             {
-                _session.Danmaku?.UpdatePosition(0);
-                _player.Restart();
-                return;
-            }
-
-            if (_session.Metadata.CurrentMediaType == MediaType.ShortVideo)
-            {
-                PlayerPartItem? nextShortVideo = _session.Playlist.FindNextEpisodePart();
                 if (
-                    nextShortVideo is not null
-                    && (
-                        _settingsService.Settings.AutoPlayNextRecommend
-                        || _session.Playlist.CurrentLoop == VideoLoopType.List
-                    )
+                    string.IsNullOrEmpty(endedVideoId)
+                    || _session.Metadata.CurrentVideoId != endedVideoId
+                    || _player.IsPlayerDataLoading
+                    || _session.Media.IsMediaLoading
+                    || _isAdvancingEpisode
                 )
                 {
-                    await PlayNextVideoAsync();
                     return;
                 }
 
-                if (!_session.Media.IsFormatChanging)
-                {
-                    _player.BackToDefaultMode();
-                }
-                return;
-            }
+                _session.StatisticsTracker.OnMediaEnded();
+                _session.Subtitle.ClearSubtitle();
+                _ = ReportProgressIfValidAsync(_player.Duration);
 
-            PlayerPartItem? nextEpisode = _session.Playlist.FindNextEpisodePart();
-            if (nextEpisode is not null)
-            {
-                if (!_settingsService.Settings.AutoPlayNextEpisode)
+                if (_session.Playlist.CurrentLoop == VideoLoopType.Single)
                 {
+                    _logger.ZLogInformation(
+                        $"播完决策 action=SingleLoop type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                    );
+                    _session.Danmaku?.UpdatePosition(0);
+                    _player.Restart();
+                    return;
+                }
+
+                if (_session.Metadata.CurrentMediaType == MediaType.ShortVideo)
+                {
+                    PlayerPartItem? nextShortVideo = _session.Playlist.FindNextEpisodePart();
+                    if (
+                        nextShortVideo is not null
+                        && (
+                            _settingsService.Settings.AutoPlayNextRecommend
+                            || _session.Playlist.CurrentLoop == VideoLoopType.List
+                        )
+                    )
+                    {
+                        _logger.ZLogInformation(
+                            $"播完决策 action=AutoNextShortVideo id={_session.Metadata.DramaId} from={endedVideoId} to={nextShortVideo.VideoId} loop={_session.Playlist.CurrentLoop}"
+                        );
+                        await PlayNextVideoAsync("AutoNext");
+                        return;
+                    }
+
+                    _logger.ZLogInformation(
+                        $"播完决策 action=StopShortVideo id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                    );
                     if (!_session.Media.IsFormatChanging)
                     {
                         _player.BackToDefaultMode();
@@ -372,33 +408,68 @@ internal sealed class VideoPlaybackCoordinator(
                     return;
                 }
 
-                await PlayNextVideoAsync();
-                return;
-            }
-
-            if (!_session.Metadata.IsLocalMode && _settingsService.Settings.AutoPlayNextRecommend)
-            {
-                Drama? rec = await _session.Playlist.GetOrFetchEndRecommendationAsync(
-                    _getPageToken()
-                );
-                if (rec is not null)
+                PlayerPartItem? nextEpisode = _session.Playlist.FindNextEpisodePart();
+                if (nextEpisode is not null)
                 {
-                    _ = _initializePageAsync(
-                        new PlayableMedia(
-                            rec.Id,
-                            rec.Title,
-                            UriHelper.TryCreateAbsolute(rec.CoverUrl),
-                            MediaType.Drama,
-                            Drama: rec
-                        )
+                    if (!_settingsService.Settings.AutoPlayNextEpisode)
+                    {
+                        _logger.ZLogInformation(
+                            $"播完决策 action=StopAtEpisodeEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} autoPlayNext=false"
+                        );
+                        if (!_session.Media.IsFormatChanging)
+                        {
+                            _player.BackToDefaultMode();
+                        }
+                        return;
+                    }
+
+                    _logger.ZLogInformation(
+                        $"播完决策 action=AutoNextEpisode type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} from={endedVideoId} to=#{nextEpisode.Number}/{nextEpisode.VideoId} loop={_session.Playlist.CurrentLoop}"
                     );
+                    await PlayNextVideoAsync("AutoNext");
                     return;
                 }
-            }
 
-            if (!_session.Media.IsFormatChanging)
+                if (
+                    !_session.Metadata.IsLocalMode
+                    && _settingsService.Settings.AutoPlayNextRecommend
+                )
+                {
+                    Drama? rec = await _session.Playlist.GetOrFetchEndRecommendationAsync(
+                        _getPageToken()
+                    );
+                    if (rec is not null)
+                    {
+                        _logger.ZLogInformation(
+                            $"播完决策 action=PlayEndRecommend type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} from={endedVideoId} recommendDramaId={rec.Id} recommendTitle={rec.Title}"
+                        );
+                        _ = _initializePageAsync(
+                            new PlayableMedia(
+                                rec.Id,
+                                rec.Title,
+                                UriHelper.TryCreateAbsolute(rec.CoverUrl),
+                                MediaType.Drama,
+                                Drama: rec
+                            )
+                        );
+                        return;
+                    }
+                }
+
+                _logger.ZLogInformation(
+                    $"播完决策 action=StopAtSeriesEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                );
+                if (!_session.Media.IsFormatChanging)
+                {
+                    _player.BackToDefaultMode();
+                }
+            }
+            catch (Exception ex)
             {
-                _player.BackToDefaultMode();
+                _logger.ZLogError(
+                    ex,
+                    $"处理播放结束回调失败 type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId}"
+                );
             }
         });
     }

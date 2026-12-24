@@ -17,15 +17,19 @@ internal sealed class ActivationService(
     IMaterialSelectorService materialSelectorService,
     AppUpdateService appUpdateService,
     IStatisticsService statisticsService,
+    IPathService pathService,
     ILogger<ActivationService> logger
 ) : IActivationService
 {
+    private static readonly TimeSpan LogRetentionPeriod = TimeSpan.FromDays(7);
+
     private readonly IEnumerable<IActivationHandler> _activationHandlers = activationHandlers;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly IThemeSelectorService _themeSelectorService = themeSelectorService;
     private readonly IMaterialSelectorService _materialSelectorService = materialSelectorService;
     private readonly AppUpdateService _appUpdateService = appUpdateService;
     private readonly IStatisticsService _statisticsService = statisticsService;
+    private readonly IPathService _pathService = pathService;
     private readonly ILogger<ActivationService> _logger = logger;
     private int _hasRecordedLaunch;
 
@@ -45,7 +49,7 @@ internal sealed class ActivationService(
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"应用程序生命周期激活过程中发生异常.");
+            _logger.ZLogError(ex, $"应用程序生命周期激活过程中发生异常");
             throw;
         }
     }
@@ -76,7 +80,49 @@ internal sealed class ActivationService(
         if (Interlocked.Exchange(ref _hasRecordedLaunch, 1) == 0)
         {
             _ = _statisticsService.RecordAppLaunchAsync();
+            _ = Task.Run(CleanupExpiredLogs);
         }
         await Task.CompletedTask;
+    }
+
+    private void CleanupExpiredLogs()
+    {
+        string logFolder = _pathService.LogFolderPath;
+        if (!Directory.Exists(logFolder))
+        {
+            return;
+        }
+
+        DateTime thresholdUtc = DateTime.UtcNow - LogRetentionPeriod;
+        int deletedCount = 0;
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(logFolder, "*.log"))
+            {
+                try
+                {
+                    if (File.GetLastWriteTimeUtc(file) < thresholdUtc)
+                    {
+                        File.Delete(file);
+                        deletedCount++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"删除过期日志文件失败 file={Path.GetFileName(file)}");
+                }
+            }
+
+            if (deletedCount > 0)
+            {
+                _logger.ZLogInformation(
+                    $"已清理过期日志文件 count={deletedCount} retentionDays={LogRetentionPeriod.Days}"
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"清理过期日志目录失败 folder={logFolder}");
+        }
     }
 }

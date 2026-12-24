@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Services;
@@ -14,6 +15,11 @@ public static class ServiceHelper
     {
         services.AddLogging(logging =>
         {
+#if DEBUG
+            logging.SetMinimumLevel(LogLevel.Debug);
+#else
+            logging.SetMinimumLevel(LogLevel.Information);
+#endif
             logging.AddZLoggerRollingFile(
                 (options, sp) =>
                 {
@@ -23,8 +29,20 @@ public static class ServiceHelper
                             pathService.LogFolderPath,
                             $"{dt.ToLocalTime():yyyy-MM-dd}_{index}.log"
                         );
-                    options.RollingInterval = RollingInterval.Month;
-                    options.RollingSizeKB = 1024;
+                    options.RollingInterval = RollingInterval.Day;
+                    options.RollingSizeKB = 5120;
+                    options.UsePlainTextFormatter(formatter =>
+                    {
+                        formatter.SetPrefixFormatter(
+                            $"{0:yyyy-MM-dd HH:mm:ss.fff} [{1}] [{2}] ",
+                            (in template, in info) =>
+                                template.Format(
+                                    info.Timestamp.Local.DateTime,
+                                    FormatLogLevel(info.LogLevel),
+                                    GetShortCategoryName(info.Category.Name)
+                                )
+                        );
+                    });
                 }
             );
         });
@@ -82,5 +100,30 @@ public static class ServiceHelper
                 }
             );
         });
+    }
+
+    private static string FormatLogLevel(LogLevel level) =>
+        level switch
+        {
+            LogLevel.Trace => "TRC",
+            LogLevel.Debug => "DBG",
+            LogLevel.Information => "INF",
+            LogLevel.Warning => "WRN",
+            LogLevel.Error => "ERR",
+            LogLevel.Critical => "CRT",
+            _ => "NON",
+        };
+
+    private static string GetShortCategoryName(string? categoryName)
+    {
+        if (string.IsNullOrEmpty(categoryName))
+        {
+            return "App";
+        }
+
+        int lastDot = categoryName.LastIndexOf('.');
+        return lastDot >= 0 && lastDot < categoryName.Length - 1
+            ? categoryName[(lastDot + 1)..]
+            : categoryName;
     }
 }

@@ -185,6 +185,22 @@ internal sealed partial class RootLayout : UserControl
         return false;
     }
 
+    /// <summary>
+    /// 若当前处于播放器页面且正在播放，则暂停播放.
+    /// </summary>
+    public void PauseIfInPlayer()
+    {
+        if (!ViewModel.IsOverlayOpen)
+        {
+            return;
+        }
+
+        if (OverlayFrame.Content is VideoPlayerPage vPage && !vPage.ViewModel.Player.IsPaused)
+        {
+            _ = vPage.ViewModel.Player.PauseAsync();
+        }
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_navigationService is NavigationService navService)

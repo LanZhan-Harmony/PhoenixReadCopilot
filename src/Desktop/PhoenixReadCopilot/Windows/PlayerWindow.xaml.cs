@@ -100,12 +100,7 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
     /// <inheritdoc/>
     public async Task ShowTipAsync(string text, InfoType type = InfoType.Error)
     {
-        TipPopup popup = new() { Text = text };
-        TipContainer.Visibility = Visibility.Visible;
-        TipContainer.Children.Add(popup);
-        await popup.ShowAsync(type);
-        TipContainer.Children.Remove(popup);
-        TipContainer.Visibility = Visibility.Collapsed;
+        await TipPopup.ShowInPopupAsync(TipContainer, text, type);
     }
 
     private PointInt32 GetSavedWindowPosition()
@@ -208,6 +203,17 @@ internal sealed partial class PlayerWindow : WindowEx, IPlayerHostWindow, ITipWi
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// 若当前处于播放器页面且正在播放，则暂停播放.
+    /// </summary>
+    public void PauseIfInPlayer()
+    {
+        if (MainFrame.Content is VideoPlayerPage vPage && !vPage.ViewModel.Player.IsPaused)
+        {
+            _ = vPage.ViewModel.Player.PauseAsync();
+        }
     }
 
     private void ClosePlayer()

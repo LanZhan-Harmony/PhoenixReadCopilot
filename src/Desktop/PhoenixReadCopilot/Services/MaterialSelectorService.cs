@@ -86,7 +86,7 @@ internal sealed class MaterialSelectorService : IMaterialSelectorService
         _dispatcherQueue = dispatcherQueue;
         _logger = logger;
         _appearanceDebouncer = new Debouncer(AppearanceDebounceDelay, ex =>
-            _logger.ZLogError(ex, $"[MaterialSelectorService] Appearance debounce failed.")
+            _logger.ZLogError(ex, $"Appearance debounce failed")
         );
     }
 

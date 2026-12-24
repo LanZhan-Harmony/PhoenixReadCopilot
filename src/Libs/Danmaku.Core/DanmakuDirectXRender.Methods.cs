@@ -717,6 +717,43 @@ internal partial class DanmakuDirectXRender
             srcRect
         );
 
+        // 仅绘制带有边框标记的弹幕（如用户本人实时发送的弹幕）
+        if (renderItem.Item.HasBorder)
+        {
+            byte borderAlpha = (byte)Math.Clamp(opacity * 220f, 0f, 255f);
+            Color borderColor = Color.FromArgb(
+                borderAlpha,
+                renderItem.Item.TextColor.R,
+                renderItem.Item.TextColor.G,
+                renderItem.Item.TextColor.B
+            );
+            ID2D1SolidColorBrush? borderBrush = GetOrCreateBrush(borderColor);
+            if (borderBrush is not null)
+            {
+                float padX = 4f * _scale;
+                float radius = 3.5f * _scale;
+                float strokeWidth = Math.Max(1.0f, 1.25f * _scale);
+                // 垂直方向内缩半个线宽，严格控制在 renderItem.Height 行高内，避免相邻行弹幕边框重叠
+                float halfStroke = strokeWidth * 0.5f;
+                Vortice.Direct2D1.RoundedRectangle roundedRect = new()
+                {
+                    Rect = new Vortice.Mathematics.Rect(
+                        x - padX,
+                        y + halfStroke,
+                        Math.Max(1f, renderItem.Width - 8f) + (padX * 2f),
+                        Math.Max(1f, renderItem.Height - strokeWidth)
+                    ),
+                    RadiusX = radius,
+                    RadiusY = radius,
+                };
+                _resourceManager.D2DContext.DrawRoundedRectangle(
+                    roundedRect,
+                    borderBrush,
+                    strokeWidth
+                );
+            }
+        }
+
         return true;
     }
 

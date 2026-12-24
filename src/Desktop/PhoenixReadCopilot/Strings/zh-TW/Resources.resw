@@ -1715,4 +1715,49 @@
   <data name="AuthorSpace" xml:space="preserve">
     <value>作者主頁</value>
   </data>
+  <data name="Save" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="BaseShortcutTitle" xml:space="preserve">
+    <value>按下組合鍵以修改此快捷鍵</value>
+  </data>
+  <data name="BaseShortcutErrorTitle" xml:space="preserve">
+    <value>快捷鍵無效</value>
+  </data>
+  <data name="BaseShortcutInfoTitle" xml:space="preserve">
+    <value>快捷鍵需以 Ctrl、Alt、Shift 或 Windows 鍵開頭。</value>
+  </data>
+  <data name="BaseShortcutWarningTitle" xml:space="preserve">
+    <value>可能與部分外文鍵盤的字元輸入衝突</value>
+  </data>
+  <data name="BaseShortcutWarningToolTip" xml:space="preserve">
+    <value>部分歐洲／國際鍵盤的右 Alt 鍵（Alt Gr）用於輸入特殊字元，而 Windows 會將 Ctrl + Alt 視作該鍵，可能影響這些鍵盤的正常輸入。常見的美式鍵盤不受影響。</value>
+  </data>
+  <data name="ShortcutContentDialogTitle" xml:space="preserve">
+    <value>設定快捷鍵</value>
+  </data>
+  <data name="ShortcutWarningTitle" xml:space="preserve">
+    <value>使用單個按鍵可能會干擾正常打字或系統操作。</value>
+  </data>
+  <data name="ShortcutWarningToolTip" xml:space="preserve">
+    <value>建議搭配修飾鍵（如 Ctrl、Alt 或 Win）一起使用。</value>
+  </data>
+  <data name="BossKeyHeader" xml:space="preserve">
+    <value>老闆鍵</value>
+  </data>
+  <data name="BossKeyDescription" xml:space="preserve">
+    <value>在應用程式內或外按下全域組合鍵，立即暫停所有播放中的影片並最小化所有視窗</value>
+  </data>
+  <data name="BossKeyShortcutHeader" xml:space="preserve">
+    <value>快速鍵</value>
+  </data>
+  <data name="BossKeyDialogTitle" xml:space="preserve">
+    <value>設定老闆鍵</value>
+  </data>
+  <data name="BossKeyModifierRequiredError" xml:space="preserve">
+    <value>老闆鍵必須包含至少一個修飾鍵（Ctrl、Alt、Shift 或 Win）和一個普通按鍵</value>
+  </data>
+  <data name="BossKeyRegisterFailedFormat" xml:space="preserve">
+    <value>老闆鍵 {0} 註冊失敗，可能已被其他程式佔用</value>
+  </data>
 </root>

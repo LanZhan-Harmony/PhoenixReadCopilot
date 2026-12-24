@@ -1,12 +1,15 @@
+using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Core.Helpers;
+using ZLogger;
 
 namespace PhoenixReadCopilot.Core.Services;
 
 /// <summary>
 /// 下载目录文件变更监听器（内置 Debouncer 防抖，自动过滤临时文件）.
 /// </summary>
-public sealed class DownloadFolderWatcher : IDisposable
+public sealed class DownloadFolderWatcher(ILogger? logger = null) : IDisposable
 {
+    private readonly ILogger? _logger = logger;
     private readonly Debouncer _debouncer = new(TimeSpan.FromMilliseconds(350));
     private FileSystemWatcher? _watcher;
 
@@ -42,7 +45,10 @@ public sealed class DownloadFolderWatcher : IDisposable
             watcher.Changed += OnFsChanged;
             _watcher = watcher;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            _logger?.ZLogWarning(ex, $"启动下载目录监听失败: {rootFolder}");
+        }
     }
 
     /// <summary>

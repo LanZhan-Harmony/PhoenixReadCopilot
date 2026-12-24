@@ -31,6 +31,6 @@
                Tag="PlayerWindow"/>
         <Grid x:Name="TipContainer"
               Grid.Row="1"
-              Visibility="Collapsed"/>
+              IsHitTestVisible="False"/>
     </Grid>
 </winuiex:WindowEx>

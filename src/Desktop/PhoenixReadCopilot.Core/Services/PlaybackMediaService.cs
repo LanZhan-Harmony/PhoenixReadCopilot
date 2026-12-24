@@ -140,6 +140,9 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
 
             if (freshMedias is null || freshMedias.Count == 0)
             {
+                _logger.ZLogWarning(
+                    $"短剧媒体源 API 返回空列表 (dramaId={dramaId}, videoId={videoId}, forceRefresh={forceRefresh})."
+                );
                 return [];
             }
 
@@ -191,6 +194,9 @@ public sealed class PlaybackMediaService : IPlaybackMediaService
 
             if (freshMedias is null || freshMedias.Count == 0)
             {
+                _logger.ZLogWarning(
+                    $"短视频媒体源 API 返回空列表 (videoId={videoId}, forceRefresh={forceRefresh})."
+                );
                 return [];
             }
 

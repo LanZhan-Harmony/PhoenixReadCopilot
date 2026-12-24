@@ -52,6 +52,7 @@ internal sealed partial class MpvPlayerViewModel(
     private volatile bool _isMediaReady;
     private int _hasEnded;
     private int _sourceGeneration;
+    private long _mediaLoadedTick;
 
     /// <summary>
     /// CENC 解密密钥.
@@ -104,10 +105,13 @@ internal sealed partial class MpvPlayerViewModel(
         int generation = Interlocked.Increment(ref _sourceGeneration);
         _isDisposed = false;
         Volatile.Write(ref _hasEnded, 0);
+        Volatile.Write(ref _mediaLoadedTick, 0);
         _isMediaReady = false;
         UpdateState(PlayerState.Opening);
 
         bool isLocal = IsLocalSource(mediaUrl);
+        string sourceSummary = GetSafeSourceSummary(mediaUrl);
+        bool hasKey = !isLocal && !string.IsNullOrEmpty(DecryptionKey);
         MpvPlayOptions playOptions = new()
         {
             WindowHandle = _hostWindowHandle,
@@ -131,6 +135,9 @@ internal sealed partial class MpvPlayerViewModel(
                     return;
                 }
 
+                _logger.ZLogInformation(
+                    $"开始播放 gen={generation} mode=fast title={Title} local={isLocal} hasKey={hasKey} startPos={Position}s autoPlay={_autoPlay} source={sourceSummary}"
+                );
                 existingClient.PlayFast(mediaUrl, playOptions);
                 _hasLoadedCurrentMedia = true;
                 return;
@@ -139,7 +146,10 @@ internal sealed partial class MpvPlayerViewModel(
             {
                 _hasLoadedCurrentMedia = false;
                 _isMediaReady = false;
-                _logger.ZLogError(ex, $"MPV 快速加载媒体失败.");
+                _logger.ZLogError(
+                    ex,
+                    $"快速加载媒体失败 gen={generation} title={Title} local={isLocal} hasKey={hasKey} source={sourceSummary}"
+                );
                 UpdateState(PlayerState.Failed);
                 return;
             }
@@ -163,6 +173,9 @@ internal sealed partial class MpvPlayerViewModel(
                 return;
             }
 
+            _logger.ZLogInformation(
+                $"开始播放 gen={generation} mode=normal title={Title} local={isLocal} hasKey={hasKey} startPos={Position}s autoPlay={_autoPlay} source={sourceSummary}"
+            );
             await client.PlayAsync(mediaUrl, playOptions);
             _hasLoadedCurrentMedia = true;
         }
@@ -170,7 +183,10 @@ internal sealed partial class MpvPlayerViewModel(
         {
             _hasLoadedCurrentMedia = false;
             _isMediaReady = false;
-            _logger.ZLogError(ex, $"MPV 加载媒体失败.");
+            _logger.ZLogError(
+                ex,
+                $"加载媒体失败 gen={generation} title={Title} local={isLocal} hasKey={hasKey} source={sourceSummary}"
+            );
             UpdateState(PlayerState.Failed);
         }
         finally
@@ -185,6 +201,7 @@ internal sealed partial class MpvPlayerViewModel(
         Interlocked.Increment(ref _sourceGeneration);
         _isMediaReady = false;
         Volatile.Write(ref _hasEnded, 0);
+        Volatile.Write(ref _mediaLoadedTick, 0);
         if (clearSource)
         {
             _hasLoadedCurrentMedia = false;
@@ -203,6 +220,7 @@ internal sealed partial class MpvPlayerViewModel(
         _hasLoadedCurrentMedia = false;
         _isMediaReady = false;
         Volatile.Write(ref _hasEnded, 0);
+        Volatile.Write(ref _mediaLoadedTick, 0);
 
         await _clientLock.WaitAsync();
         try
@@ -423,6 +441,10 @@ internal sealed partial class MpvPlayerViewModel(
         await client.SetTlsVerifyAsync(false);
         await client.SetAutoCreatePlaylistAsync(false);
         await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
+
+        _logger.ZLogInformation(
+            $"配置已应用 decodeMode={_settings.MpvDecodeMode} vo={_settings.MpvVideoOutput} profile={_settings.MpvProfile} hrSeek={_settings.MpvHrSeek} logLevel={logLevel}"
+        );
     }
 
     private async Task DisposeClientAsync()
@@ -471,6 +493,7 @@ internal sealed partial class MpvPlayerViewModel(
         int loadedGeneration = Volatile.Read(ref _sourceGeneration);
         _isMediaReady = true;
         Volatile.Write(ref _hasEnded, 0);
+        Volatile.Write(ref _mediaLoadedTick, Environment.TickCount64);
 
         try
         {
@@ -485,7 +508,10 @@ internal sealed partial class MpvPlayerViewModel(
                 UpdatePosition(Position, Convert.ToInt32(duration));
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"文件加载完成后获取时长失败 gen={loadedGeneration}");
+        }
 
         _dispatcherQueue.TryEnqueue(() =>
         {
@@ -509,17 +535,49 @@ internal sealed partial class MpvPlayerViewModel(
 
     private void OnClientReachFileEnd(object? sender, EventArgs e)
     {
-        if (
-            _isDisposed
-            || sender != _client
-            || !_isMediaReady
-            || Interlocked.CompareExchange(ref _hasEnded, 1, 0) != 0
-        )
+        if (sender != _client)
+        {
+            return;
+        }
+
+        HandleFileEnd(fromStateChange: false);
+    }
+
+    private void HandleFileEnd(bool fromStateChange)
+    {
+        if (_isDisposed || !_isMediaReady)
+        {
+            return;
+        }
+
+        if (fromStateChange)
+        {
+            long loadedTick = Volatile.Read(ref _mediaLoadedTick);
+            if (
+                loadedTick > 0
+                && Environment.TickCount64 - loadedTick < 1000
+                && Duration > 3
+                && Position < Duration - 2
+            )
+            {
+                _logger.ZLogWarning(
+                    $"忽略切集后立即到达的异常 EOF 状态 (Position={Position}, Duration={Duration})."
+                );
+                return;
+            }
+        }
+
+        if (Interlocked.CompareExchange(ref _hasEnded, 1, 0) != 0)
         {
             return;
         }
 
         int endedGeneration = Volatile.Read(ref _sourceGeneration);
+        long loadedTickAtEnd = Volatile.Read(ref _mediaLoadedTick);
+        long elapsedMs = loadedTickAtEnd > 0 ? Environment.TickCount64 - loadedTickAtEnd : -1;
+        _logger.ZLogInformation(
+            $"触发播放结束 fromStateChange={fromStateChange} gen={endedGeneration} title={Title} pos={Position}/{Duration} elapsedMs={elapsedMs}"
+        );
         _dispatcherQueue.TryEnqueue(() =>
         {
             if (
@@ -548,7 +606,12 @@ internal sealed partial class MpvPlayerViewModel(
         }
 
         _isMediaReady = false;
-        _logger.ZLogError($"MPV 播放文件失败，错误码: {error}");
+        string sourceSummary = GetSafeSourceSummary(
+            !string.IsNullOrEmpty(_videoUrl) ? _videoUrl : _audioUrl
+        );
+        _logger.ZLogError(
+            $"播放文件失败 error={error} gen={Volatile.Read(ref _sourceGeneration)} title={Title} pos={Position}/{Duration} hasKey={!string.IsNullOrEmpty(DecryptionKey)} source={sourceSummary}"
+        );
         UpdateState(PlayerState.Failed);
     }
 
@@ -590,14 +653,14 @@ internal sealed partial class MpvPlayerViewModel(
 
     private void HandleMpvStateChanged(MpvPlayerState mpvState)
     {
-        if (!_isMediaReady && mpvState == MpvPlayerState.Idle)
+        if (!_isMediaReady && mpvState is MpvPlayerState.Idle or MpvPlayerState.End)
         {
             return;
         }
 
         if (mpvState == MpvPlayerState.End)
         {
-            OnClientReachFileEnd(_client, EventArgs.Empty);
+            HandleFileEnd(fromStateChange: true);
             return;
         }
 
@@ -639,7 +702,27 @@ internal sealed partial class MpvPlayerViewModel(
         (Uri.TryCreate(source, UriKind.Absolute, out Uri? uri) && uri.IsFile)
         || Path.IsPathRooted(source);
 
-    private static void EnsureLibraryInitialized()
+    private static string GetSafeSourceSummary(string? source)
+    {
+        if (string.IsNullOrEmpty(source))
+        {
+            return "<empty>";
+        }
+
+        if (Uri.TryCreate(source, UriKind.Absolute, out Uri? uri))
+        {
+            if (uri.IsFile)
+            {
+                return $"file:{Path.GetFileName(uri.LocalPath)}";
+            }
+
+            return $"{uri.Scheme}://{uri.Host}{uri.AbsolutePath}";
+        }
+
+        return Path.IsPathRooted(source) ? $"file:{Path.GetFileName(source)}" : "<unknown>";
+    }
+
+    private void EnsureLibraryInitialized()
     {
         if (_isLibraryInitialized)
         {
@@ -653,6 +736,7 @@ internal sealed partial class MpvPlayerViewModel(
                 return;
             }
 
+            MpvIslandHost.SetLogger(_logger);
             string arch = RuntimeInformation.ProcessArchitecture switch
             {
                 Architecture.Arm64 => "arm64",
@@ -666,7 +750,9 @@ internal sealed partial class MpvPlayerViewModel(
                 arch,
                 "libmpv-2.dll"
             );
-            MpvClient.InitializeLibrary(File.Exists(dllPath) ? dllPath : "libmpv-2.dll");
+            string resolvedPath = File.Exists(dllPath) ? dllPath : "libmpv-2.dll";
+            MpvClient.InitializeLibrary(resolvedPath);
+            _logger.ZLogInformation($"动态库初始化 path={resolvedPath}");
             _isLibraryInitialized = true;
         }
     }

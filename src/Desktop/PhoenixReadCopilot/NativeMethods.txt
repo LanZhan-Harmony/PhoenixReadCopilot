@@ -23,6 +23,7 @@ GetWindowRect
 IsIconic
 IsZoomed
 LoadCursor
+RegisterHotKey
 RegisterWindowMessage
 RemoveWindowSubclass
 SendMessage
@@ -33,6 +34,7 @@ SetWindowsHookEx
 SetWindowSubclass
 UnhookWinEvent
 UnhookWindowsHookEx
+UnregisterHotKey
 
 // Interfaces
 ID2D1DeviceContext
@@ -45,9 +47,11 @@ ShellLink
 // Structs & Delegates
 HOOKPROC
 STYLESTRUCT
+SUBCLASSPROC
 WINDOWPOS
 
 // Enums
+HOT_KEY_MODIFIERS
 OBJECT_IDENTIFIER
 SYSTEM_PARAMETERS_INFO_ACTION
 VIRTUAL_KEY
@@ -71,6 +75,7 @@ WM_ACTIVATE
 WM_CONTEXTMENU
 WM_DISPLAYCHANGE
 WM_DPICHANGED
+WM_HOTKEY
 WM_NCDESTROY
 WM_NCRBUTTONDOWN
 WM_NCRBUTTONUP

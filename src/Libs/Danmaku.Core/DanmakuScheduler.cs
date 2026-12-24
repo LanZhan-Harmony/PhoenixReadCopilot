@@ -17,6 +17,7 @@ internal sealed class DanmakuScheduler : IDisposable
     private volatile int _lastIndex;
     private volatile uint _lastTimeMs;
     private volatile uint _lastExternalTimeMs;
+    private volatile bool _hasExternalTime;
     private volatile bool _isPaused = true;
     private readonly Stopwatch _playStopwatch = new();
     private volatile bool _isTopEnabled = true;
@@ -86,9 +87,16 @@ internal sealed class DanmakuScheduler : IDisposable
     {
         lock (_updateTimeQueue)
         {
-            if (_updateTimeQueue.Count > 0 && _updateTimeQueue.Last() == currentMs)
+            if (
+                (_updateTimeQueue.Count > 0 && _updateTimeQueue.Last() == currentMs)
+                || (
+                    _updateTimeQueue.Count == 0
+                    && _hasExternalTime
+                    && currentMs == _lastExternalTimeMs
+                )
+            )
             {
-                // 避免重复更新
+                // 避免重复更新或同整数秒高频重入
                 return;
             }
 
@@ -201,6 +209,7 @@ internal sealed class DanmakuScheduler : IDisposable
             _lastIndex = 0;
             _lastTimeMs = 0;
             _lastExternalTimeMs = 0;
+            _hasExternalTime = false;
             _playStopwatch.Reset();
         }
         StopRequested?.Invoke();
@@ -319,6 +328,7 @@ internal sealed class DanmakuScheduler : IDisposable
                     {
                         currentTimeMs = _updateTimeQueue.Dequeue();
                         _lastExternalTimeMs = currentTimeMs;
+                        _hasExternalTime = true;
                         _playStopwatch.Restart();
                         hasTime = true;
                     }
@@ -342,8 +352,17 @@ internal sealed class DanmakuScheduler : IDisposable
 
                 lock (_danmakuList)
                 {
-                    // 检查是否长时间暂停或重启
-                    if (currentTimeMs < _lastTimeMs || currentTimeMs - _lastTimeMs > 5000)
+                    // 检查是否真正发生回退或长距离跳跃 Seek（容忍 1500ms 内的整数秒/亚秒插值超前）
+                    if (currentTimeMs < _lastTimeMs)
+                    {
+                        if (_lastTimeMs - currentTimeMs > 1500)
+                        {
+                            Seek(currentTimeMs);
+                        }
+                        continue;
+                    }
+
+                    if (currentTimeMs - _lastTimeMs > 5000)
                     {
                         Seek(currentTimeMs);
                         continue;

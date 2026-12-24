@@ -3,6 +3,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:community="using:CommunityToolkit.WinUI.Controls"
+      xmlns:components="using:PhoenixReadCopilot.Controls.Components"
       xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
       xmlns:cvt="using:PhoenixReadCopilot.Converters"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -304,6 +305,31 @@
                     </community:SettingsCard.HeaderIcon>
                     <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.HideAiGeneratedContent, Mode=TwoWay}"/>
                 </community:SettingsCard>
+
+                <community:SettingsExpander Description="{x:Bind strings:Resources.BossKeyDescription}" Header="{x:Bind strings:Resources.BossKeyHeader}">
+                    <community:SettingsExpander.HeaderIcon>
+                        <ic:SymbolIcon Symbol="DesktopOff"/>
+                    </community:SettingsExpander.HeaderIcon>
+                    <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsBossKeyEnabled, Mode=TwoWay}"/>
+                    <community:SettingsExpander.Items>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.BossKeyShortcutHeader}">
+                            <components:Shortcut x:Name="BossKeyShortcut"
+                                                 CloseButtonText="{x:Bind strings:Resources.Cancel}"
+                                                 ClosedContentDialog="OnBossKeyClosedContentDialog"
+                                                 ContentDialogTitle="{x:Bind strings:Resources.BossKeyDialogTitle}"
+                                                 ErrorTitle="{x:Bind strings:Resources.BossKeyModifierRequiredError}"
+                                                 IsEnabled="{x:Bind ViewModel.Settings.IsBossKeyEnabled, Mode=OneWay}"
+                                                 Keys="{x:Bind ViewModel.BossKeyVisuals, Mode=OneWay}"
+                                                 OpenedContentDialog="OnBossKeyOpenedContentDialog"
+                                                 PrimaryButtonClick="OnBossKeyPrimaryButtonClick"
+                                                 PrimaryButtonText="{x:Bind strings:Resources.Save}"
+                                                 SecondaryButtonClick="OnBossKeySecondaryButtonClick"
+                                                 SecondaryButtonText="{x:Bind strings:Resources.Reset}"
+                                                 UseAutoValidation="False"
+                                                 ValidateShortcut="OnBossKeyValidateShortcut"/>
+                        </community:SettingsCard>
+                    </community:SettingsExpander.Items>
+                </community:SettingsExpander>
 
                 <!--  开发者选项  -->
                 <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.DeveloperSetting}"/>

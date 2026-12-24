@@ -198,9 +198,10 @@ internal sealed partial class VideoDanmakuPanel : UserControl
             StartMs = Convert.ToUInt32(_lastProgress * 1000),
             Mode = DanmakuMode.Rolling,
             TextColor = ViewModel.Color,
-            BaseFontSize = 20,
+            BaseFontSize = 24,
             Text = e,
             HasOutline = true,
+            HasBorder = true,
         };
 
         _danmakuRenderer?.AddRealtimeDanmaku(model, true);

@@ -29,6 +29,11 @@ internal sealed partial class PlayerPresenter : UserControl
     }
 
     /// <summary>
+    /// 刷新叠加层 XAML 岛的合成状态.
+    /// </summary>
+    public void RefreshOverlay() => this.FindDescendant<MpvPlayer>()?.RefreshOverlay();
+
+    /// <summary>
     /// 附加覆盖层内容到当前 MPV 播放器控件.
     /// </summary>
     public bool TryAttachOverlay(UIElement overlayContent)

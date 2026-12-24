@@ -561,7 +561,7 @@ public sealed partial class TenMicaBackdrop : SystemBackdrop
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"[TenMicaBackdrop] FallbackToInactiveBrush failed.");
+            _logger.ZLogError(ex, $"FallbackToInactiveBrush failed");
         }
     }
 

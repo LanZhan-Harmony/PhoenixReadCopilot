@@ -54,7 +54,7 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
         _pathService = pathService;
         _logger = logger;
         _saveDebouncer = new Debouncer(TimeSpan.FromSeconds(5), ex =>
-            _logger.ZLogError(ex, $"[StatisticsService] 防抖保存统计数据失败")
+            _logger.ZLogError(ex, $"防抖保存统计数据失败")
         );
 
         _authService.StateChanged += OnAuthStateChanged;

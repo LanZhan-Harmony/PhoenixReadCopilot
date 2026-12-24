@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 using Mpv.Core.Models;
+using ZLogger;
 using static Mpv.Core.Enums.MpvClientProperties;
 
 namespace Mpv.Core;
@@ -170,17 +171,24 @@ public sealed partial class MpvClient : IAsyncDisposable
         _eventLoopTask = Task.Run(
             () =>
             {
-                while (_eventCts is { Token.IsCancellationRequested: false })
+                try
                 {
-                    nint eventPtr = MpvNative.WaitEvent(_handle, -1);
-                    MpvEvent eventData = Marshal.PtrToStructure<MpvEvent>(eventPtr);
-                    HandleEvent(eventData);
-
-                    if (eventData.EventId == MpvEventId.Shutdown)
+                    while (_eventCts is { Token.IsCancellationRequested: false })
                     {
-                        Shutdown?.Invoke(this, EventArgs.Empty);
-                        break;
+                        nint eventPtr = MpvNative.WaitEvent(_handle, -1);
+                        MpvEvent eventData = Marshal.PtrToStructure<MpvEvent>(eventPtr);
+                        HandleEvent(eventData);
+
+                        if (eventData.EventId == MpvEventId.Shutdown)
+                        {
+                            Shutdown?.Invoke(this, EventArgs.Empty);
+                            break;
+                        }
                     }
+                }
+                catch (Exception ex)
+                {
+                    _logger.ZLogError(ex, $"Event loop exited unexpectedly");
                 }
             },
             _eventCts.Token
@@ -276,7 +284,10 @@ public sealed partial class MpvClient : IAsyncDisposable
                 {
                     await _eventLoopTask.WaitAsync(TimeSpan.FromSeconds(1));
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    _logger.ZLogWarning(ex, $"Event loop did not exit cleanly during dispose");
+                }
             }
 
             _eventCts.Dispose();

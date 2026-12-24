@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
@@ -8,6 +9,7 @@ using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
 using Windows.Win32.UI.WindowsAndMessaging;
+using ZLogger;
 
 namespace Mpv.Core.WinUI;
 
@@ -19,6 +21,14 @@ public sealed partial class MpvIslandHost : IDisposable
     private const string WindowClassName = "MpvCoreIslandHostWindow";
     private static bool _isClassRegistered;
     private static readonly Lock _classLock = new();
+    private static ILogger? _logger;
+
+    /// <summary>
+    /// 设置宿主层日志记录器.
+    /// </summary>
+    public static void SetLogger(ILogger? logger) => _logger = logger;
+
+    internal static ILogger? Logger => _logger;
 
     private HWND _playerHwnd;
     private DesktopWindowXamlSource? _xamlSource;
@@ -173,6 +183,33 @@ public sealed partial class MpvIslandHost : IDisposable
         }
     }
 
+    /// <summary>
+    /// 在视频就绪后刷新宿主子窗口与叠加层 XAML 岛的合成帧，促使 DWM 重新采样下层画面.
+    /// </summary>
+    public void RefreshOverlayComposition()
+    {
+        if (!_isVisible || !IsCreated || _xamlSource?.SiteBridge is not { IsClosed: false } bridge)
+        {
+            return;
+        }
+
+        const SET_WINDOW_POS_FLAGS flags =
+            SET_WINDOW_POS_FLAGS.SWP_NOMOVE
+            | SET_WINDOW_POS_FLAGS.SWP_NOSIZE
+            | SET_WINDOW_POS_FLAGS.SWP_NOZORDER
+            | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE
+            | SET_WINDOW_POS_FLAGS.SWP_FRAMECHANGED;
+
+        bridge.MoveInZOrderAtTop();
+        PInvoke.SetWindowPos(_playerHwnd, HWND.Null, 0, 0, 0, 0, flags);
+
+        nint islandHwnd = Win32Interop.GetWindowFromWindowId(bridge.WindowId);
+        if (islandHwnd != 0)
+        {
+            PInvoke.SetWindowPos(new HWND(islandHwnd), HWND.Null, 0, 0, 0, 0, flags);
+        }
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {
@@ -190,7 +227,10 @@ public sealed partial class MpvIslandHost : IDisposable
                 _xamlSource.Content = null;
                 _xamlSource.Dispose();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                _logger?.ZLogWarning(ex, $"Failed to dispose DesktopWindowXamlSource");
+            }
 
             _xamlSource = null;
         }
@@ -233,6 +273,11 @@ public sealed partial class MpvIslandHost : IDisposable
                 if (atom != 0)
                 {
                     _isClassRegistered = true;
+                }
+                else
+                {
+                    int win32Error = Marshal.GetLastWin32Error();
+                    _logger?.ZLogError($"RegisterClassEx failed win32Error={win32Error}");
                 }
             }
         }

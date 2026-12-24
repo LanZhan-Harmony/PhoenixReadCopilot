@@ -133,7 +133,7 @@ internal sealed class TenMicaRegistryWatcher : IDisposable
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"[TenMicaRegistryWatcher] Registry polling loop failed.");
+            _logger.ZLogError(ex, $"Registry polling loop failed");
             _onError();
         }
     }

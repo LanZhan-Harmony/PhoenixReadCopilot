@@ -185,6 +185,17 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool HideWhenCloseWindow { get; set; } = false;
 
+    /// <summary>
+    /// 默认老板键组合.
+    /// </summary>
+    public const string DefaultBossKey = "Alt+B";
+
+    [ObservableProperty]
+    public partial bool IsBossKeyEnabled { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string BossKey { get; set; } = DefaultBossKey;
+
     [ObservableProperty]
     public partial string LastSelectedFeaturePage { get; set; } = string.Empty;
 
