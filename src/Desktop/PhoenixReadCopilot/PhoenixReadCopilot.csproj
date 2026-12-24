@@ -32,6 +32,8 @@
     <Content Include="Assets\Logo\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Remove="Assets\Player\**\*" />
+    <Content Remove="Assets\Runtime\**\*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -113,6 +115,7 @@
     <PublishAot>true</PublishAot>
     <OptimizationPreference>Speed</OptimizationPreference>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
     <AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
@@ -126,11 +129,12 @@
 
   <!-- Workaround for Microsoft.Windows.SDK.BuildTools.MSIX AOT packaging bug:
        WinAppSdkRemoveLinkedFilesFromPayload removes the managed DLL but leaves the managed PDB,
-       which collides with native\$(AssemblyName).pdb (APPX1101). -->
+       which collides with native\$(AssemblyName).pdb (APPX1101), as well as unused CoreCLR/project-ref outputs. -->
   <Target Name="RemoveManagedPdbFromAotAppxPayload" BeforeTargets="_ComputeAppxPackagePayload" AfterTargets="WinAppSdkRemoveLinkedFilesFromPayload" Condition="'$(PublishAot)'=='true' and '$(IncludePublishItemsOutputGroup)'=='true'">
     <ItemGroup>
       <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' == 'DebugSymbolsProjectOutputGroup' and '%(PackagingOutputs.ProjectName)' == '$(ProjectName)'" />
       <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.OutputGroup)' == 'CopyLocalFilesOutputGroup' and ('%(PackagingOutputs.Extension)' == '.dll' or '%(PackagingOutputs.Extension)' == '.pdb')" />
+      <PackagingOutputs Remove="@(PackagingOutputs)" Condition="'%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == 'Danmaku.Core.dll' or '%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == 'Mpv.Core.dll' or '%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == '$(AssemblyName).deps.json' or '%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == '$(AssemblyName).runtimeconfig.json' or '%(PackagingOutputs.Filename)%(PackagingOutputs.Extension)' == 'createdump.exe'" />
     </ItemGroup>
   </Target>
 
