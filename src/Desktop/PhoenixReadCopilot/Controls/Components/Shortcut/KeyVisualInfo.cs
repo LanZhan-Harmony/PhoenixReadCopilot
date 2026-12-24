@@ -2,7 +2,7 @@ using Windows.System;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
-public partial class KeyVisualInfo
+public sealed class KeyVisualInfo
 {
     public VirtualKey? Key { get; set; }
     public string KeyName { get; set; } = null!;

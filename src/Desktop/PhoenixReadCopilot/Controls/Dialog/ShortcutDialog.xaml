@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog x:Class="PhoenixReadCopilot.Controls.Dialog.ShortcutDialog"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:components="using:PhoenixReadCopilot.Controls.Components"
+               xmlns:cvt="using:PhoenixReadCopilot.Converters"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               CloseButtonClick="OnCloseButtonClick"
+               Closed="OnClosed"
+               Closing="OnClosing"
+               DefaultButton="Primary"
+               Loaded="OnLoaded"
+               LostFocus="OnLostFocus"
+               Opened="OnOpened"
+               PreviewKeyDown="OnPreviewKeyDown"
+               PreviewKeyUp="OnPreviewKeyUp"
+               PrimaryButtonClick="OnPrimaryButtonClick"
+               SecondaryButtonClick="OnSecondaryButtonClick"
+               Style="{StaticResource DefaultContentDialogStyle}"
+               mc:Ignorable="d">
+    <ContentControl x:Name="KeyCaptureHost"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"
+                    IsTabStop="True">
+        <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ContentPresenter Grid.Row="0"
+                          Content="{x:Bind Header, Mode=OneWay}"
+                          ContentTemplate="{x:Bind HeaderTemplate, Mode=OneWay}"
+                          TextWrapping="Wrap"
+                          Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Header), Mode=OneWay}"/>
+
+        <ItemsControl x:Name="KeysItemsControl"
+                      Grid.Row="1"
+                      Margin="{x:Bind KeysMargin, Mode=OneWay}"
+                      HorizontalAlignment="Center"
+                      ItemsSource="{x:Bind PreviewKeys, Mode=OneWay}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="8"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <components:KeyVisual AutomationProperties.AccessibilityView="Raw"
+                                          Content="{Binding}"
+                                          IsTabStop="False"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <InfoBar Grid.Row="2"
+                 IsClosable="False"
+                 IsIconVisible="False"
+                 IsOpen="{x:Bind IsInfo, Mode=OneWay}"
+                 IsTabStop="{x:Bind IsInfo, Mode=OneWay}"
+                 Message="{x:Bind InfoTitle, Mode=OneWay}"
+                 Severity="Informational"
+                 ToolTipService.ToolTip="{x:Bind InfoToolTip, Mode=OneWay}"
+                 Visibility="{x:Bind cvt:Converter.StringToVisibility(InfoTitle), Mode=OneWay}"/>
+
+        <InfoBar Title="{x:Bind ErrorTitle, Mode=OneWay}"
+                 Grid.Row="2"
+                 IsClosable="False"
+                 IsOpen="{x:Bind IsError, Mode=OneWay}"
+                 IsTabStop="{x:Bind IsError, Mode=OneWay}"
+                 Severity="Error"
+                 ToolTipService.ToolTip="{x:Bind ErrorToolTip, Mode=OneWay}"
+                 Visibility="{x:Bind cvt:Converter.StringToVisibility(ErrorTitle), Mode=OneWay}"/>
+
+        <InfoBar Title="{x:Bind WarningTitle, Mode=OneWay}"
+                 Grid.Row="2"
+                 IsClosable="False"
+                 IsOpen="{x:Bind IsWarning, Mode=OneWay}"
+                 IsTabStop="{x:Bind IsWarning, Mode=OneWay}"
+                 Severity="Warning"
+                 ToolTipService.ToolTip="{x:Bind WarningToolTip, Mode=OneWay}"
+                 Visibility="{x:Bind cvt:Converter.StringToVisibility(WarningTitle), Mode=OneWay}"/>
+
+        <ContentPresenter Grid.Row="3"
+                          Content="{x:Bind Footer, Mode=OneWay}"
+                          ContentTemplate="{x:Bind FooterTemplate, Mode=OneWay}"
+                          TextWrapping="Wrap"
+                          Visibility="{x:Bind cvt:Converter.ObjectToVisibility(Footer), Mode=OneWay}"/>
+        </Grid>
+    </ContentControl>
+</ContentDialog>

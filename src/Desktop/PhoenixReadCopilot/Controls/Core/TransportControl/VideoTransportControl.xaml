@@ -41,8 +41,6 @@
                         AutomationProperties.Name="{x:Bind strings:Resources.PlaybackProgress}"
                         IsThumbToolTipEnabled="False"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
-                        PointerCaptureLost="OnProgressSliderPointerCaptureLost"
-                        PointerReleased="OnProgressSliderPointerReleased"
                         ValueChanged="OnProgressSliderValueChanged"
                         Value="{x:Bind ViewModel.Position, Mode=OneWay}"/>
                 <TextBlock x:Name="DurationText"

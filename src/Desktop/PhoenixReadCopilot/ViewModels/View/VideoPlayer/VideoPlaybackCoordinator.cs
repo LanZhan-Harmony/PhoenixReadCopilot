@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -41,7 +42,13 @@ internal sealed class VideoPlaybackCoordinator(
     private readonly Func<LocalLibraryEntry, LocalEpisodeMetadata, Task> _loadLocalEpisodeAsync =
         loadLocalEpisodeAsync;
 
+    private static readonly TimeSpan OpeningTimeout = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan BufferingTimeout = TimeSpan.FromSeconds(12);
+
     private bool _isAdvancingEpisode;
+    private bool _hasStartedPlayingCurrentLoad;
+    private bool _isRecoveringPlayback;
+    private DispatcherTimer? _stallTimer;
 
     /// <summary>
     /// 绑定播放器核心回调与播放列表事件.
@@ -92,6 +99,8 @@ internal sealed class VideoPlaybackCoordinator(
         );
 
         _session.StatisticsTracker.OnPartChanging();
+        StopStallMonitor();
+        _hasStartedPlayingCurrentLoad = false;
         _player.ReleaseCurrentSource(clearSource: false);
 
         if (_session.Media.InitialProgress == 0)
@@ -311,6 +320,92 @@ internal sealed class VideoPlaybackCoordinator(
         _session.StatisticsTracker.OnProgressTick();
     }
 
+    /// <summary>
+    /// 停止加载与缓冲超时监控定时器.
+    /// </summary>
+    public void StopStallMonitor()
+    {
+        if (_stallTimer is not null)
+        {
+            _stallTimer.Stop();
+        }
+    }
+
+    private void StartStallMonitor(TimeSpan timeout)
+    {
+        if (_session.Metadata.IsLocalMode)
+        {
+            return;
+        }
+
+        if (_stallTimer is null)
+        {
+            _stallTimer = new DispatcherTimer();
+            _stallTimer.Tick += OnStallTimerTick;
+        }
+
+        _stallTimer.Stop();
+        _stallTimer.Interval = timeout;
+        _stallTimer.Start();
+    }
+
+    private void OnStallTimerTick(object? sender, object e)
+    {
+        StopStallMonitor();
+        if (
+            _session.Metadata.IsLocalMode
+            || _isAdvancingEpisode
+            || _isRecoveringPlayback
+            || (_player.IsPaused && !_player.IsBuffering)
+        )
+        {
+            return;
+        }
+
+        _ = TryRecoverPlaybackAsync(isFailure: false);
+    }
+
+    private async Task TryRecoverPlaybackAsync(bool isFailure)
+    {
+        if (
+            _isRecoveringPlayback
+            || _isAdvancingEpisode
+            || _session.Metadata.IsLocalMode
+            || string.IsNullOrEmpty(_session.Metadata.CurrentVideoId)
+        )
+        {
+            return;
+        }
+
+        _isRecoveringPlayback = true;
+        int resumePos = Math.Max(0, _player.Position);
+        try
+        {
+            bool recovered = await _session.Media.TryFallbackCurrentFormatAsync(
+                resumePos,
+                _getPageToken()
+            );
+            if (!recovered)
+            {
+                _logger.ZLogWarning(
+                    $"当前分集所有备用 URL 与重拉尝试均已耗尽，停止自动重试 (videoId={_session.Metadata.CurrentVideoId}, isFailure={isFailure})."
+                );
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(
+                ex,
+                $"尝试恢复播放失败 (videoId={_session.Metadata.CurrentVideoId}, isFailure={isFailure})."
+            );
+        }
+        finally
+        {
+            _isRecoveringPlayback = false;
+        }
+    }
+
     private void OnStateChanged(PlayerState state)
     {
         if (
@@ -323,9 +418,25 @@ internal sealed class VideoPlaybackCoordinator(
 
         if (state == PlayerState.Playing)
         {
+            _hasStartedPlayingCurrentLoad = true;
+            StopStallMonitor();
             _session.Danmaku?.Resume();
             _session.StatisticsTracker.OnStateChanged(state);
             return;
+        }
+
+        if (state == PlayerState.Opening)
+        {
+            _hasStartedPlayingCurrentLoad = false;
+            StartStallMonitor(OpeningTimeout);
+        }
+        else if (state == PlayerState.Buffering)
+        {
+            StartStallMonitor(_hasStartedPlayingCurrentLoad ? BufferingTimeout : OpeningTimeout);
+        }
+        else
+        {
+            StopStallMonitor();
         }
 
         _session.StatisticsTracker.OnStateChanged(state);
@@ -337,6 +448,7 @@ internal sealed class VideoPlaybackCoordinator(
         else if (state == PlayerState.Failed)
         {
             _ = _session.Media.InvalidateCurrentCacheAsync();
+            _ = TryRecoverPlaybackAsync(isFailure: true);
         }
 
         _session.Danmaku?.Pause();
@@ -367,6 +479,7 @@ internal sealed class VideoPlaybackCoordinator(
                 }
 
                 _session.StatisticsTracker.OnMediaEnded();
+                StopStallMonitor();
                 _session.Subtitle.ClearSubtitle();
                 _ = ReportProgressIfValidAsync(_player.Duration);
 

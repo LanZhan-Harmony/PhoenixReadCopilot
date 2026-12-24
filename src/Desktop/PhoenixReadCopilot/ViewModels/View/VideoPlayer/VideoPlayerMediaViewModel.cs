@@ -36,6 +36,9 @@ internal sealed partial class VideoPlayerMediaViewModel(
     private CancellationTokenSource? _preloadCancellationTokenSource;
     private string? _preloadedEpisodeVideoId;
     private IReadOnlyList<PlaybackMedia>? _preloadedMediaList;
+    private readonly HashSet<string> _attemptedUrls = new(StringComparer.Ordinal);
+    private string? _recoveryVideoId;
+    private bool _hasForceRefreshedForCurrentVideo;
 
     /// <summary>
     /// 关联的底层播放器实例（由页面协调器注入）.
@@ -76,7 +79,9 @@ internal sealed partial class VideoPlayerMediaViewModel(
         string mediaId,
         string videoId,
         CancellationToken pageToken,
-        bool forceRefresh = false
+        bool forceRefresh = false,
+        string? preferredFormatKey = null,
+        int? initialProgressOverride = null
     )
     {
         if (Player is null)
@@ -91,6 +96,24 @@ internal sealed partial class VideoPlayerMediaViewModel(
         {
             Player.IsPlayerDataLoading = false;
             return;
+        }
+
+        if (_recoveryVideoId != videoId)
+        {
+            _recoveryVideoId = videoId;
+            _hasForceRefreshedForCurrentVideo = false;
+            _attemptedUrls.Clear();
+        }
+        else if (forceRefresh && preferredFormatKey is null)
+        {
+            // 用户手动重新加载时重置重试配额
+            _hasForceRefreshedForCurrentVideo = false;
+            _attemptedUrls.Clear();
+        }
+
+        if (initialProgressOverride is { } overridePos)
+        {
+            InitialProgress = Math.Max(0, overridePos);
         }
 
         if (IsMediaLoading)
@@ -160,7 +183,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             }
 
             _currentMediaList = mediaList;
-            InitializePlaybackMedias(mediaList, pageToken, token);
+            InitializePlaybackMedias(mediaList, pageToken, token, preferredFormatKey);
             IsMediaLoading = false;
         }
         catch (Exception ex)
@@ -258,6 +281,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
         }
 
         string videoUrl = media.Url;
+        _attemptedUrls.Add(videoUrl);
         bool isAutoPlay = !isFirstSet || _settingsService.Settings.ShouldAutoPlay;
 
         if (InitialProgress == 0 && Player.Position != 0)
@@ -565,6 +589,114 @@ internal sealed partial class VideoPlayerMediaViewModel(
     }
 
     /// <summary>
+    /// 在不切换清晰度的前提下尝试备用 URL，若当前清晰度候选地址已耗尽则重拉一次媒体接口.
+    /// </summary>
+    public async Task<bool> TryFallbackCurrentFormatAsync(
+        int resumePosition,
+        CancellationToken pageToken
+    )
+    {
+        if (Player is null || _metadata.IsLocalMode)
+        {
+            return false;
+        }
+
+        PlaybackMedia? currentMedia = SelectedFormat?.PlaybackMedia
+            ?? _currentMediaList?.FirstOrDefault();
+        if (currentMedia is not null)
+        {
+            string formatKey = PlayerFormatItemViewModel.GetFormatKey(currentMedia);
+            string? nextUrl = GetCandidateUrlsForFormat(formatKey)
+                .FirstOrDefault(url => !_attemptedUrls.Contains(url));
+
+            if (!string.IsNullOrEmpty(nextUrl))
+            {
+                _attemptedUrls.Add(nextUrl);
+                _logger.ZLogWarning(
+                    $"当前地址加载超时或失败，切换同清晰度备用 URL (videoId={_metadata.CurrentVideoId}, format={formatKey}, resumePos={Math.Max(0, resumePosition)}s)."
+                );
+
+                int targetPos = Math.Max(0, resumePosition);
+                InitialProgress = targetPos;
+                Player.DecryptionKey = currentMedia.DecryptionKey;
+                Player.CustomReferer = !string.IsNullOrEmpty(currentMedia.Referer)
+                    ? currentMedia.Referer
+                    : "https://novel.snssdk.com";
+
+                await Player.SetPlayDataAsync(
+                    nextUrl,
+                    null,
+                    isAutoPlay: true,
+                    targetPos,
+                    extraOptions: _playlist.CurrentPart?.VideoId ?? _metadata.CurrentVideoId
+                );
+                InitialProgress = 0;
+                return true;
+            }
+        }
+
+        if (
+            !_hasForceRefreshedForCurrentVideo
+            && !string.IsNullOrEmpty(_metadata.CurrentVideoId)
+            && (
+                _metadata.CurrentMediaType != MediaType.Drama
+                || !string.IsNullOrEmpty(_metadata.DramaId)
+            )
+        )
+        {
+            _hasForceRefreshedForCurrentVideo = true;
+            _attemptedUrls.Clear();
+            string? preferredFormatKey = currentMedia is not null
+                ? PlayerFormatItemViewModel.GetFormatKey(currentMedia)
+                : null;
+            int targetPos = Math.Max(0, resumePosition);
+
+            _logger.ZLogWarning(
+                $"同清晰度备用 URL 已耗尽，强制重拉接口 (videoId={_metadata.CurrentVideoId}, format={preferredFormatKey ?? "<default>"}, resumePos={targetPos}s)."
+            );
+
+            await InitializeMediaByVideoIdAsync(
+                _metadata.DramaId,
+                _metadata.CurrentVideoId,
+                pageToken,
+                forceRefresh: true,
+                preferredFormatKey: preferredFormatKey,
+                initialProgressOverride: targetPos
+            );
+            return true;
+        }
+
+        return false;
+    }
+
+    private IEnumerable<string> GetCandidateUrlsForFormat(string formatKey)
+    {
+        if (_currentMediaList is null)
+        {
+            yield break;
+        }
+
+        HashSet<string> seen = new(StringComparer.Ordinal);
+        foreach (PlaybackMedia item in _currentMediaList)
+        {
+            if (PlayerFormatItemViewModel.GetFormatKey(item) != formatKey)
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.Url) && seen.Add(item.Url))
+            {
+                yield return item.Url;
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.BackupUrl) && seen.Add(item.BackupUrl))
+            {
+                yield return item.BackupUrl;
+            }
+        }
+    }
+
+    /// <summary>
     /// 播放失败时失效当前媒体缓存.
     /// </summary>
     public Task InvalidateCurrentCacheAsync()
@@ -617,6 +749,9 @@ internal sealed partial class VideoPlayerMediaViewModel(
         _currentMediaList = null;
         _preloadedEpisodeVideoId = null;
         _preloadedMediaList = null;
+        _attemptedUrls.Clear();
+        _recoveryVideoId = null;
+        _hasForceRefreshedForCurrentVideo = false;
         InitialProgress = -1;
         IsMediaLoadFailed = false;
         SelectedFormat = null;
@@ -626,7 +761,8 @@ internal sealed partial class VideoPlayerMediaViewModel(
     private void InitializePlaybackMedias(
         IReadOnlyList<PlaybackMedia> mediaList,
         CancellationToken pageToken,
-        CancellationToken loadToken = default
+        CancellationToken loadToken = default,
+        string? preferredFormatKey = null
     )
     {
         List<PlaybackMedia> distinctMedias =
@@ -643,13 +779,27 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
         Formats = [.. distinctMedias.Select(m => new PlayerFormatItemViewModel(m))];
 
-        PlaybackMedia? preferred = MediaQualityHelper.SelectBestMedia(
-            distinctMedias,
-            _settingsService.Settings.PlaybackPreferQuality
-        );
-        PlayerFormatItemViewModel? selectedFormat = (
-            preferred is not null ? Formats.Find(p => p.PlaybackMedia?.Url == preferred.Url) : null
-        ) ?? Formats.FirstOrDefault();
+        PlayerFormatItemViewModel? selectedFormat = null;
+        if (!string.IsNullOrEmpty(preferredFormatKey))
+        {
+            selectedFormat = Formats.Find(p =>
+                p.PlaybackMedia is { } m
+                && PlayerFormatItemViewModel.GetFormatKey(m) == preferredFormatKey
+            );
+        }
+
+        if (selectedFormat is null)
+        {
+            PlaybackMedia? preferred = MediaQualityHelper.SelectBestMedia(
+                distinctMedias,
+                _settingsService.Settings.PlaybackPreferQuality
+            );
+            selectedFormat = (
+                preferred is not null
+                    ? Formats.Find(p => p.PlaybackMedia?.Url == preferred.Url)
+                    : null
+            ) ?? Formats.FirstOrDefault();
+        }
 
         if (selectedFormat is not null)
         {

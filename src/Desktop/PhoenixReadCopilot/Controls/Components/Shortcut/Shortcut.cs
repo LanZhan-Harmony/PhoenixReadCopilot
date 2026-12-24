@@ -1,25 +1,17 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
+using PhoenixReadCopilot.Controls.Dialog;
 using Windows.System;
 using Symbol = FluentIcons.Common.Symbol;
-using SymbolIcon = FluentIcons.WinUI.SymbolIcon;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
 [TemplatePart(Name = nameof(PART_OpenDialog), Type = typeof(Button))]
-public partial class Shortcut : BaseShortcut
+public partial class Shortcut : Control
 {
     private const string PART_OpenDialog = "PART_OpenDialog";
-    private Button openDialog = null!;
-
-    private ShortcutPreview shortcut = null!;
-    private ContentDialog contentDialog = null!;
-    private bool canCloseDialog = false;
-    private List<object> defaultKeys = null!;
-    private readonly HashSet<VirtualKey> _pressedKeys = [];
-    private readonly List<VirtualKey> _keyOrder = [];
-    private bool _windowsKeyPressed = false;
+    private Button? _openDialog;
+    private ShortcutDialog? _dialog;
 
     public event EventHandler<ContentDialogButtonClickEventArgs>? CloseButtonClick;
     public event EventHandler<ContentDialogButtonClickEventArgs>? PrimaryButtonClick;
@@ -30,6 +22,203 @@ public partial class Shortcut : BaseShortcut
     public event EventHandler<ShortcutValidationEventArgs>? ValidateShortcut;
 
     public Func<VirtualKey, string>? KeyNameProvider { get; set; }
+
+    public Thickness KeysMargin
+    {
+        get => (Thickness)GetValue(KeysMarginProperty);
+        set => SetValue(KeysMarginProperty, value);
+    }
+
+    public static readonly DependencyProperty KeysMarginProperty = DependencyProperty.Register(
+        nameof(KeysMargin),
+        typeof(Thickness),
+        typeof(Shortcut),
+        new PropertyMetadata(new Thickness(0, 24, 0, 24))
+    );
+
+    public object? Title
+    {
+        get => GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
+        nameof(Title),
+        typeof(object),
+        typeof(Shortcut),
+        new PropertyMetadata(Strings.Resources.BaseShortcutTitle)
+    );
+
+    public DataTemplate? TitleTemplate
+    {
+        get => (DataTemplate?)GetValue(TitleTemplateProperty);
+        set => SetValue(TitleTemplateProperty, value);
+    }
+
+    public static readonly DependencyProperty TitleTemplateProperty = DependencyProperty.Register(
+        nameof(TitleTemplate),
+        typeof(DataTemplate),
+        typeof(Shortcut),
+        new PropertyMetadata(null)
+    );
+
+    public List<object> Keys
+    {
+        get => (List<object>)GetValue(KeysProperty);
+        set => SetValue(KeysProperty, value);
+    }
+
+    public static readonly DependencyProperty KeysProperty = DependencyProperty.Register(
+        nameof(Keys),
+        typeof(List<object>),
+        typeof(Shortcut),
+        new PropertyMetadata(null, (d, e) =>
+            ((Shortcut)d)._dialog?.PreviewKeys = (List<object>)e.NewValue
+        )
+    );
+
+    public bool IsError
+    {
+        get => (bool)GetValue(IsErrorProperty);
+        set => SetValue(IsErrorProperty, value);
+    }
+
+    public static readonly DependencyProperty IsErrorProperty = DependencyProperty.Register(
+        nameof(IsError),
+        typeof(bool),
+        typeof(Shortcut),
+        new PropertyMetadata(false)
+    );
+
+    public string? ErrorTitle
+    {
+        get => (string?)GetValue(ErrorTitleProperty);
+        set => SetValue(ErrorTitleProperty, value);
+    }
+
+    public static readonly DependencyProperty ErrorTitleProperty = DependencyProperty.Register(
+        nameof(ErrorTitle),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(Strings.Resources.BaseShortcutErrorTitle)
+    );
+
+    public string? ErrorToolTip
+    {
+        get => (string?)GetValue(ErrorToolTipProperty);
+        set => SetValue(ErrorToolTipProperty, value);
+    }
+
+    public static readonly DependencyProperty ErrorToolTipProperty = DependencyProperty.Register(
+        nameof(ErrorToolTip),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(null)
+    );
+
+    public bool IsWarning
+    {
+        get => (bool)GetValue(IsWarningProperty);
+        set => SetValue(IsWarningProperty, value);
+    }
+
+    public static readonly DependencyProperty IsWarningProperty = DependencyProperty.Register(
+        nameof(IsWarning),
+        typeof(bool),
+        typeof(Shortcut),
+        new PropertyMetadata(false)
+    );
+
+    public string? WarningTitle
+    {
+        get => (string?)GetValue(WarningTitleProperty);
+        set => SetValue(WarningTitleProperty, value);
+    }
+
+    public static readonly DependencyProperty WarningTitleProperty = DependencyProperty.Register(
+        nameof(WarningTitle),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(Strings.Resources.ShortcutWarningTitle)
+    );
+
+    public string? WarningToolTip
+    {
+        get => (string?)GetValue(WarningToolTipProperty);
+        set => SetValue(WarningToolTipProperty, value);
+    }
+
+    public static readonly DependencyProperty WarningToolTipProperty = DependencyProperty.Register(
+        nameof(WarningToolTip),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(Strings.Resources.ShortcutWarningToolTip)
+    );
+
+    public bool IsInfo
+    {
+        get => (bool)GetValue(IsInfoProperty);
+        set => SetValue(IsInfoProperty, value);
+    }
+
+    public static readonly DependencyProperty IsInfoProperty = DependencyProperty.Register(
+        nameof(IsInfo),
+        typeof(bool),
+        typeof(Shortcut),
+        new PropertyMetadata(true)
+    );
+
+    public string? InfoTitle
+    {
+        get => (string?)GetValue(InfoTitleProperty);
+        set => SetValue(InfoTitleProperty, value);
+    }
+
+    public static readonly DependencyProperty InfoTitleProperty = DependencyProperty.Register(
+        nameof(InfoTitle),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(Strings.Resources.BaseShortcutInfoTitle)
+    );
+
+    public string? InfoToolTip
+    {
+        get => (string?)GetValue(InfoToolTipProperty);
+        set => SetValue(InfoToolTipProperty, value);
+    }
+
+    public static readonly DependencyProperty InfoToolTipProperty = DependencyProperty.Register(
+        nameof(InfoToolTip),
+        typeof(string),
+        typeof(Shortcut),
+        new PropertyMetadata(null)
+    );
+
+    public object? Footer
+    {
+        get => GetValue(FooterProperty);
+        set => SetValue(FooterProperty, value);
+    }
+
+    public static readonly DependencyProperty FooterProperty = DependencyProperty.Register(
+        nameof(Footer),
+        typeof(object),
+        typeof(Shortcut),
+        new PropertyMetadata(null)
+    );
+
+    public DataTemplate? FooterTemplate
+    {
+        get => (DataTemplate?)GetValue(FooterTemplateProperty);
+        set => SetValue(FooterTemplateProperty, value);
+    }
+
+    public static readonly DependencyProperty FooterTemplateProperty = DependencyProperty.Register(
+        nameof(FooterTemplate),
+        typeof(DataTemplate),
+        typeof(Shortcut),
+        new PropertyMetadata(null)
+    );
 
     public bool UseAutoValidation
     {
@@ -68,33 +257,14 @@ public partial class Shortcut : BaseShortcut
         nameof(IsEnabled),
         typeof(bool),
         typeof(Shortcut),
-        new PropertyMetadata(true, OnIsEnabledChanged)
+        new PropertyMetadata(true, (d, e) =>
+        {
+            if (((Shortcut)d)._openDialog is { } btn)
+            {
+                btn.IsEnabled = (bool)e.NewValue;
+            }
+        })
     );
-
-    private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        Shortcut ctl = (Shortcut)d;
-        ctl?.openDialog?.IsEnabled = (bool)e.NewValue;
-    }
-
-    public new List<object> Keys
-    {
-        get => (List<object>)GetValue(KeysProperty);
-        set => SetValue(KeysProperty, value);
-    }
-
-    public static new readonly DependencyProperty KeysProperty = DependencyProperty.Register(
-        nameof(Keys),
-        typeof(List<object>),
-        typeof(Shortcut),
-        new PropertyMetadata(null, OnKeysChanged)
-    );
-
-    private static void OnKeysChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        Shortcut ctl = (Shortcut)d;
-        ctl?.UpdateItemsSource((List<object>)e.NewValue);
-    }
 
     public string ContentDialogTitle
     {
@@ -107,7 +277,7 @@ public partial class Shortcut : BaseShortcut
             nameof(ContentDialogTitle),
             typeof(string),
             typeof(Shortcut),
-            new PropertyMetadata(Strings.Resources.ShortcutContentDialogTitle, OnUpdateProperties)
+            new PropertyMetadata(Strings.Resources.ShortcutContentDialogTitle)
         );
 
     public string PrimaryButtonText
@@ -121,7 +291,7 @@ public partial class Shortcut : BaseShortcut
             nameof(PrimaryButtonText),
             typeof(string),
             typeof(Shortcut),
-            new PropertyMetadata(Strings.Resources.Save, OnUpdateProperties)
+            new PropertyMetadata(Strings.Resources.Save)
         );
 
     public string SecondaryButtonText
@@ -135,7 +305,7 @@ public partial class Shortcut : BaseShortcut
             nameof(SecondaryButtonText),
             typeof(string),
             typeof(Shortcut),
-            new PropertyMetadata(Strings.Resources.Reset, OnUpdateProperties)
+            new PropertyMetadata(Strings.Resources.Reset)
         );
 
     public string CloseButtonText
@@ -148,393 +318,88 @@ public partial class Shortcut : BaseShortcut
         nameof(CloseButtonText),
         typeof(string),
         typeof(Shortcut),
-        new PropertyMetadata(Strings.Resources.Cancel, OnUpdateProperties)
+        new PropertyMetadata(Strings.Resources.Cancel)
     );
-
-    protected override void OnBasePropertyChanged(
-        DependencyProperty property,
-        object oldValue,
-        object newValue
-    )
-    {
-        base.OnBasePropertyChanged(property, oldValue, newValue);
-        UpdateProperties();
-    }
-
-    private static void OnUpdateProperties(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        Shortcut ctl = (Shortcut)d;
-        ctl?.UpdateProperties();
-    }
-
-    private void UpdateItemsSource(List<object> keys)
-    {
-        shortcut?.Keys = keys;
-    }
-
-    private void UpdateProperties()
-    {
-        if (shortcut is not null && contentDialog is not null)
-        {
-            contentDialog.Title = GetContentDialogTitle();
-            contentDialog.PrimaryButtonText = PrimaryButtonText;
-            contentDialog.SecondaryButtonText = SecondaryButtonText;
-            contentDialog.CloseButtonText = CloseButtonText;
-            shortcut.Title = Title;
-            shortcut.TitleTemplate = TitleTemplate;
-            shortcut.IsInfo = IsInfo;
-            shortcut.InfoTitle = InfoTitle;
-            shortcut.InfoToolTip = InfoToolTip;
-            shortcut.IsWarning = IsWarning;
-            shortcut.WarningTitle = WarningTitle;
-            shortcut.WarningToolTip = WarningToolTip;
-            shortcut.IsError = IsError;
-            shortcut.ErrorTitle = ErrorTitle;
-            shortcut.ErrorToolTip = ErrorToolTip;
-            shortcut.KeysMargin = KeysMargin;
-            shortcut.Footer = Footer;
-            shortcut.FooterTemplate = FooterTemplate;
-        }
-    }
-
-    private string? GetContentDialogTitle()
-    {
-        return string.IsNullOrEmpty(ContentDialogTitle) ? null : ContentDialogTitle;
-    }
 
     public Shortcut()
     {
         DefaultStyleKey = typeof(Shortcut);
-        WarningTitle = Strings.Resources.ShortcutWarningTitle;
-        WarningToolTip = Strings.Resources.ShortcutWarningToolTip;
-
-        Icon ??= CreateDefaultIcon();
+        Icon ??= new FluentIcons.WinUI.SymbolIcon { Symbol = Symbol.Edit, FontSize = 16 };
     }
 
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        openDialog = (GetTemplateChild(PART_OpenDialog) as Button)!;
+        _openDialog?.Click -= OpenDialog_Click;
 
-        openDialog?.Click -= OpenDialog_Click;
-        openDialog?.Click += OpenDialog_Click;
-    }
-
-    private async void OpenDialog_Click(object sender, RoutedEventArgs e)
-    {
-        shortcut = new ShortcutPreview();
-        shortcut.Loaded -= OnShortcutDialogLoaded;
-        shortcut.Loaded += OnShortcutDialogLoaded;
-        shortcut.KeyDown -= OnKeyDown;
-        shortcut.KeyDown += OnKeyDown;
-        shortcut.KeyUp -= OnKeyUp;
-        shortcut.KeyUp += OnKeyUp;
-        shortcut.LostFocus -= OnLostFocus;
-        shortcut.LostFocus += OnLostFocus;
-
-        shortcut.Keys = null!;
-        shortcut.Keys = Keys;
-        shortcut.KeysMargin = KeysMargin;
-
-        shortcut.InfoTitle = InfoTitle;
-        shortcut.InfoToolTip = InfoToolTip;
-        shortcut.IsInfo = IsInfo;
-
-        shortcut.WarningTitle = WarningTitle;
-        shortcut.WarningToolTip = WarningToolTip;
-        shortcut.IsWarning = IsWarning;
-
-        shortcut.ErrorTitle = ErrorTitle;
-        shortcut.ErrorToolTip = ErrorToolTip;
-        shortcut.IsError = IsError;
-
-        shortcut.Title = Title;
-        shortcut.TitleTemplate = TitleTemplate;
-
-        shortcut.Footer = Footer;
-        shortcut.FooterTemplate = FooterTemplate;
-
-        contentDialog = new ContentDialog
+        _openDialog = GetTemplateChild(PART_OpenDialog) as Button;
+        if (_openDialog is not null)
         {
-            XamlRoot = XamlRoot,
-            Title = GetContentDialogTitle(),
-            Content = shortcut,
-            PrimaryButtonText = PrimaryButtonText,
-            SecondaryButtonText = SecondaryButtonText,
-            CloseButtonText = CloseButtonText,
-            DefaultButton = ContentDialogButton.Primary,
-            RequestedTheme = ActualTheme,
-            Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-        };
-
-        contentDialog.Opened -= OnOpenedContentDialog;
-        contentDialog.Opened += OnOpenedContentDialog;
-        contentDialog.Closed -= OnClosedContentDialog;
-        contentDialog.Closed += OnClosedContentDialog;
-        contentDialog.Closing -= OnClosingContentDialog;
-        contentDialog.Closing += OnClosingContentDialog;
-        contentDialog.PrimaryButtonClick -= OnSaveContentDialog;
-        contentDialog.PrimaryButtonClick += OnSaveContentDialog;
-        contentDialog.SecondaryButtonClick -= OnResetContentDialog;
-        contentDialog.SecondaryButtonClick += OnResetContentDialog;
-        contentDialog.CloseButtonClick -= OnCancelContentDialog;
-        contentDialog.CloseButtonClick += OnCancelContentDialog;
-        await contentDialog.ShowAsync();
-    }
-
-    private void OnLostFocus(object sender, RoutedEventArgs e)
-    {
-        if (_windowsKeyPressed)
-        {
-            _pressedKeys?.Clear();
-            _keyOrder?.Clear();
-            UpdatePreviewKeys();
-            _windowsKeyPressed = false;
+            _openDialog.IsEnabled = IsEnabled;
+            _openDialog.Click += OpenDialog_Click;
         }
-    }
-
-    private static SymbolIcon CreateDefaultIcon()
-    {
-        return new SymbolIcon { Symbol = Symbol.Edit, FontSize = 16 };
-    }
-
-    private void OnShortcutDialogLoaded(object sender, RoutedEventArgs e)
-    {
-        defaultKeys = Keys;
-        shortcut.Unloaded -= OnShortcutDialogUnloaded;
-        shortcut.Unloaded += OnShortcutDialogUnloaded;
-    }
-
-    private void OnShortcutDialogUnloaded(object sender, RoutedEventArgs e)
-    {
-        shortcut?.KeyDown -= OnKeyDown;
-        shortcut?.KeyUp -= OnKeyUp;
-    }
-
-    private void OnCancelContentDialog(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-    {
-        canCloseDialog = true;
-        CloseButtonClick?.Invoke(this, args);
-    }
-
-    private void OnOpenedContentDialog(ContentDialog sender, ContentDialogOpenedEventArgs args)
-    {
-        OpenedContentDialog?.Invoke(this, args);
-    }
-
-    private void OnClosedContentDialog(ContentDialog sender, ContentDialogClosedEventArgs args)
-    {
-        // A UIElement title or footer can only have one parent, so release it before the next dialog creates a new preview
-        if (sender.Content is ShortcutPreview preview)
-        {
-            preview.Title = null!;
-            preview.Footer = null!;
-        }
-
-        ClosedContentDialog?.Invoke(this, args);
-    }
-
-    private void OnClosingContentDialog(ContentDialog sender, ContentDialogClosingEventArgs args)
-    {
-        args.Cancel = !canCloseDialog;
-        canCloseDialog = false;
-        ClosingContentDialog?.Invoke(this, args);
-    }
-
-    private void OnSaveContentDialog(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-    {
-        PrimaryButtonClick?.Invoke(this, args);
-    }
-
-    private void OnResetContentDialog(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-    {
-        shortcut?.Keys = defaultKeys;
-
-        SecondaryButtonClick?.Invoke(this, args);
-    }
-
-    private void OnKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        VirtualKey key = e.Key;
-
-        if (e.Key == VirtualKey.LeftWindows || e.Key == VirtualKey.RightWindows)
-        {
-            _windowsKeyPressed = true;
-        }
-
-        if (_pressedKeys.Contains(key))
-        {
-            return;
-        }
-
-        if (IsModifierKey(key))
-        {
-            _pressedKeys.Add(key);
-            _keyOrder.Add(key);
-        }
-        else
-        {
-            // Remove existing non-modifier keys
-            List<VirtualKey> nonModifiers = [.. _pressedKeys.Where(k => !IsModifierKey(k))];
-            foreach (VirtualKey k in nonModifiers)
-            {
-                _pressedKeys.Remove(k);
-                _keyOrder.Remove(k);
-            }
-
-            _pressedKeys.Add(key);
-            _keyOrder.Add(key);
-        }
-
-        List<KeyVisualInfo> keyNames =
-        [
-            .. _keyOrder
-                .Where(_pressedKeys.Contains)
-                .Select(key => new KeyVisualInfo { Key = key, KeyName = GetKeyName(key) }),
-        ];
-        shortcut.Keys = [.. keyNames.Cast<object>()];
-
-        if (UseAutoValidation)
-        {
-            int modifierCount = _pressedKeys.Count(IsModifierKey);
-            int nonModifierCount = _pressedKeys.Count(k => !IsModifierKey(k));
-
-            if (modifierCount >= 1 && modifierCount <= 4 && nonModifierCount == 1)
-            {
-                shortcut.IsError = false;
-                shortcut.IsWarning = false;
-                shortcut.IsInfo = true;
-                contentDialog.IsPrimaryButtonEnabled = true;
-            }
-            else if (modifierCount == 0 && nonModifierCount == 1)
-            {
-                shortcut.IsInfo = false;
-                shortcut.IsError = false;
-                shortcut.IsWarning = true;
-                contentDialog.IsPrimaryButtonEnabled = true;
-            }
-            else
-            {
-                shortcut.IsError = true;
-                shortcut.IsInfo = false;
-                shortcut.IsWarning = false;
-                contentDialog.IsPrimaryButtonEnabled = false;
-            }
-        }
-        else
-        {
-            ValidateShortcut?.Invoke(
-                this,
-                new ShortcutValidationEventArgs
-                {
-                    KeysInfo = keyNames.AsReadOnly(),
-                    ContentDialog = contentDialog,
-                }
-            );
-        }
-
-        e.Handled = true;
     }
 
     public void UpdatePreviewKeys()
     {
-        Keys = shortcut?.Keys!;
+        if (_dialog is not null)
+        {
+            Keys = _dialog.PreviewKeys;
+        }
     }
 
     public void CanCloseContentDialog(bool canClose)
     {
-        canCloseDialog = canClose;
+        _dialog?.AllowClose(canClose);
     }
 
     public void CloseContentDialog()
     {
-        canCloseDialog = true;
-        contentDialog?.Hide();
+        _dialog?.CloseDialog();
     }
 
-    private void OnKeyUp(object sender, KeyRoutedEventArgs e)
+    private async void OpenDialog_Click(object sender, RoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.LeftWindows || e.Key == VirtualKey.RightWindows)
+        ShortcutDialog dialog = new()
         {
-            _windowsKeyPressed = false;
-        }
-
-        _pressedKeys.Remove(e.Key);
-        _keyOrder.Remove(e.Key); // also remove from ordered list
-        e.Handled = true;
-    }
-
-    private bool IsModifierKey(VirtualKey key)
-    {
-        return key
-            is VirtualKey.Control
-                or VirtualKey.Shift
-                or VirtualKey.Menu
-                or VirtualKey.LeftWindows
-                or VirtualKey.RightWindows;
-    }
-
-    private string GetKeyName(VirtualKey key)
-    {
-        // Use user-provided function if available
-        if (KeyNameProvider is not null)
-        {
-            return KeyNameProvider(key);
-        }
-
-        // fallback to default
-        return key switch
-        {
-            VirtualKey.Control => "Ctrl",
-            VirtualKey.LeftControl => "Left Ctrl",
-            VirtualKey.RightControl => "Right Ctrl",
-            VirtualKey.Shift => "Shift",
-            VirtualKey.LeftShift => "Left Shift",
-            VirtualKey.RightShift => "Right Shift",
-            VirtualKey.Menu => "Alt",
-            VirtualKey.LeftMenu => "Left Alt",
-            VirtualKey.RightMenu => "Right Alt",
-            VirtualKey.LeftWindows or VirtualKey.RightWindows => "Win",
-            VirtualKey.CapitalLock => "CapsLock",
-            VirtualKey.NumberKeyLock => "NumLock",
-            VirtualKey.Decimal => ".",
-            VirtualKey.Scroll => "ScrollLock",
-            VirtualKey.NumberPad0 => "Num0",
-            VirtualKey.NumberPad1 => "Num1",
-            VirtualKey.NumberPad2 => "Num2",
-            VirtualKey.NumberPad3 => "Num3",
-            VirtualKey.NumberPad4 => "Num4",
-            VirtualKey.NumberPad5 => "Num5",
-            VirtualKey.NumberPad6 => "Num6",
-            VirtualKey.NumberPad7 => "Num7",
-            VirtualKey.NumberPad8 => "Num8",
-            VirtualKey.NumberPad9 => "Num9",
-            VirtualKey.Number0 => "0",
-            VirtualKey.Number1 => "1",
-            VirtualKey.Number2 => "2",
-            VirtualKey.Number3 => "3",
-            VirtualKey.Number4 => "4",
-            VirtualKey.Number5 => "5",
-            VirtualKey.Number6 => "6",
-            VirtualKey.Number7 => "7",
-            VirtualKey.Number8 => "8",
-            VirtualKey.Number9 => "9",
-            (VirtualKey)191 => "/",
-            (VirtualKey)192 => "`",
-            (VirtualKey)189 => "-",
-            (VirtualKey)187 => "=",
-            (VirtualKey)219 => "[",
-            (VirtualKey)221 => "]",
-            (VirtualKey)220 => "\\",
-            (VirtualKey)222 => "'",
-            (VirtualKey)186 => ";",
-            (VirtualKey)188 => ",",
-            (VirtualKey)190 => ".",
-            (VirtualKey)226 => "\\",
-            (VirtualKey)173 => "Volume Mute",
-            (VirtualKey)174 => "Volume Down",
-            (VirtualKey)175 => "Volume Up",
-            _ => key.ToString(),
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Title = string.IsNullOrEmpty(ContentDialogTitle) ? null : ContentDialogTitle,
+            PrimaryButtonText = PrimaryButtonText,
+            SecondaryButtonText = SecondaryButtonText,
+            CloseButtonText = CloseButtonText,
+            Header = Title,
+            HeaderTemplate = TitleTemplate,
+            PreviewKeys = Keys,
+            KeysMargin = KeysMargin,
+            IsInfo = IsInfo,
+            InfoTitle = InfoTitle,
+            InfoToolTip = InfoToolTip,
+            IsWarning = IsWarning,
+            WarningTitle = WarningTitle,
+            WarningToolTip = WarningToolTip,
+            IsError = IsError,
+            ErrorTitle = ErrorTitle,
+            ErrorToolTip = ErrorToolTip,
+            Footer = Footer,
+            FooterTemplate = FooterTemplate,
+            UseAutoValidation = UseAutoValidation,
+            KeyNameProvider = KeyNameProvider,
         };
+
+        dialog.DialogOpened += (_, args) => OpenedContentDialog?.Invoke(this, args);
+        dialog.DialogClosed += (_, args) =>
+        {
+            _dialog = null;
+            ClosedContentDialog?.Invoke(this, args);
+        };
+        dialog.DialogClosing += (_, args) => ClosingContentDialog?.Invoke(this, args);
+        dialog.DialogPrimaryButtonClick += (_, args) => PrimaryButtonClick?.Invoke(this, args);
+        dialog.DialogSecondaryButtonClick += (_, args) => SecondaryButtonClick?.Invoke(this, args);
+        dialog.DialogCloseButtonClick += (_, args) => CloseButtonClick?.Invoke(this, args);
+        dialog.ValidateShortcut += (_, args) => ValidateShortcut?.Invoke(this, args);
+
+        _dialog = dialog;
+        await dialog.ShowAsync();
     }
 }

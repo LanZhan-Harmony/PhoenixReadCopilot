@@ -116,6 +116,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         CancelPageLoad();
+        _playbackCoordinator.StopStallMonitor();
         Media.CancelDashLoad();
         Media.CancelPreload();
 
@@ -222,6 +223,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     public async Task CleanAsync()
     {
         CancelPageLoad();
+        _playbackCoordinator.StopStallMonitor();
         Media.CancelDashLoad();
         Media.CancelPreload();
 

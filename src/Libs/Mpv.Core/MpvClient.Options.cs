@@ -1,3 +1,4 @@
+using System.Globalization;
 using Mpv.Core.Enums;
 using Mpv.Core.Interop;
 
@@ -228,6 +229,16 @@ public sealed partial class MpvClient
     /// </summary>
     public Task SetTlsVerifyAsync(bool enable) =>
         SetStringOptionAsync("tls-verify", enable ? "yes" : "no", "Mpv | set tls-verify failed");
+
+    /// <summary>
+    /// 设置网络读取超时时间（--network-timeout，单位：秒）.
+    /// </summary>
+    public Task SetNetworkTimeoutAsync(double seconds) =>
+        SetStringOptionAsync(
+            "network-timeout",
+            Math.Max(0, seconds).ToString("0.###", CultureInfo.InvariantCulture),
+            "Mpv | set network-timeout failed"
+        );
 
     /// <summary>
     /// 设置是否自动创建同目录播放列表（--autocreate-playlist）.

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
+using PhoenixReadCopilot.Controls.Dialog;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.View;
@@ -79,11 +80,11 @@ internal sealed partial class SettingsPage : Page
         _pendingBossKeyInfos = isValid ? e.KeysInfo : null;
         e.ContentDialog.IsPrimaryButtonEnabled = isValid;
 
-        if (e.ContentDialog.Content is ShortcutPreview preview)
+        if (e.ContentDialog is ShortcutDialog dialog)
         {
-            preview.IsError = !isValid;
-            preview.IsWarning = false;
-            preview.IsInfo = isValid;
+            dialog.IsError = !isValid;
+            dialog.IsWarning = false;
+            dialog.IsInfo = isValid;
         }
     }
 

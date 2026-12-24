@@ -439,6 +439,7 @@ internal sealed partial class MpvPlayerViewModel(
         await client.UseIdleAsync(true);
         await client.UseKeepOpenAsync(true, always: true);
         await client.SetTlsVerifyAsync(false);
+        await client.SetNetworkTimeoutAsync(10);
         await client.SetAutoCreatePlaylistAsync(false);
         await client.SetScreenshotFormatAsync(ScreenshotFormat.Png);
 
