@@ -4,6 +4,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Helpers.Animations;
 using Windows.Foundation;
 using Windows.UI;

@@ -2,6 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Pinner"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:acrylic="using:PhoenixReadCopilot.Helpers.AcrylicHelpers"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
@@ -69,6 +70,7 @@
                        Symbol="Pin"/>
         <Button.Flyout>
             <Flyout x:Name="ItemsFlyout"
+                    acrylic:FlyoutHelper.AcrylicWorkaround="True"
                     Placement="Bottom"
                     ShouldConstrainToRootBounds="False">
                 <Flyout.FlyoutPresenterStyle>

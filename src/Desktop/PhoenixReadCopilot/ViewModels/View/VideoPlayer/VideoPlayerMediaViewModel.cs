@@ -36,7 +36,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     private CancellationTokenSource? _preloadCancellationTokenSource;
     private string? _preloadedEpisodeVideoId;
     private IReadOnlyList<PlaybackMedia>? _preloadedMediaList;
-    private readonly HashSet<string> _attemptedUrls = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _attemptedUrls = [with(StringComparer.Ordinal)];
     private string? _recoveryVideoId;
     private bool _hasForceRefreshedForCurrentVideo;
 
@@ -676,7 +676,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             yield break;
         }
 
-        HashSet<string> seen = new(StringComparer.Ordinal);
+        HashSet<string> seen = [with(StringComparer.Ordinal)];
         foreach (PlaybackMedia item in _currentMediaList)
         {
             if (PlayerFormatItemViewModel.GetFormatKey(item) != formatKey)

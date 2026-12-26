@@ -15,6 +15,11 @@
                 AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind PlayIncognitoCommand}" Text="{x:Bind strings:Resources.PlayIncognito}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="EyeOff"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="WindowPlay"/>

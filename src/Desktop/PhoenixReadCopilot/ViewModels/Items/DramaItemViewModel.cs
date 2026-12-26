@@ -254,6 +254,51 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     }
 
     [RelayCommand]
+    private void PlayIncognito()
+    {
+        if (IsUpcoming)
+        {
+            if (HasTrailers)
+            {
+                PlayableMedia trailerPlayable = PlayableMedia.FromTrailers(Drama) with
+                {
+                    IsIncognito = true,
+                };
+                if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+                {
+                    new PlayerWindow().OpenPlayable(trailerPlayable);
+                }
+                else
+                {
+                    ItemServices.Navigation.NavigateToOver(
+                        typeof(VideoPlayerPage),
+                        trailerPlayable
+                    );
+                }
+            }
+
+            return;
+        }
+
+        PlayableMedia playable = (
+            LocalEntry is not null
+                ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
+                : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
+        ) with
+        {
+            IsIncognito = true,
+        };
+
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (IsUpcoming)

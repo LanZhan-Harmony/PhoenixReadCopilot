@@ -70,6 +70,11 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
     public string? CustomReferer { get; set; }
 
     /// <summary>
+    /// 是否为无痕播放模式（跳过截图等统计上报）.
+    /// </summary>
+    public bool IsIncognito { get; set; }
+
+    /// <summary>
     /// CENC 解密密钥.
     /// </summary>
     public virtual string? DecryptionKey { get; set; }
@@ -753,7 +758,10 @@ internal abstract partial class PlayerViewModelBase : ViewModelBase
             await OnTakeScreenshotAsync(path);
             if (File.Exists(path))
             {
-                _ = _statisticsService.RecordActionAsync(StatisticsActionType.Screenshot);
+                if (!IsIncognito)
+                {
+                    _ = _statisticsService.RecordActionAsync(StatisticsActionType.Screenshot);
+                }
                 StorageFile file = await StorageFile.GetFileFromPathAsync(path);
                 bool shouldCopyToClipboard = _settings.CopyAfterScreenshot;
                 if (shouldCopyToClipboard)

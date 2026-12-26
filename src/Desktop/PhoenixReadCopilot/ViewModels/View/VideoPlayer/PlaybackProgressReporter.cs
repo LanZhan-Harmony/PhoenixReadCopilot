@@ -31,7 +31,8 @@ internal sealed class PlaybackProgressReporter(
     )
     {
         if (
-            !_settingsService.Settings.ShouldReportProgress
+            metadata.IsIncognito
+            || !_settingsService.Settings.ShouldReportProgress
             || string.IsNullOrEmpty(metadata.DramaId)
             || string.IsNullOrEmpty(metadata.CurrentVideoId)
             || progress <= 0

@@ -1,8 +1,8 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.ViewModels.Components;
 using Windows.Foundation;
 
@@ -149,21 +149,8 @@ internal sealed partial class CommentMainPanel : UserControl
         });
     }
 
-    private static ScrollViewer? FindAncestorScrollViewer(DependencyObject element)
-    {
-        DependencyObject? current = VisualTreeHelper.GetParent(element);
-        while (current is not null)
-        {
-            if (current is ScrollViewer scrollViewer)
-            {
-                return scrollViewer;
-            }
-
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        return null;
-    }
+    private static ScrollViewer? FindAncestorScrollViewer(DependencyObject element) =>
+        element.GetFirstAncestorOfType<ScrollViewer>();
 
     private async void OnCommentListUpdatedAsync(object? sender, EventArgs e)
     {

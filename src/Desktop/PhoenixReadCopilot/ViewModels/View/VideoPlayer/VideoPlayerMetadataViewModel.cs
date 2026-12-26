@@ -106,6 +106,12 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     [NotifyPropertyChangedFor(nameof(HasAuthor))]
     public partial bool IsLocalMode { get; set; }
 
+    /// <summary>
+    /// 是否为无痕播放模式（不记录历史、不提交历史、不写入统计）.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsIncognito { get; set; }
+
     [ObservableProperty]
     public partial Uri? CoverUri { get; set; }
 
@@ -176,6 +182,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         DramaId = playable.MediaId;
         LocalEntry = playable.LocalEntry;
         IsLocalMode = playable.LocalEntry is not null;
+        IsIncognito = playable.IsIncognito;
         _fallbackRelatedDrama =
             !IsLocalMode && playable is { Type: MediaType.ShortVideo, TrailerVideoIds.Count: > 0 }
                 ? playable.Drama
@@ -412,6 +419,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         CurrentVideoId = string.Empty;
         LocalEntry = null;
         IsLocalMode = false;
+        IsIncognito = false;
         DramaDetails = null;
         AlbumDetails = null;
         CurrentShortVideo = null;

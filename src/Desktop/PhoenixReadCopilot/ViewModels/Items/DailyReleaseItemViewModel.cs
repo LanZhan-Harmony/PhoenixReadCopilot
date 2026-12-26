@@ -246,6 +246,27 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     }
 
     [RelayCommand]
+    private void PlayIncognito()
+    {
+        PlayableMedia playable = (
+            !IsOnline && HasTrailers
+                ? PlayableMedia.FromTrailers(Drama)
+                : PlayableMedia.FromDrama(Drama)
+        ) with
+        {
+            IsIncognito = true,
+        };
+
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow() =>
         new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(Drama));
 

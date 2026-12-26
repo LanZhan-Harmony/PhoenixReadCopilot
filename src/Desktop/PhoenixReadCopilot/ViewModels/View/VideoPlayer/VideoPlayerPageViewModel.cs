@@ -145,6 +145,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         _pageLoadCancellationTokenSource = new CancellationTokenSource();
         CancellationToken pageToken = _pageLoadCancellationTokenSource.Token;
         Metadata.BeginMediaContext(playable);
+        Player.IsIncognito = playable.IsIncognito;
         Interaction.SyncRelatedDramaReservationState();
         IsPageLoading = true;
         Player.IsPlayerDataLoading = true;
@@ -246,6 +247,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         }
 
         await _session.StatisticsTracker.CloseAsync();
+        Player?.IsIncognito = false;
         ClearView();
         Subtitle?.ClearAll();
         Danmaku.ClearAll();
@@ -282,7 +284,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             return;
         }
 
-        await InitializePageAsync(onlinePlayable);
+        await InitializePageAsync(onlinePlayable with { IsIncognito = Metadata.IsIncognito });
     }
 
     private void SyncPlayerTitleAndHeight()
@@ -342,6 +344,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             InitialPositionMs: Player.Position > 0 ? Player.Position * 1000L : null,
             Drama: Metadata.DramaDetails?.Drama,
             VideoAlbum: Metadata.AlbumDetails?.Album,
-            ShortVideo: Metadata.CurrentShortVideo
+            ShortVideo: Metadata.CurrentShortVideo,
+            IsIncognito: Metadata.IsIncognito
         );
 }

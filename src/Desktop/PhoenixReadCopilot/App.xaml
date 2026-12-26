@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
+                <ResourceDictionary Source="ms-appx:///Styles/Acrylic.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/Button.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/CheckBox.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Styles/ComboBoxItem.xaml"/>
@@ -41,6 +42,14 @@
             <Style BasedOn="{StaticResource DefaultThemeComboBoxItemStyle}" TargetType="ComboBoxItem"/>
             <Style BasedOn="{StaticResource DefaultThemeMenuFlyoutItemStyle}" TargetType="MenuFlyoutItem"/>
             <Style BasedOn="{StaticResource DefaultThemeMenuFlyoutSubItemStyle}" TargetType="MenuFlyoutSubItem"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicAutoSuggestBoxStyle}" TargetType="AutoSuggestBox"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicComboBoxStyle}" TargetType="ComboBox"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicCommandBarStyle}" TargetType="CommandBar"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicNumberBoxStyle}" TargetType="NumberBox"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicSliderStyle}" TargetType="Slider"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicToolTipStyle}" TargetType="ToolTip"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicTeachingTipStyle}" TargetType="TeachingTip"/>
+            <Style BasedOn="{StaticResource DefaultAcrylicColorPickerStyle}" TargetType="ColorPicker"/>
 
         </ResourceDictionary>
     </Application.Resources>

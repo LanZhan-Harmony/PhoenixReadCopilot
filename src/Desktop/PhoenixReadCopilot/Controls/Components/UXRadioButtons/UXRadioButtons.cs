@@ -3,8 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using PhoenixReadCopilot.Helpers.Animations;
+using PhoenixReadCopilot.Helpers;
 using Windows.Foundation;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -154,19 +153,8 @@ public partial class UXRadioButtons : RadioButtons
         }
     }
 
-    private static UXRadioButtons? FindParentUXRadioButtons(DependencyObject child)
-    {
-        DependencyObject? current = VisualTreeHelper.GetParent(child);
-        while (current is not null)
-        {
-            if (current is UXRadioButtons radioButtons)
-            {
-                return radioButtons;
-            }
-            current = VisualTreeHelper.GetParent(current);
-        }
-        return null;
-    }
+    private static UXRadioButtons? FindParentUXRadioButtons(DependencyObject child) =>
+        child.GetFirstAncestorOfType<UXRadioButtons>();
 
     private static void OnLayoutTemplateChanged(
         DependencyObject d,

@@ -1,12 +1,14 @@
-using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
-namespace PhoenixReadCopilot.Helpers.Animations;
+namespace PhoenixReadCopilot.Helpers;
 
+/// <summary>
+/// 视觉树遍历与辅助扩展方法.
+/// </summary>
 public static class VisualTreeHelperExtensions
 {
     /// <summary>
@@ -23,6 +25,9 @@ public static class VisualTreeHelperExtensions
 
     extension(Control control)
     {
+        /// <summary>
+        /// 获取控件模板根上指定名称的视觉状态组.
+        /// </summary>
         public VisualStateGroup? GetVisualStateGroup(string groupName)
         {
             if (
@@ -32,6 +37,7 @@ public static class VisualTreeHelperExtensions
             {
                 return groups.FirstOrDefault(g => g.Name == groupName);
             }
+
             return null;
         }
     }
@@ -39,14 +45,8 @@ public static class VisualTreeHelperExtensions
     extension(FrameworkElement dob)
     {
         /// <summary>
-        /// Gets the bounding rectangle of a given element
-        /// relative to a given other element or visual root
-        /// if relativeTo is null or not specified.
+        /// 获取元素相对于指定参考元素的边界矩形.
         /// </summary>
-        /// <param name="dob">The starting element.</param>
-        /// <param name="relativeTo">The relative to element.</param>
-        /// <returns></returns>
-        /// <exception cref="System.InvalidOperationException">Element not in visual tree.</exception>
         public Rect GetBoundingRect(FrameworkElement relativeTo)
         {
             if (dob == relativeTo)
@@ -54,29 +54,23 @@ public static class VisualTreeHelperExtensions
                 return new Rect(0, 0, relativeTo.ActualWidth, relativeTo.ActualHeight);
             }
 
-            Point pos = dob.TransformToVisual(relativeTo).TransformPoint(new Point());
-            Point pos2 = dob.TransformToVisual(relativeTo)
-                .TransformPoint(new Point(dob.ActualWidth, dob.ActualHeight));
+            GeneralTransform transform = dob.TransformToVisual(relativeTo);
+            Point pos = transform.TransformPoint(new Point());
+            Point pos2 = transform.TransformPoint(new Point(dob.ActualWidth, dob.ActualHeight));
 
             return new Rect(pos, pos2);
         }
     }
 
-    extension<T>(FrameworkElement start)
+    extension<T>(DependencyObject start)
         where T : FrameworkElement
     {
         /// <summary>
-        /// Gets the first descendant that is of the given type.
+        /// 在视觉树中查找首个指定类型且名称匹配的后代元素.
         /// </summary>
-        /// <remarks>
-        /// Returns null if not found.
-        /// </remarks>
-        /// <typeparam name="T">Type of descendant to look for.</typeparam>
-        /// <param name="start">The start object.</param>
-        /// <returns></returns>
         public T? GetFirstDescendantOfType(string name)
         {
-            return start.FindDescendants().OfType<T>().FirstOrDefault(e => e.Name == name);
+            return FindFirstDescendantByName<T>(start, name);
         }
     }
 
@@ -84,27 +78,39 @@ public static class VisualTreeHelperExtensions
         where T : DependencyObject
     {
         /// <summary>
-        /// Gets the first descendant that is of the given type.
+        /// 在视觉树中查找首个指定类型（可选匹配条件）的后代元素.
         /// </summary>
-        /// <remarks>
-        /// Returns null if not found.
-        /// </remarks>
-        /// <typeparam name="T">Type of descendant to look for.</typeparam>
-        /// <param name="start">The start object.</param>
-        /// <returns></returns>
         public T? GetFirstDescendantOfType(Func<T, bool>? predicate = null)
         {
-            if (predicate is null)
+            return FindFirstDescendant(start, predicate);
+        }
+
+        /// <summary>
+        /// 在视觉树中向上查找首个指定类型的祖先元素.
+        /// </summary>
+        public T? GetFirstAncestorOfType()
+        {
+            DependencyObject? parent = VisualTreeHelper.GetParent(start);
+            while (parent is not null)
             {
-                return start.FindDescendant<T>();
+                if (parent is T matched)
+                {
+                    return matched;
+                }
+
+                parent = VisualTreeHelper.GetParent(parent);
             }
-            return start.FindDescendants().OfType<T>().FirstOrDefault(predicate);
+
+            return null;
         }
     }
 
     extension<T>(FrameworkElement start)
         where T : FrameworkElement
     {
+        /// <summary>
+        /// 广度优先遍历每一分支中首个匹配的指定类型后代元素.
+        /// </summary>
         public IEnumerable<T> GetFirstLevelDescendantsOfType(Predicate<T>? predicate = null)
         {
             Queue<FrameworkElement> queue = new();
@@ -150,6 +156,9 @@ public static class VisualTreeHelperExtensions
 
     extension(UIElement? element)
     {
+        /// <summary>
+        /// 判断元素本身或其后代当前是否持有键盘焦点.
+        /// </summary>
         public bool ContainsFocus()
         {
             if (element is null)
@@ -167,7 +176,60 @@ public static class VisualTreeHelperExtensions
                 return true;
             }
 
-            return focused.FindAscendants().Any(a => a == element);
+            DependencyObject? parent = VisualTreeHelper.GetParent(focused);
+            while (parent is not null)
+            {
+                if (parent == element)
+                {
+                    return true;
+                }
+
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+
+            return false;
         }
+    }
+
+    private static T? FindFirstDescendant<T>(DependencyObject root, Func<T, bool>? predicate)
+        where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T typed && (predicate is null || predicate(typed)))
+            {
+                return typed;
+            }
+
+            if (FindFirstDescendant(child, predicate) is { } result)
+            {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    private static T? FindFirstDescendantByName<T>(DependencyObject root, string name)
+        where T : FrameworkElement
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T typed && typed.Name == name)
+            {
+                return typed;
+            }
+
+            if (FindFirstDescendantByName<T>(child, name) is { } result)
+            {
+                return result;
+            }
+        }
+
+        return null;
     }
 }

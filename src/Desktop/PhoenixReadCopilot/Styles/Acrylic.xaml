@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:acrylic="using:PhoenixReadCopilot.Helpers.AcrylicHelpers">
+
+    <Style
+        x:Key="DefaultAcrylicAutoSuggestBoxStyle"
+        BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}"
+        TargetType="AutoSuggestBox">
+        <Setter Property="acrylic:AutoSuggestBoxHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicComboBoxStyle"
+        BasedOn="{StaticResource DefaultComboBoxStyle}"
+        TargetType="ComboBox">
+        <Setter Property="acrylic:ComboBoxHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicCommandBarStyle"
+        BasedOn="{StaticResource DefaultCommandBarStyle}"
+        TargetType="CommandBar">
+        <Setter Property="acrylic:CommandBarHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicNumberBoxStyle"
+        TargetType="NumberBox">
+        <Setter Property="acrylic:NumberBoxHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicSliderStyle"
+        BasedOn="{StaticResource DefaultSliderStyle}"
+        TargetType="Slider">
+        <Setter Property="acrylic:SliderHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicToolTipStyle"
+        BasedOn="{StaticResource DefaultToolTipStyle}"
+        TargetType="ToolTip">
+        <Setter Property="acrylic:ToolTipHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicTeachingTipStyle"
+        TargetType="TeachingTip">
+        <Setter Property="acrylic:TeachingTipHelper.AcrylicWorkaround" Value="True" />
+    </Style>
+
+    <Style
+        x:Key="DefaultAcrylicColorPickerStyle"
+        TargetType="ColorPicker">
+        <Setter Property="acrylic:ColorPickerHelper.AcrylicWorkaround" Value="True" />
+        <Setter Property="acrylic:ColorPickerHelper.ToolTipDismissWorkaround" Value="True" />
+    </Style>
+
+</ResourceDictionary>

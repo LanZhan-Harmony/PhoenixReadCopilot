@@ -2,6 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Core.VideoTransportControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:acrylic="using:PhoenixReadCopilot.Helpers.AcrylicHelpers"
              xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,6 +10,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <cvt:DurationThumbToolTipValueConverter x:Key="DurationThumbToolTipValueConverter"/>
+    </UserControl.Resources>
 
     <Grid BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1"
@@ -39,8 +44,9 @@
                         HorizontalAlignment="Stretch"
                         AccessKey="Z"
                         AutomationProperties.Name="{x:Bind strings:Resources.PlaybackProgress}"
-                        IsThumbToolTipEnabled="False"
+                        IsThumbToolTipEnabled="True"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
+                        ThumbToolTipValueConverter="{StaticResource DurationThumbToolTipValueConverter}"
                         ValueChanged="OnProgressSliderValueChanged"
                         Value="{x:Bind ViewModel.Position, Mode=OneWay}"/>
                 <TextBlock x:Name="DurationText"
@@ -110,7 +116,8 @@
                             ToolTipService.ToolTip="{x:Bind strings:Resources.CurrentVolume}">
                         <ic:SymbolIcon FontSize="14" Symbol="Speaker2"/>
                         <Button.Flyout>
-                            <Flyout FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
+                            <Flyout acrylic:FlyoutHelper.AcrylicWorkaround="True"
+                                    FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>
@@ -139,7 +146,8 @@
                             <Run Text="{x:Bind ViewModel.Speed, Mode=OneWay}"/><Run Text="x"/>
                         </TextBlock>
                         <Button.Flyout>
-                            <Flyout FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
+                            <Flyout acrylic:FlyoutHelper.AcrylicWorkaround="True"
+                                    FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
                                     Placement="Top"
                                     ShouldConstrainToRootBounds="False">
                                 <StackPanel>

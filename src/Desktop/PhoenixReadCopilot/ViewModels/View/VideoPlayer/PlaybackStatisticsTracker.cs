@@ -91,7 +91,7 @@ internal sealed class PlaybackStatisticsTracker(
 
             lock (_gate)
             {
-                if (string.IsNullOrWhiteSpace(_metadata.DramaId))
+                if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(_metadata.DramaId))
                 {
                     return;
                 }
@@ -179,7 +179,7 @@ internal sealed class PlaybackStatisticsTracker(
     /// </summary>
     public void SyncPlayableMetadata(PlayableMedia playable)
     {
-        if (string.IsNullOrWhiteSpace(playable.MediaId))
+        if (playable.IsIncognito || string.IsNullOrWhiteSpace(playable.MediaId))
         {
             return;
         }
@@ -209,7 +209,7 @@ internal sealed class PlaybackStatisticsTracker(
     public void SyncDramaMetadata(DramaDetails details)
     {
         Drama drama = details.Drama;
-        if (string.IsNullOrWhiteSpace(drama.Id))
+        if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(drama.Id))
         {
             return;
         }
@@ -240,7 +240,7 @@ internal sealed class PlaybackStatisticsTracker(
     public void SyncAlbumMetadata(VideoAlbumDetails details)
     {
         VideoAlbum album = details.Album;
-        if (string.IsNullOrWhiteSpace(album.Id))
+        if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(album.Id))
         {
             return;
         }
@@ -262,7 +262,7 @@ internal sealed class PlaybackStatisticsTracker(
     /// </summary>
     public void SyncShortVideoMetadata(ShortVideo video)
     {
-        if (string.IsNullOrWhiteSpace(video.Id))
+        if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(video.Id))
         {
             return;
         }
@@ -303,7 +303,7 @@ internal sealed class PlaybackStatisticsTracker(
     public void SyncLocalMetadata(LocalLibraryEntry entry)
     {
         LocalMediaMetadata meta = entry.Metadata;
-        if (string.IsNullOrWhiteSpace(meta.MediaId))
+        if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(meta.MediaId))
         {
             return;
         }
@@ -404,7 +404,11 @@ internal sealed class PlaybackStatisticsTracker(
             }
         }
 
-        if (string.IsNullOrWhiteSpace(mediaId) || (elapsedMs < MinCommitElapsedMs && !isCompleted))
+        if (
+            _metadata.IsIncognito
+            || string.IsNullOrWhiteSpace(mediaId)
+            || (elapsedMs < MinCommitElapsedMs && !isCompleted)
+        )
         {
             return;
         }

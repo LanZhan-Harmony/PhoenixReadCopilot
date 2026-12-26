@@ -2,6 +2,7 @@
 <UserControl x:Class="PhoenixReadCopilot.Controls.Danmaku.DanmakuBox"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:acrylic="using:PhoenixReadCopilot.Helpers.AcrylicHelpers"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ic="using:FluentIcons.WinUI"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -36,7 +37,9 @@
                     ToolTipService.ToolTip="{x:Bind strings:Resources.DanmakuDisplaySettings}">
                 <ic:SymbolIcon FontSize="14" Symbol="SlideSettings"/>
                 <Button.Flyout>
-                    <Flyout Closed="OnDisplayFlyoutClosed" FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}">
+                    <Flyout acrylic:FlyoutHelper.AcrylicWorkaround="True"
+                            Closed="OnDisplayFlyoutClosed"
+                            FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}">
                         <StackPanel Width="240"
                                     Padding="8,4"
                                     Spacing="12">

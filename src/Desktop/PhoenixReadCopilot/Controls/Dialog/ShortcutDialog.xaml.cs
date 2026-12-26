@@ -1,8 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Controls.Components;
+using PhoenixReadCopilot.Helpers;
 using Windows.System;
 
 namespace PhoenixReadCopilot.Controls.Dialog;
@@ -426,35 +426,18 @@ internal sealed partial class ShortcutDialog : ContentDialog
         for (int i = 0; i < count; i++)
         {
             DependencyObject? container = KeysItemsControl.ContainerFromIndex(i);
-            if (FindKeyVisual(container) is KeyVisual keyVisual)
+            if (
+                (
+                    container is KeyVisual self
+                        ? self
+                        : container?.GetFirstDescendantOfType<KeyVisual>()
+                )
+                is KeyVisual keyVisual
+            )
             {
                 keyVisual.IsError = IsError;
             }
         }
-    }
-
-    private static KeyVisual? FindKeyVisual(DependencyObject? root)
-    {
-        if (root is null)
-        {
-            return null;
-        }
-
-        if (root is KeyVisual keyVisual)
-        {
-            return keyVisual;
-        }
-
-        int childCount = VisualTreeHelper.GetChildrenCount(root);
-        for (int i = 0; i < childCount; i++)
-        {
-            if (FindKeyVisual(VisualTreeHelper.GetChild(root, i)) is KeyVisual found)
-            {
-                return found;
-            }
-        }
-
-        return null;
     }
 
     private static bool IsModifierKey(VirtualKey key) =>

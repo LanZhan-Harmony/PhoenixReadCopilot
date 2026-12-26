@@ -95,13 +95,6 @@ public sealed class AppUpdateService(
             return;
         }
 
-        // 延迟清理 %TEMP% 下残留的更新暂存目录（确保更新接力进程已完全退出）
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(2000);
-            UpdateApplier.CleanupTempUpdateDirectories();
-        });
-
         try
         {
             Version currentVersion = GetCurrentVersion();

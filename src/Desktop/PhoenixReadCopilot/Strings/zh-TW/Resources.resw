@@ -1760,4 +1760,10 @@
   <data name="BossKeyRegisterFailedFormat" xml:space="preserve">
     <value>老闆鍵 {0} 註冊失敗，可能已被其他程式佔用</value>
   </data>
+  <data name="PlayIncognito" xml:space="preserve">
+    <value>無痕播放</value>
+  </data>
+  <data name="IncognitoPlaybackTooltip" xml:space="preserve">
+    <value>無痕播放</value>
+  </data>
 </root>

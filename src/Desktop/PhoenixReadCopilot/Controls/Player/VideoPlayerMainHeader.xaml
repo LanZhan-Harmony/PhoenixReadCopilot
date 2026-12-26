@@ -15,6 +15,20 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
+        <Border Grid.Column="0"
+                Margin="0,0,8,0"
+                Padding="6"
+                VerticalAlignment="Center"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource ControlCornerRadius}"
+                ToolTipService.ToolTip="{x:Bind strings:Resources.IncognitoPlaybackTooltip}"
+                Visibility="{x:Bind ViewModel.Metadata.IsIncognito, Mode=OneWay}">
+            <ic:SymbolIcon FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Symbol="EyeOff"/>
+        </Border>
         <TextBlock Grid.Column="1"
                    Margin="0,0,12,0"
                    HorizontalAlignment="Left"
@@ -23,6 +37,7 @@
                    IsTextSelectionEnabled="True"
                    MaxLines="1"
                    Text="{x:Bind ViewModel.Metadata.DisplayTitle, Mode=OneWay}"
+                   TextLineBounds="Tight"
                    TextTrimming="CharacterEllipsis"/>
         <StackPanel Grid.Column="2"
                     VerticalAlignment="Center"

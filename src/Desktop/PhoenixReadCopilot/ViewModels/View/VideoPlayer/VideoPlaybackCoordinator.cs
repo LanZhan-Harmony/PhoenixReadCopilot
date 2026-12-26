@@ -226,7 +226,8 @@ internal sealed class VideoPlaybackCoordinator(
                         rec.Title,
                         UriHelper.TryCreateAbsolute(rec.CoverUrl),
                         MediaType.Drama,
-                        Drama: rec
+                        Drama: rec,
+                        IsIncognito: _session.Metadata.IsIncognito
                     )
                 );
             }
@@ -562,7 +563,8 @@ internal sealed class VideoPlaybackCoordinator(
                                 rec.Title,
                                 UriHelper.TryCreateAbsolute(rec.CoverUrl),
                                 MediaType.Drama,
-                                Drama: rec
+                                Drama: rec,
+                                IsIncognito: _session.Metadata.IsIncognito
                             )
                         );
                         return;

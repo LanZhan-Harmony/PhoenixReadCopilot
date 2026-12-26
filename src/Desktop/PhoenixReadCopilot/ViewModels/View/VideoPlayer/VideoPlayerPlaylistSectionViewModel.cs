@@ -6,6 +6,7 @@ using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.Windows;
@@ -38,6 +39,21 @@ internal sealed partial class ShortVideoPlaylistItemViewModel(
 
     [RelayCommand]
     private void Select() => _selectAction(Part);
+
+    [RelayCommand]
+    private void PlayIncognito()
+    {
+        if (Part.ShortVideo is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromShortVideo(Part.ShortVideo) with
+                {
+                    IsIncognito = true,
+                }
+            );
+        }
+    }
 
     [RelayCommand]
     private void OpenInNewWindow()

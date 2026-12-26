@@ -19,7 +19,8 @@ public sealed record PlayableMedia(
     ShortVideo? ShortVideo = null,
     LocalLibraryEntry? LocalEntry = null,
     IReadOnlyList<ShortVideo>? ShortVideoPlaylist = null,
-    IReadOnlyList<string>? TrailerVideoIds = null
+    IReadOnlyList<string>? TrailerVideoIds = null,
+    bool IsIncognito = false
 )
 {
     /// <summary>

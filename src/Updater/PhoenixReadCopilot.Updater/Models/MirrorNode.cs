@@ -16,4 +16,7 @@ internal sealed class MirrorNode
 
     /// <summary>测速吞吐量 (字节/秒). 0 表示未测出.</summary>
     internal double BytesPerSecond { get; set; }
+
+    /// <summary>节点是否支持 HTTP Range 分片下载 (返回 206 Partial Content).</summary>
+    internal bool SupportsRange { get; set; }
 }

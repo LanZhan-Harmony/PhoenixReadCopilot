@@ -89,6 +89,22 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void PlayIncognito()
+    {
+        PlayableMedia? playable = CreatePlayable();
+        if (playable is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                playable with
+                {
+                    IsIncognito = true,
+                }
+            );
+        }
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         PlayableMedia? playable = CreatePlayable();

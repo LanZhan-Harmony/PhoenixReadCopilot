@@ -78,6 +78,28 @@ internal sealed partial class UserVideoAlbumItemViewModel(
     }
 
     [RelayCommand]
+    private void PlayIncognito()
+    {
+        PlayableMedia? playable = LocalEntry is not null
+            ? PlayableMedia.FromLocalEntry(LocalEntry, resumeVideoId, resumePositionMs)
+            : (
+                !string.IsNullOrEmpty(Data.Id)
+                    ? PlayableMedia.FromVideoAlbum(Data, resumeVideoId, resumePositionMs)
+                    : null
+            );
+        if (playable is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                playable with
+                {
+                    IsIncognito = true,
+                }
+            );
+        }
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         PlayableMedia? playable = LocalEntry is not null
@@ -150,6 +172,32 @@ internal sealed partial class UserShortVideoItemViewModel(
                 ? PlayableMedia.FromShortVideoPlaylist(Data, playlist, resumePositionMs)
                 : PlayableMedia.FromShortVideo(Data, resumePositionMs);
             ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+        }
+    }
+
+    [RelayCommand]
+    private void PlayIncognito()
+    {
+        PlayableMedia? playable = LocalEntry is not null
+            ? PlayableMedia.FromLocalEntry(LocalEntry, null, resumePositionMs)
+            : (
+                !string.IsNullOrEmpty(Id)
+                    ? (
+                        getPlaylistVideos?.Invoke(this) is { Count: > 0 } playlist
+                            ? PlayableMedia.FromShortVideoPlaylist(Data, playlist, resumePositionMs)
+                            : PlayableMedia.FromShortVideo(Data, resumePositionMs)
+                    )
+                    : null
+            );
+        if (playable is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                playable with
+                {
+                    IsIncognito = true,
+                }
+            );
         }
     }
 

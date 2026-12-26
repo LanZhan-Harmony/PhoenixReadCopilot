@@ -9,13 +9,18 @@
                     xmlns:strings="using:PhoenixReadCopilot.Strings">
 
     <DataTemplate x:Key="CalendarDramaItemTemplate" x:DataType="items:DailyReleaseItemViewModel">
-        <Button Command="{x:Bind PlayCommand}"
+        <Button AutomationProperties.Name="{x:Bind Title}"
+                Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
                 DataContextChanged="OnItemDataContextChanged"
-                Style="{StaticResource GridRepeaterItemStyle}"
-                AutomationProperties.Name="{x:Bind Title}">
+                Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind PlayIncognitoCommand}" Text="{x:Bind strings:Resources.PlayIncognito}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="EyeOff"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
                     <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="WindowPlay"/>
@@ -41,10 +46,10 @@
 
                 <!--  海报封面容器  -->
                 <comp:CoverImage x:Name="CoverImage"
-                                       Grid.Row="0"
-                                       Margin="6"
-                                       CornerRadius="5"
-                                       Source="{x:Bind CoverUri}"/>
+                                 Grid.Row="0"
+                                 Margin="6"
+                                 CornerRadius="5"
+                                 Source="{x:Bind CoverUri}"/>
 
                 <!--  左下角：集数  -->
                 <Border Grid.Row="0"
@@ -70,13 +75,13 @@
                         CornerRadius="{StaticResource ControlCornerRadius}"
                         Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
                     <comp:IconTextBlock Foreground="Gold"
-                                              IconSize="{StaticResource CaptionTextBlockFontSize}"
-                                              IconTextSpacing="3"
-                                              IconVarient="Filled"
-                                              IsReversed="True"
-                                              Symbol="Star"
-                                              Text="{x:Bind Score}"
-                                              TextWeight="Bold"/>
+                                        IconSize="{StaticResource CaptionTextBlockFontSize}"
+                                        IconTextSpacing="3"
+                                        IconVarient="Filled"
+                                        IsReversed="True"
+                                        Symbol="Star"
+                                        Text="{x:Bind Score}"
+                                        TextWeight="Bold"/>
                 </Border>
 
                 <!--  右上角：上线状态徽章  -->
@@ -126,11 +131,11 @@
 
                     <!--  题材分类  -->
                     <comp:IconTextBlock Grid.Row="1"
-                                              IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                              Symbol="Tag"
-                                              Text="{x:Bind Tag}"
-                                              TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                              Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
+                                        IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Symbol="Tag"
+                                        Text="{x:Bind Tag}"
+                                        TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
 
                     <!--  操作按钮区  -->
                     <Button Grid.Row="2"
@@ -141,10 +146,10 @@
                             IsEnabled="{x:Bind cvt:Converter.CalendarActionEnabled(IsOnline, IsReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.CalendarActionStyle(IsOnline, IsReserved), Mode=OneWay}">
                         <comp:IconTextBlock IconSize="12"
-                                                  IconTextSpacing="6"
-                                                  IconVarient="{x:Bind cvt:Converter.CalendarActionIconVariant(IsOnline)}"
-                                                  Symbol="{x:Bind cvt:Converter.CalendarActionSymbol(IsOnline, IsReserved), Mode=OneWay}"
-                                                  Text="{x:Bind cvt:Converter.CalendarActionText(IsOnline, IsReserved), Mode=OneWay}"/>
+                                            IconTextSpacing="6"
+                                            IconVarient="{x:Bind cvt:Converter.CalendarActionIconVariant(IsOnline)}"
+                                            Symbol="{x:Bind cvt:Converter.CalendarActionSymbol(IsOnline, IsReserved), Mode=OneWay}"
+                                            Text="{x:Bind cvt:Converter.CalendarActionText(IsOnline, IsReserved), Mode=OneWay}"/>
                     </Button>
                 </Grid>
             </Grid>
