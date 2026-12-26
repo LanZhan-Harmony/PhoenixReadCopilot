@@ -20,29 +20,56 @@ public sealed class RecommendService(
     private readonly ILogger<RecommendService> _logger = logger;
 
     /// <inheritdoc/>
-    public async Task<DiscoverPage> GetDiscoverPageAsync(
-        DiscoverChannel channel = DiscoverChannel.Comprehensive,
-        DramaType? subType = null,
+    public async Task<DiscoverPage<ComprehensiveDiscoverItem>> GetComprehensiveDiscoverPageAsync(
+        DramaType? type = null,
         string? cursor = null,
         CancellationToken cancellationToken = default
     )
     {
         try
         {
-            DiscoverPage page = await _apiClient.GetDiscoverPageAsync(
-                channel: channel,
-                subType: subType,
-                cursor: cursor,
-                cancellationToken: cancellationToken
+            DiscoverPage<ComprehensiveDiscoverItem> page =
+                await _apiClient.GetComprehensiveDiscoverPageAsync(
+                    type: type,
+                    cursor: cursor,
+                    cancellationToken: cancellationToken
+                );
+            return AiContentFilterHelper.Filter(
+                page,
+                AiContentFilterHelper.IsAllowed,
+                _settingsService
             );
-            return AiContentFilterHelper.Filter(page, _settingsService);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(
-                ex,
-                $"获取发现页推荐失败: channel={channel}, subType={subType}, cursor={cursor}"
+            _logger.ZLogError(ex, $"获取综合发现页推荐失败: type={type}, cursor={cursor}");
+            throw;
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task<DiscoverPage<Drama>> GetLiveDramaDiscoverPageAsync(
+        IEnumerable<string>? filterItemIds = null,
+        string? cursor = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        try
+        {
+            DiscoverPage<Drama> page = await _apiClient.GetLiveDramaDiscoverPageAsync(
+                filterItemIds: filterItemIds,
+                cursor: cursor,
+                cancellationToken: cancellationToken
             );
+            return AiContentFilterHelper.Filter(
+                page,
+                AiContentFilterHelper.IsAllowed,
+                _settingsService
+            );
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.ZLogError(ex, $"获取真人剧发现页推荐失败: cursor={cursor}");
             throw;
         }
     }

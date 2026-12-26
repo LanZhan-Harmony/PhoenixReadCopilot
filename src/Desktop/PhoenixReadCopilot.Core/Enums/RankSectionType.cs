@@ -1,29 +1,34 @@
 namespace PhoenixReadCopilot.Core.Enums;
 
 /// <summary>
-/// 区块类型.
+/// 榜单区块类型（一级分类与演员榜）.
 /// </summary>
 public enum RankSectionType
 {
     /// <summary>
-    /// 推荐榜.
+    /// 全部.
     /// </summary>
-    LeaderboardRecommend,
+    All,
 
     /// <summary>
-    /// 热播榜.
+    /// 真人剧.
     /// </summary>
-    LeaderboardHotPlay,
+    LiveDrama,
 
     /// <summary>
-    /// 新剧榜.
+    /// 漫剧.
     /// </summary>
-    LeaderboardNewRelease,
+    MotionComic,
 
     /// <summary>
-    /// 热搜榜.
+    /// AI 剧.
     /// </summary>
-    LeaderboardHotSearch,
+    AiDrama,
+
+    /// <summary>
+    /// 系列剧.
+    /// </summary>
+    SeriesAlbum,
 
     /// <summary>
     /// 演员排行榜.

@@ -1766,4 +1766,37 @@
   <data name="IncognitoPlaybackTooltip" xml:space="preserve">
     <value>Incognito playback</value>
   </data>
+  <data name="RankCategoryAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="RankCategoryLiveDrama" xml:space="preserve">
+    <value>Live Drama</value>
+  </data>
+  <data name="RankCategoryMotionComic" xml:space="preserve">
+    <value>Motion Comic</value>
+  </data>
+  <data name="RankCategoryAiDrama" xml:space="preserve">
+    <value>AI Drama</value>
+  </data>
+  <data name="RankCategorySeriesAlbum" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="BoardPrestige" xml:space="preserve">
+    <value>Prestige</value>
+  </data>
+  <data name="BoardReservation" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="BoardChaseUpdate" xml:space="preserve">
+    <value>Following</value>
+  </data>
+  <data name="BoardMustWatch" xml:space="preserve">
+    <value>Must Watch</value>
+  </data>
+  <data name="BoardMostFavorited" xml:space="preserve">
+    <value>Most Favorited</value>
+  </data>
+  <data name="BoardNewSeason" xml:space="preserve">
+    <value>New Season</value>
+  </data>
 </root>

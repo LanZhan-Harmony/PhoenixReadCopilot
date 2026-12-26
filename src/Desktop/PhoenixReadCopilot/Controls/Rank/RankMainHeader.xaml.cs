@@ -1,5 +1,8 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadApi;
+using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Controls.Rank;
@@ -11,6 +14,9 @@ internal sealed partial class RankMainHeader : UserControl
 {
     private bool _isUpdatingBoardItems;
 
+    /// <summary>
+    /// 视图模型.
+    /// </summary>
     public RankPageViewModel? ViewModel
     {
         get => (RankPageViewModel?)GetValue(ViewModelProperty);
@@ -21,7 +27,12 @@ internal sealed partial class RankMainHeader : UserControl
         nameof(ViewModel),
         typeof(RankPageViewModel),
         typeof(RankMainHeader),
-        new PropertyMetadata(null)
+        new PropertyMetadata(null, (d, e) =>
+            ((RankMainHeader)d).OnViewModelChanged(
+                e.OldValue as RankPageViewModel,
+                e.NewValue as RankPageViewModel
+            )
+        )
     );
 
     public RankMainHeader()
@@ -29,9 +40,27 @@ internal sealed partial class RankMainHeader : UserControl
         InitializeComponent();
     }
 
+    private void OnViewModelChanged(RankPageViewModel? oldValue, RankPageViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+
+        if (newValue is not null && IsLoaded)
+        {
+            newValue.PropertyChanged += OnViewModelPropertyChanged;
+            UpdateBoardItems();
+        }
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        ViewModel?.PropertyChanged += OnViewModelPropertyChanged;
+        if (ViewModel is not null)
+        {
+            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        }
 
         UpdateBoardItems();
     }
@@ -41,24 +70,21 @@ internal sealed partial class RankMainHeader : UserControl
         ViewModel?.PropertyChanged -= OnViewModelPropertyChanged;
     }
 
-    private void OnViewModelPropertyChanged(
-        object? sender,
-        System.ComponentModel.PropertyChangedEventArgs e
-    )
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ViewModel.SelectedSection))
         {
             UpdateBoardItems();
         }
-        else if (e.PropertyName == nameof(ViewModel.CurrentChannel))
+        else if (e.PropertyName == nameof(ViewModel.CurrentLeaderboardType))
         {
-            SyncSelectedChannel();
+            SyncSelectedBoard();
         }
     }
 
     private void UpdateBoardItems()
     {
-        if (ViewModel?.SelectedSection is not { LeaderboardType: not null })
+        if (ViewModel?.SelectedSection?.Category is not { } category)
         {
             return;
         }
@@ -72,15 +98,15 @@ internal sealed partial class RankMainHeader : UserControl
 
             foreach (
                 (
-                    string? title,
-                    PhoenixReadApi.AudienceChannel channel
-                ) in RankPageViewModel.Channels
+                    string title,
+                    ShortDramaLeaderboardType boardType
+                ) in RankPageViewModel.GetBoardsForCategory(category)
             )
             {
-                SelectorBarItem item = new() { Text = title, Tag = channel.ToString() };
+                SelectorBarItem item = new() { Text = title, Tag = boardType.ToString() };
                 BoardSelector.Items.Add(item);
 
-                if (channel == ViewModel.CurrentChannel)
+                if (boardType == ViewModel.CurrentLeaderboardType)
                 {
                     targetItem = item;
                 }
@@ -95,14 +121,14 @@ internal sealed partial class RankMainHeader : UserControl
         }
     }
 
-    private void SyncSelectedChannel()
+    private void SyncSelectedBoard()
     {
         if (_isUpdatingBoardItems || ViewModel is null)
         {
             return;
         }
 
-        string currentTag = ViewModel.CurrentChannel.ToString();
+        string currentTag = ViewModel.CurrentLeaderboardType.ToString();
         SelectorBarItem? match = BoardSelector.Items.FirstOrDefault(item =>
             item.Tag as string == currentTag
         );
@@ -132,9 +158,30 @@ internal sealed partial class RankMainHeader : UserControl
             return;
         }
 
-        if (sender.SelectedItem?.Tag is string channelName)
+        if (sender.SelectedItem?.Tag is string boardTypeName)
         {
-            _ = ViewModel?.ChangeChannelAsync(channelName);
+            _ = ViewModel?.ChangeLeaderboardTypeAsync(boardTypeName);
+        }
+    }
+
+    private void OnFilterOptionClick(object sender, RoutedEventArgs e)
+    {
+        if (
+            sender is FrameworkElement { DataContext: RankFilterOptionViewModel option }
+            && ViewModel is not null
+        )
+        {
+            FilterFlyout.Hide();
+            _ = ViewModel.SelectFilterOptionAsync(option);
+        }
+    }
+
+    private void OnResetFilterClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+        {
+            FilterFlyout.Hide();
+            _ = ViewModel.SelectFilterOptionAsync(null);
         }
     }
 }

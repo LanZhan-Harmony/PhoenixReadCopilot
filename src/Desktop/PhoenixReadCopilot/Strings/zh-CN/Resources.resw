@@ -1766,4 +1766,37 @@
   <data name="IncognitoPlaybackTooltip" xml:space="preserve">
     <value>无痕播放</value>
   </data>
+  <data name="RankCategoryAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="RankCategoryLiveDrama" xml:space="preserve">
+    <value>真人剧</value>
+  </data>
+  <data name="RankCategoryMotionComic" xml:space="preserve">
+    <value>漫剧</value>
+  </data>
+  <data name="RankCategoryAiDrama" xml:space="preserve">
+    <value>AI 剧</value>
+  </data>
+  <data name="RankCategorySeriesAlbum" xml:space="preserve">
+    <value>系列剧</value>
+  </data>
+  <data name="BoardPrestige" xml:space="preserve">
+    <value>臻果榜</value>
+  </data>
+  <data name="BoardReservation" xml:space="preserve">
+    <value>预约榜</value>
+  </data>
+  <data name="BoardChaseUpdate" xml:space="preserve">
+    <value>追更榜</value>
+  </data>
+  <data name="BoardMustWatch" xml:space="preserve">
+    <value>必看榜</value>
+  </data>
+  <data name="BoardMostFavorited" xml:space="preserve">
+    <value>收藏榜</value>
+  </data>
+  <data name="BoardNewSeason" xml:space="preserve">
+    <value>新季榜</value>
+  </data>
 </root>

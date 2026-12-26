@@ -283,15 +283,29 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         }
     }
 
-    private DiscoverChannel GetDiscoverChannel() =>
-        _settingsService.Settings.HideAiGeneratedContent
-            ? DiscoverChannel.LiveDrama
-            : DiscoverChannel.Comprehensive;
-
-    private static List<Drama> ExtractDiscoverDramas(DiscoverPage page)
+    private async Task<(
+        List<Drama> Dramas,
+        string Cursor,
+        bool HasMore
+    )> FetchDiscoverDramaPageAsync(string? cursor, CancellationToken ct)
     {
+        if (_settingsService.Settings.HideAiGeneratedContent)
+        {
+            DiscoverPage<Drama> page = await _recommendService.GetLiveDramaDiscoverPageAsync(
+                cursor: cursor,
+                cancellationToken: ct
+            );
+            List<Drama> liveDramas = [.. page.Items.Where(d => !string.IsNullOrWhiteSpace(d.Id))];
+            return (liveDramas, page.Cursor, page.HasMore);
+        }
+
+        DiscoverPage<ComprehensiveDiscoverItem> comprehensivePage =
+            await _recommendService.GetComprehensiveDiscoverPageAsync(
+                cursor: cursor,
+                cancellationToken: ct
+            );
         List<Drama> dramas = [];
-        foreach (DiscoverItem item in page.Items)
+        foreach (ComprehensiveDiscoverItem item in comprehensivePage.Items)
         {
             if (item.Value is Drama drama && !string.IsNullOrWhiteSpace(drama.Id))
             {
@@ -299,7 +313,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
             }
         }
 
-        return dramas;
+        return (dramas, comprehensivePage.Cursor, comprehensivePage.HasMore);
     }
 
     private async Task LoadCarouselAsync()
@@ -320,18 +334,15 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
             while (collected.Count < CarouselLimit && hasMore && safetyPages < 6)
             {
                 safetyPages++;
-                DiscoverPage page = await _recommendService.GetDiscoverPageAsync(
-                    GetDiscoverChannel(),
-                    cursor: cursor,
-                    cancellationToken: ct
-                );
+                (List<Drama> pageDramas, string nextCursor, bool pageHasMore) =
+                    await FetchDiscoverDramaPageAsync(cursor, ct);
 
                 if (ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                foreach (Drama drama in ExtractDiscoverDramas(page))
+                foreach (Drama drama in pageDramas)
                 {
                     if (seenIds.Add(drama.Id))
                     {
@@ -339,8 +350,8 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                     }
                 }
 
-                cursor = page.Cursor;
-                hasMore = page.HasMore && !string.IsNullOrWhiteSpace(page.Cursor);
+                cursor = nextCursor;
+                hasMore = pageHasMore && !string.IsNullOrWhiteSpace(nextCursor);
             }
 
             _dispatcherQueue.TryEnqueue(() =>
@@ -402,18 +413,14 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
             {
                 safetyPages++;
                 bool isInitialPage = _discoverCursor is null;
-                DiscoverPage page = await _recommendService.GetDiscoverPageAsync(
-                    GetDiscoverChannel(),
-                    cursor: _discoverCursor,
-                    cancellationToken: ct
-                );
+                (List<Drama> dramas, string nextCursor, bool pageHasMore) =
+                    await FetchDiscoverDramaPageAsync(_discoverCursor, ct);
 
                 if (requestId != _currentRequestId || ct.IsCancellationRequested)
                 {
                     return;
                 }
 
-                List<Drama> dramas = ExtractDiscoverDramas(page);
                 TaskCompletionSource<(int Added, int CarouselCount)> tcs = new();
                 _dispatcherQueue.TryEnqueue(() =>
                 {
@@ -455,8 +462,8 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                         }
                     }
 
-                    _discoverCursor = page.Cursor;
-                    _hasMoreDiscover = page.HasMore && !string.IsNullOrWhiteSpace(page.Cursor);
+                    _discoverCursor = nextCursor;
+                    _hasMoreDiscover = pageHasMore && !string.IsNullOrWhiteSpace(nextCursor);
                     int addedCount = AppendDiscoverDramas(dramas);
                     tcs.TrySetResult((addedCount, CarouselDramas.Count));
                 });

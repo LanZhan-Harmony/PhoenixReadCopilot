@@ -8,11 +8,19 @@ namespace PhoenixReadCopilot.Core.Contracts.Services;
 public interface IRecommendService
 {
     /// <summary>
-    /// 获取首页指定频道的发现页内容列表及流式翻页游标.
+    /// 获取“找剧”（综合）发现频道的流式内容列表.
     /// </summary>
-    Task<DiscoverPage> GetDiscoverPageAsync(
-        DiscoverChannel channel = DiscoverChannel.Comprehensive,
-        DramaType? subType = null,
+    Task<DiscoverPage<ComprehensiveDiscoverItem>> GetComprehensiveDiscoverPageAsync(
+        DramaType? type = null,
+        string? cursor = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取“真人剧”发现频道的流式内容列表.
+    /// </summary>
+    Task<DiscoverPage<Drama>> GetLiveDramaDiscoverPageAsync(
+        IEnumerable<string>? filterItemIds = null,
         string? cursor = null,
         CancellationToken cancellationToken = default
     );

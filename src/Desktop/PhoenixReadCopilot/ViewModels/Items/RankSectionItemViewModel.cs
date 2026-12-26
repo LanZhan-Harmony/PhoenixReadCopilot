@@ -7,13 +7,13 @@ using Symbol = FluentIcons.Common.Symbol;
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
-/// 榜单区块项视图模型.
+/// 榜单区块项视图模型（一级分类或演员榜）.
 /// </summary>
 internal sealed class RankSectionItemViewModel(
     Symbol symbol,
     string title,
     RankSectionType type,
-    ShortDramaLeaderboardType? leaderboardType = null,
+    ShortDramaLeaderboardCategory? category = null,
     bool isActorLeaderboard = false,
     RankPageViewModel? pageViewModel = null
 ) : ViewModelBase, IRankSectionItemViewModel
@@ -34,9 +34,9 @@ internal sealed class RankSectionItemViewModel(
     public RankSectionType Type { get; init; } = type;
 
     /// <summary>
-    /// 红果短剧榜单类型 (如果是短剧榜单).
+    /// 短剧排行榜一级分类（如果是短剧榜单）.
     /// </summary>
-    public ShortDramaLeaderboardType? LeaderboardType { get; init; } = leaderboardType;
+    public ShortDramaLeaderboardCategory? Category { get; init; } = category;
 
     /// <summary>
     /// 是否为演员榜单.

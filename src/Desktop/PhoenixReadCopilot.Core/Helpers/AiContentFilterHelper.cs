@@ -19,7 +19,7 @@ public static class AiContentFilterHelper
 
     public static bool IsAllowed(DailyReleaseItem item) => !item.Drama.IsAiGenerated;
 
-    public static bool IsAllowed(DiscoverItem item) =>
+    public static bool IsAllowed(ComprehensiveDiscoverItem item) =>
         item.Value switch
         {
             Drama d => !d.IsAiGenerated,
@@ -119,12 +119,16 @@ public static class AiContentFilterHelper
         return filtered ?? items;
     }
 
-    public static DiscoverPage Filter(DiscoverPage page, ISettingsService settingsService)
+    public static DiscoverPage<T> Filter<T>(
+        DiscoverPage<T> page,
+        Func<T, bool> predicate,
+        ISettingsService settingsService
+    )
     {
-        IReadOnlyList<DiscoverItem> items = FilterList(page.Items, IsAllowed, settingsService);
+        IReadOnlyList<T> items = FilterList(page.Items, predicate, settingsService);
         return ReferenceEquals(items, page.Items)
             ? page
-            : new DiscoverPage
+            : new DiscoverPage<T>
             {
                 Items = items,
                 Cursor = page.Cursor,
