@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Novel.NovelReaderBody"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style x:Key="NovelPageNavButtonStyle"
+               BasedOn="{StaticResource DefaultButtonStyle}"
+               TargetType="Button">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="SurfaceRoot"
+          Background="Transparent"
+          PointerPressed="OnSurfacePointerPressed"
+          PointerReleased="OnSurfacePointerReleased"
+          PointerWheelChanged="OnSurfacePointerWheelChanged"
+          SizeChanged="OnSurfaceSizeChanged">
+
+        <!--  1. 分页模式视口（非虚拟化横向链，保证 RichTextBlockOverflow 不断链且支持跨段跨页选区）  -->
+        <Grid x:Name="PagedViewportHost"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch">
+            <Grid.Clip>
+                <RectangleGeometry x:Name="PagedClip"/>
+            </Grid.Clip>
+            <StackPanel x:Name="PagedStripPanel"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Stretch"
+                        Orientation="Horizontal"/>
+        </Grid>
+
+        <!--  2. 滚动模式视口（无限连续滚动续章，无显式上/下一章按钮；每章一个 RichTextBlock 支持章内跨段拖选）  -->
+        <ScrollViewer x:Name="ScrollViewport"
+                      HorizontalScrollMode="Disabled"
+                      Style="{StaticResource PageScrollViewerStyle}"
+                      ViewChanged="OnScrollViewportViewChanged"
+                      Visibility="Collapsed">
+            <StackPanel x:Name="ScrollContentHost"
+                        HorizontalAlignment="Center"
+                        Spacing="16">
+                <StackPanel x:Name="ScrollChaptersPanel" Spacing="28"/>
+
+                <!--  底部无感自动加载状态  -->
+                <StackPanel x:Name="ScrollLoadingFooter"
+                            Margin="0,8,0,48"
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="Collapsed">
+                    <ProgressRing Width="16"
+                                  Height="16"
+                                  IsActive="True"/>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind strings:Resources.NovelLoadingNextChapter}"/>
+                </StackPanel>
+
+                <TextBlock x:Name="ScrollEndFooter"
+                           Margin="0,8,0,48"
+                           HorizontalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Text="{x:Bind strings:Resources.NovelNoMoreChapters}"
+                           Visibility="Collapsed"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  3. 底部浮层：左下上一页 | 底部居中章名小 Border | 右下跳转返回与下一页  -->
+        <Grid Margin="20,0,20,10"
+              VerticalAlignment="Bottom"
+              IsHitTestVisible="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BottomPrevButton"
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    AutomationProperties.Name="{x:Bind strings:Resources.NovelPreviousPage}"
+                    Command="{x:Bind ViewModel.PreviousActionCommand, Mode=OneWay}"
+                    Style="{StaticResource NovelPageNavButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.NovelPreviousPage}">
+                <ic:SymbolIcon FontSize="16" Symbol="ChevronLeft"/>
+            </Button>
+
+            <Border x:Name="BottomChapterBorder"
+                    Grid.Column="1"
+                    MaxWidth="420"
+                    Padding="10,4"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Background="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="BottomChapterText"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           MaxLines="1"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Text="{x:Bind ViewModel.ChapterTitle, Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Border>
+
+            <StackPanel Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Orientation="Horizontal"
+                        Spacing="10">
+                <Border Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        Visibility="{x:Bind ViewModel.HasJumpBack, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Height="36"
+                                Padding="14,0,8,0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.JumpBackCommand, Mode=OneWay}"
+                                Content="{x:Bind strings:Resources.NovelJumpBack}"
+                                CornerRadius="18,0,0,18"/>
+                        <Button Width="32"
+                                Height="36"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Cancel}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.DismissJumpBackCommand, Mode=OneWay}"
+                                CornerRadius="0,18,18,0">
+                            <ic:SymbolIcon FontSize="12" Symbol="Dismiss"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="BottomNextButton"
+                        AutomationProperties.Name="{x:Bind strings:Resources.NovelNextPage}"
+                        Command="{x:Bind ViewModel.NextActionCommand, Mode=OneWay}"
+                        Style="{StaticResource NovelPageNavButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.NovelNextPage}">
+                    <ic:SymbolIcon FontSize="16" Symbol="ChevronRight"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!--  4. 加载与错误状态  -->
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsChapterLoading, Mode=OneWay}"/>
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    Visibility="{x:Bind ViewModel.IsChapterLoadFailed, Mode=OneWay}">
+            <comp:EmptyHolder Description="{x:Bind strings:Resources.NovelChapterLoadFailed}" Symbol="Warning"/>
+            <Button HorizontalAlignment="Center"
+                    Command="{x:Bind ViewModel.RetryLoadChapterCommand, Mode=OneWay}"
+                    Content="{x:Bind strings:Resources.NovelRetry}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

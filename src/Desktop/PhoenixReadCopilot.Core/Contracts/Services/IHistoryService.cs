@@ -63,6 +63,30 @@ public interface IHistoryService
     );
 
     /// <summary>
+    /// 上报小说阅读历史与精细段落进度.
+    /// </summary>
+    Task ReportNovelHistoryAsync(
+        string novelId,
+        string chapterId,
+        int chapterIndex,
+        double chapterProgressRate,
+        double bookProgressRate,
+        int paragraphIndex = 0,
+        int paragraphOffset = 0,
+        Novel? novel = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 查询云端小说精细阅读进度（未登录或无记录时返回 null）.
+    /// </summary>
+    Task<ProgressRecord?> GetNovelProgressAsync(
+        string novelId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 分页获取短剧观看历史.
     /// </summary>
     Task<HistoryPage<Drama>> GetDramaHistoryAsync(

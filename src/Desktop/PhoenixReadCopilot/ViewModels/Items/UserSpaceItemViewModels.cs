@@ -7,6 +7,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Windows;
@@ -289,19 +290,29 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
 /// </summary>
 internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemViewModel
 {
+    private readonly int? _episodeNumber;
+    private readonly LocalLibraryEntry? _localEntry;
+
     public BookHistoryItem Data { get; }
     public string Id { get; }
     public bool IsComic { get; }
     public string Title { get; }
     public Uri? CoverUri { get; }
     public string AuthorName { get; }
-    public bool IsLocal => false;
+    public bool IsLocal => _localEntry is not null;
     public string BadgeText { get; }
     public string Tag { get; }
     public double Score { get; }
 
-    public UserBookItemViewModel(Novel novel, int? episodeNumber = null, bool hideScore = false)
+    public UserBookItemViewModel(
+        Novel novel,
+        int? episodeNumber = null,
+        bool hideScore = false,
+        LocalLibraryEntry? localEntry = null
+    )
     {
+        _episodeNumber = episodeNumber;
+        _localEntry = localEntry;
         Data = new BookHistoryItem(novel);
         Id = novel.Id;
         IsComic = false;
@@ -310,18 +321,26 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         AuthorName = novel.Author.Name;
         Score = hideScore ? 0 : novel.Score;
         Tag = novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
-        BadgeText = episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatChapter(
-                episodeNumber.Value,
-                novel.SerialCount,
-                novel.Status,
-                isComic: false
-            )!
-            : HistoryProgressFormatter.FormatBookStatusBadge(
-                novel.SerialCount,
-                novel.StatusText,
-                isComic: false,
-                fallback: Resources.Novel
+        BadgeText = localEntry is not null
+            ? FormatHelper.FormatPlural(
+                localEntry.AvailableEpisodes.Count,
+                Resources.NovelDownloadedChapterCountSingularFormat,
+                Resources.NovelDownloadedChapterCountFormat
+            )
+            : (
+                episodeNumber is > 0
+                    ? HistoryProgressFormatter.FormatChapter(
+                        episodeNumber.Value,
+                        novel.SerialCount,
+                        novel.Status,
+                        isComic: false
+                    )!
+                    : HistoryProgressFormatter.FormatBookStatusBadge(
+                        novel.SerialCount,
+                        novel.StatusText,
+                        isComic: false,
+                        fallback: Resources.Novel
+                    )
             );
     }
 
@@ -355,6 +374,19 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
     {
         if (TryToggleSelection())
         {
+            return;
+        }
+
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(NovelPage),
+                NovelNavigationArgs.FromNovel(
+                    novel,
+                    initialChapterNumber: _episodeNumber,
+                    localEntry: _localEntry
+                )
+            );
             return;
         }
 

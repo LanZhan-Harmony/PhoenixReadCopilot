@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Novel.NovelSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:community="using:CommunityToolkit.WinUI.Controls"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             xmlns:view="using:PhoenixReadCopilot.ViewModels.View"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Thickness x:Key="SettingsExpanderItemPadding">40,8,0,8</Thickness>
+    </UserControl.Resources>
+
+    <Grid Width="400"
+          MaxHeight="620"
+          RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <community:SettingsCard Grid.Row="0"
+                                Description="{x:Bind strings:Resources.NovelUseGlobalSettingsDescription}"
+                                Header="{x:Bind strings:Resources.NovelUseGlobalSettings}">
+            <ToggleSwitch MinWidth="0"
+                          IsOn="{x:Bind ViewModel.UseGlobalSettings, Mode=TwoWay}"
+                          OffContent=""
+                          OnContent=""/>
+        </community:SettingsCard>
+
+        <comp:UXRadioButtons x:Name="TabSelector"
+                             Grid.Row="1"
+                             HorizontalAlignment="Stretch"
+                             comp:UXRadioButtons.ColumnSpacing="0"
+                             comp:UXRadioButtons.RowSpacing="0"
+                             MaxColumns="4"
+                             SelectedIndex="0"
+                             SelectionChanged="OnTabSelectionChanged">
+            <comp:UXRadioButtons.LayoutTemplate>
+                <DataTemplate>
+                    <UniformGridLayout ItemsStretch="Fill"
+                                       MaximumRowsOrColumns="4"
+                                       MinColumnSpacing="0"
+                                       MinRowSpacing="0"
+                                       Orientation="Horizontal"/>
+                </DataTemplate>
+            </comp:UXRadioButtons.LayoutTemplate>
+            <RadioButton HorizontalAlignment="Stretch" Style="{StaticResource RadioButtonsBaseButtonStyle}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="6"
+                                    Symbol="TextFont"
+                                    Text="{x:Bind strings:Resources.NovelTabFont}"/>
+            </RadioButton>
+            <RadioButton HorizontalAlignment="Stretch" Style="{StaticResource RadioButtonsBaseButtonStyle}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="6"
+                                    Symbol="LayoutColumnTwo"
+                                    Text="{x:Bind strings:Resources.NovelTabLayout}"/>
+            </RadioButton>
+            <RadioButton HorizontalAlignment="Stretch" Style="{StaticResource RadioButtonsBaseButtonStyle}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="6"
+                                    Symbol="Color"
+                                    Text="{x:Bind strings:Resources.NovelTabTheme}"/>
+            </RadioButton>
+            <RadioButton HorizontalAlignment="Stretch" Style="{StaticResource RadioButtonsBaseButtonStyle}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="6"
+                                    Symbol="BookOpen"
+                                    Text="{x:Bind strings:Resources.NovelTabRead}"/>
+            </RadioButton>
+        </comp:UXRadioButtons>
+
+        <ScrollViewer Grid.Row="2" Style="{StaticResource PageScrollViewerStyle}">
+            <Grid>
+                <!--  字体  -->
+                <StackPanel x:Name="FontPanel" Spacing="4">
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelFontFamily}">
+                        <ComboBox MinWidth="160"
+                                  MaxWidth="200"
+                                  ItemsSource="{x:Bind ViewModel.AvailableFonts, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedFontOption, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelFontSize}">
+                        <NumberBox MinWidth="130"
+                                   LargeChange="4"
+                                   Maximum="48"
+                                   Minimum="12"
+                                   SmallChange="1"
+                                   SpinButtonPlacementMode="Inline"
+                                   Value="{x:Bind ViewModel.ActiveSettings.FontSize, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelTextBold}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.IsBold, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                </StackPanel>
+
+                <!--  排版  -->
+                <StackPanel x:Name="LayoutPanel"
+                            Spacing="4"
+                            Visibility="Collapsed">
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelColumnLayout}">
+                        <ComboBox MinWidth="130"
+                                  ItemsSource="{x:Bind view:NovelSettingsViewModel.ColumnLayouts}"
+                                  SelectedItem="{x:Bind ViewModel.ActiveSettings.ColumnLayout, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="constants:NovelColumnLayout">
+                                    <TextBlock Text="{x:Bind cvt:Converter.NovelColumnLayoutToText((constants:NovelColumnLayout))}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelTextAlignment}">
+                        <ComboBox MinWidth="130"
+                                  ItemsSource="{x:Bind view:NovelSettingsViewModel.TextAlignments}"
+                                  SelectedItem="{x:Bind ViewModel.ActiveSettings.TextAlignment, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="constants:NovelTextAlignment">
+                                    <TextBlock Text="{x:Bind cvt:Converter.NovelTextAlignmentToText((constants:NovelTextAlignment))}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelLineHeight}">
+                        <Slider Width="160"
+                                Maximum="3.0"
+                                Minimum="1.2"
+                                StepFrequency="0.1"
+                                Value="{x:Bind ViewModel.ActiveSettings.LineHeightMultiplier, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelParagraphSpacing}">
+                        <Slider Width="160"
+                                Maximum="36"
+                                Minimum="0"
+                                StepFrequency="1"
+                                Value="{x:Bind ViewModel.ActiveSettings.ParagraphSpacing, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelFirstLineIndent}">
+                        <Slider Width="160"
+                                Maximum="4"
+                                Minimum="0"
+                                StepFrequency="0.5"
+                                Value="{x:Bind ViewModel.ActiveSettings.FirstLineIndentChars, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelHorizontalPadding}">
+                        <Slider Width="160"
+                                Maximum="160"
+                                Minimum="16"
+                                StepFrequency="4"
+                                Value="{x:Bind ViewModel.ActiveSettings.HorizontalPadding, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelVerticalPadding}">
+                        <Slider Width="160"
+                                Maximum="96"
+                                Minimum="12"
+                                StepFrequency="4"
+                                Value="{x:Bind ViewModel.ActiveSettings.VerticalPadding, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelMaxColumnWidth}">
+                        <NumberBox MinWidth="130"
+                                   LargeChange="80"
+                                   Maximum="1200"
+                                   Minimum="360"
+                                   SmallChange="20"
+                                   SpinButtonPlacementMode="Inline"
+                                   Value="{x:Bind ViewModel.ActiveSettings.MaxColumnWidth, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelColumnGap}">
+                        <Slider Width="160"
+                                Maximum="140"
+                                Minimum="24"
+                                StepFrequency="4"
+                                Value="{x:Bind ViewModel.ActiveSettings.ColumnGap, Mode=TwoWay}"/>
+                    </community:SettingsCard>
+                </StackPanel>
+
+                <!--  主题（原地展开 ColorPicker，避免嵌套 Flyout 遮挡）  -->
+                <StackPanel x:Name="ThemePanel"
+                            Spacing="4"
+                            Visibility="Collapsed">
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelUseCustomTheme}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.UseCustomTheme, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                    <community:SettingsCard ContentAlignment="Left">
+                        <ItemsRepeater ItemsSource="{x:Bind view:NovelSettingsViewModel.ThemePresets}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Horizontal" Spacing="10"/>
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="view:NovelThemeOption">
+                                    <Button Width="40"
+                                            Height="40"
+                                            Padding="0"
+                                            Background="{x:Bind cvt:Converter.ColorToBrush(BackgroundColor)}"
+                                            BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            Click="OnThemePresetClick"
+                                            CornerRadius="20"
+                                            Tag="{x:Bind Preset}"
+                                            ToolTipService.ToolTip="{x:Bind Name}">
+                                        <TextBlock FontWeight="Bold"
+                                                   Foreground="{x:Bind cvt:Converter.ColorToBrush(ForegroundColor)}"
+                                                   Text="A"
+                                                   TextLineBounds="Tight"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </community:SettingsCard>
+                    <community:SettingsExpander Header="{x:Bind strings:Resources.NovelBackgroundColor}">
+                        <Border Width="28"
+                                Height="20"
+                                Background="{x:Bind cvt:Converter.ColorToBrush(ViewModel.CustomBackgroundColor), Mode=OneWay}"
+                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"/>
+                        <community:SettingsExpander.Items>
+                            <community:SettingsCard HorizontalContentAlignment="Center" ContentAlignment="Left">
+                                <ColorPicker ColorSpectrumShape="Ring"
+                                             IsAlphaEnabled="True"
+                                             IsAlphaSliderVisible="True"
+                                             IsAlphaTextInputVisible="True"
+                                             IsColorChannelTextInputVisible="True"
+                                             IsColorSliderVisible="True"
+                                             IsHexInputVisible="True"
+                                             IsMoreButtonVisible="True"
+                                             Color="{x:Bind ViewModel.CustomBackgroundColor, Mode=TwoWay}"/>
+                            </community:SettingsCard>
+                        </community:SettingsExpander.Items>
+                    </community:SettingsExpander>
+                    <community:SettingsExpander Header="{x:Bind strings:Resources.NovelForegroundColor}">
+                        <Border Width="28"
+                                Height="20"
+                                Background="{x:Bind cvt:Converter.ColorToBrush(ViewModel.CustomForegroundColor), Mode=OneWay}"
+                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"/>
+                        <community:SettingsExpander.Items>
+                            <community:SettingsCard HorizontalContentAlignment="Center" ContentAlignment="Left">
+                                <ColorPicker ColorSpectrumShape="Ring"
+                                             IsAlphaEnabled="False"
+                                             IsColorChannelTextInputVisible="True"
+                                             IsColorSliderVisible="True"
+                                             IsHexInputVisible="True"
+                                             IsMoreButtonVisible="True"
+                                             Color="{x:Bind ViewModel.CustomForegroundColor, Mode=TwoWay}"/>
+                            </community:SettingsCard>
+                        </community:SettingsExpander.Items>
+                    </community:SettingsExpander>
+                </StackPanel>
+
+                <!--  阅读  -->
+                <StackPanel x:Name="ReadPanel"
+                            Spacing="4"
+                            Visibility="Collapsed">
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelReaderMode}">
+                        <ComboBox MinWidth="130"
+                                  ItemsSource="{x:Bind view:NovelSettingsViewModel.ReaderModes}"
+                                  SelectedItem="{x:Bind ViewModel.ActiveSettings.Mode, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="constants:NovelReaderMode">
+                                    <TextBlock Text="{x:Bind cvt:Converter.NovelReaderModeToText((constants:NovelReaderMode))}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelPageTransition}">
+                        <ComboBox MinWidth="130"
+                                  ItemsSource="{x:Bind view:NovelSettingsViewModel.PageTransitions}"
+                                  SelectedItem="{x:Bind ViewModel.ActiveSettings.PageTransition, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="constants:NovelPageTransition">
+                                    <TextBlock Text="{x:Bind cvt:Converter.NovelPageTransitionToText((constants:NovelPageTransition))}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelClickToTurnPage}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.ClickToTurnPage, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelWheelToTurnPage}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.WheelToTurnPage, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelShowBottomNavButtons}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.ShowBottomNavButtons, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelShowBottomChapterTitle}">
+                        <ToggleSwitch MinWidth="0"
+                                      IsOn="{x:Bind ViewModel.ActiveSettings.ShowBottomChapterTitle, Mode=TwoWay}"
+                                      OffContent=""
+                                      OnContent=""/>
+                    </community:SettingsCard>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Button Grid.Row="3"
+                HorizontalAlignment="Right"
+                Command="{x:Bind ViewModel.ResetToDefaultsCommand, Mode=OneWay}"
+                Content="{x:Bind strings:Resources.NovelResetSettings}"/>
+    </Grid>
+</UserControl>

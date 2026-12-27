@@ -1799,4 +1799,364 @@
   <data name="BoardNewSeason" xml:space="preserve">
     <value>新季榜</value>
   </data>
+  <data name="NovelCatalog" xml:space="preserve">
+    <value>目錄</value>
+  </data>
+  <data name="NovelDetail" xml:space="preserve">
+    <value>詳情</value>
+  </data>
+  <data name="NovelBookmark" xml:space="preserve">
+    <value>書籤</value>
+  </data>
+  <data name="NovelSameAuthor" xml:space="preserve">
+    <value>同作者</value>
+  </data>
+  <data name="NovelRelated" xml:space="preserve">
+    <value>都在讀</value>
+  </data>
+  <data name="NovelAdaptation" xml:space="preserve">
+    <value>改編</value>
+  </data>
+  <data name="NovelToggleBookmark" xml:space="preserve">
+    <value>新增或移除書籤</value>
+  </data>
+  <data name="NovelBookmarkAdded" xml:space="preserve">
+    <value>已新增書籤</value>
+  </data>
+  <data name="NovelBookmarkRemoved" xml:space="preserve">
+    <value>已移除書籤</value>
+  </data>
+  <data name="NovelNoBookmarks" xml:space="preserve">
+    <value>暫無書籤</value>
+  </data>
+  <data name="NovelNoBookmarksDescription" xml:space="preserve">
+    <value>點擊頂欄書籤按鈕可儲存目前閱讀位置</value>
+  </data>
+  <data name="NovelNoChapters" xml:space="preserve">
+    <value>暫無章節目錄</value>
+  </data>
+  <data name="NovelNoSameAuthor" xml:space="preserve">
+    <value>暫無同作者其他作品</value>
+  </data>
+  <data name="NovelNoRelated" xml:space="preserve">
+    <value>暫無相關推薦</value>
+  </data>
+  <data name="NovelNoAdaptations" xml:space="preserve">
+    <value>暫無改編作品</value>
+  </data>
+  <data name="NovelLoadFailed" xml:space="preserve">
+    <value>載入小說失敗，請稍後重試</value>
+  </data>
+  <data name="NovelChapterLoadFailed" xml:space="preserve">
+    <value>載入章節內容失敗</value>
+  </data>
+  <data name="NovelRetry" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="NovelPreviousChapter" xml:space="preserve">
+    <value>上一章</value>
+  </data>
+  <data name="NovelNextChapter" xml:space="preserve">
+    <value>下一章</value>
+  </data>
+  <data name="NovelPreviousPage" xml:space="preserve">
+    <value>上一頁</value>
+  </data>
+  <data name="NovelNextPage" xml:space="preserve">
+    <value>下一頁</value>
+  </data>
+  <data name="NovelFirstChapterTip" xml:space="preserve">
+    <value>已經是第一章了</value>
+  </data>
+  <data name="NovelLastChapterTip" xml:space="preserve">
+    <value>已經是最後一章了</value>
+  </data>
+  <data name="NovelPageIndicatorFormat" xml:space="preserve">
+    <value>第{0}頁，共{1}頁</value>
+  </data>
+  <data name="NovelChapterIndicatorFormat" xml:space="preserve">
+    <value>第{0}章，共{1}章</value>
+  </data>
+  <data name="NovelScrollProgressFormat" xml:space="preserve">
+    <value>第{0}章 · {1}%</value>
+  </data>
+  <data name="NovelAuthorSpeak" xml:space="preserve">
+    <value>作者說</value>
+  </data>
+  <data name="NovelCopyChapterTitle" xml:space="preserve">
+    <value>複製章名</value>
+  </data>
+  <data name="NovelCopyChapterContent" xml:space="preserve">
+    <value>複製本章正文</value>
+  </data>
+  <data name="NovelCopied" xml:space="preserve">
+    <value>已複製到剪貼簿</value>
+  </data>
+  <data name="NovelJumpBack" xml:space="preserve">
+    <value>返回原位置</value>
+  </data>
+  <data name="NovelReverseOrder" xml:space="preserve">
+    <value>倒序</value>
+  </data>
+  <data name="NovelAscendingOrder" xml:space="preserve">
+    <value>正序</value>
+  </data>
+  <data name="NovelLocateCurrent" xml:space="preserve">
+    <value>定位目前章</value>
+  </data>
+  <data name="NovelWordCountFormat" xml:space="preserve">
+    <value>{0}字</value>
+  </data>
+  <data name="NovelAddToBookshelf" xml:space="preserve">
+    <value>加入書架</value>
+  </data>
+  <data name="NovelInBookshelf" xml:space="preserve">
+    <value>已在書架</value>
+  </data>
+  <data name="NovelUseGlobalSettings" xml:space="preserve">
+    <value>使用全域設定</value>
+  </data>
+  <data name="NovelUseGlobalSettingsDescription" xml:space="preserve">
+    <value>關閉後可為本書儲存獨立排版與主題</value>
+  </data>
+  <data name="NovelTabFont" xml:space="preserve">
+    <value>字型</value>
+  </data>
+  <data name="NovelTabLayout" xml:space="preserve">
+    <value>排版</value>
+  </data>
+  <data name="NovelTabTheme" xml:space="preserve">
+    <value>主題</value>
+  </data>
+  <data name="NovelTabRead" xml:space="preserve">
+    <value>閱讀</value>
+  </data>
+  <data name="NovelFontFamily" xml:space="preserve">
+    <value>字型</value>
+  </data>
+  <data name="NovelFontDefault" xml:space="preserve">
+    <value>系統預設</value>
+  </data>
+  <data name="NovelFontSize" xml:space="preserve">
+    <value>字級</value>
+  </data>
+  <data name="NovelTextBold" xml:space="preserve">
+    <value>粗體</value>
+  </data>
+  <data name="NovelColumnLayout" xml:space="preserve">
+    <value>分欄</value>
+  </data>
+  <data name="NovelColumnAuto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="NovelColumnSingle" xml:space="preserve">
+    <value>單欄</value>
+  </data>
+  <data name="NovelColumnDouble" xml:space="preserve">
+    <value>雙欄</value>
+  </data>
+  <data name="NovelTextAlignment" xml:space="preserve">
+    <value>對齊方式</value>
+  </data>
+  <data name="NovelAlignJustify" xml:space="preserve">
+    <value>左右對齊</value>
+  </data>
+  <data name="NovelAlignLeft" xml:space="preserve">
+    <value>靠左對齊</value>
+  </data>
+  <data name="NovelLineHeight" xml:space="preserve">
+    <value>行距</value>
+  </data>
+  <data name="NovelParagraphSpacing" xml:space="preserve">
+    <value>段距</value>
+  </data>
+  <data name="NovelFirstLineIndent" xml:space="preserve">
+    <value>首行縮排</value>
+  </data>
+  <data name="NovelHorizontalPadding" xml:space="preserve">
+    <value>左右邊距</value>
+  </data>
+  <data name="NovelVerticalPadding" xml:space="preserve">
+    <value>上下邊距</value>
+  </data>
+  <data name="NovelMaxColumnWidth" xml:space="preserve">
+    <value>最大欄寬</value>
+  </data>
+  <data name="NovelColumnGap" xml:space="preserve">
+    <value>欄間距</value>
+  </data>
+  <data name="NovelUseCustomTheme" xml:space="preserve">
+    <value>使用自訂紙張主題</value>
+  </data>
+  <data name="NovelThemePreset" xml:space="preserve">
+    <value>預設主題</value>
+  </data>
+  <data name="NovelThemeSystem" xml:space="preserve">
+    <value>跟隨應用程式</value>
+  </data>
+  <data name="NovelThemeParchment" xml:space="preserve">
+    <value>羊皮紙</value>
+  </data>
+  <data name="NovelThemeMint" xml:space="preserve">
+    <value>豆沙綠</value>
+  </data>
+  <data name="NovelThemeSepia" xml:space="preserve">
+    <value>暖茶棕</value>
+  </data>
+  <data name="NovelThemeDark" xml:space="preserve">
+    <value>夜讀深灰</value>
+  </data>
+  <data name="NovelThemeWhite" xml:space="preserve">
+    <value>純白</value>
+  </data>
+  <data name="NovelThemeCustom" xml:space="preserve">
+    <value>自訂</value>
+  </data>
+  <data name="NovelBackgroundColor" xml:space="preserve">
+    <value>背景色</value>
+  </data>
+  <data name="NovelForegroundColor" xml:space="preserve">
+    <value>文字色</value>
+  </data>
+  <data name="NovelReaderMode" xml:space="preserve">
+    <value>閱讀模式</value>
+  </data>
+  <data name="NovelModePaged" xml:space="preserve">
+    <value>分頁翻頁</value>
+  </data>
+  <data name="NovelModeScroll" xml:space="preserve">
+    <value>捲動閱讀</value>
+  </data>
+  <data name="NovelPageTransition" xml:space="preserve">
+    <value>翻頁動畫</value>
+  </data>
+  <data name="NovelTransitionSlide" xml:space="preserve">
+    <value>平滑滑動</value>
+  </data>
+  <data name="NovelTransitionFade" xml:space="preserve">
+    <value>淡入淡出</value>
+  </data>
+  <data name="NovelTransitionNone" xml:space="preserve">
+    <value>無動畫</value>
+  </data>
+  <data name="NovelClickToTurnPage" xml:space="preserve">
+    <value>點擊兩側翻頁</value>
+  </data>
+  <data name="NovelWheelToTurnPage" xml:space="preserve">
+    <value>滾輪翻頁</value>
+  </data>
+  <data name="NovelShowBottomNavButtons" xml:space="preserve">
+    <value>顯示底部翻頁按鈕</value>
+  </data>
+  <data name="NovelShowBottomChapterTitle" xml:space="preserve">
+    <value>顯示底部章名</value>
+  </data>
+  <data name="NovelIncognitoTooltip" xml:space="preserve">
+    <value>無痕閱讀中，不會上報進度與歷史</value>
+  </data>
+  <data name="NovelAudiobookNotSupported" xml:space="preserve">
+    <value>聽書功能暫未支援，敬請期待</value>
+  </data>
+  <data name="NovelNoDescription" xml:space="preserve">
+    <value>暫無簡介</value>
+  </data>
+  <data name="NovelRestoredProgressFormat" xml:space="preserve">
+    <value>已恢復至：{0}</value>
+  </data>
+  <data name="NovelDramaAdaptation" xml:space="preserve">
+    <value>改編短劇</value>
+  </data>
+  <data name="NovelAudiobookAdaptation" xml:space="preserve">
+    <value>有聲聽書</value>
+  </data>
+  <data name="NovelResetSettings" xml:space="preserve">
+    <value>恢復預設設定</value>
+  </data>
+  <data name="NovelChapterCountFormat" xml:space="preserve">
+    <value>共 {0} 章</value>
+  </data>
+  <data name="NovelReadCountFormat" xml:space="preserve">
+    <value>{0} 在讀</value>
+  </data>
+  <data name="NovelTotalWordCountFormat" xml:space="preserve">
+    <value>{0}字</value>
+  </data>
+  <data name="NovelDownload" xml:space="preserve">
+    <value>下載小說</value>
+  </data>
+  <data name="NovelDownloadCurrentChapter" xml:space="preserve">
+    <value>下載目前章</value>
+  </data>
+  <data name="NovelDownloadAllChapters" xml:space="preserve">
+    <value>下載全本（JSON）</value>
+  </data>
+  <data name="NovelDownloadSelectedChapters" xml:space="preserve">
+    <value>選定章節下載</value>
+  </data>
+  <data name="NovelDownloadCover" xml:space="preserve">
+    <value>下載封面</value>
+  </data>
+  <data name="NovelExportEpub" xml:space="preserve">
+    <value>匯出為 EPUB</value>
+  </data>
+  <data name="NovelExportTxt" xml:space="preserve">
+    <value>匯出為 TXT</value>
+  </data>
+  <data name="NovelSelectChaptersTip" xml:space="preserve">
+    <value>輸入章號範圍，如 1-50, 60</value>
+  </data>
+  <data name="NovelInvalidChapterSelection" xml:space="preserve">
+    <value>章節範圍格式無效</value>
+  </data>
+  <data name="NovelNoMatchingChapters" xml:space="preserve">
+    <value>未找到符合的章節</value>
+  </data>
+  <data name="NovelSwitchToOnlineReading" xml:space="preserve">
+    <value>切換到線上閱讀</value>
+  </data>
+  <data name="NovelSwitchToOnlineReadingDescription" xml:space="preserve">
+    <value>聯網取得最新章節目錄、詳情與相關推薦</value>
+  </data>
+  <data name="NovelOnlineReadingUnavailable" xml:space="preserve">
+    <value>目前無法連線到線上內容</value>
+  </data>
+  <data name="NovelThemeTransparent" xml:space="preserve">
+    <value>透明 / 跟隨應用程式</value>
+  </data>
+  <data name="NovelCompactOverlay" xml:space="preserve">
+    <value>小窗模式</value>
+  </data>
+  <data name="NovelFullWindow" xml:space="preserve">
+    <value>全視窗模式</value>
+  </data>
+  <data name="NovelExitCompactOverlay" xml:space="preserve">
+    <value>退出小窗模式</value>
+  </data>
+  <data name="NovelExitFullWindow" xml:space="preserve">
+    <value>退出全視窗模式</value>
+  </data>
+  <data name="NovelLoadingNextChapter" xml:space="preserve">
+    <value>正在載入下一章…</value>
+  </data>
+  <data name="NovelNoMoreChapters" xml:space="preserve">
+    <value>已讀到最新章節</value>
+  </data>
+  <data name="NovelDownloadedChapterCountFormat" xml:space="preserve">
+    <value>已下載 {0} 章</value>
+  </data>
+  <data name="NovelDownloadedChapterCountSingularFormat" xml:space="preserve">
+    <value>已下載 {0} 章</value>
+  </data>
+  <data name="NovelReadStatLabel" xml:space="preserve">
+    <value>在讀</value>
+  </data>
+  <data name="NovelWordStatLabel" xml:space="preserve">
+    <value>總字數</value>
+  </data>
+  <data name="NovelSerialStatLabel" xml:space="preserve">
+    <value>總章節</value>
+  </data>
+  <data name="NovelStatusStatLabel" xml:space="preserve">
+    <value>連載狀態</value>
+  </data>
 </root>

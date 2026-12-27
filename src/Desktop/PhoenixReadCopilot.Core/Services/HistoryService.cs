@@ -264,6 +264,109 @@ public sealed class HistoryService : IHistoryService
     }
 
     /// <inheritdoc/>
+    public async Task ReportNovelHistoryAsync(
+        string novelId,
+        string chapterId,
+        int chapterIndex,
+        double chapterProgressRate,
+        double bookProgressRate,
+        int paragraphIndex = 0,
+        int paragraphOffset = 0,
+        Novel? novel = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(novelId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        int safeChapterIndex = Math.Max(0, chapterIndex);
+        int safeParagraphIndex = Math.Max(0, paragraphIndex);
+        int safeParagraphOffset = Math.Max(0, paragraphOffset);
+
+        if (reportOnline)
+        {
+            ProgressUpdate progress = ProgressUpdate.FromNovel(
+                bookId: novelId,
+                chapterId: chapterId,
+                pageIndex: 0,
+                pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
+                chapterProgressRate: chapterProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                bookProgressRate: bookProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                paragraphId: safeParagraphIndex.ToString(
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                paragraphOffset: safeParagraphOffset,
+                position: new ReadingPosition
+                {
+                    StartContainerIndex = safeParagraphIndex,
+                    StartElementIndex = safeParagraphIndex,
+                    StartElementOffset = safeParagraphOffset,
+                },
+                updatedAtUnixMilliseconds: nowMs
+            );
+
+            await ReportOnlineAsync(
+                HistoryUpdate.FromNovel(novelId, safeChapterIndex, nowMs),
+                progress,
+                cancellationToken
+            );
+        }
+
+        if (reportOnline && novel is not null)
+        {
+            await _metadataCache.UpsertNovelsAsync([novel], cancellationToken);
+        }
+
+        await UpsertIndexAsync(
+            _novelStore,
+            new StoredHistoryIndex
+            {
+                Id = novelId,
+                IsLocal = !reportOnline,
+                VideoId = chapterId,
+                EpisodeNumber = safeChapterIndex + 1,
+                UpdatedAtUnixMilliseconds = nowMs,
+            },
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProgressRecord?> GetNovelProgressAsync(
+        string novelId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrWhiteSpace(novelId) || !_authService.IsAuthenticated)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _apiClient.GetProgressAsync(
+                ProgressQuery.FromNovel(novelId.Trim()),
+                cancellationToken
+            );
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"查询云端小说阅读进度失败: novelId={novelId}");
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
     public Task<HistoryPage<Drama>> GetDramaHistoryAsync(
         int count = 20,
         int offset = 0,

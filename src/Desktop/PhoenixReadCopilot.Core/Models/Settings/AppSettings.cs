@@ -245,6 +245,26 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsGalleryWindowMaximized { get; set; } = false;
 
+    [ObservableProperty]
+    public partial int NovelWindowPositionLeft { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial int NovelWindowPositionTop { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial double NovelWindowWidth { get; set; } = 1180;
+
+    [ObservableProperty]
+    public partial double NovelWindowHeight { get; set; } = 760;
+
+    [ObservableProperty]
+    public partial bool IsNovelWindowMaximized { get; set; } = false;
+
+    // ================= 小说阅读器 =================
+    [ObservableProperty]
+    public partial PhoenixReadCopilot.Core.Models.Reading.NovelReaderSettings GlobalNovelReaderSettings { get; set; } =
+        new();
+
     // ================= 页面导航与栏宽 =================
     [ObservableProperty]
     public partial double RankPageNavColumnWidth { get; set; } = 0;
@@ -294,6 +314,15 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial string VideoPlayerPageLastSelectedSectionId { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial double NovelPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsNovelPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string NovelPageLastSelectedSectionId { get; set; } = string.Empty;
+
     // ================= 导航项可见性 =================
     [ObservableProperty]
     public partial bool IsHomePageVisible { get; set; } = true;
@@ -332,6 +361,7 @@ public sealed partial class AppSettings : ObservableObject
             "VideoPlayerPage" => VideoPlayerPageNavColumnWidth <= 0
                 ? defaultValue
                 : VideoPlayerPageNavColumnWidth,
+            "NovelPage" => NovelPageNavColumnWidth <= 0 ? defaultValue : NovelPageNavColumnWidth,
             _ => defaultValue,
         };
 
@@ -360,6 +390,9 @@ public sealed partial class AppSettings : ObservableObject
             case "VideoPlayerPage":
                 VideoPlayerPageNavColumnWidth = value;
                 break;
+            case "NovelPage":
+                NovelPageNavColumnWidth = value;
+                break;
         }
     }
 
@@ -375,6 +408,7 @@ public sealed partial class AppSettings : ObservableObject
             "UserSpacePage" => IsUserSpacePageNavColumnManualHide,
             "SearchPage" => IsSearchPageNavColumnManualHide,
             "VideoPlayerPage" => IsVideoPlayerPageNavColumnManualHide,
+            "NovelPage" => IsNovelPageNavColumnManualHide,
             _ => defaultValue,
         };
 
@@ -402,6 +436,9 @@ public sealed partial class AppSettings : ObservableObject
                 break;
             case "VideoPlayerPage":
                 IsVideoPlayerPageNavColumnManualHide = value;
+                break;
+            case "NovelPage":
+                IsNovelPageNavColumnManualHide = value;
                 break;
         }
     }

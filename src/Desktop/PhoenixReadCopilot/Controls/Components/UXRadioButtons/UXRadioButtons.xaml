@@ -27,9 +27,6 @@
                             <VisualStateGroup x:Name="SelectorStateGroup">
                                 <VisualState x:Name="NoSelectorState"/>
                                 <VisualState x:Name="SelectorState">
-                                    <VisualState.StateTriggers>
-                                        <StateTrigger IsActive="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(local:SelectorVisualElement.Element), Converter={StaticResource InverseObjectToBoolConverter}}"/>
-                                    </VisualState.StateTriggers>
                                     <VisualState.Setters>
                                         <Setter Target="SelectorPresenter.Visibility" Value="Visible"/>
                                     </VisualState.Setters>
@@ -46,8 +43,8 @@
                                        Margin="{TemplateBinding Padding}"
                                        local:UXRadioButtons.LayoutTemplate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(local:UXRadioButtons.LayoutTemplate)}"/>
                         <ContentPresenter x:Name="SelectorPresenter"
-                                          x:Load="False"
                                           Canvas.ZIndex="-1"
+                                          Visibility="Collapsed"
                                           Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(local:SelectorVisualElement.Element)}"/>
                     </Grid>
                 </ControlTemplate>
@@ -65,6 +62,7 @@
         </Setter>
         <Setter Property="local:UXRadioButtons.RowSpacing" Value="8"/>
     </Style>
+    <CircleEase x:Key="RbEase" EasingMode="EaseInOut"/>
     <animations:CompositionTransition x:Key="DefaultSelectorTransition"
                                       KeySpline="0.8,0,0.2,1"
                                       Duration="0:0:0.4"/>
@@ -75,6 +73,7 @@
     <Style x:Key="RadioButtonsBaseButtonStyle" TargetType="RadioButton">
         <Setter Property="FontSize" Value="12.666"/>
         <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">

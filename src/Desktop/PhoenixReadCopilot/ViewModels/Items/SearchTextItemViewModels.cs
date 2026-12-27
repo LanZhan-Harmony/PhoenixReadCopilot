@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 
@@ -97,6 +98,15 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
     [RelayCommand]
     private void Open()
     {
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(NovelPage),
+                NovelNavigationArgs.FromNovel(novel)
+            );
+            return;
+        }
+
         ItemServices.Notification.ShowInAppNotification(
             Resources.UnsupportedContentTip,
             NotificationType.Information

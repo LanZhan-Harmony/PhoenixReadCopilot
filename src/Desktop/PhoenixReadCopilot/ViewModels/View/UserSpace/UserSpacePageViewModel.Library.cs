@@ -999,6 +999,33 @@ internal sealed partial class UserSpacePageViewModel
                 break;
             }
             case DownloadContentType.Novel:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Novel, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    Novel novel = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        Description = entry.Metadata.Description,
+                        Author = new User { Name = entry.Metadata.Author },
+                        SerialCount =
+                            entry.Metadata.TotalEpisodeCount > 0
+                                ? entry.Metadata.TotalEpisodeCount
+                                : entry.AvailableEpisodes.Count,
+                    };
+                    Books.Add(new UserBookItemViewModel(novel, hideScore: true, localEntry: entry));
+                }
+                HasMore = false;
+                break;
+            }
             case DownloadContentType.Comic:
             case DownloadContentType.Audiobook:
                 HasMore = false;

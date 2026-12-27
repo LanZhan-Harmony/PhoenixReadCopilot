@@ -1799,4 +1799,364 @@
   <data name="BoardNewSeason" xml:space="preserve">
     <value>New Season</value>
   </data>
+  <data name="NovelCatalog" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+  <data name="NovelDetail" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="NovelBookmark" xml:space="preserve">
+    <value>Bookmarks</value>
+  </data>
+  <data name="NovelSameAuthor" xml:space="preserve">
+    <value>Same author</value>
+  </data>
+  <data name="NovelRelated" xml:space="preserve">
+    <value>Also reading</value>
+  </data>
+  <data name="NovelAdaptation" xml:space="preserve">
+    <value>Adaptations</value>
+  </data>
+  <data name="NovelToggleBookmark" xml:space="preserve">
+    <value>Toggle bookmark</value>
+  </data>
+  <data name="NovelBookmarkAdded" xml:space="preserve">
+    <value>Bookmark added</value>
+  </data>
+  <data name="NovelBookmarkRemoved" xml:space="preserve">
+    <value>Bookmark removed</value>
+  </data>
+  <data name="NovelNoBookmarks" xml:space="preserve">
+    <value>No bookmarks</value>
+  </data>
+  <data name="NovelNoBookmarksDescription" xml:space="preserve">
+    <value>Use the bookmark button to save your reading position</value>
+  </data>
+  <data name="NovelNoChapters" xml:space="preserve">
+    <value>No chapters available</value>
+  </data>
+  <data name="NovelNoSameAuthor" xml:space="preserve">
+    <value>No other works by this author</value>
+  </data>
+  <data name="NovelNoRelated" xml:space="preserve">
+    <value>No related novels</value>
+  </data>
+  <data name="NovelNoAdaptations" xml:space="preserve">
+    <value>No adaptations available</value>
+  </data>
+  <data name="NovelLoadFailed" xml:space="preserve">
+    <value>Failed to load novel</value>
+  </data>
+  <data name="NovelChapterLoadFailed" xml:space="preserve">
+    <value>Failed to load chapter content</value>
+  </data>
+  <data name="NovelRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="NovelPreviousChapter" xml:space="preserve">
+    <value>Previous chapter</value>
+  </data>
+  <data name="NovelNextChapter" xml:space="preserve">
+    <value>Next chapter</value>
+  </data>
+  <data name="NovelPreviousPage" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="NovelNextPage" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="NovelFirstChapterTip" xml:space="preserve">
+    <value>Already at the first chapter</value>
+  </data>
+  <data name="NovelLastChapterTip" xml:space="preserve">
+    <value>Already at the last chapter</value>
+  </data>
+  <data name="NovelPageIndicatorFormat" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="NovelChapterIndicatorFormat" xml:space="preserve">
+    <value>Chapter {0} of {1}</value>
+  </data>
+  <data name="NovelScrollProgressFormat" xml:space="preserve">
+    <value>Ch.{0} · {1}%</value>
+  </data>
+  <data name="NovelAuthorSpeak" xml:space="preserve">
+    <value>Author&apos;s note</value>
+  </data>
+  <data name="NovelCopyChapterTitle" xml:space="preserve">
+    <value>Copy chapter title</value>
+  </data>
+  <data name="NovelCopyChapterContent" xml:space="preserve">
+    <value>Copy chapter content</value>
+  </data>
+  <data name="NovelCopied" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
+  <data name="NovelJumpBack" xml:space="preserve">
+    <value>Back to previous position</value>
+  </data>
+  <data name="NovelReverseOrder" xml:space="preserve">
+    <value>Reverse order</value>
+  </data>
+  <data name="NovelAscendingOrder" xml:space="preserve">
+    <value>Ascending order</value>
+  </data>
+  <data name="NovelLocateCurrent" xml:space="preserve">
+    <value>Locate current chapter</value>
+  </data>
+  <data name="NovelWordCountFormat" xml:space="preserve">
+    <value>{0} chars</value>
+  </data>
+  <data name="NovelAddToBookshelf" xml:space="preserve">
+    <value>Add to bookshelf</value>
+  </data>
+  <data name="NovelInBookshelf" xml:space="preserve">
+    <value>In bookshelf</value>
+  </data>
+  <data name="NovelUseGlobalSettings" xml:space="preserve">
+    <value>Use global settings</value>
+  </data>
+  <data name="NovelUseGlobalSettingsDescription" xml:space="preserve">
+    <value>Turn off to save per-book layout and theme</value>
+  </data>
+  <data name="NovelTabFont" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="NovelTabLayout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="NovelTabTheme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="NovelTabRead" xml:space="preserve">
+    <value>Reading</value>
+  </data>
+  <data name="NovelFontFamily" xml:space="preserve">
+    <value>Font family</value>
+  </data>
+  <data name="NovelFontDefault" xml:space="preserve">
+    <value>System default</value>
+  </data>
+  <data name="NovelFontSize" xml:space="preserve">
+    <value>Font size</value>
+  </data>
+  <data name="NovelTextBold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="NovelColumnLayout" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="NovelColumnAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="NovelColumnSingle" xml:space="preserve">
+    <value>Single</value>
+  </data>
+  <data name="NovelColumnDouble" xml:space="preserve">
+    <value>Double</value>
+  </data>
+  <data name="NovelTextAlignment" xml:space="preserve">
+    <value>Alignment</value>
+  </data>
+  <data name="NovelAlignJustify" xml:space="preserve">
+    <value>Justify</value>
+  </data>
+  <data name="NovelAlignLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="NovelLineHeight" xml:space="preserve">
+    <value>Line height</value>
+  </data>
+  <data name="NovelParagraphSpacing" xml:space="preserve">
+    <value>Paragraph spacing</value>
+  </data>
+  <data name="NovelFirstLineIndent" xml:space="preserve">
+    <value>First-line indent</value>
+  </data>
+  <data name="NovelHorizontalPadding" xml:space="preserve">
+    <value>Horizontal margin</value>
+  </data>
+  <data name="NovelVerticalPadding" xml:space="preserve">
+    <value>Vertical margin</value>
+  </data>
+  <data name="NovelMaxColumnWidth" xml:space="preserve">
+    <value>Max column width</value>
+  </data>
+  <data name="NovelColumnGap" xml:space="preserve">
+    <value>Column gap</value>
+  </data>
+  <data name="NovelUseCustomTheme" xml:space="preserve">
+    <value>Use custom reading theme</value>
+  </data>
+  <data name="NovelThemePreset" xml:space="preserve">
+    <value>Theme preset</value>
+  </data>
+  <data name="NovelThemeSystem" xml:space="preserve">
+    <value>Follow app</value>
+  </data>
+  <data name="NovelThemeParchment" xml:space="preserve">
+    <value>Parchment</value>
+  </data>
+  <data name="NovelThemeMint" xml:space="preserve">
+    <value>Mint green</value>
+  </data>
+  <data name="NovelThemeSepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="NovelThemeDark" xml:space="preserve">
+    <value>Night dark</value>
+  </data>
+  <data name="NovelThemeWhite" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="NovelThemeCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="NovelBackgroundColor" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="NovelForegroundColor" xml:space="preserve">
+    <value>Text color</value>
+  </data>
+  <data name="NovelReaderMode" xml:space="preserve">
+    <value>Reading mode</value>
+  </data>
+  <data name="NovelModePaged" xml:space="preserve">
+    <value>Paged</value>
+  </data>
+  <data name="NovelModeScroll" xml:space="preserve">
+    <value>Scroll</value>
+  </data>
+  <data name="NovelPageTransition" xml:space="preserve">
+    <value>Page transition</value>
+  </data>
+  <data name="NovelTransitionSlide" xml:space="preserve">
+    <value>Slide</value>
+  </data>
+  <data name="NovelTransitionFade" xml:space="preserve">
+    <value>Fade</value>
+  </data>
+  <data name="NovelTransitionNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="NovelClickToTurnPage" xml:space="preserve">
+    <value>Click sides to turn page</value>
+  </data>
+  <data name="NovelWheelToTurnPage" xml:space="preserve">
+    <value>Wheel turns page</value>
+  </data>
+  <data name="NovelShowBottomNavButtons" xml:space="preserve">
+    <value>Show bottom page buttons</value>
+  </data>
+  <data name="NovelShowBottomChapterTitle" xml:space="preserve">
+    <value>Show bottom chapter title</value>
+  </data>
+  <data name="NovelIncognitoTooltip" xml:space="preserve">
+    <value>Incognito reading; progress and history are not recorded</value>
+  </data>
+  <data name="NovelAudiobookNotSupported" xml:space="preserve">
+    <value>Audiobook reader is coming soon</value>
+  </data>
+  <data name="NovelNoDescription" xml:space="preserve">
+    <value>No description</value>
+  </data>
+  <data name="NovelRestoredProgressFormat" xml:space="preserve">
+    <value>Resumed: {0}</value>
+  </data>
+  <data name="NovelDramaAdaptation" xml:space="preserve">
+    <value>Drama adaptation</value>
+  </data>
+  <data name="NovelAudiobookAdaptation" xml:space="preserve">
+    <value>Audiobook</value>
+  </data>
+  <data name="NovelResetSettings" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="NovelChapterCountFormat" xml:space="preserve">
+    <value>{0} chapters</value>
+  </data>
+  <data name="NovelReadCountFormat" xml:space="preserve">
+    <value>{0} reading</value>
+  </data>
+  <data name="NovelTotalWordCountFormat" xml:space="preserve">
+    <value>{0} words</value>
+  </data>
+  <data name="NovelDownload" xml:space="preserve">
+    <value>Download novel</value>
+  </data>
+  <data name="NovelDownloadCurrentChapter" xml:space="preserve">
+    <value>Download current chapter</value>
+  </data>
+  <data name="NovelDownloadAllChapters" xml:space="preserve">
+    <value>Download all chapters (JSON)</value>
+  </data>
+  <data name="NovelDownloadSelectedChapters" xml:space="preserve">
+    <value>Download selected chapters</value>
+  </data>
+  <data name="NovelDownloadCover" xml:space="preserve">
+    <value>Download cover</value>
+  </data>
+  <data name="NovelExportEpub" xml:space="preserve">
+    <value>Export as EPUB</value>
+  </data>
+  <data name="NovelExportTxt" xml:space="preserve">
+    <value>Export as TXT</value>
+  </data>
+  <data name="NovelSelectChaptersTip" xml:space="preserve">
+    <value>Enter chapter range, e.g. 1-50, 60</value>
+  </data>
+  <data name="NovelInvalidChapterSelection" xml:space="preserve">
+    <value>Invalid chapter range format</value>
+  </data>
+  <data name="NovelNoMatchingChapters" xml:space="preserve">
+    <value>No matching chapters found</value>
+  </data>
+  <data name="NovelSwitchToOnlineReading" xml:space="preserve">
+    <value>Switch to online reading</value>
+  </data>
+  <data name="NovelSwitchToOnlineReadingDescription" xml:space="preserve">
+    <value>Load latest chapters, details, and recommendations</value>
+  </data>
+  <data name="NovelOnlineReadingUnavailable" xml:space="preserve">
+    <value>Online content is currently unavailable</value>
+  </data>
+  <data name="NovelThemeTransparent" xml:space="preserve">
+    <value>Transparent / Follow app</value>
+  </data>
+  <data name="NovelCompactOverlay" xml:space="preserve">
+    <value>Compact overlay</value>
+  </data>
+  <data name="NovelFullWindow" xml:space="preserve">
+    <value>Full window</value>
+  </data>
+  <data name="NovelExitCompactOverlay" xml:space="preserve">
+    <value>Exit compact overlay</value>
+  </data>
+  <data name="NovelExitFullWindow" xml:space="preserve">
+    <value>Exit full window</value>
+  </data>
+  <data name="NovelLoadingNextChapter" xml:space="preserve">
+    <value>Loading next chapter…</value>
+  </data>
+  <data name="NovelNoMoreChapters" xml:space="preserve">
+    <value>Reached the latest chapter</value>
+  </data>
+  <data name="NovelDownloadedChapterCountFormat" xml:space="preserve">
+    <value>{0} chapters downloaded</value>
+  </data>
+  <data name="NovelDownloadedChapterCountSingularFormat" xml:space="preserve">
+    <value>{0} chapter downloaded</value>
+  </data>
+  <data name="NovelReadStatLabel" xml:space="preserve">
+    <value>Reading</value>
+  </data>
+  <data name="NovelWordStatLabel" xml:space="preserve">
+    <value>Word count</value>
+  </data>
+  <data name="NovelSerialStatLabel" xml:space="preserve">
+    <value>Chapters</value>
+  </data>
+  <data name="NovelStatusStatLabel" xml:space="preserve">
+    <value>Status</value>
+  </data>
 </root>

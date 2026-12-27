@@ -157,6 +157,12 @@ internal sealed class NavigationService : INavigationService
                 vPage.ViewModel.Clean();
                 vPage.OnOverlayHidden();
             }
+            else if (_overFrame?.Content is NovelPage nPage)
+            {
+                nPage.ViewModel.Clean();
+                _overFrame.Navigate(typeof(Page));
+                _overFrame.Content = null;
+            }
             else if (_overFrame is not null)
             {
                 _overFrame.Navigate(typeof(Page));
@@ -322,6 +328,12 @@ internal sealed class NavigationService : INavigationService
                 {
                     vPage.ViewModel.Clean();
                     vPage.OnOverlayHidden();
+                }
+                else if (_overFrame.Content is NovelPage nPage)
+                {
+                    nPage.ViewModel.Clean();
+                    _overFrame.Navigate(typeof(Page));
+                    _overFrame.Content = null;
                 }
                 else
                 {

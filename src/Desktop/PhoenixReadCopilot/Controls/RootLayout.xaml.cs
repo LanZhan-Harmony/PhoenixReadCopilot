@@ -101,6 +101,11 @@ internal sealed partial class RootLayout : UserControl
             vPage.ViewModel.Metadata.PropertyChanged += OnPlayerMetadataPropertyChanged;
             vPage.EnterPlayerHostMode();
         }
+        else if (OverlayFrame.Content is NovelPage nPage)
+        {
+            SecondaryTitleBar.Title = nPage.ViewModel.BookTitle;
+            nPage.EnterHostModeState();
+        }
     }
 
     private void OnPlayerMetadataPropertyChanged(
@@ -143,6 +148,10 @@ internal sealed partial class RootLayout : UserControl
             vPage.ViewModel.Metadata.PropertyChanged -= OnPlayerMetadataPropertyChanged;
             vPage.ExitPlayerHostMode();
         }
+        else if (OverlayFrame.Content is NovelPage nPage)
+        {
+            nPage.ExitHostModeState();
+        }
     }
 
     /// <summary>
@@ -160,6 +169,11 @@ internal sealed partial class RootLayout : UserControl
         if (OverlayFrame.Content is VideoPlayerPage vPage)
         {
             vPage.ViewModel.Player.BackToDefaultMode();
+            isHandled = true;
+        }
+        else if (OverlayFrame.Content is NovelPage nPage)
+        {
+            nPage.ViewModel.ExitCurrentWindowMode();
             isHandled = true;
         }
 

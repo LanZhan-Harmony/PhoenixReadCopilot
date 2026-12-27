@@ -9,6 +9,7 @@ using PhoenixReadCopilot.Core.Models.Like;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Pin;
 using PhoenixReadCopilot.Core.Models.Playback;
+using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Core.Models.Settings;
 using PhoenixReadCopilot.Core.Models.Statistics;
 using PhoenixReadCopilot.Core.Models.Storage;
@@ -47,6 +48,12 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(MpvProfileMode))]
 [JsonSerializable(typeof(MpvVideoOutputMode))]
 [JsonSerializable(typeof(MTCBehavior))]
+[JsonSerializable(typeof(NovelColumnLayout))]
+[JsonSerializable(typeof(NovelPageTransition))]
+[JsonSerializable(typeof(NovelReaderMode))]
+[JsonSerializable(typeof(NovelSectionType))]
+[JsonSerializable(typeof(NovelTextAlignment))]
+[JsonSerializable(typeof(NovelThemePreset))]
 [JsonSerializable(typeof(PhoenixContentType))]
 [JsonSerializable(typeof(PinType))]
 [JsonSerializable(typeof(PlayerDisplayMode))]
@@ -65,6 +72,15 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(List<Drama>))]
 [JsonSerializable(typeof(Novel))]
 [JsonSerializable(typeof(List<Novel>))]
+[JsonSerializable(typeof(NovelBookmark))]
+[JsonSerializable(typeof(List<NovelBookmark>))]
+[JsonSerializable(typeof(NovelBookSettingsEntry))]
+[JsonSerializable(typeof(List<NovelBookSettingsEntry>))]
+[JsonSerializable(typeof(NovelCachedChapter))]
+[JsonSerializable(typeof(NovelChapterContent))]
+[JsonSerializable(typeof(NovelReaderSettings))]
+[JsonSerializable(typeof(NovelReadingProgress))]
+[JsonSerializable(typeof(List<NovelReadingProgress>))]
 [JsonSerializable(typeof(PinItem))]
 [JsonSerializable(typeof(List<PinItem>))]
 [JsonSerializable(typeof(Post))]

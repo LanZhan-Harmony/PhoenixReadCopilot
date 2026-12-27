@@ -68,10 +68,14 @@ public partial class UXRadioButtons : RadioButtons
         RegisterPropertyChangedCallback(MaxColumnsProperty, (_, _) =>
             SyncLayoutProperties(_innerRepeater?.Layout)
         );
+        RegisterPropertyChangedCallback(SelectorVisualElement.ElementProperty, (_, _) =>
+            UpdateSelectorVisualState()
+        );
     }
 
     private void UXRadioButtons_Loaded(object sender, RoutedEventArgs e)
     {
+        UpdateSelectorVisualState();
         if (SelectorVisualElement.GetElement(this) is not { } selector)
         {
             return;
@@ -84,9 +88,21 @@ public partial class UXRadioButtons : RadioButtons
         );
     }
 
+    private void UpdateSelectorVisualState()
+    {
+        VisualStateManager.GoToState(
+            this,
+            SelectorVisualElement.GetElement(this) is not null
+                ? "SelectorState"
+                : "NoSelectorState",
+            false
+        );
+    }
+
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        UpdateSelectorVisualState();
         _innerRepeater?.ElementPrepared -= OnElementPrepared;
         _innerRepeater = null;
 
@@ -139,6 +155,16 @@ public partial class UXRadioButtons : RadioButtons
             gridLayout.MaxColumns = MaxColumns;
             gridLayout.ColumnSpacing = GetColumnSpacing(this);
             gridLayout.RowSpacing = GetRowSpacing(this);
+        }
+        else if (layout is UniformGridLayout uniformLayout)
+        {
+            if (MaxColumns > 0)
+            {
+                uniformLayout.MaximumRowsOrColumns = MaxColumns;
+            }
+
+            uniformLayout.MinColumnSpacing = GetColumnSpacing(this);
+            uniformLayout.MinRowSpacing = GetRowSpacing(this);
         }
     }
 
