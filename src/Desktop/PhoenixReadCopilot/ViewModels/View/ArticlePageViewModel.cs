@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -13,6 +14,7 @@ using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
+using PhoenixReadCopilot.ViewModels.Items;
 using Windows.ApplicationModel.DataTransfer;
 using ZLogger;
 
@@ -29,6 +31,7 @@ internal sealed partial class ArticlePageViewModel(
     IHistoryService historyService,
     IPostDownloadService postDownloadService,
     IShareService shareService,
+    IReservationService reservationService,
     IAuthenticationService authService,
     IStatisticsService statisticsService,
     INavigationService navigationService,
@@ -44,12 +47,15 @@ internal sealed partial class ArticlePageViewModel(
     private readonly IHistoryService _historyService = historyService;
     private readonly IPostDownloadService _postDownloadService = postDownloadService;
     private readonly IShareService _shareService = shareService;
+    private readonly IReservationService _reservationService = reservationService;
     private readonly IAuthenticationService _authService = authService;
     private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly INavigationService _navigationService = navigationService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
     private readonly INotificationService _notificationService = notificationService;
+    private readonly DispatcherQueue? _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
 
+    private bool _isReservationSubscribed;
     private string _postId = string.Empty;
     private long _postEnteredTickMs;
     private bool _postReadCounted;
@@ -132,7 +138,8 @@ internal sealed partial class ArticlePageViewModel(
     public partial string PublishTime { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial ObservableCollection<Drama> RelatedDramas { get; set; } = [];
+    public partial ObservableCollection<ArticleRelatedDramaItemViewModel> RelatedDramas { get; set; } =
+        [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOnlineMode))]
@@ -161,6 +168,7 @@ internal sealed partial class ArticlePageViewModel(
     public async Task InitializeAsync(object parameter)
     {
         await CommitPostReadSessionAsync();
+        SubscribeReservationChanged();
 
         if (parameter is LocalLibraryEntry localEntry)
         {
@@ -269,7 +277,56 @@ internal sealed partial class ArticlePageViewModel(
     /// <summary>
     /// 离开图文页面时结算图文停留阅读时长.
     /// </summary>
-    public Task CleanAsync() => CommitPostReadSessionAsync();
+    public Task CleanAsync()
+    {
+        UnsubscribeReservationChanged();
+        return CommitPostReadSessionAsync();
+    }
+
+    private void SubscribeReservationChanged()
+    {
+        if (_isReservationSubscribed)
+        {
+            return;
+        }
+
+        _reservationService.ReservationChanged += OnReservationServiceChanged;
+        _isReservationSubscribed = true;
+    }
+
+    private void UnsubscribeReservationChanged()
+    {
+        if (!_isReservationSubscribed)
+        {
+            return;
+        }
+
+        _reservationService.ReservationChanged -= OnReservationServiceChanged;
+        _isReservationSubscribed = false;
+    }
+
+    private void OnReservationServiceChanged(object? sender, EventArgs e)
+    {
+        if (_dispatcherQueue is { } queue)
+        {
+            queue.TryEnqueue(SyncRelatedDramaReservationStates);
+        }
+        else
+        {
+            SyncRelatedDramaReservationStates();
+        }
+    }
+
+    private void SyncRelatedDramaReservationStates()
+    {
+        foreach (ArticleRelatedDramaItemViewModel item in RelatedDramas)
+        {
+            if (item.CanReserve && !string.IsNullOrEmpty(item.Drama.Id))
+            {
+                item.IsReserved = _reservationService.IsReserved(item.Drama.Id);
+            }
+        }
+    }
 
     private void RecordPostReadStart(Post post)
     {
@@ -392,7 +449,9 @@ internal sealed partial class ArticlePageViewModel(
         RelatedDramas.Clear();
         foreach (Drama drama in post.RelatedDramas)
         {
-            RelatedDramas.Add(drama);
+            bool isReserved =
+                !string.IsNullOrEmpty(drama.Id) && _reservationService.IsReserved(drama.Id);
+            RelatedDramas.Add(new ArticleRelatedDramaItemViewModel(drama, isReserved));
         }
     }
 
@@ -644,13 +703,63 @@ internal sealed partial class ArticlePageViewModel(
     }
 
     [RelayCommand]
-    private void PlayDrama(Drama? drama)
+    private async Task ToggleDramaReservationAsync(ArticleRelatedDramaItemViewModel? item)
     {
-        if (drama is not null && !string.IsNullOrEmpty(drama.Id))
+        if (item is null || item.IsReserving || !item.CanReserve || string.IsNullOrEmpty(item.Drama.Id))
+        {
+            return;
+        }
+
+        item.IsReserving = true;
+        try
+        {
+            bool targetActive = !item.IsReserved;
+            bool success = await _reservationService.SetReservationAsync(
+                item.Drama.Id,
+                targetActive,
+                title: item.Title,
+                coverUri: item.CoverUri,
+                trailerVideoIds: item.Drama.TrailerVideoIds
+            );
+
+            if (success)
+            {
+                item.IsReserved = targetActive;
+                string msg = targetActive
+                    ? Resources.ReserveSucceed
+                    : Resources.CancelReserveSucceed;
+                _notificationService.ShowInAppNotification(msg, NotificationType.Success);
+            }
+            else
+            {
+                _notificationService.ShowInAppNotification(
+                    Resources.ReserveFailed,
+                    NotificationType.Error
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"预约关联短剧失败: dramaId={item.Drama.Id}");
+            _notificationService.ShowInAppNotification(
+                Resources.ReserveFailed,
+                NotificationType.Error
+            );
+        }
+        finally
+        {
+            item.IsReserving = false;
+        }
+    }
+
+    [RelayCommand]
+    private void PlayDrama(ArticleRelatedDramaItemViewModel? item)
+    {
+        if (item is not null && !string.IsNullOrEmpty(item.Drama.Id))
         {
             _navigationService.NavigateToOver(
                 typeof(VideoPlayerPage),
-                PlayableMedia.FromDrama(drama)
+                PlayableMedia.FromDrama(item.Drama)
             );
         }
     }

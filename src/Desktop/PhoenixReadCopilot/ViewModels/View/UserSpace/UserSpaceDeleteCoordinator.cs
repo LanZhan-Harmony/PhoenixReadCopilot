@@ -139,7 +139,7 @@ internal sealed class UserSpaceDeleteCoordinator(
             UserShortVideoItemViewModel s => (s.Data.Id, s.Id, s.IsLocal),
             UserPostItemViewModel p => (p.Id, null, p.IsLocal),
             UserBookItemViewModel b => (b.Id, null, b.IsLocal),
-            UserAudiobookItemViewModel ab => (ab.Id, null, false),
+            UserAudiobookItemViewModel ab => (ab.Id, null, ab.IsLocal),
             _ => (string.Empty, null, false),
         };
 
@@ -257,6 +257,7 @@ internal sealed class UserSpaceDeleteCoordinator(
             UserShortVideoItemViewModel s => s.LocalEntry?.FolderPath,
             UserPostItemViewModel p => p.LocalEntry?.FolderPath,
             UserBookItemViewModel b => b.LocalEntry?.FolderPath,
+            UserAudiobookItemViewModel ab => ab.LocalEntry?.FolderPath,
             _ => null,
         };
 

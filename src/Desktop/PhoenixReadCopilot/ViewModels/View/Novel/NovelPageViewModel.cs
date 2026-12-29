@@ -118,6 +118,27 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
 
     public bool IsAnySpecialWindowMode => IsFullScreen || IsFullWindow || IsCompactOverlay;
     public int TotalChapterCount => _details?.Chapters.Count ?? 0;
+    public string NovelId => _novelId;
+    public string CurrentChapterId =>
+        _details is not null
+        && CurrentChapterIndex >= 0
+        && CurrentChapterIndex < _details.Chapters.Count
+            ? _details.Chapters[CurrentChapterIndex].Id
+            : string.Empty;
+
+    public (NovelDetails Details, NovelChapter Chapter, bool IsIncognito)? GetPlaybackContext()
+    {
+        if (
+            _details is null
+            || CurrentChapterIndex < 0
+            || CurrentChapterIndex >= _details.Chapters.Count
+        )
+        {
+            return null;
+        }
+
+        return (_details, _details.Chapters[CurrentChapterIndex], IsIncognito);
+    }
 
     [ObservableProperty]
     public partial bool CanGoPreviousChapter { get; set; }
@@ -1129,6 +1150,20 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
                 {
                     IsIncognito = IsIncognito,
                 }
+            );
+            return;
+        }
+
+        if (item.Audiobook is { Id.Length: > 0 } audiobook)
+        {
+            if (IsFullScreen)
+            {
+                ExitFullScreen();
+            }
+
+            _navigationService.NavigateToOver(
+                typeof(AudiobookPage),
+                AudiobookNavigationArgs.FromAudiobook(audiobook, isIncognito: IsIncognito)
             );
             return;
         }

@@ -133,11 +133,28 @@ internal static class LocalDownloadStore
             if (episode is not null)
             {
                 LocalEpisodeMetadata? existingEp = metadata.Episodes.FirstOrDefault(e =>
-                    e.Index == episode.Index
-                    || (
-                        !string.IsNullOrEmpty(episode.VideoId)
-                        && string.Equals(e.VideoId, episode.VideoId, StringComparison.Ordinal)
-                    )
+                    work.MediaType == MediaType.Audiobook
+                        ? e.ToneId == episode.ToneId
+                            && (
+                                e.Index == episode.Index
+                                || (
+                                    !string.IsNullOrEmpty(episode.VideoId)
+                                    && string.Equals(
+                                        e.VideoId,
+                                        episode.VideoId,
+                                        StringComparison.Ordinal
+                                    )
+                                )
+                            )
+                        : e.Index == episode.Index
+                            || (
+                                !string.IsNullOrEmpty(episode.VideoId)
+                                && string.Equals(
+                                    e.VideoId,
+                                    episode.VideoId,
+                                    StringComparison.Ordinal
+                                )
+                            )
                 );
 
                 if (existingEp is null)
@@ -157,6 +174,14 @@ internal static class LocalDownloadStore
                     if (!string.IsNullOrWhiteSpace(episode.VolumeName))
                     {
                         existingEp.VolumeName = episode.VolumeName;
+                    }
+                    if (episode.ToneId >= 0)
+                    {
+                        existingEp.ToneId = episode.ToneId;
+                    }
+                    if (!string.IsNullOrWhiteSpace(episode.ToneTitle))
+                    {
+                        existingEp.ToneTitle = episode.ToneTitle;
                     }
                     if (!string.IsNullOrWhiteSpace(episode.FileName))
                     {

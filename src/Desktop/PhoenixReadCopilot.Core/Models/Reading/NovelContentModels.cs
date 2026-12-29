@@ -27,6 +27,11 @@ public sealed class NovelParagraph
     public int Index { get; init; }
 
     /// <summary>
+    /// 服务端原始 0 基段落索引（保留被去重标题段落前的序号，用于精准对齐 AudiobookTimepoint）.
+    /// </summary>
+    public int RawIndex { get; init; }
+
+    /// <summary>
     /// 段落类型.
     /// </summary>
     public NovelParagraphKind Kind { get; init; } = NovelParagraphKind.Body;

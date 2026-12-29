@@ -1,4 +1,5 @@
 using System.Numerics;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Text;
@@ -8,6 +9,7 @@ using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Helpers.Animations;
@@ -68,6 +70,10 @@ internal sealed partial class NovelReaderBody : UserControl
     private bool _isPointerDown;
     private SolidColorBrush? _customBackgroundBrush;
     private SolidColorBrush? _customForegroundBrush;
+    private IAudiobookPlaybackService? _audiobookPlayback;
+    private readonly TextHighlighter _speechHighlighter = new();
+    private RichTextBlock? _highlightedRtb;
+    private bool _speechAttached;
 
     public NovelPageViewModel? ViewModel
     {
@@ -159,10 +165,30 @@ internal sealed partial class NovelReaderBody : UserControl
         vm.SettingsVm.ThemeChanged += OnThemeSettingsChanged;
         vm.SettingsVm.BehaviorChanged += OnBehaviorSettingsChanged;
         vm.SnapshotAnchorFunc = CaptureCurrentAnchorSnapshot;
+
+        _audiobookPlayback ??= Ioc.Default.GetService<IAudiobookPlaybackService>();
+        if (_audiobookPlayback is not null && !_speechAttached)
+        {
+            _speechAttached = true;
+            _audiobookPlayback.HighlightChanged += OnSpeechHighlightChanged;
+            _audiobookPlayback.SessionClosed += OnSpeechSessionClosed;
+        }
+
+        UpdateSpeechHighlighterBrush();
+        ApplySpeechHighlight(_audiobookPlayback?.CurrentHighlight);
     }
 
     private void DetachViewModel(NovelPageViewModel? vm)
     {
+        if (_audiobookPlayback is not null && _speechAttached)
+        {
+            _speechAttached = false;
+            _audiobookPlayback.HighlightChanged -= OnSpeechHighlightChanged;
+            _audiobookPlayback.SessionClosed -= OnSpeechSessionClosed;
+        }
+
+        ClearSpeechHighlight();
+
         if (vm is null)
         {
             return;
@@ -1435,6 +1461,162 @@ internal sealed partial class NovelReaderBody : UserControl
         {
             rtb.ClearValue(RichTextBlock.ForegroundProperty);
         }
+
+        UpdateSpeechHighlighterBrush();
+    }
+
+    private void OnSpeechHighlightChanged(object? sender, AudiobookHighlightState? state) =>
+        ApplySpeechHighlight(state);
+
+    private void OnSpeechSessionClosed(object? sender, EventArgs e) => ClearSpeechHighlight();
+
+    private void UpdateSpeechHighlighterBrush()
+    {
+        bool isDark = ActualTheme == ElementTheme.Dark;
+        Color accent = isDark ? Color.FromArgb(92, 96, 205, 255) : Color.FromArgb(72, 0, 120, 212);
+        if (
+            Application.Current.Resources.TryGetValue("SystemAccentColor", out object? res)
+            && res is Color accentColor
+        )
+        {
+            accent = Color.FromArgb(
+                isDark ? (byte)96 : (byte)64,
+                accentColor.R,
+                accentColor.G,
+                accentColor.B
+            );
+        }
+
+        _speechHighlighter.Background = new SolidColorBrush(accent);
+    }
+
+    private void ClearSpeechHighlight()
+    {
+        if (_highlightedRtb is not null)
+        {
+            _highlightedRtb.TextHighlighters.Remove(_speechHighlighter);
+            _highlightedRtb = null;
+        }
+
+        _speechHighlighter.Ranges.Clear();
+    }
+
+    private void ApplySpeechHighlight(AudiobookHighlightState? state)
+    {
+        ClearSpeechHighlight();
+        if (state is null || !state.HasTimepoints || ViewModel is null)
+        {
+            return;
+        }
+
+        string novelId = ViewModel.NovelId;
+        if (
+            string.IsNullOrWhiteSpace(novelId)
+            || (
+                !string.Equals(state.RelatedNovelId, novelId, StringComparison.Ordinal)
+                && !string.Equals(state.PlaybackBookId, novelId, StringComparison.Ordinal)
+                && !string.Equals(state.SourceAudiobookId, novelId, StringComparison.Ordinal)
+            )
+        )
+        {
+            return;
+        }
+
+        RichTextBlock? targetRtb = null;
+        NovelChapterDocument? targetDoc = null;
+        if (ViewModel.SettingsVm.ActiveSettings.Mode == NovelReaderMode.Scroll)
+        {
+            foreach (ScrollChapterEntry entry in _scrollEntries)
+            {
+                if (
+                    string.Equals(
+                        entry.Document.ChapterId,
+                        state.ChapterId,
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    targetRtb = entry.RichText;
+                    targetDoc = entry.Document;
+                    break;
+                }
+            }
+        }
+        else if (
+            _currentDoc is not null
+            && string.Equals(_currentDoc.ChapterId, state.ChapterId, StringComparison.Ordinal)
+            && _pagedColumns.Count > 0
+            && _pagedColumns[0] is RichTextBlock pagedMaster
+        )
+        {
+            targetRtb = pagedMaster;
+            targetDoc = _currentDoc;
+        }
+
+        if (targetRtb is null || targetDoc is null)
+        {
+            return;
+        }
+
+        const int blockBreakLength = 1;
+        int cursor = 0;
+        int startIndex = -1;
+        int length = 0;
+
+        if (!string.IsNullOrWhiteSpace(targetDoc.Title))
+        {
+            if (state.IsTitle)
+            {
+                startIndex = 0;
+                length = targetDoc.Title.Length;
+            }
+            else
+            {
+                cursor += targetDoc.Title.Length + blockBreakLength;
+            }
+        }
+
+        if (startIndex < 0 && !state.IsTitle)
+        {
+            foreach (NovelParagraph p in targetDoc.Paragraphs)
+            {
+                bool match = state.UseZeroBasedBodyIndex
+                    ? p.Index == state.StartParagraphIndex
+                    : (
+                        p.RawIndex == state.StartParagraphIndex
+                        || (
+                            state.StartParagraphIndex == p.Index
+                            && targetDoc.Paragraphs.All(x =>
+                                x.RawIndex != state.StartParagraphIndex
+                            )
+                        )
+                    );
+                if (match)
+                {
+                    int localStart = Math.Clamp(state.StartParagraphOffset, 0, p.Text.Length);
+                    int localEnd =
+                        state.EndParagraphIndex == state.StartParagraphIndex
+                        && state.EndParagraphOffset > localStart
+                            ? Math.Clamp(state.EndParagraphOffset, localStart, p.Text.Length)
+                            : p.Text.Length;
+                    startIndex = cursor + localStart;
+                    length = Math.Max(1, localEnd - localStart);
+                    break;
+                }
+
+                cursor += p.Text.Length + blockBreakLength;
+            }
+        }
+
+        if (startIndex < 0 || length <= 0)
+        {
+            return;
+        }
+
+        _speechHighlighter.Ranges.Clear();
+        _speechHighlighter.Ranges.Add(new TextRange(startIndex, length));
+        targetRtb.TextHighlighters.Add(_speechHighlighter);
+        _highlightedRtb = targetRtb;
     }
 
     private void ClearCustomTheme()

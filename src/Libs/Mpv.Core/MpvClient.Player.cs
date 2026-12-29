@@ -243,6 +243,11 @@ public sealed partial class MpvClient
             commandOptions.Add($"audio-file=\"{options.ExtraAudioUrl}\"");
         }
 
+        if (options.EnableVideo is { } enableVideo)
+        {
+            commandOptions.Add(enableVideo ? "vid=auto" : "vid=no");
+        }
+
         if (commandOptions.Count > 0)
         {
             commandArgs.Add(string.Join(',', commandOptions));

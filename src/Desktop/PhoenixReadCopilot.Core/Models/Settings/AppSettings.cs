@@ -275,6 +275,21 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsComicWindowMaximized { get; set; } = false;
 
+    [ObservableProperty]
+    public partial int AudiobookWindowPositionLeft { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial int AudiobookWindowPositionTop { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial double AudiobookWindowWidth { get; set; } = 1120;
+
+    [ObservableProperty]
+    public partial double AudiobookWindowHeight { get; set; } = 740;
+
+    [ObservableProperty]
+    public partial bool IsAudiobookWindowMaximized { get; set; } = false;
+
     // ================= 小说阅读器 =================
     [ObservableProperty]
     public partial PhoenixReadCopilot.Core.Models.Reading.NovelReaderSettings GlobalNovelReaderSettings { get; set; } =
@@ -284,6 +299,14 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial PhoenixReadCopilot.Core.Models.Reading.ComicReaderSettings GlobalComicReaderSettings { get; set; } =
         new();
+
+    // ================= 有声听书 =================
+    [ObservableProperty]
+    public partial PhoenixReadCopilot.Core.Models.Reading.AudiobookReaderSettings GlobalAudiobookReaderSettings { get; set; } =
+        new();
+
+    [ObservableProperty]
+    public partial int LastAudiobookToneId { get; set; } = -1;
 
     // ================= 页面导航与栏宽 =================
     [ObservableProperty]
@@ -352,6 +375,15 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial string ComicPageLastSelectedSectionId { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial double AudiobookPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsAudiobookPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial string AudiobookPageLastSelectedSectionId { get; set; } = string.Empty;
+
     // ================= 导航项可见性 =================
     [ObservableProperty]
     public partial bool IsHomePageVisible { get; set; } = true;
@@ -392,6 +424,9 @@ public sealed partial class AppSettings : ObservableObject
                 : VideoPlayerPageNavColumnWidth,
             "NovelPage" => NovelPageNavColumnWidth <= 0 ? defaultValue : NovelPageNavColumnWidth,
             "ComicPage" => ComicPageNavColumnWidth <= 0 ? defaultValue : ComicPageNavColumnWidth,
+            "AudiobookPage" => AudiobookPageNavColumnWidth <= 0
+                ? defaultValue
+                : AudiobookPageNavColumnWidth,
             _ => defaultValue,
         };
 
@@ -426,6 +461,9 @@ public sealed partial class AppSettings : ObservableObject
             case "ComicPage":
                 ComicPageNavColumnWidth = value;
                 break;
+            case "AudiobookPage":
+                AudiobookPageNavColumnWidth = value;
+                break;
         }
     }
 
@@ -443,6 +481,7 @@ public sealed partial class AppSettings : ObservableObject
             "VideoPlayerPage" => IsVideoPlayerPageNavColumnManualHide,
             "NovelPage" => IsNovelPageNavColumnManualHide,
             "ComicPage" => IsComicPageNavColumnManualHide,
+            "AudiobookPage" => IsAudiobookPageNavColumnManualHide,
             _ => defaultValue,
         };
 
@@ -476,6 +515,9 @@ public sealed partial class AppSettings : ObservableObject
                 break;
             case "ComicPage":
                 IsComicPageNavColumnManualHide = value;
+                break;
+            case "AudiobookPage":
+                IsAudiobookPageNavColumnManualHide = value;
                 break;
         }
     }

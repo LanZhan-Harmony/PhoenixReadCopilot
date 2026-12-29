@@ -53,6 +53,7 @@ internal sealed partial class MpvPlayerViewModel(
     private int _hasEnded;
     private int _sourceGeneration;
     private long _mediaLoadedTick;
+    private int _lastReportedIntPosition = -1;
 
     /// <summary>
     /// CENC 解密密钥.
@@ -102,10 +103,15 @@ internal sealed partial class MpvPlayerViewModel(
             return;
         }
 
+        CommunityToolkit
+            .Mvvm.DependencyInjection.Ioc.Default.GetService<Contracts.Services.IAudiobookPlaybackService>()
+            ?.PauseIfPlaying();
+
         int generation = Interlocked.Increment(ref _sourceGeneration);
         _isDisposed = false;
         Volatile.Write(ref _hasEnded, 0);
         Volatile.Write(ref _mediaLoadedTick, 0);
+        _lastReportedIntPosition = -1;
         _isMediaReady = false;
         UpdateState(PlayerState.Opening);
 
@@ -202,6 +208,7 @@ internal sealed partial class MpvPlayerViewModel(
         _isMediaReady = false;
         Volatile.Write(ref _hasEnded, 0);
         Volatile.Write(ref _mediaLoadedTick, 0);
+        _lastReportedIntPosition = -1;
         if (clearSource)
         {
             _hasLoadedCurrentMedia = false;
@@ -221,6 +228,7 @@ internal sealed partial class MpvPlayerViewModel(
         _isMediaReady = false;
         Volatile.Write(ref _hasEnded, 0);
         Volatile.Write(ref _mediaLoadedTick, 0);
+        _lastReportedIntPosition = -1;
 
         await _clientLock.WaitAsync();
         try
@@ -628,7 +636,11 @@ internal sealed partial class MpvPlayerViewModel(
             case MpvClientEventId.PositionChanged when e.Data is double posSeconds:
             {
                 int pos = Convert.ToInt32(Math.Max(0, posSeconds));
-                UpdatePosition(pos, null);
+                if (pos != _lastReportedIntPosition)
+                {
+                    _lastReportedIntPosition = pos;
+                    UpdatePosition(pos, null);
+                }
                 break;
             }
             case MpvClientEventId.DurationChanged when e.Data is double durSeconds:

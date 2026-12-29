@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page x:Class="PhoenixReadCopilot.Pages.Overlay.AudiobookPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:audiobook="using:PhoenixReadCopilot.Controls.Audiobook"
+      xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+      xmlns:cvt="using:PhoenixReadCopilot.Converters"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:helpers="using:PhoenixReadCopilot.Helpers"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Loaded="OnLoaded"
+      Unloaded="OnUnloaded"
+      mc:Ignorable="d">
+
+    <Grid helpers:LayoutAdaptiveHelper.ViewModel="{x:Bind ViewModel}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="DefaultState"/>
+                <VisualState x:Name="HostModeState">
+                    <VisualState.Setters>
+                        <Setter Target="SideHeader.Visibility" Value="Collapsed"/>
+                        <Setter Target="SideHeaderDivider.Visibility" Value="Collapsed"/>
+                        <Setter Target="SideBody.Visibility" Value="Collapsed"/>
+                        <Setter Target="SideSplitter.Visibility" Value="Collapsed"/>
+                        <Setter Target="Stage.(Grid.ColumnSpan)" Value="3"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsPageLoadFailed), Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="{x:Bind cvt:Converter.DoubleToGridLength(ViewModel.NavColumnWidth), Mode=OneWay}"/>
+            </Grid.ColumnDefinitions>
+
+            <!--  左侧全高舞台（无顶栏！）  -->
+            <audiobook:AudiobookStage x:Name="Stage"
+                                      Grid.Row="0"
+                                      Grid.RowSpan="3"
+                                      Grid.Column="0"
+                                      ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+
+            <!--  右侧分栏  -->
+            <audiobook:AudiobookSideHeader x:Name="SideHeader"
+                                           Grid.Row="0"
+                                           Grid.Column="2"
+                                           ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
+
+            <Border x:Name="SideHeaderDivider"
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    Height="1"
+                    Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
+
+            <audiobook:AudiobookSideBody x:Name="SideBody"
+                                         Grid.Row="2"
+                                         Grid.Column="2"
+                                         ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+                                         Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsNavColumnHidden), Mode=OneWay}"/>
+
+            <comp:ColumnSplitter x:Name="SideSplitter"
+                                 Grid.Row="0"
+                                 Grid.RowSpan="3"
+                                 Grid.Column="1"
+                                 ColumnWidth="{x:Bind ViewModel.NavColumnWidth, Mode=TwoWay}"
+                                 HideTip="{x:Bind strings:Resources.Show}"
+                                 IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=OneWay}"
+                                 IsHideButtonEnabled="False"
+                                 IsInvertDirection="True"
+                                 MaxColumnWidth="500"
+                                 MinColumnWidth="300"
+                                 ShowTip="{x:Bind strings:Resources.Hide}"/>
+
+            <!--  贯穿整宽底部播控甲板（Media Player 风格）  -->
+            <audiobook:AudiobookTransportBar x:Name="TransportBar"
+                                             Grid.Row="3"
+                                             Grid.Column="0"
+                                             Grid.ColumnSpan="3"
+                                             ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+        </Grid>
+
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsPageLoading, Mode=OneWay}"/>
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    Visibility="{x:Bind ViewModel.IsPageLoadFailed, Mode=OneWay}">
+            <comp:EmptyHolder Description="{x:Bind strings:Resources.AudiobookLoadFailed}" Symbol="Headphones"/>
+            <Button HorizontalAlignment="Center"
+                    Command="{x:Bind ViewModel.RetryLoadPageCommand, Mode=OneWay}"
+                    Content="{x:Bind strings:Resources.Retry}"/>
+        </StackPanel>
+    </Grid>
+</Page>

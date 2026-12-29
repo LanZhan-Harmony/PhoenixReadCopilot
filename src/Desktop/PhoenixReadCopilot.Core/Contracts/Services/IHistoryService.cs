@@ -110,6 +110,31 @@ public interface IHistoryService
     );
 
     /// <summary>
+    /// 上报有声听书收听历史与精细播放进度.
+    /// </summary>
+    Task ReportAudiobookHistoryAsync(
+        string audiobookId,
+        string listenBookId,
+        string chapterId,
+        int chapterIndex,
+        long currentPositionMs,
+        double chapterProgressRate,
+        double bookProgressRate,
+        int toneId = 0,
+        Audiobook? audiobook = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 查询云端有声听书精细收听进度（未登录或无记录时返回 null）.
+    /// </summary>
+    Task<ProgressRecord?> GetAudiobookProgressAsync(
+        string listenBookId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 分页获取短剧观看历史.
     /// </summary>
     Task<HistoryPage<Drama>> GetDramaHistoryAsync(
@@ -208,6 +233,13 @@ public interface IHistoryService
     /// 获取本地阅读的漫画历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<Comic>>> GetLocalComicHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地收听的有声听书历史（与在线历史通过 IsLocal 区分）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<Audiobook>>> GetLocalAudiobookHistoryAsync(
         CancellationToken cancellationToken = default
     );
 

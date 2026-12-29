@@ -30,6 +30,7 @@ internal static class ServiceHelper
             .AddSingleton<IBossKeyService, BossKeyService>()
             .AddSingleton<IThemeSelectorService, ThemeSelectorService>()
             .AddSingleton<IMaterialSelectorService, MaterialSelectorService>()
+            .AddSingleton<IAudiobookPlaybackService, AudiobookPlaybackService>()
             // 1. 通用工具
             .AddSingleton<IPathService, PathService>()
             .AddSingleton<ILocalizationService, LocalizationService>()
@@ -65,6 +66,7 @@ internal static class ServiceHelper
             .AddTransient<VideoPlayerPageViewModel>()
             .AddTransient<NovelPageViewModel>()
             .AddTransient<ComicPageViewModel>()
+            .AddTransient<AudiobookPageViewModel>()
             // Components
             .AddTransient<CommentMainViewModel>();
 

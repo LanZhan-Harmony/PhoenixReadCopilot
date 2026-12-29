@@ -1,6 +1,9 @@
 using System.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.ViewModels.View;
 
 namespace PhoenixReadCopilot.Controls.Novel;
@@ -10,6 +13,10 @@ namespace PhoenixReadCopilot.Controls.Novel;
 /// </summary>
 internal sealed partial class NovelMainHeader : UserControl
 {
+    private readonly IAudiobookPlaybackService _audiobookPlayback =
+        Ioc.Default.GetRequiredService<IAudiobookPlaybackService>();
+    private bool _playbackAttached;
+
     public NovelPageViewModel? ViewModel
     {
         get => (NovelPageViewModel?)GetValue(ViewModelProperty);
@@ -41,12 +48,26 @@ internal sealed partial class NovelMainHeader : UserControl
             ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         }
 
+        if (!_playbackAttached)
+        {
+            _playbackAttached = true;
+            _audiobookPlayback.StateChanged += OnAudiobookStateChanged;
+            _audiobookPlayback.SessionClosed += OnAudiobookStateChanged;
+        }
+
         UpdateBookmarkForeground();
+        UpdateReadAloudForeground();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ViewModel?.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_playbackAttached)
+        {
+            _playbackAttached = false;
+            _audiobookPlayback.StateChanged -= OnAudiobookStateChanged;
+            _audiobookPlayback.SessionClosed -= OnAudiobookStateChanged;
+        }
     }
 
     private void OnViewModelChanged(NovelPageViewModel? oldValue, NovelPageViewModel? newValue)
@@ -59,6 +80,47 @@ internal sealed partial class NovelMainHeader : UserControl
         }
 
         UpdateBookmarkForeground();
+        UpdateReadAloudForeground();
+    }
+
+    private void OnAudiobookStateChanged(object? sender, EventArgs e) =>
+        UpdateReadAloudForeground();
+
+    private void UpdateReadAloudForeground()
+    {
+        bool active =
+            _audiobookPlayback.HasActiveSession
+            && ViewModel is { NovelId.Length: > 0 } vm
+            && (
+                string.Equals(
+                    _audiobookPlayback.ReadAlongNovelId,
+                    vm.NovelId,
+                    StringComparison.Ordinal
+                )
+                || string.Equals(
+                    _audiobookPlayback.PlaybackBookId,
+                    vm.NovelId,
+                    StringComparison.Ordinal
+                )
+                || string.Equals(
+                    _audiobookPlayback.SourceAudiobookId,
+                    vm.NovelId,
+                    StringComparison.Ordinal
+                )
+            );
+        if (active)
+        {
+            ReadAloudIcon.IconVariant = IconVariant.Filled;
+            ReadAloudIcon.SetThemeResourceBinding(
+                IconElement.ForegroundProperty,
+                "AccentTextFillColorPrimaryBrush"
+            );
+        }
+        else
+        {
+            ReadAloudIcon.IconVariant = IconVariant.Regular;
+            ReadAloudIcon.ClearValue(IconElement.ForegroundProperty);
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

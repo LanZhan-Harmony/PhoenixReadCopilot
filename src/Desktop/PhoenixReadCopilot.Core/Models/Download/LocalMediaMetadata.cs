@@ -79,9 +79,19 @@ public sealed class LocalEpisodeMetadata
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// 所属分卷名称（小说/漫画适用）.
+    /// 所属分卷名称（小说/漫画/有声书适用）.
     /// </summary>
     public string VolumeName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 有声书音色 ID（非有声书默认为 -1）.
+    /// </summary>
+    public int ToneId { get; set; } = -1;
+
+    /// <summary>
+    /// 有声书音色名称（仅当 ToneId &gt;= 0 时有效）.
+    /// </summary>
+    public string ToneTitle { get; set; } = string.Empty;
 
     /// <summary>
     /// 本地视频文件名（如 001.mp4）.

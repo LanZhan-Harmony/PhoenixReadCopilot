@@ -111,6 +111,11 @@ internal sealed partial class RootLayout : UserControl
             SecondaryTitleBar.Title = cPage.ViewModel.ComicTitle;
             cPage.EnterHostModeState();
         }
+        else if (OverlayFrame.Content is AudiobookPage aPage)
+        {
+            SecondaryTitleBar.Title = aPage.ViewModel.BookTitle;
+            aPage.EnterHostModeState(mode);
+        }
     }
 
     private void OnPlayerMetadataPropertyChanged(
@@ -161,6 +166,10 @@ internal sealed partial class RootLayout : UserControl
         {
             cPage.ExitHostModeState();
         }
+        else if (OverlayFrame.Content is AudiobookPage aPage)
+        {
+            aPage.ExitHostModeState();
+        }
     }
 
     /// <summary>
@@ -188,6 +197,11 @@ internal sealed partial class RootLayout : UserControl
         else if (OverlayFrame.Content is ComicPage cPage)
         {
             cPage.ViewModel.ExitCurrentWindowMode();
+            isHandled = true;
+        }
+        else if (OverlayFrame.Content is AudiobookPage aPage)
+        {
+            aPage.ViewModel.ExitCurrentWindowMode();
             isHandled = true;
         }
 
@@ -234,6 +248,17 @@ internal sealed partial class RootLayout : UserControl
         if (_navigationService is NavigationService navService)
         {
             navService.Initialize(MainFrame, OverlayFrame);
+            OverlayFrame.Navigated += (_, _) => UpdateMiniPlayerHostSuppression();
+            ViewModel.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(RootLayoutViewModel.IsOverlayOpen))
+                {
+                    UpdateMiniPlayerHostSuppression();
+                }
+            };
+            Ioc.Default.GetRequiredService<IAudiobookPlaybackService>().PlaybackStarted += (_, _) =>
+                PauseIfInPlayer();
+            UpdateMiniPlayerHostSuppression();
         }
         _navigationViewService.Initialize(NavView);
 
@@ -260,8 +285,18 @@ internal sealed partial class RootLayout : UserControl
     private void OnViewLaterButtonClick(object sender, EventArgs e) =>
         ViewModel.NavigateTo(typeof(UserSpacePage), "ViewLater");
 
+    private void UpdateMiniPlayerHostSuppression()
+    {
+        bool suppress =
+            ViewModel.IsOverlayOpen && OverlayFrame.Content is AudiobookPage or VideoPlayerPage;
+        MiniPlayerBar.SetSuppressedByHostPage(suppress);
+    }
+
     private void OnHistoryButtonClick(object sender, EventArgs e) =>
         ViewModel.NavigateTo(typeof(UserSpacePage), "History");
+
+    private void OnMainTitleBarSizeChanged(object sender, SizeChangedEventArgs e) =>
+        MiniPlayerBar.SetCompactMode(e.NewSize.Width < 980d);
 
     private void OnVideoBackRequested(TitleBar sender, object args) =>
         TryBackToDefaultIfPlayerHostMode();

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Audiobook.AudiobookMiniPlayerBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             Visibility="Collapsed"
+             mc:Ignorable="d">
+
+    <Grid VerticalAlignment="Center">
+        <!--  展开态：标题栏紧凑单行胶囊（40px 高）  -->
+        <Grid x:Name="ExpandedCard"
+              Height="40"
+              MaxWidth="216"
+              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+              BorderThickness="1"
+              CornerRadius="20">
+            <Grid Padding="4,0,8,0" ColumnSpacing="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="OpenPageButton"
+                        Grid.Column="0"
+                        Padding="2,0,2,0"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="{x:Bind strings:Resources.AudiobookOpenPlayerPage}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnOpenPageClick"
+                        CornerRadius="16">
+                    <Grid ColumnSpacing="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <comp:CoverImage x:Name="ExpandedCover"
+                                         Grid.Column="0"
+                                         Width="28"
+                                         Height="28"
+                                         CornerRadius="14"
+                                         DecodePixelWidth="28"
+                                         Symbol="Headphones"/>
+                        <comp:MarqueeText x:Name="TitleText"
+                                          Grid.Column="1"
+                                          MaxWidth="112"
+                                          VerticalAlignment="Center"
+                                          Behavior="Looping"
+                                          FontSize="12"
+                                          FontWeight="SemiBold"
+                                          RepeatBehavior="Forever"
+                                          Speed="24"/>
+                    </Grid>
+                </Button>
+
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <Button Width="24"
+                            Height="24"
+                            Padding="0"
+                            AutomationProperties.Name="{x:Bind strings:Resources.Play}"
+                            Click="OnPlayPauseClick"
+                            CornerRadius="12"
+                            Style="{StaticResource IconButtonStyle}">
+                        <ic:SymbolIcon x:Name="PlayPauseIcon"
+                                       FontSize="12"
+                                       IconVariant="Filled"
+                                       Symbol="Play"/>
+                    </Button>
+                    <ProgressRing x:Name="BufferingRing"
+                                  Width="24"
+                                  Height="24"
+                                  IsHitTestVisible="False"
+                                  Visibility="Collapsed"/>
+                </Grid>
+
+                <Button x:Name="CollapseButton"
+                        Grid.Column="2"
+                        Width="22"
+                        Height="22"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind strings:Resources.AudiobookMiniCollapse}"
+                        Click="OnToggleCollapseClick"
+                        CornerRadius="11"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookMiniCollapse}">
+                    <ic:SymbolIcon FontSize="11" Symbol="ChevronRight"/>
+                </Button>
+
+                <Button Grid.Column="3"
+                        Width="22"
+                        Height="22"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind strings:Resources.AudiobookStopAndClose}"
+                        Click="OnCloseClick"
+                        CornerRadius="11"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookStopAndClose}">
+                    <ic:SymbolIcon FontSize="10" Symbol="Dismiss"/>
+                </Button>
+            </Grid>
+
+            <!--  底部 2px 极细进度条  -->
+            <ProgressBar x:Name="MiniProgressBar"
+                         Height="2"
+                         MinHeight="2"
+                         Margin="14,0,14,0"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Bottom"
+                         IsHitTestVisible="False"
+                         Maximum="100"
+                         Minimum="0"/>
+        </Grid>
+
+        <!--  折叠态：28×28 圆形封面标  -->
+        <Button x:Name="CollapsedBadge"
+                Width="30"
+                Height="30"
+                Padding="0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="{x:Bind strings:Resources.AudiobookMiniExpand}"
+                Background="Transparent"
+                BorderBrush="Transparent"
+                BorderThickness="0"
+                Click="OnToggleCollapseClick"
+                CornerRadius="16"
+                ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookMiniExpand}"
+                Visibility="Collapsed">
+            <comp:CoverImage x:Name="CollapsedCover"
+                             Width="28"
+                             Height="28"
+                             CornerRadius="14"
+                             DecodePixelWidth="28"
+                             Symbol="Headphones"/>
+        </Button>
+    </Grid>
+</UserControl>

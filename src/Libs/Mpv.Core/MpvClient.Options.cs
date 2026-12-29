@@ -215,6 +215,22 @@ public sealed partial class MpvClient
         );
 
     /// <summary>
+    /// 设置是否启用视频轨（--vid，设为 <c>false</c> 等价于 --vid=no，可禁用视频与内嵌封面图渲染）.
+    /// </summary>
+    public Task SetVideoEnabledAsync(bool enable) =>
+        SetStringOptionAsync("vid", enable ? "auto" : "no", "Mpv | set vid failed");
+
+    /// <summary>
+    /// 设置是否在音频文件中显示内嵌封面图（--audio-display）.
+    /// </summary>
+    public Task SetAudioDisplayAsync(bool enable) =>
+        SetStringOptionAsync(
+            "audio-display",
+            enable ? "embedded-first" : "no",
+            "Mpv | set audio-display failed"
+        );
+
+    /// <summary>
     /// 设置音频独占模式（--audio-exclusive）.
     /// </summary>
     public Task SetAudioExclusiveAsync(bool enable) =>

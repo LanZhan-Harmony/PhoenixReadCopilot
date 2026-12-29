@@ -458,6 +458,107 @@ public sealed class HistoryService : IHistoryService
     }
 
     /// <inheritdoc/>
+    public async Task ReportAudiobookHistoryAsync(
+        string audiobookId,
+        string listenBookId,
+        string chapterId,
+        int chapterIndex,
+        long currentPositionMs,
+        double chapterProgressRate,
+        double bookProgressRate,
+        int toneId = 0,
+        Audiobook? audiobook = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(audiobookId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        int safeChapterIndex = Math.Max(0, chapterIndex);
+        string safeListenBookId = !string.IsNullOrWhiteSpace(listenBookId)
+            ? listenBookId.Trim()
+            : audiobookId.Trim();
+
+        if (reportOnline)
+        {
+            ProgressUpdate progress = ProgressUpdate.FromAudiobook(
+                listenBookId: safeListenBookId,
+                chapterId: chapterId,
+                currentPlayTimeMs: Math.Max(0, currentPositionMs),
+                bookProgressRate: bookProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                chapterProgressRate: chapterProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                toneId: Math.Max(0, toneId),
+                updatedAtUnixMilliseconds: nowMs
+            );
+
+            await ReportOnlineAsync(
+                HistoryUpdate.FromAudiobook(
+                    audiobookId.Trim(),
+                    safeListenBookId,
+                    safeChapterIndex,
+                    nowMs
+                ),
+                progress,
+                cancellationToken
+            );
+        }
+
+        if (reportOnline && audiobook is not null)
+        {
+            await _metadataCache.UpsertAudiobooksAsync([audiobook], cancellationToken);
+        }
+
+        await UpsertIndexAsync(
+            _audiobookStore,
+            new StoredHistoryIndex
+            {
+                Id = audiobookId.Trim(),
+                IsLocal = !reportOnline,
+                VideoId = chapterId,
+                EpisodeNumber = safeChapterIndex + 1,
+                CurrentPositionMs = Math.Max(0, currentPositionMs),
+                UpdatedAtUnixMilliseconds = nowMs,
+            },
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProgressRecord?> GetAudiobookProgressAsync(
+        string listenBookId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrWhiteSpace(listenBookId) || !_authService.IsAuthenticated)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _apiClient.GetProgressAsync(
+                ProgressQuery.FromAudiobook(listenBookId.Trim()),
+                cancellationToken
+            );
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"查询云端有声书收听进度失败: listenBookId={listenBookId}");
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
     public Task<HistoryPage<Drama>> GetDramaHistoryAsync(
         int count = 20,
         int offset = 0,
@@ -837,6 +938,17 @@ public sealed class HistoryService : IHistoryService
         );
 
     /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<Audiobook>>> GetLocalAudiobookHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        GetLocalOnlyAsync(
+            _audiobookStore,
+            ids => _metadataCache.ResolveAudiobooksAsync(ids, false, cancellationToken),
+            id => new Audiobook { Id = id },
+            cancellationToken
+        );
+
+    /// <inheritdoc/>
     public async Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
         bool deleteOnline = true,
@@ -883,7 +995,7 @@ public sealed class HistoryService : IHistoryService
                 await RemoveIndexAsync(_comicStore, targetId, isLocal, cancellationToken);
                 break;
             case PhoenixContentType.Audiobook:
-                await RemoveIndexAsync(_audiobookStore, targetId, isLocal: null, cancellationToken);
+                await RemoveIndexAsync(_audiobookStore, targetId, isLocal, cancellationToken);
                 break;
         }
 

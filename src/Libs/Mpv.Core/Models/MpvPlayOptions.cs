@@ -61,6 +61,11 @@ public sealed class MpvPlayOptions
     public bool? StartPaused { get; set; }
 
     /// <summary>
+    /// 是否启用视频轨（设为 <c>false</c> 时仅以文件级选项下发 <c>vid=no</c>，不解码视频或内嵌封面图且不影响全局设置）.
+    /// </summary>
+    public bool? EnableVideo { get; set; }
+
+    /// <summary>
     /// CENC 解密密钥.
     /// </summary>
     public string? DecryptionKey { get; set; }

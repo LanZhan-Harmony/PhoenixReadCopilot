@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+             xmlns:audiobook="using:PhoenixReadCopilot.Controls.Audiobook"
              xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -64,7 +65,8 @@
                   Title="{x:Bind strings:Resources.AppName}"
                   BackRequested="OnBackRequested"
                   IsBackButtonEnabled="True"
-                  IsBackButtonVisible="{x:Bind ViewModel.CanGoBack, Mode=OneWay}">
+                  IsBackButtonVisible="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
+                  SizeChanged="OnMainTitleBarSizeChanged">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="/Assets/Logo/Icon.ico"/>
             </TitleBar.IconSource>
@@ -103,13 +105,18 @@
                                      VerticalAlignment="Center"/>
 
             <TitleBar.RightHeader>
-                <Grid ColumnSpacing="10">
+                <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <local:Pinner Grid.Column="0" VerticalAlignment="Center"/>
-                    <comp:HeaderAccountControl Grid.Column="1"/>
+                    <audiobook:AudiobookMiniPlayerBar x:Name="MiniPlayerBar"
+                                                      Grid.Column="0"
+                                                      Margin="0,0,4,0"
+                                                      VerticalAlignment="Center"/>
+                    <local:Pinner Grid.Column="1" VerticalAlignment="Center"/>
+                    <comp:HeaderAccountControl Grid.Column="2"/>
                 </Grid>
             </TitleBar.RightHeader>
         </TitleBar>

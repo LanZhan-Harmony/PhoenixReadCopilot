@@ -46,9 +46,7 @@
                         AutomationProperties.Name="{x:Bind strings:Resources.PlaybackProgress}"
                         IsThumbToolTipEnabled="True"
                         Maximum="{x:Bind ViewModel.Duration, Mode=OneWay}"
-                        ThumbToolTipValueConverter="{StaticResource DurationThumbToolTipValueConverter}"
-                        ValueChanged="OnProgressSliderValueChanged"
-                        Value="{x:Bind ViewModel.Position, Mode=OneWay}"/>
+                        ThumbToolTipValueConverter="{StaticResource DurationThumbToolTipValueConverter}"/>
                 <TextBlock x:Name="DurationText"
                            Grid.Column="2"
                            VerticalAlignment="Center"

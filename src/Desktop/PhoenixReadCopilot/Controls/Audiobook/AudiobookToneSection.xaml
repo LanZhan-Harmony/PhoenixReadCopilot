@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Audiobook.AudiobookToneSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="ToneItemTemplate" x:DataType="items:AudiobookToneItemViewModel">
+            <comp:SelectableButton MinWidth="0"
+                                   MinHeight="0"
+                                   AutomationProperties.Name="{x:Bind Title}"
+                                   Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                   BorderThickness="0"
+                                   Command="{x:Bind SelectCommand}"
+                                   DataContext="{x:Bind}"
+                                   IsSelected="{x:Bind IsSelected, Mode=OneWay}"
+                                   Style="{StaticResource SideSelectableItemStyle}">
+                <Grid x:Name="TemplateContent"
+                      Padding="12,10"
+                      ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0"
+                            Width="32"
+                            Height="32"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            CornerRadius="16">
+                        <ic:SymbolIcon HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="15"
+                                       Symbol="PersonVoice"/>
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               MaxLines="1"
+                               Text="{x:Bind Title}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="2"
+                               VerticalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind cvt:Converter.AudiobookToneDurationText(DurationMs)}"
+                               Visibility="{x:Bind cvt:Converter.LongCountToVisibility(DurationMs)}"/>
+                </Grid>
+            </comp:SelectableButton>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <comp:RevealFocusPanel x:Name="ToneRevealFocusPanel"
+                               Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsEmpty), Mode=OneWay}">
+            <ScrollViewer Padding="12" Style="{StaticResource PageScrollViewerStyle}">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.HasHumanTones, Mode=OneWay}">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="{x:Bind strings:Resources.AudiobookHumanVoiceLabel}"/>
+                        <ItemsRepeater ElementClearing="OnElementClearing"
+                                       ElementPrepared="OnElementPrepared"
+                                       ItemTemplate="{StaticResource ToneItemTemplate}"
+                                       ItemsSource="{x:Bind ViewModel.HumanTones, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4"/>
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.HasAiTones, Mode=OneWay}">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="{x:Bind strings:Resources.AudiobookAiVoiceLabel}"/>
+                        <ItemsRepeater ElementClearing="OnElementClearing"
+                                       ElementPrepared="OnElementPrepared"
+                                       ItemTemplate="{StaticResource ToneItemTemplate}"
+                                       ItemsSource="{x:Bind ViewModel.AiTones, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4"/>
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </comp:RevealFocusPanel>
+
+        <comp:EmptyHolder Description="{x:Bind strings:Resources.AudiobookNoTones}"
+                          Symbol="PersonVoice"
+                          Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
+    </Grid>
+</UserControl>

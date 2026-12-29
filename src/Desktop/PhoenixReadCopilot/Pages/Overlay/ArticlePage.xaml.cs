@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Components;
+using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 using PhoenixReadCopilot.Windows;
 using Windows.Foundation;
@@ -61,11 +62,25 @@ internal sealed partial class ArticlePage : Page
         }
     }
 
+    private void OnReserveDramaButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (
+            sender is Button { Tag: ArticleRelatedDramaItemViewModel item }
+            && !string.IsNullOrEmpty(item.Drama.Id)
+        )
+        {
+            ViewModel.ToggleDramaReservationCommand.Execute(item);
+        }
+    }
+
     private void OnPlayDramaButtonClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: Drama drama } && !string.IsNullOrEmpty(drama.Id))
+        if (
+            sender is Button { Tag: ArticleRelatedDramaItemViewModel item }
+            && !string.IsNullOrEmpty(item.Drama.Id)
+        )
         {
-            ViewModel.PlayDramaCommand.Execute(drama);
+            ViewModel.PlayDramaCommand.Execute(item);
         }
     }
 

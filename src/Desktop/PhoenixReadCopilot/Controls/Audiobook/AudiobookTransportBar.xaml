@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Audiobook.AudiobookTransportBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:acrylic="using:PhoenixReadCopilot.Helpers.AcrylicHelpers"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:local="using:PhoenixReadCopilot.Controls.Audiobook"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <Style x:Key="AudiobookInfoButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{ThemeResource AppBarButtonBackground}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource AppBarButtonBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Foreground" Value="{ThemeResource AppBarButtonForeground}"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root"
+                              MinWidth="{TemplateBinding MinWidth}"
+                              MaxWidth="{TemplateBinding MaxWidth}"
+                              Padding="{TemplateBinding Padding}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness}"
+                              CornerRadius="{TemplateBinding CornerRadius}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AppBarButtonBackgroundPointerOver}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPointerOver}"/>
+                                            <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPointerOver}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AppBarButtonBackgroundPressed}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPressed}"/>
+                                            <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPressed}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AppBarButtonBackgroundDisabled}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushDisabled}"/>
+                                            <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundDisabled}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <ContentPresenter x:Name="Content"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+        <Grid Padding="16,6,16,12"
+              RowSpacing="4"
+              SizeChanged="OnBarSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!--  第 1 行：全宽精细进度条  -->
+            <Grid Grid.Row="0" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           MinWidth="44"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Text="{x:Bind cvt:Converter.AudiobookDurationText(ViewModel.Position), Mode=OneWay}"
+                           TextAlignment="Right"/>
+
+                <Slider x:Name="ProgressSlider"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        IsThumbToolTipEnabled="False"
+                        Maximum="{x:Bind ViewModel.SliderMaximumSeconds, Mode=OneWay}"
+                        Minimum="0"
+                        PointerCaptureLost="OnSliderPointerCaptureLost"
+                        PointerPressed="OnSliderPointerPressed"
+                        PointerReleased="OnSliderPointerReleased"
+                        ValueChanged="OnSliderValueChanged"
+                        Value="{x:Bind ViewModel.SliderPositionSeconds, Mode=OneWay}"/>
+
+                <TextBlock Grid.Column="2"
+                           MinWidth="44"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Text="{x:Bind cvt:Converter.AudiobookDurationText(ViewModel.Duration), Mode=OneWay}"/>
+            </Grid>
+
+            <!--  第 2 行：左（封面+标题，点击切换右栏） | 中（对称 5 键） | 右（音量 / 设置 / 小窗 / 全窗 / 全屏 / 更多）  -->
+            <Grid Grid.Row="1" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!--  左区：作品信息（点击展开/收起右栏，样式参考 CoverButtonStyle）  -->
+                <Button x:Name="InfoButton"
+                        Grid.Column="0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        AccessKey="U"
+                        AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookToggleNavColumnTooltip(ViewModel.IsNavColumnHidden), Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ToggleNavColumnCommand, Mode=OneWay}"
+                        Style="{StaticResource AudiobookInfoButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookToggleNavColumnTooltip(ViewModel.IsNavColumnHidden), Mode=OneWay}">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <comp:CoverImage Grid.Column="0"
+                                         Width="44"
+                                         Height="44"
+                                         CornerRadius="3"
+                                         DecodePixelWidth="64"
+                                         Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"
+                                         Symbol="Headphones"/>
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:SymbolIcon FontSize="11"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Symbol="EyeOff"
+                                               Visibility="{x:Bind ViewModel.IsIncognito, Mode=OneWay}"/>
+                                <TextBlock FontWeight="SemiBold"
+                                           MaxLines="1"
+                                           Text="{x:Bind ViewModel.ChapterTitle, Mode=OneWay}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       MaxLines="1"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Text="{x:Bind cvt:Converter.AudiobookSubtitleMetaText(ViewModel.BookTitle, ViewModel.ToneTitle), Mode=OneWay}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!--  中区：对称 5 键（上一章 / -15s / 播放暂停 / +15s / 下一章）  -->
+                <StackPanel Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="6">
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookPreviousChapter}"
+                            Command="{x:Bind ViewModel.PreviousChapterCommand, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.CanPreviousChapter, Mode=OneWay}"
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookPreviousChapter}">
+                        <ic:SymbolIcon FontSize="15" Symbol="Previous"/>
+                    </Button>
+
+                    <Button x:Name="RewindButton"
+                            AutomationProperties.Name="{x:Bind strings:Resources.AudiobookRewind15}"
+                            Command="{x:Bind ViewModel.SeekBack15Command, Mode=OneWay}"
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookRewind15}">
+                        <ic:SymbolIcon FontSize="15" Symbol="SkipBack15"/>
+                    </Button>
+
+                    <Grid>
+                        <Button Width="44"
+                                Height="44"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookPlayPauseTooltip(ViewModel.IsPlaying), Mode=OneWay}"
+                                Command="{x:Bind ViewModel.TogglePlayPauseCommand, Mode=OneWay}"
+                                CornerRadius="22"
+                                Style="{StaticResource AccentButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookPlayPauseTooltip(ViewModel.IsPlaying), Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="18"
+                                           IconVariant="Filled"
+                                           Symbol="{x:Bind cvt:Converter.AudiobookPlayPauseSymbol(ViewModel.IsPlaying), Mode=OneWay}"/>
+                        </Button>
+                        <ProgressRing Width="44"
+                                      Height="44"
+                                      IsActive="{x:Bind ViewModel.IsBuffering, Mode=OneWay}"
+                                      IsHitTestVisible="False"
+                                      Visibility="{x:Bind ViewModel.IsBuffering, Mode=OneWay}"/>
+                    </Grid>
+
+                    <Button x:Name="ForwardButton"
+                            AutomationProperties.Name="{x:Bind strings:Resources.AudiobookForward15}"
+                            Command="{x:Bind ViewModel.SeekForward15Command, Mode=OneWay}"
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookForward15}">
+                        <ic:SymbolIcon FontSize="15" Symbol="SkipForward15"/>
+                    </Button>
+
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookNextChapter}"
+                            Command="{x:Bind ViewModel.NextChapterCommand, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.CanNextChapter, Mode=OneWay}"
+                            Style="{StaticResource CircleIconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookNextChapter}">
+                        <ic:SymbolIcon FontSize="15" Symbol="Next"/>
+                    </Button>
+                </StackPanel>
+
+                <!--  右区：音量 | 播放设置 | （宽屏：小窗 / 全窗 / 全屏） | 更多  -->
+                <StackPanel Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="2">
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.CurrentVolume}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.CurrentVolume}">
+                        <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.AudiobookVolumeSymbol(ViewModel.Volume, ViewModel.IsMuted), Mode=OneWay}"/>
+                        <Button.Flyout>
+                            <Flyout acrylic:FlyoutHelper.AcrylicWorkaround="True"
+                                    FlyoutPresenterStyle="{StaticResource TransportButtonFlyoutPresenterStyle}"
+                                    Placement="Top"
+                                    ShouldConstrainToRootBounds="False">
+                                <StackPanel>
+                                    <Slider Width="200"
+                                            Header="{x:Bind strings:Resources.CurrentVolume}"
+                                            IsThumbToolTipEnabled="True"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            StepFrequency="1"
+                                            TickFrequency="1"
+                                            Value="{x:Bind ViewModel.Volume, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button x:Name="SettingsButton"
+                            AutomationProperties.Name="{x:Bind strings:Resources.Settings}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Settings}">
+                        <ic:SymbolIcon FontSize="15" Symbol="Settings"/>
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedRight" ShouldConstrainToRootBounds="False">
+                                <local:AudiobookSettingsPanel ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <StackPanel x:Name="InlineWindowModePanel"
+                                Orientation="Horizontal"
+                                Spacing="2">
+                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                                Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                                Style="{StaticResource IconButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                        </Button>
+                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                                Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                                Style="{StaticResource IconButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                        </Button>
+                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                                Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                                Style="{StaticResource IconButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                        </Button>
+                    </StackPanel>
+
+                    <Button x:Name="MoreButton"
+                            AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
+                        <ic:SymbolIcon FontSize="15" Symbol="MoreHorizontal"/>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="TopEdgeAlignedRight">
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.OpenReadAlongCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.AudiobookReadAlong}"
+                                                Visibility="{x:Bind ViewModel.CanReadAlong, Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="BookOpen"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.CanReadAlong, Mode=OneWay}"/>
+                                <MenuFlyoutItem x:Name="OverflowCompactOverlayItem"
+                                                MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                                                Visibility="Collapsed">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Name="OverflowFullWindowItem"
+                                                MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                                                Visibility="Collapsed">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Name="OverflowFullScreenItem"
+                                                MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                                                Visibility="Collapsed">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator x:Name="OverflowModeSeparator" Visibility="Collapsed"/>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.PinCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.FixContent}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Pin"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.CopyBookTitleCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.CopyTitle}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Copy"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.CopyChapterTitleCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.AudiobookCopyChapterTitle}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="TextDescription"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}"/>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.OpenInNewWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.OpenInNewWindow}"
+                                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Open"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

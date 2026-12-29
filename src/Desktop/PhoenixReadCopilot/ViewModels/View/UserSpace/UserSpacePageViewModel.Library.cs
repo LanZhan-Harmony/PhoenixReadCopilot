@@ -474,6 +474,19 @@ internal sealed partial class UserSpacePageViewModel
             }
             case PhoenixContentType.Audiobook:
             {
+                List<(HistoryItem<Audiobook> Item, bool IsLocal)> combined = [];
+                if (_offset == 0)
+                {
+                    IReadOnlyList<HistoryItem<Audiobook>> localHistory =
+                        await _historyService.GetLocalAudiobookHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(localHistory.Select(x => (x, true)));
+                }
+
                 HistoryPage<Audiobook> page = await _historyService.GetAudiobookHistoryAsync(
                     30,
                     _offset,
@@ -485,13 +498,38 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                foreach (HistoryItem<Audiobook> item in page.Items)
+                combined.AddRange(page.Items.Select(x => (x, false)));
+                combined.Sort(
+                    (a, b) =>
+                        b.Item.UpdatedAtUnixMilliseconds.CompareTo(a.Item.UpdatedAtUnixMilliseconds)
+                );
+
+                Dictionary<string, LocalLibraryEntry> localAudioMap = [];
+                if (combined.Any(x => x.IsLocal))
                 {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.Audiobook, ct);
+                    localAudioMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<Audiobook> item, bool isLocal) in combined)
+                {
+                    LocalLibraryEntry? localEntry = null;
+                    if (isLocal)
+                    {
+                        localAudioMap.TryGetValue(item.Target.Id, out localEntry);
+                    }
+
+                    Audiobook display = ResolveLocalAudiobookDisplay(item.Target, localEntry);
                     Audiobooks.Add(
                         new UserAudiobookItemViewModel(
-                            item.Target,
+                            display,
                             item.EpisodeNumber > 0 ? item.EpisodeNumber : null,
-                            hideScore: true
+                            hideScore: true,
+                            localEntry: localEntry
                         )
                         {
                             LastWatchedText = HistoryProgressFormatter.FormatLastWatched(
@@ -1157,9 +1195,72 @@ internal sealed partial class UserSpacePageViewModel
                 break;
             }
             case DownloadContentType.Audiobook:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Audiobook, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    Audiobook ab = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        Description = entry.Metadata.Description,
+                        Author = new User { Name = entry.Metadata.Author },
+                        SerialCount =
+                            entry.Metadata.TotalEpisodeCount > 0
+                                ? entry.Metadata.TotalEpisodeCount
+                                : entry.AvailableEpisodes.Count,
+                    };
+                    Audiobooks.Add(
+                        new UserAudiobookItemViewModel(ab, hideScore: true, localEntry: entry)
+                    );
+                }
                 HasMore = false;
                 break;
+            }
         }
+    }
+
+    private static Audiobook ResolveLocalAudiobookDisplay(
+        Audiobook target,
+        LocalLibraryEntry? localEntry
+    )
+    {
+        if (localEntry is null)
+        {
+            return target;
+        }
+
+        return new Audiobook
+        {
+            Id = !string.IsNullOrWhiteSpace(target.Id) ? target.Id : localEntry.Metadata.MediaId,
+            Title = !string.IsNullOrWhiteSpace(target.Title)
+                ? target.Title
+                : localEntry.Metadata.Title,
+            CoverUrl = !string.IsNullOrWhiteSpace(target.CoverUrl)
+                ? target.CoverUrl
+                : (localEntry.CoverPath ?? string.Empty),
+            Description = !string.IsNullOrWhiteSpace(target.Description)
+                ? target.Description
+                : localEntry.Metadata.Description,
+            Author = !string.IsNullOrWhiteSpace(target.Author.Name)
+                ? target.Author
+                : new User { Name = localEntry.Metadata.Author },
+            SerialCount =
+                target.SerialCount > 0
+                    ? target.SerialCount
+                    : (
+                        localEntry.Metadata.TotalEpisodeCount > 0
+                            ? localEntry.Metadata.TotalEpisodeCount
+                            : localEntry.AvailableEpisodes.Count
+                    ),
+        };
     }
 
     private static Comic ResolveLocalComicDisplay(Comic target, LocalLibraryEntry? localEntry)

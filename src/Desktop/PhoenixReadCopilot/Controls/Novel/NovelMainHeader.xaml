@@ -134,12 +134,25 @@
             </Border>
         </StackPanel>
 
-        <!--  右侧：书签 | 设置 | 更多 | （宽屏：小窗 / 全窗口 / 全屏） | 收起/展开右栏  -->
+        <!--  右侧：听书 | 书签 | 设置 | 更多 | （宽屏：小窗 / 全窗口 / 全屏） | 收起/展开右栏  -->
         <StackPanel Grid.Column="2"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="2">
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.NovelReadAloud}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.NovelReadAloud}">
+                <ic:SymbolIcon x:Name="ReadAloudIcon"
+                               FontSize="14"
+                               Symbol="Headphones"/>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" ShouldConstrainToRootBounds="False">
+                        <local:NovelSpeechPanel ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
             <Button AutomationProperties.Name="{x:Bind strings:Resources.NovelToggleBookmark}"
                     Command="{x:Bind ViewModel.ToggleBookmarkCommand, Mode=OneWay}"
                     Style="{StaticResource IconButtonStyle}"

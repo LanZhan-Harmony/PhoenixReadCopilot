@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Audiobook.AudiobookStage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <Grid x:Name="RootStage"
+          Background="Transparent"
+          SizeChanged="OnStageSizeChanged">
+
+        <!--  动态取色渐变层（Composition SpriteVisual）  -->
+        <Grid x:Name="GradientLayer" IsHitTestVisible="False"/>
+
+        <!--  高斯模糊封面层（双层交叉淡入淡出 + 主题对比度蒙层）  -->
+        <Grid x:Name="BlurLayer"
+              IsHitTestVisible="False"
+              Visibility="Collapsed">
+            <Image x:Name="BlurImageA"
+                   Opacity="0"
+                   Stretch="UniformToFill"/>
+            <Image x:Name="BlurImageB"
+                   Opacity="0"
+                   Stretch="UniformToFill"/>
+            <Border x:Name="BlurOverlay"/>
+        </Grid>
+
+        <!--  1. 大封面舞台（无时间轴字幕时显示）  -->
+        <ScrollViewer x:Name="CoverStage"
+                      HorizontalScrollMode="Disabled"
+                      Style="{StaticResource PageScrollViewerStyle}"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,48"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="18">
+                <Border Width="280"
+                        Height="280"
+                        HorizontalAlignment="Center"
+                        CornerRadius="12">
+                    <comp:CoverImage CornerRadius="12"
+                                     DecodePixelWidth="360"
+                                     Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"
+                                     Symbol="Headphones"/>
+                </Border>
+                <StackPanel MaxWidth="560"
+                            HorizontalAlignment="Center"
+                            Spacing="6">
+                    <TextBlock HorizontalAlignment="Center"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               IsTextSelectionEnabled="True"
+                               MaxLines="2"
+                               Text="{x:Bind ViewModel.ChapterTitle, Mode=OneWay}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+                    <TextBlock HorizontalAlignment="Center"
+                               FontSize="14"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               MaxLines="1"
+                               Text="{x:Bind cvt:Converter.AudiobookSubtitleMetaText(ViewModel.BookTitle, ViewModel.AuthorName), Mode=OneWay}"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Margin="0,6,0,0"
+                               HorizontalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Text="{x:Bind strings:Resources.AudiobookNoSubtitleTip}"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  2. 同步滚动字幕舞台（时间轴可用时显示，句/短语级原生 TextHighlighter 高亮）  -->
+        <ScrollViewer x:Name="SubtitleStage"
+                      HorizontalScrollMode="Disabled"
+                      Style="{StaticResource PageScrollViewerStyle}"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="Collapsed">
+            <StackPanel x:Name="SubtitleHost"
+                        MaxWidth="860"
+                        Margin="48,40,48,80"
+                        HorizontalAlignment="Center"
+                        Spacing="18">
+                <TextBlock x:Name="SubtitleChapterHeading"
+                           Margin="0,0,0,8"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           IsTextSelectionEnabled="True"
+                           TextWrapping="Wrap"/>
+                <StackPanel x:Name="SubtitleParagraphsPanel" Spacing="16"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsLoadingChapter, Mode=OneWay}"/>
+    </Grid>
+</UserControl>

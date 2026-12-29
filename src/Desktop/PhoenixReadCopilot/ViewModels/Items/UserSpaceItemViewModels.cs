@@ -443,15 +443,17 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
 internal sealed partial class UserAudiobookItemViewModel(
     Audiobook audiobook,
     int? episodeNumber = null,
-    bool hideScore = false
+    bool hideScore = false,
+    LocalLibraryEntry? localEntry = null
 ) : UserSpaceManageableItemViewModel
 {
     public Audiobook Data { get; } = audiobook;
+    public LocalLibraryEntry? LocalEntry { get; } = localEntry;
     public string Id => Data.Id;
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
     public string AuthorName => Data.Author.Name;
-    public bool IsLocal => false;
+    public bool IsLocal => LocalEntry is not null;
     public double Score => hideScore ? 0 : Data.Score;
     public string Tag =>
         !string.IsNullOrWhiteSpace(Data.Category)
@@ -480,9 +482,18 @@ internal sealed partial class UserAudiobookItemViewModel(
             return;
         }
 
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
+        if (string.IsNullOrWhiteSpace(Data.Id))
+        {
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(
+            typeof(AudiobookPage),
+            AudiobookNavigationArgs.FromAudiobook(
+                Data,
+                initialChapterNumber: episodeNumber,
+                localEntry: LocalEntry
+            )
         );
     }
 

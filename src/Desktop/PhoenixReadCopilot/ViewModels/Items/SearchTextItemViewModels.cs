@@ -160,10 +160,13 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
     [RelayCommand]
     private void Open()
     {
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
+        if (!string.IsNullOrWhiteSpace(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(AudiobookPage),
+                AudiobookNavigationArgs.FromAudiobook(Data)
+            );
+        }
     }
 
     [RelayCommand]

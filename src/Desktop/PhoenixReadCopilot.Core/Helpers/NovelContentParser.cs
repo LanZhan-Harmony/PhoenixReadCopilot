@@ -37,10 +37,12 @@ public static class NovelContentParser
             ParsePlainTextIntoParagraphs(content.Content, paragraphs);
         }
 
-        // 若首段与章节标题重复，移除首段以避免正文出现双标题
+        // 若首段与章节标题重复，移除首段以避免正文出现双标题，同时记录原始段落偏移供有声时间轴对齐
+        int rawParagraphOffset = 0;
         if (paragraphs.Count > 0 && IsDuplicateTitle(paragraphs[0].Text, rawTitle, displayTitle))
         {
             paragraphs.RemoveAt(0);
+            rawParagraphOffset = 1;
         }
 
         // 重新规范 0 基段落索引并统计字数
@@ -54,6 +56,7 @@ public static class NovelContentParser
                 new NovelParagraph
                 {
                     Index = i,
+                    RawIndex = i + rawParagraphOffset,
                     Kind = p.Kind,
                     Text = p.Text,
                     Spans = p.Spans,

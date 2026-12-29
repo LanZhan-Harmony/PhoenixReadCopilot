@@ -69,6 +69,9 @@ public static class ServiceHelper
         services.AddSingleton<IComicService, ComicService>();
         services.AddSingleton<IComicStoreService, ComicStoreService>();
         services.AddSingleton<IComicDownloadService, ComicDownloadService>();
+        services.AddSingleton<IAudiobookService, AudiobookService>();
+        services.AddSingleton<IAudiobookStoreService, AudiobookStoreService>();
+        services.AddSingleton<IAudiobookDownloadService, AudiobookDownloadService>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<ICalendarService, CalendarService>();
         services.AddSingleton<ICommentService, CommentService>();

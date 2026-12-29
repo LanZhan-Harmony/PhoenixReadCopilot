@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Audiobook.AudiobookSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:community="using:CommunityToolkit.WinUI.Controls"
+             xmlns:constants="using:PhoenixReadCopilot.Core.Enums"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             xmlns:view="using:PhoenixReadCopilot.ViewModels.View"
+             mc:Ignorable="d">
+
+    <StackPanel Width="360" Spacing="6">
+        <community:SettingsCard Header="{x:Bind strings:Resources.PlaybackRate}">
+            <Slider Width="180"
+                    IsThumbToolTipEnabled="True"
+                    Maximum="3.0"
+                    Minimum="0.5"
+                    StepFrequency="0.1"
+                    TickFrequency="0.1"
+                    TickPlacement="Outside"
+                    Value="{x:Bind ViewModel.Speed, Mode=TwoWay}"/>
+        </community:SettingsCard>
+
+        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookBackgroundMode}">
+            <ComboBox MinWidth="136"
+                      ItemsSource="{x:Bind view:AudiobookPageViewModel.BackgroundModes}"
+                      SelectedItem="{x:Bind ViewModel.BackgroundMode, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="constants:AudiobookBackgroundMode">
+                        <TextBlock Text="{x:Bind cvt:Converter.AudiobookBackgroundModeToText((constants:AudiobookBackgroundMode))}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </community:SettingsCard>
+
+        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookSubtitleFontSize}">
+            <Slider Width="160"
+                    IsThumbToolTipEnabled="True"
+                    Maximum="36"
+                    Minimum="14"
+                    StepFrequency="1"
+                    Value="{x:Bind ViewModel.SubtitleFontSize, Mode=TwoWay}"/>
+        </community:SettingsCard>
+
+        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookAutoScrollSubtitle}">
+            <ToggleSwitch MinWidth="0"
+                          IsOn="{x:Bind ViewModel.AutoScrollSubtitle, Mode=TwoWay}"
+                          OffContent=""
+                          OnContent=""/>
+        </community:SettingsCard>
+
+        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookAutoPlayNextChapter}">
+            <ToggleSwitch MinWidth="0"
+                          IsOn="{x:Bind ViewModel.AutoPlayNextChapter, Mode=TwoWay}"
+                          OffContent=""
+                          OnContent=""/>
+        </community:SettingsCard>
+    </StackPanel>
+</UserControl>

@@ -185,7 +185,7 @@
                             IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.Interaction.IsRelatedDramaReserving), Mode=OneWay}"
                             Style="{x:Bind cvt:Converter.ReservationActionStyle(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.Metadata.CanReserveRelatedDrama, Mode=OneWay}">
-                        <TextBlock Text="{x:Bind cvt:Converter.ReservationActionText(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"/>
+                        <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.ReservationActionText(ViewModel.Interaction.IsRelatedDramaReserved), Mode=OneWay}"/>
                     </Button>
                     <Button Grid.Column="2"
                             Padding="12,5"

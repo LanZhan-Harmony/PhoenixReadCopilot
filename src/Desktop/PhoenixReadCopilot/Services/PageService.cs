@@ -27,6 +27,7 @@ internal sealed class PageService : IPageService
         Configure<VideoPlayerPageViewModel, VideoPlayerPage>();
         Configure<NovelPageViewModel, NovelPage>();
         Configure<ComicPageViewModel, ComicPage>();
+        Configure<AudiobookPageViewModel, AudiobookPage>();
         Configure<SearchPageViewModel, SearchPage>();
         Configure<ArticlePageViewModel, ArticlePage>();
     }
