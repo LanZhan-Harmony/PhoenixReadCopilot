@@ -329,6 +329,7 @@ internal sealed partial class UserSpacePageViewModel
             }
             case PhoenixContentType.Book:
             {
+                bool isFirstPage = _offset == 0;
                 HistoryPage<BookHistoryItem> page = await _historyService.GetBookHistoryAsync(
                     30,
                     _offset,
@@ -340,7 +341,84 @@ internal sealed partial class UserSpacePageViewModel
                     return;
                 }
 
-                foreach (HistoryItem<BookHistoryItem> item in page.Items)
+                List<(HistoryItem<BookHistoryItem> Item, bool IsLocal)> combined =
+                [
+                    .. page.Items.Select(x => (x, false)),
+                ];
+                if (isFirstPage)
+                {
+                    IReadOnlyList<HistoryItem<Novel>> localNovelHistory =
+                        await _historyService.GetLocalNovelHistoryAsync(ct);
+                    IReadOnlyList<HistoryItem<Comic>> localComicHistory =
+                        await _historyService.GetLocalComicHistoryAsync(ct);
+                    if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                    {
+                        return;
+                    }
+
+                    combined.AddRange(
+                        localNovelHistory.Select(x =>
+                            (
+                                new HistoryItem<BookHistoryItem>
+                                {
+                                    Target = new BookHistoryItem(x.Target),
+                                    VideoId = x.VideoId,
+                                    EpisodeNumber = x.EpisodeNumber,
+                                    CurrentPositionMs = x.CurrentPositionMs,
+                                    DurationMs = x.DurationMs,
+                                    UpdatedAtUnixMilliseconds = x.UpdatedAtUnixMilliseconds,
+                                },
+                                true
+                            )
+                        )
+                    );
+                    combined.AddRange(
+                        localComicHistory.Select(x =>
+                            (
+                                new HistoryItem<BookHistoryItem>
+                                {
+                                    Target = new BookHistoryItem(x.Target),
+                                    VideoId = x.VideoId,
+                                    EpisodeNumber = x.EpisodeNumber,
+                                    CurrentPositionMs = x.CurrentPositionMs,
+                                    DurationMs = x.DurationMs,
+                                    UpdatedAtUnixMilliseconds = x.UpdatedAtUnixMilliseconds,
+                                },
+                                true
+                            )
+                        )
+                    );
+                    combined.Sort(
+                        (a, b) =>
+                            b.Item.UpdatedAtUnixMilliseconds.CompareTo(
+                                a.Item.UpdatedAtUnixMilliseconds
+                            )
+                    );
+                }
+
+                Dictionary<string, LocalLibraryEntry> localNovelMap = [];
+                Dictionary<string, LocalLibraryEntry> localComicMap = [];
+                if (combined.Any(x => x.IsLocal && x.Item.Target.Value is Novel))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.Novel, ct);
+                    localNovelMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                if (combined.Any(x => x.IsLocal && x.Item.Target.Value is Comic))
+                {
+                    IReadOnlyList<LocalLibraryEntry> localEntries =
+                        await _downloadService.GetDownloadedLibraryAsync(MediaType.Comic, ct);
+                    localComicMap = localEntries.ToDictionary(
+                        e => e.Metadata.MediaId,
+                        StringComparer.Ordinal
+                    );
+                }
+
+                foreach ((HistoryItem<BookHistoryItem> item, bool isLocal) in combined)
                 {
                     int? ep = item.EpisodeNumber > 0 ? item.EpisodeNumber : null;
                     string? lastWatched = HistoryProgressFormatter.FormatLastWatched(
@@ -348,8 +426,20 @@ internal sealed partial class UserSpacePageViewModel
                     );
                     if (item.Target.Value is Novel novel)
                     {
+                        LocalLibraryEntry? localEntry = null;
+                        if (isLocal)
+                        {
+                            localNovelMap.TryGetValue(novel.Id, out localEntry);
+                        }
+
+                        Novel displayNovel = ResolveLocalNovelDisplay(novel, localEntry);
                         Books.Add(
-                            new UserBookItemViewModel(novel, ep, hideScore: true)
+                            new UserBookItemViewModel(
+                                displayNovel,
+                                ep,
+                                hideScore: true,
+                                localEntry: localEntry
+                            )
                             {
                                 LastWatchedText = lastWatched,
                             }
@@ -357,8 +447,20 @@ internal sealed partial class UserSpacePageViewModel
                     }
                     else if (item.Target.Value is Comic comic)
                     {
+                        LocalLibraryEntry? localEntry = null;
+                        if (isLocal)
+                        {
+                            localComicMap.TryGetValue(comic.Id, out localEntry);
+                        }
+
+                        Comic displayComic = ResolveLocalComicDisplay(comic, localEntry);
                         Books.Add(
-                            new UserBookItemViewModel(comic, ep, hideScore: true)
+                            new UserBookItemViewModel(
+                                displayComic,
+                                ep,
+                                hideScore: true,
+                                localEntry: localEntry
+                            )
                             {
                                 LastWatchedText = lastWatched,
                             }
@@ -1027,10 +1129,121 @@ internal sealed partial class UserSpacePageViewModel
                 break;
             }
             case DownloadContentType.Comic:
+            {
+                IReadOnlyList<LocalLibraryEntry> entries =
+                    await _downloadService.GetDownloadedLibraryAsync(MediaType.Comic, ct);
+                if (requestId != _currentRequestId || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                foreach (LocalLibraryEntry entry in entries)
+                {
+                    Comic comic = new()
+                    {
+                        Id = entry.Metadata.MediaId,
+                        Title = entry.Metadata.Title,
+                        CoverUrl = entry.CoverPath ?? string.Empty,
+                        Description = entry.Metadata.Description,
+                        Author = new User { Name = entry.Metadata.Author },
+                        SerialCount =
+                            entry.Metadata.TotalEpisodeCount > 0
+                                ? entry.Metadata.TotalEpisodeCount
+                                : entry.AvailableEpisodes.Count,
+                    };
+                    Books.Add(new UserBookItemViewModel(comic, hideScore: true, localEntry: entry));
+                }
+                HasMore = false;
+                break;
+            }
             case DownloadContentType.Audiobook:
                 HasMore = false;
                 break;
         }
+    }
+
+    private static Comic ResolveLocalComicDisplay(Comic target, LocalLibraryEntry? localEntry)
+    {
+        if (localEntry is null)
+        {
+            return target;
+        }
+
+        return new Comic
+        {
+            Id = !string.IsNullOrWhiteSpace(target.Id) ? target.Id : localEntry.Metadata.MediaId,
+            Title = !string.IsNullOrWhiteSpace(target.Title)
+                ? target.Title
+                : localEntry.Metadata.Title,
+            ShortTitle = target.ShortTitle,
+            CoverUrl = !string.IsNullOrWhiteSpace(target.CoverUrl)
+                ? target.CoverUrl
+                : (localEntry.CoverPath ?? string.Empty),
+            Description = !string.IsNullOrWhiteSpace(target.Description)
+                ? target.Description
+                : localEntry.Metadata.Description,
+            Author = !string.IsNullOrWhiteSpace(target.Author.Name)
+                ? target.Author
+                : new User { Name = localEntry.Metadata.Author },
+            Category = target.Category,
+            Status = target.Status,
+            StatusText = target.StatusText,
+            Score = target.Score,
+            ReadCount = target.ReadCount,
+            TotalReadCount = target.TotalReadCount,
+            FavoriteCount = target.FavoriteCount,
+            WordCount = target.WordCount,
+            SerialCount =
+                target.SerialCount > 0
+                    ? target.SerialCount
+                    : (
+                        localEntry.Metadata.TotalEpisodeCount > 0
+                            ? localEntry.Metadata.TotalEpisodeCount
+                            : localEntry.AvailableEpisodes.Count
+                    ),
+            Tags = target.Tags,
+        };
+    }
+
+    private static Novel ResolveLocalNovelDisplay(Novel target, LocalLibraryEntry? localEntry)
+    {
+        if (localEntry is null)
+        {
+            return target;
+        }
+
+        return new Novel
+        {
+            Id = !string.IsNullOrWhiteSpace(target.Id) ? target.Id : localEntry.Metadata.MediaId,
+            Title = !string.IsNullOrWhiteSpace(target.Title)
+                ? target.Title
+                : localEntry.Metadata.Title,
+            ShortTitle = target.ShortTitle,
+            CoverUrl = !string.IsNullOrWhiteSpace(target.CoverUrl)
+                ? target.CoverUrl
+                : (localEntry.CoverPath ?? string.Empty),
+            Description = !string.IsNullOrWhiteSpace(target.Description)
+                ? target.Description
+                : localEntry.Metadata.Description,
+            Author = !string.IsNullOrWhiteSpace(target.Author.Name)
+                ? target.Author
+                : new User { Name = localEntry.Metadata.Author },
+            Category = target.Category,
+            Status = target.Status,
+            StatusText = target.StatusText,
+            Score = target.Score,
+            ReadCount = target.ReadCount,
+            WordCount = target.WordCount,
+            SerialCount =
+                target.SerialCount > 0
+                    ? target.SerialCount
+                    : (
+                        localEntry.Metadata.TotalEpisodeCount > 0
+                            ? localEntry.Metadata.TotalEpisodeCount
+                            : localEntry.AvailableEpisodes.Count
+                    ),
+            Tags = target.Tags,
+        };
     }
 
     private static Drama ResolveLocalDramaDisplay(Drama target, LocalLibraryEntry? localEntry)

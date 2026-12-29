@@ -669,30 +669,16 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
     }
 
     [RelayCommand]
-    private void PreviousAction()
-    {
-        if (SettingsVm.ActiveSettings.Mode == NovelReaderMode.Paged)
-        {
-            TurnPageRequested?.Invoke(this, -1);
-        }
-        else
-        {
-            _ = GoToPreviousChapterAsync(openAtLastPage: false);
-        }
-    }
+    private void PreviousAction() => TurnPageRequested?.Invoke(this, -1);
 
     [RelayCommand]
-    private void NextAction()
-    {
-        if (SettingsVm.ActiveSettings.Mode == NovelReaderMode.Paged)
-        {
-            TurnPageRequested?.Invoke(this, 1);
-        }
-        else
-        {
-            _ = GoToNextChapterAsync();
-        }
-    }
+    private void NextAction() => TurnPageRequested?.Invoke(this, 1);
+
+    [RelayCommand]
+    private Task PreviousChapterAsync() => GoToPreviousChapterAsync(openAtLastPage: false);
+
+    [RelayCommand]
+    private Task NextChapterAsync() => GoToNextChapterAsync();
 
     public async Task GoToPreviousChapterAsync(bool openAtLastPage = true)
     {
@@ -1336,11 +1322,13 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
 
     private async Task ReportOnlineProgressAsync(NovelReadingProgress progress)
     {
-        if (IsLocalMode || IsIncognito || _details is null)
+        if (IsIncognito || _details is null)
         {
             return;
         }
 
+        // 本地离线阅读同样写入历史索引（IsLocal = true），但不发起在线上报
+        bool reportOnline = !IsLocalMode;
         try
         {
             await _historyService.ReportNovelHistoryAsync(
@@ -1352,7 +1340,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
                 paragraphIndex: progress.ParagraphIndex,
                 paragraphOffset: progress.CharOffset,
                 novel: _details.Novel,
-                reportOnline: true
+                reportOnline: reportOnline
             );
         }
         catch (Exception ex)

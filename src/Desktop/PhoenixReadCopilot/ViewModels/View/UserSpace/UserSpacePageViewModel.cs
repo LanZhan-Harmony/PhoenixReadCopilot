@@ -29,7 +29,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private readonly IFavoriteService _favoriteService;
     private readonly IViewLaterService _viewLaterService;
     private readonly IReservationService _reservationService;
-    private readonly IDownloadService _downloadService;
+    private readonly IVideoDownloadService _downloadService;
     private readonly UserSpaceDeleteCoordinator _deleteCoordinator;
     private readonly INotificationService _notificationService;
     private readonly PinnerViewModel _pinnerViewModel;
@@ -195,7 +195,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         IFavoriteService favoriteService,
         IViewLaterService viewLaterService,
         IReservationService reservationService,
-        IDownloadService downloadService,
+        IVideoDownloadService downloadService,
         IDialogService dialogService,
         ISettingsService settingsService,
         INotificationService notificationService,

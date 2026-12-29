@@ -16,9 +16,9 @@ namespace PhoenixReadCopilot.Core.Services;
 /// <summary>
 /// 短剧、视频合集与短视频媒体下载服务实现.
 /// </summary>
-public sealed class DownloadService : IDownloadService, IDisposable
+public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
 {
-    private readonly ILogger<DownloadService> _logger;
+    private readonly ILogger<VideoDownloadService> _logger;
     private readonly ISettingsService _settingsService;
     private readonly INotificationService _notificationService;
     private readonly IPlaybackMediaService _playbackMediaService;
@@ -27,8 +27,8 @@ public sealed class DownloadService : IDownloadService, IDisposable
     private readonly HttpClient _httpClient;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _activeDownloads = new();
 
-    public DownloadService(
-        ILogger<DownloadService> logger,
+    public VideoDownloadService(
+        ILogger<VideoDownloadService> logger,
         ISettingsService settingsService,
         INotificationService notificationService,
         IPlaybackMediaService playbackMediaService,
@@ -241,76 +241,69 @@ public sealed class DownloadService : IDownloadService, IDisposable
         );
 
         int completedCount = 0;
-        ConcurrentBag<(int Index, string Reason)> failedItems = [];
+        ConcurrentBag<(DownloadEpisodeItem Episode, string Reason)> failedItems = [];
         VideoQualityPreference preferQuality = _settingsService.Settings.DownloadPreferQuality;
+        const int maxRetryRounds = 2;
 
         try
         {
             CancellationToken ct = linkedCts.Token;
             string? coverName = await EnsureCoverSavedAsync(work, targetDir, ct);
 
-            ParallelOptions parallelOptions = new()
-            {
-                MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount * 2, 4, 16),
-                CancellationToken = ct,
-            };
+            await DownloadEpisodesBatchAsync(
+                list,
+                Math.Clamp(Environment.ProcessorCount * 2, 4, 16),
+                ct
+            );
 
-            await Parallel.ForEachAsync(list, parallelOptions, async (ep, itemCt) =>
+            for (int round = 1; round <= maxRetryRounds && !failedItems.IsEmpty; round++)
             {
-                try
+                List<DownloadEpisodeItem> retryList = [.. failedItems.Select(f => f.Episode)];
+                failedItems = [];
+
+                _notificationService.UpdateProgressNotification(
+                    tag: tag,
+                    headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
+                    progressBarTitle: work.Title,
+                    status: "RetryingFailedEpisodesFormat".GetLocalized(round, retryList.Count),
+                    progress: (double)completedCount / total,
+                    isCompleted: false,
+                    showCancelButton: true
+                );
+
+                await Task.Delay(TimeSpan.FromSeconds(2 * round), ct);
+                await DownloadEpisodesBatchAsync(
+                    retryList,
+                    Math.Clamp(Environment.ProcessorCount, 2, 4),
+                    ct
+                );
+            }
+
+            async Task DownloadEpisodesBatchAsync(
+                IReadOnlyList<DownloadEpisodeItem> batch,
+                int maxParallelism,
+                CancellationToken batchCt
+            )
+            {
+                ParallelOptions options = new()
                 {
-                    IReadOnlyList<PlaybackMedia> mediaList = await ResolveMediaAsync(
-                        work.MediaType,
-                        work.MediaId,
-                        ep.VideoId,
-                        itemCt
-                    );
+                    MaxDegreeOfParallelism = maxParallelism,
+                    CancellationToken = batchCt,
+                };
 
-                    PlaybackMedia? targetMedia = MediaQualityHelper.SelectBestMedia(
-                        mediaList,
-                        preferQuality
-                    );
-
-                    if (targetMedia is null)
-                    {
-                        failedItems.Add((ep.Index, "FetchPlaybackSourceFailed".GetLocalized()));
-                        return;
-                    }
-
-                    string stem = LocalDownloadStore.FormatEpisodeStem(ep.Index);
-                    string fileName = $"{stem}.mp4";
-                    string? result = await DownloadMediaToFileAsync(
-                        targetMedia,
+                await Parallel.ForEachAsync(batch, options, async (ep, itemCt) =>
+                {
+                    (bool ok, string reason) = await TryDownloadEpisodeAsync(
+                        work,
+                        ep,
                         targetDir,
-                        fileName,
-                        onProgress: null,
+                        coverName,
+                        preferQuality,
                         itemCt
                     );
-
-                    if (result is not null)
+                    if (ok)
                     {
-                        await LocalDownloadStore.UpsertEpisodeAsync(
-                            targetDir,
-                            work,
-                            new LocalEpisodeMetadata
-                            {
-                                Index = ep.Index > 0 ? ep.Index : 1,
-                                VideoId = ep.VideoId,
-                                Title = ep.Title,
-                                FileName = fileName,
-                                Quality = MediaQualityHelper.GetQualityScore(targetMedia),
-                                DurationMs = ep.DurationMs,
-                            },
-                            coverName,
-                            itemCt
-                        );
-
                         int done = Interlocked.Increment(ref completedCount);
-                        await _statisticsService.RecordActionAsync(
-                            StatisticsActionType.DownloadCompleted,
-                            1,
-                            itemCt
-                        );
                         _notificationService.UpdateProgressNotification(
                             tag: tag,
                             headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
@@ -328,19 +321,10 @@ public sealed class DownloadService : IDownloadService, IDisposable
                     }
                     else
                     {
-                        failedItems.Add((ep.Index, "WriteVideoFileFailed".GetLocalized()));
+                        failedItems.Add((ep, reason));
                     }
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    _logger.ZLogError(ex, $"第 {ep.Index} 集下载异常: {ex.Message}");
-                    failedItems.Add((ep.Index, ex.Message));
-                }
-            });
+                });
+            }
 
             await _notificationService.RemoveNotificationAsync(tag);
 
@@ -361,7 +345,7 @@ public sealed class DownloadService : IDownloadService, IDisposable
             {
                 string failedNums = string.Join(
                     "、",
-                    failedItems.Select(f => f.Index).OrderBy(n => n)
+                    failedItems.Select(f => f.Episode.Index).Distinct().OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
                     title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
@@ -396,6 +380,82 @@ public sealed class DownloadService : IDownloadService, IDisposable
         finally
         {
             _activeDownloads.TryRemove(tag, out _);
+        }
+    }
+
+    private async Task<(bool Success, string Reason)> TryDownloadEpisodeAsync(
+        DownloadWorkInfo work,
+        DownloadEpisodeItem ep,
+        string targetDir,
+        string? coverName,
+        VideoQualityPreference preferQuality,
+        CancellationToken itemCt
+    )
+    {
+        try
+        {
+            IReadOnlyList<PlaybackMedia> mediaList = await ResolveMediaAsync(
+                work.MediaType,
+                work.MediaId,
+                ep.VideoId,
+                itemCt
+            );
+
+            PlaybackMedia? targetMedia = MediaQualityHelper.SelectBestMedia(
+                mediaList,
+                preferQuality
+            );
+
+            if (targetMedia is null)
+            {
+                return (false, "FetchPlaybackSourceFailed".GetLocalized());
+            }
+
+            string stem = LocalDownloadStore.FormatEpisodeStem(ep.Index);
+            string fileName = $"{stem}.mp4";
+            string? result = await DownloadMediaToFileAsync(
+                targetMedia,
+                targetDir,
+                fileName,
+                onProgress: null,
+                itemCt
+            );
+
+            if (result is null)
+            {
+                return (false, "WriteVideoFileFailed".GetLocalized());
+            }
+
+            await LocalDownloadStore.UpsertEpisodeAsync(
+                targetDir,
+                work,
+                new LocalEpisodeMetadata
+                {
+                    Index = ep.Index > 0 ? ep.Index : 1,
+                    VideoId = ep.VideoId,
+                    Title = ep.Title,
+                    FileName = fileName,
+                    Quality = MediaQualityHelper.GetQualityScore(targetMedia),
+                    DurationMs = ep.DurationMs,
+                },
+                coverName,
+                itemCt
+            );
+            await _statisticsService.RecordActionAsync(
+                StatisticsActionType.DownloadCompleted,
+                1,
+                itemCt
+            );
+            return (true, string.Empty);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"第 {ep.Index} 集下载异常: {ex.Message}");
+            return (false, ex.Message);
         }
     }
 
@@ -643,155 +703,6 @@ public sealed class DownloadService : IDownloadService, IDisposable
         {
             _activeDownloads.TryRemove(tag, out _);
         }
-    }
-
-    /// <inheritdoc/>
-    public async Task<string?> DownloadPostAsync(
-        Post post,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentNullException.ThrowIfNull(post);
-        if (string.IsNullOrWhiteSpace(post.Id))
-        {
-            return null;
-        }
-
-        string title = !string.IsNullOrWhiteSpace(post.Title)
-            ? post.Title
-            : (
-                !string.IsNullOrWhiteSpace(post.PureText)
-                    ? post.PureText[..Math.Min(24, post.PureText.Length)]
-                    : post.Id
-            );
-        string targetDir = GetWorkFolderPath(MediaType.Post, title, post.Id);
-
-        _notificationService.ShowSystemNotification(
-            title: "DownloadingItemFormat".GetLocalized(title),
-            message: title
-        );
-
-        try
-        {
-            Directory.CreateDirectory(targetDir);
-
-            List<LocalEpisodeMetadata> imageMetas = [];
-            for (int i = 0; i < post.Images.Count; i++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                CircleImage img = post.Images[i];
-                if (string.IsNullOrWhiteSpace(img.Url))
-                {
-                    continue;
-                }
-
-                string ext = ResolveImageExtension(img.Url);
-                string fileName = $"{i + 1:D3}{ext}";
-                string savePath = Path.Combine(targetDir, fileName);
-
-                byte[] bytes = await _httpClient.GetByteArrayAsync(img.Url, cancellationToken);
-                await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
-
-                imageMetas.Add(
-                    new LocalEpisodeMetadata
-                    {
-                        Index = i + 1,
-                        VideoId = fileName,
-                        Title = fileName,
-                        FileName = fileName,
-                    }
-                );
-            }
-
-            StringBuilder md = new();
-            if (!string.IsNullOrWhiteSpace(post.Title))
-            {
-                md.AppendLine($"# {post.Title}");
-                md.AppendLine();
-            }
-
-            if (!string.IsNullOrWhiteSpace(post.Author.Name))
-            {
-                string timePart =
-                    post.CreatedAtUnixSeconds > 0
-                        ? $" · {DateTimeOffset.FromUnixTimeSeconds(post.CreatedAtUnixSeconds).ToLocalTime():yyyy-MM-dd HH:mm}"
-                        : string.Empty;
-                md.AppendLine($"> {post.Author.Name}{timePart}");
-                md.AppendLine();
-            }
-
-            if (!string.IsNullOrWhiteSpace(post.PureText))
-            {
-                md.AppendLine(post.PureText);
-                md.AppendLine();
-            }
-
-            foreach (LocalEpisodeMetadata ep in imageMetas)
-            {
-                md.AppendLine($"![]({ep.FileName})");
-                md.AppendLine();
-            }
-
-            string mdPath = Path.Combine(targetDir, "article.md");
-            await File.WriteAllTextAsync(mdPath, md.ToString(), Encoding.UTF8, cancellationToken);
-
-            string? coverFileName = imageMetas.FirstOrDefault()?.FileName;
-            DownloadWorkInfo work = new(
-                MediaType.Post,
-                post.Id,
-                title,
-                post.Author.Name,
-                post.PureText,
-                CoverUri: null,
-                TotalEpisodeCount: imageMetas.Count
-            );
-            await LocalDownloadStore.SavePostMetadataAsync(
-                targetDir,
-                work,
-                imageMetas,
-                coverFileName,
-                cancellationToken
-            );
-
-            _notificationService.ShowSystemNotification(
-                title: "DownloadItemCompletedFormat".GetLocalized(title),
-                message: "DownloadPostSucceed".GetLocalized(),
-                folderPath: targetDir
-            );
-            await _statisticsService.RecordActionAsync(
-                StatisticsActionType.DownloadCompleted,
-                1,
-                cancellationToken
-            );
-            OpenFolderIfConfigured(targetDir);
-            return targetDir;
-        }
-        catch (OperationCanceledException)
-        {
-            return null;
-        }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(ex, $"下载图文失败: {post.Id}");
-            _notificationService.ShowSystemNotification(
-                title: "DownloadItemFailedFormat".GetLocalized(title),
-                message: "ItemDownloadFailedWithReasonFormat".GetLocalized(title, ex.Message)
-            );
-            return null;
-        }
-    }
-
-    private static string ResolveImageExtension(string url)
-    {
-        if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
-        {
-            string ext = Path.GetExtension(uri.AbsolutePath).ToLowerInvariant();
-            if (ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".bmp")
-            {
-                return ext;
-            }
-        }
-        return ".jpg";
     }
 
     /// <inheritdoc/>

@@ -17,7 +17,7 @@ internal sealed class UserSpaceDeleteCoordinator(
     ILikeService likeService,
     IReservationService reservationService,
     IFollowService followService,
-    IDownloadService downloadService,
+    IVideoDownloadService downloadService,
     IDialogService dialogService
 )
 {
@@ -138,7 +138,7 @@ internal sealed class UserSpaceDeleteCoordinator(
             UserVideoAlbumItemViewModel a => (a.Id, null, a.IsLocal),
             UserShortVideoItemViewModel s => (s.Data.Id, s.Id, s.IsLocal),
             UserPostItemViewModel p => (p.Id, null, p.IsLocal),
-            UserBookItemViewModel b => (b.Id, null, false),
+            UserBookItemViewModel b => (b.Id, null, b.IsLocal),
             UserAudiobookItemViewModel ab => (ab.Id, null, false),
             _ => (string.Empty, null, false),
         };
@@ -256,6 +256,7 @@ internal sealed class UserSpaceDeleteCoordinator(
             UserVideoAlbumItemViewModel a => a.LocalEntry?.FolderPath,
             UserShortVideoItemViewModel s => s.LocalEntry?.FolderPath,
             UserPostItemViewModel p => p.LocalEntry?.FolderPath,
+            UserBookItemViewModel b => b.LocalEntry?.FolderPath,
             _ => null,
         };
 

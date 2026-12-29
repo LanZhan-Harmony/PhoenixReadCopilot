@@ -61,7 +61,7 @@ internal sealed partial class ArticlePage : Page
         }
     }
 
-    private void OnPlayDramaButtonClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void OnPlayDramaButtonClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: Drama drama } && !string.IsNullOrEmpty(drama.Id))
         {

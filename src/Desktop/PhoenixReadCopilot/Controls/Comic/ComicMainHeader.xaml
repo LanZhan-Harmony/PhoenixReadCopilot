@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Comic.ComicMainHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:cvt="using:PhoenixReadCopilot.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
+             xmlns:local="using:PhoenixReadCopilot.Controls.Comic"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <Grid Padding="16,0" SizeChanged="OnHeaderSizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!--  左侧：无痕指示 + 漫画标题  -->
+        <StackPanel Grid.Column="0"
+                    Margin="0,0,12,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+            <Border Padding="6"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.ComicIncognitoTooltip}"
+                    Visibility="{x:Bind ViewModel.IsIncognito, Mode=OneWay}">
+                <ic:SymbolIcon FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Symbol="EyeOff"/>
+            </Border>
+            <TextBlock VerticalAlignment="Center"
+                       FontWeight="Bold"
+                       IsTextSelectionEnabled="True"
+                       MaxLines="1"
+                       Text="{x:Bind ViewModel.ComicTitle, Mode=OneWay}"
+                       TextLineBounds="Tight"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTipService.ToolTip="{x:Bind ViewModel.ComicTitle, Mode=OneWay}"/>
+        </StackPanel>
+
+        <!--  中间：切话胶囊 + 页码进度滑块弹层 + 底部细进度条  -->
+        <StackPanel x:Name="CenterPanel"
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="3"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.ComicPreviousChapter}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.PreviousChapterCommand, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.ComicPreviousChapter}">
+                            <ic:SymbolIcon FontSize="12" Symbol="ChevronDoubleLeft"/>
+                        </Button>
+                        <Button Grid.Column="1"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.NovelPreviousPage}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.ScrollPreviousScreenCommand, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelPreviousPage}">
+                            <ic:SymbolIcon FontSize="12" Symbol="ChevronLeft"/>
+                        </Button>
+                        <Button Grid.Column="2"
+                                MinWidth="112"
+                                Height="28"
+                                Padding="8,0"
+                                AutomationProperties.Name="{x:Bind ViewModel.IndicatorText, Mode=OneWay}"
+                                Background="Transparent"
+                                BorderThickness="0">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Text="{x:Bind ViewModel.IndicatorText, Mode=OneWay}"
+                                       TextAlignment="Center"/>
+                            <Button.Flyout>
+                                <Flyout Placement="Bottom">
+                                    <StackPanel Width="260" Spacing="8">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock MaxLines="1"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Text="{x:Bind ViewModel.ChapterTitle, Mode=OneWay}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Text="{x:Bind ViewModel.IndicatorText, Mode=OneWay}"/>
+                                        </Grid>
+                                        <Slider x:Name="PageSlider"
+                                                Maximum="{x:Bind ViewModel.SliderImageMax, Mode=OneWay}"
+                                                Minimum="1"
+                                                StepFrequency="1"
+                                                ValueChanged="OnPageSliderValueChanged"
+                                                Value="{x:Bind ViewModel.SliderImageNumber, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Grid.Column="3"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.NovelNextPage}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.ScrollNextScreenCommand, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelNextPage}">
+                            <ic:SymbolIcon FontSize="12" Symbol="ChevronRight"/>
+                        </Button>
+                        <Button Grid.Column="4"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.ComicNextChapter}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.NextChapterCommand, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.ComicNextChapter}">
+                            <ic:SymbolIcon FontSize="12" Symbol="ChevronDoubleRight"/>
+                        </Button>
+                    </Grid>
+                    <ProgressBar Grid.Row="1"
+                                 MinHeight="3"
+                                 HorizontalAlignment="Stretch"
+                                 Maximum="100"
+                                 Minimum="0"
+                                 Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!--  右侧：书签 | 设置 | 更多 | （宽屏：小窗 / 全窗口 / 全屏） | 收起/展开右栏  -->
+        <StackPanel Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="2">
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.ComicToggleBookmark}"
+                    Command="{x:Bind ViewModel.ToggleBookmarkCommand, Mode=OneWay}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.ComicToggleBookmark}">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="M" Modifiers="Control"/>
+                </Button.KeyboardAccelerators>
+                <ic:SymbolIcon x:Name="BookmarkIcon"
+                               FontSize="14"
+                               IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsCurrentChapterBookmarked), Mode=OneWay}"
+                               Symbol="Bookmark"/>
+            </Button>
+
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.Settings}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.Settings}">
+                <ic:SymbolIcon FontSize="14" Symbol="Settings"/>
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" ShouldConstrainToRootBounds="False">
+                        <local:ComicSettingsPanel ViewModel="{x:Bind ViewModel.SettingsVm, Mode=OneWay}"/>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
+                <ic:SymbolIcon FontSize="14" Symbol="MoreHorizontal"/>
+                <Button.Flyout>
+                    <MenuFlyout Placement="Bottom">
+                        <MenuFlyoutItem x:Name="OverflowCompactOverlayItem"
+                                        MinWidth="180"
+                                        Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                                        Text="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                                        Visibility="Collapsed">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Name="OverflowFullWindowItem"
+                                        MinWidth="180"
+                                        Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                                        Text="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                                        Visibility="Collapsed">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Name="OverflowFullScreenItem"
+                                        MinWidth="180"
+                                        Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                                        Text="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                                        Visibility="Collapsed">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator x:Name="OverflowModeSeparator" Visibility="Collapsed"/>
+                        <MenuFlyoutItem MinWidth="180"
+                                        Command="{x:Bind ViewModel.PinCommand, Mode=OneWay}"
+                                        Text="{x:Bind strings:Resources.FixContent}">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="Pin"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem MinWidth="180"
+                                        Command="{x:Bind ViewModel.CopyComicTitleCommand, Mode=OneWay}"
+                                        Text="{x:Bind strings:Resources.CopyTitle}">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="Copy"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem MinWidth="180"
+                                        Command="{x:Bind ViewModel.CopyChapterTitleCommand, Mode=OneWay}"
+                                        Text="{x:Bind strings:Resources.ComicCopyChapterTitle}">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="TextDescription"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}"/>
+                        <MenuFlyoutItem MinWidth="180"
+                                        Command="{x:Bind ViewModel.OpenInNewWindowCommand, Mode=OneWay}"
+                                        Text="{x:Bind strings:Resources.OpenInNewWindow}"
+                                        Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}">
+                            <MenuFlyoutItem.Icon>
+                                <ic:SymbolIcon Symbol="Open"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+
+            <!--  宽窗时内联显示：小窗 / 全窗口 / 全屏；窄窗时自动收进“更多”  -->
+            <StackPanel x:Name="InlineWindowModePanel"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                <Button AutomationProperties.Name="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                    <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                </Button>
+                <Button AutomationProperties.Name="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                    <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                </Button>
+                <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                        Style="{StaticResource IconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">
+                    <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                </Button>
+            </StackPanel>
+
+            <comp:SideSplitButton AccessKey="U"
+                                  IsHide="{x:Bind ViewModel.IsNavColumnHidden, Mode=TwoWay}"
+                                  IsInvertDirection="True"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

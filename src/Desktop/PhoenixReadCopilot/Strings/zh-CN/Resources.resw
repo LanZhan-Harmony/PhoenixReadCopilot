@@ -2088,7 +2088,7 @@
     <value>下载当前章</value>
   </data>
   <data name="NovelDownloadAllChapters" xml:space="preserve">
-    <value>下载全本（JSON）</value>
+    <value>下载所有章节</value>
   </data>
   <data name="NovelDownloadSelectedChapters" xml:space="preserve">
     <value>选定章节下载</value>
@@ -2103,7 +2103,12 @@
     <value>导出为 TXT</value>
   </data>
   <data name="NovelSelectChaptersTip" xml:space="preserve">
-    <value>输入章号范围，如 1-50, 60</value>
+    <value>选择指定章节或范围，示例：
+- 下载第 2 章，输入 2
+- 下载第 1 章和第 4 章，输入 1,4 （半角逗号分隔）
+- 下载第 1 章到第 4 章，输入 1-4
+- 下载全部章节，输入 ALL
+- 下载最后一章，输入 LAST</value>
   </data>
   <data name="NovelInvalidChapterSelection" xml:space="preserve">
     <value>章节范围格式无效</value>
@@ -2158,5 +2163,373 @@
   </data>
   <data name="NovelStatusStatLabel" xml:space="preserve">
     <value>连载状态</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="NovelFetchingChapterContent" xml:space="preserve">
+    <value>正在获取章节内容...</value>
+  </data>
+  <data name="RetryingFailedEpisodesFormat" xml:space="preserve">
+    <value>正在重试失败分集（第 {0} 轮，剩余 {1} 集）...</value>
+  </data>
+  <data name="PreparingChapterDownloadFormat" xml:space="preserve">
+    <value>正在准备下载 {0} 章...</value>
+  </data>
+  <data name="PreparingChapterDownloadSingularFormat" xml:space="preserve">
+    <value>正在准备下载 {0} 章...</value>
+  </data>
+  <data name="DownloadedChaptersProgressFormat" xml:space="preserve">
+    <value>已下载 {0}/{1} 章</value>
+  </data>
+  <data name="DownloadedChaptersProgressSingularFormat" xml:space="preserve">
+    <value>已下载 {0}/{1} 章</value>
+  </data>
+  <data name="AllChaptersDownloadedFormat" xml:space="preserve">
+    <value>全部 {0} 章已下载完成！</value>
+  </data>
+  <data name="AllChaptersDownloadedSingularFormat" xml:space="preserve">
+    <value>{0} 章已下载完成！</value>
+  </data>
+  <data name="PartialChaptersDownloadFailedFormat" xml:space="preserve">
+    <value>已完成 {0}/{1} 章，失败章节：{2}</value>
+  </data>
+  <data name="PartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
+    <value>已完成 {0}/{1} 章，失败章节：{2}</value>
+  </data>
+  <data name="KeptCompletedChaptersCleanedFormat" xml:space="preserve">
+    <value>已保留 {0} 个已完成章节，未完成文件已清理。</value>
+  </data>
+  <data name="KeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
+    <value>已保留 {0} 个已完成章节，未完成文件已清理。</value>
+  </data>
+  <data name="RetryingFailedChaptersFormat" xml:space="preserve">
+    <value>正在重试失败章节（第 {0} 轮，剩余 {1} 章）...</value>
+  </data>
+  <data name="NovelExportingItemFormat" xml:space="preserve">
+    <value>正在导出 {0}</value>
+  </data>
+  <data name="NovelExportItemCompletedFormat" xml:space="preserve">
+    <value>导出完成 {0}</value>
+  </data>
+  <data name="NovelExportItemCancelledFormat" xml:space="preserve">
+    <value>已取消导出 {0}</value>
+  </data>
+  <data name="NovelFileExportedFormat" xml:space="preserve">
+    <value>已导出文件：{0}</value>
+  </data>
+  <data name="NovelPartialChaptersExportedFormat" xml:space="preserve">
+    <value>已导出 {0}（{1}/{2} 章），缺失章节：{3}</value>
+  </data>
+  <data name="NovelExportCancelledFormat" xml:space="preserve">
+    <value>{0} 导出已取消。</value>
+  </data>
+  <data name="NovelExportNoChaptersLoaded" xml:space="preserve">
+    <value>未获取到可导出的章节内容。</value>
+  </data>
+  <data name="ComicCatalog" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="ComicDetail" xml:space="preserve">
+    <value>详情</value>
+  </data>
+  <data name="ComicBookmark" xml:space="preserve">
+    <value>书签</value>
+  </data>
+  <data name="ComicRecommended" xml:space="preserve">
+    <value>推荐</value>
+  </data>
+  <data name="ComicRelatedNovel" xml:space="preserve">
+    <value>相关小说</value>
+  </data>
+  <data name="ComicToggleBookmark" xml:space="preserve">
+    <value>添加/移除书签</value>
+  </data>
+  <data name="ComicBookmarkAdded" xml:space="preserve">
+    <value>已添加书签</value>
+  </data>
+  <data name="ComicBookmarkRemoved" xml:space="preserve">
+    <value>已移除书签</value>
+  </data>
+  <data name="ComicNoBookmarks" xml:space="preserve">
+    <value>暂无书签</value>
+  </data>
+  <data name="ComicNoBookmarksDescription" xml:space="preserve">
+    <value>点击顶部书签按钮或按 Ctrl+M 记录当前位置</value>
+  </data>
+  <data name="ComicNoChapters" xml:space="preserve">
+    <value>暂无话次</value>
+  </data>
+  <data name="ComicNoRecommended" xml:space="preserve">
+    <value>暂无推荐漫画</value>
+  </data>
+  <data name="ComicNoRelatedNovels" xml:space="preserve">
+    <value>暂无相关小说</value>
+  </data>
+  <data name="ComicNoDescription" xml:space="preserve">
+    <value>暂无简介</value>
+  </data>
+  <data name="ComicLoadFailed" xml:space="preserve">
+    <value>漫画加载失败</value>
+  </data>
+  <data name="ComicChapterLoadFailed" xml:space="preserve">
+    <value>话次加载失败</value>
+  </data>
+  <data name="ComicImageLoadFailed" xml:space="preserve">
+    <value>图片加载失败，点击重试</value>
+  </data>
+  <data name="ComicRetry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="ComicPreviousChapter" xml:space="preserve">
+    <value>上一话</value>
+  </data>
+  <data name="ComicNextChapter" xml:space="preserve">
+    <value>下一话</value>
+  </data>
+  <data name="ComicFirstChapterTip" xml:space="preserve">
+    <value>已经是第一话了</value>
+  </data>
+  <data name="ComicLastChapterTip" xml:space="preserve">
+    <value>已经是最后一话了</value>
+  </data>
+  <data name="ComicLoadingNextChapter" xml:space="preserve">
+    <value>正在加载下一话...</value>
+  </data>
+  <data name="ComicNoMoreChapters" xml:space="preserve">
+    <value>已读完全部话次</value>
+  </data>
+  <data name="ComicPageIndexFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="ComicIndicatorFormat" xml:space="preserve">
+    <value>第{0}话 · {1}/{2}</value>
+  </data>
+  <data name="ComicChapterOnlyIndicatorFormat" xml:space="preserve">
+    <value>第{0}话</value>
+  </data>
+  <data name="ComicCopyChapterTitle" xml:space="preserve">
+    <value>复制话次标题</value>
+  </data>
+  <data name="ComicCopied" xml:space="preserve">
+    <value>已复制到剪贴板</value>
+  </data>
+  <data name="ComicLocateCurrent" xml:space="preserve">
+    <value>定位当前话</value>
+  </data>
+  <data name="ComicAddToBookshelf" xml:space="preserve">
+    <value>加入书架</value>
+  </data>
+  <data name="ComicInBookshelf" xml:space="preserve">
+    <value>已在书架</value>
+  </data>
+  <data name="ComicIncognitoTooltip" xml:space="preserve">
+    <value>无痕阅读（不同步历史和云端进度）</value>
+  </data>
+  <data name="ComicRestoredProgressFormat" xml:space="preserve">
+    <value>已恢复至 {0}</value>
+  </data>
+  <data name="ComicChapterCountFormat" xml:space="preserve">
+    <value>共 {0} 话</value>
+  </data>
+  <data name="ComicTotalReadCountFormat" xml:space="preserve">
+    <value>{0} 阅读</value>
+  </data>
+  <data name="ComicFavoriteCountFormat" xml:space="preserve">
+    <value>{0} 收藏</value>
+  </data>
+  <data name="ComicTotalReadStatLabel" xml:space="preserve">
+    <value>总阅读量</value>
+  </data>
+  <data name="ComicFavoriteStatLabel" xml:space="preserve">
+    <value>收藏人数</value>
+  </data>
+  <data name="ComicUseGlobalSettings" xml:space="preserve">
+    <value>使用全局设置</value>
+  </data>
+  <data name="ComicUseGlobalSettingsDescription" xml:space="preserve">
+    <value>关闭后可为本漫画保存独立画面与阅读设置</value>
+  </data>
+  <data name="ComicTabDisplay" xml:space="preserve">
+    <value>画面</value>
+  </data>
+  <data name="ComicTabRead" xml:space="preserve">
+    <value>阅读</value>
+  </data>
+  <data name="ComicWidthMode" xml:space="preserve">
+    <value>显示宽度模式</value>
+  </data>
+  <data name="ComicWidthFit" xml:space="preserve">
+    <value>适应窗口宽度</value>
+  </data>
+  <data name="ComicWidthPercent" xml:space="preserve">
+    <value>按窗口百分比</value>
+  </data>
+  <data name="ComicWidthMaxPixel" xml:space="preserve">
+    <value>最大宽度（像素）</value>
+  </data>
+  <data name="ComicWidthPercentValue" xml:space="preserve">
+    <value>宽度百分比</value>
+  </data>
+  <data name="ComicMaxPixelWidthValue" xml:space="preserve">
+    <value>最大显示宽度</value>
+  </data>
+  <data name="ComicCanvasTheme" xml:space="preserve">
+    <value>画布背景</value>
+  </data>
+  <data name="ComicCanvasSystem" xml:space="preserve">
+    <value>透明</value>
+  </data>
+  <data name="ComicCanvasLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="ComicCanvasDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="ComicCanvasBlack" xml:space="preserve">
+    <value>纯黑</value>
+  </data>
+  <data name="ComicCanvasCustom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="ComicUseCustomCanvasTheme" xml:space="preserve">
+    <value>使用自定义画布背景</value>
+  </data>
+  <data name="ComicCanvasBackgroundColor" xml:space="preserve">
+    <value>画布背景色</value>
+  </data>
+  <data name="ComicWheelScrollSpeed" xml:space="preserve">
+    <value>滚轮滚动速度</value>
+  </data>
+  <data name="ComicNightDimOpacity" xml:space="preserve">
+    <value>夜间暗化遮罩</value>
+  </data>
+  <data name="ComicNightDimOpacityDescription" xml:space="preserve">
+    <value>覆盖在漫画画面上方以压暗刺眼白底</value>
+  </data>
+  <data name="ComicClickToScroll" xml:space="preserve">
+    <value>点击上下区域翻屏</value>
+  </data>
+  <data name="ComicShowBottomChapterTitle" xml:space="preserve">
+    <value>底部显示话名与页码</value>
+  </data>
+  <data name="ComicShowCatalogThumbnails" xml:space="preserve">
+    <value>目录显示话次缩略图</value>
+  </data>
+  <data name="ComicResetSettings" xml:space="preserve">
+    <value>恢复默认设置</value>
+  </data>
+  <data name="ComicDownload" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="ComicDownloadCurrentChapter" xml:space="preserve">
+    <value>下载当前话</value>
+  </data>
+  <data name="ComicDownloadAllChapters" xml:space="preserve">
+    <value>下载全部话次</value>
+  </data>
+  <data name="ComicDownloadSelectedChapters" xml:space="preserve">
+    <value>下载指定话次</value>
+  </data>
+  <data name="ComicDownloadCover" xml:space="preserve">
+    <value>下载封面</value>
+  </data>
+  <data name="ComicExportCbz" xml:space="preserve">
+    <value>导出为 CBZ</value>
+  </data>
+  <data name="ComicSelectChaptersTip" xml:space="preserve">
+    <value>选择要下载的话次：
+- 单个话次：2
+- 多个话次：1,4
+- 范围：1-4
+- 全部：ALL
+- 最后一话：LAST</value>
+  </data>
+  <data name="ComicInvalidChapterSelection" xml:space="preserve">
+    <value>话次输入格式无效，请使用如 1,3 或 1-5、ALL、LAST</value>
+  </data>
+  <data name="ComicNoMatchingChapters" xml:space="preserve">
+    <value>未匹配到任何话次</value>
+  </data>
+  <data name="ComicSwitchToOnlineReading" xml:space="preserve">
+    <value>切换至在线阅读</value>
+  </data>
+  <data name="ComicSwitchToOnlineReadingDescription" xml:space="preserve">
+    <value>加载全部在线话次与推荐内容</value>
+  </data>
+  <data name="ComicOnlineReadingUnavailable" xml:space="preserve">
+    <value>当前无法在线阅读该漫画</value>
+  </data>
+  <data name="ComicDownloadedChapterCountFormat" xml:space="preserve">
+    <value>已下载 {0} 话</value>
+  </data>
+  <data name="ComicDownloadedChapterCountSingularFormat" xml:space="preserve">
+    <value>已下载 {0} 话</value>
+  </data>
+  <data name="ComicFetchingChapterContent" xml:space="preserve">
+    <value>正在获取话次图片...</value>
+  </data>
+  <data name="ComicDownloadingImagesProgressFormat" xml:space="preserve">
+    <value>已下载 {0}/{1} 张</value>
+  </data>
+  <data name="ComicSingleChapterDownloadedFormat" xml:space="preserve">
+    <value>{0} 已下载完成！</value>
+  </data>
+  <data name="ComicSingleChapterCancelledFormat" xml:space="preserve">
+    <value>已取消下载 {0}</value>
+  </data>
+  <data name="ComicPreparingChapterDownloadFormat" xml:space="preserve">
+    <value>正在准备下载 {0} 话...</value>
+  </data>
+  <data name="ComicPreparingChapterDownloadSingularFormat" xml:space="preserve">
+    <value>正在准备下载 {0} 话...</value>
+  </data>
+  <data name="ComicDownloadedChaptersProgressFormat" xml:space="preserve">
+    <value>已下载 {0}/{1} 话</value>
+  </data>
+  <data name="ComicDownloadedChaptersProgressSingularFormat" xml:space="preserve">
+    <value>已下载 {0}/{1} 话</value>
+  </data>
+  <data name="ComicAllChaptersDownloadedFormat" xml:space="preserve">
+    <value>全部 {0} 话已下载完成！</value>
+  </data>
+  <data name="ComicAllChaptersDownloadedSingularFormat" xml:space="preserve">
+    <value>{0} 话已下载完成！</value>
+  </data>
+  <data name="ComicPartialChaptersDownloadFailedFormat" xml:space="preserve">
+    <value>已完成 {0}/{1} 话，失败话次：{2}</value>
+  </data>
+  <data name="ComicPartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
+    <value>已完成 {0}/{1} 话，失败话次：{2}</value>
+  </data>
+  <data name="ComicKeptCompletedChaptersCleanedFormat" xml:space="preserve">
+    <value>已保留 {0} 个已完成话次，未完成文件已清理。</value>
+  </data>
+  <data name="ComicKeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
+    <value>已保留 {0} 个已完成话次，未完成文件已清理。</value>
+  </data>
+  <data name="ComicRetryingFailedChaptersFormat" xml:space="preserve">
+    <value>正在重试失败话次（第 {0} 轮，剩余 {1} 话）...</value>
+  </data>
+  <data name="ComicExportingCbzFormat" xml:space="preserve">
+    <value>正在导出 {0}</value>
+  </data>
+  <data name="ComicExportItemCompletedFormat" xml:space="preserve">
+    <value>导出完成 {0}</value>
+  </data>
+  <data name="ComicExportItemCancelledFormat" xml:space="preserve">
+    <value>已取消导出 {0}</value>
+  </data>
+  <data name="ComicCbzExportedFormat" xml:space="preserve">
+    <value>已导出文件：{0}</value>
+  </data>
+  <data name="ComicPartialCbzExportedFormat" xml:space="preserve">
+    <value>已导出 {0}（{1}/{2} 话），缺失话次：{3}</value>
+  </data>
+  <data name="ComicExportCancelledFormat" xml:space="preserve">
+    <value>{0} 导出已取消。</value>
+  </data>
+  <data name="ComicExportNoChaptersLoaded" xml:space="preserve">
+    <value>未获取到可导出的话次图片。</value>
   </data>
 </root>

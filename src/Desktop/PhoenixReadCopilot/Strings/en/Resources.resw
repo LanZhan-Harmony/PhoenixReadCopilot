@@ -1881,7 +1881,7 @@
     <value>Ch.{0} · {1}%</value>
   </data>
   <data name="NovelAuthorSpeak" xml:space="preserve">
-    <value>Author&apos;s note</value>
+    <value>Author's note</value>
   </data>
   <data name="NovelCopyChapterTitle" xml:space="preserve">
     <value>Copy chapter title</value>
@@ -2088,7 +2088,7 @@
     <value>Download current chapter</value>
   </data>
   <data name="NovelDownloadAllChapters" xml:space="preserve">
-    <value>Download all chapters (JSON)</value>
+    <value>Download all chapters</value>
   </data>
   <data name="NovelDownloadSelectedChapters" xml:space="preserve">
     <value>Download selected chapters</value>
@@ -2103,7 +2103,12 @@
     <value>Export as TXT</value>
   </data>
   <data name="NovelSelectChaptersTip" xml:space="preserve">
-    <value>Enter chapter range, e.g. 1-50, 60</value>
+    <value>Select chapters or ranges, for example:
+- Chapter 2: enter 2
+- Chapters 1 and 4: enter 1,4 (comma-separated)
+- Chapters 1 to 4: enter 1-4
+- All chapters: enter ALL
+- Last chapter: enter LAST</value>
   </data>
   <data name="NovelInvalidChapterSelection" xml:space="preserve">
     <value>Invalid chapter range format</value>
@@ -2158,5 +2163,373 @@
   </data>
   <data name="NovelStatusStatLabel" xml:space="preserve">
     <value>Status</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="NovelFetchingChapterContent" xml:space="preserve">
+    <value>Fetching chapter content...</value>
+  </data>
+  <data name="RetryingFailedEpisodesFormat" xml:space="preserve">
+    <value>Retrying failed episodes (round {0}, {1} remaining)...</value>
+  </data>
+  <data name="PreparingChapterDownloadFormat" xml:space="preserve">
+    <value>Preparing to download {0} chapters...</value>
+  </data>
+  <data name="PreparingChapterDownloadSingularFormat" xml:space="preserve">
+    <value>Preparing to download {0} chapter...</value>
+  </data>
+  <data name="DownloadedChaptersProgressFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapters</value>
+  </data>
+  <data name="DownloadedChaptersProgressSingularFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapter</value>
+  </data>
+  <data name="AllChaptersDownloadedFormat" xml:space="preserve">
+    <value>All {0} chapters downloaded!</value>
+  </data>
+  <data name="AllChaptersDownloadedSingularFormat" xml:space="preserve">
+    <value>{0} chapter downloaded!</value>
+  </data>
+  <data name="PartialChaptersDownloadFailedFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapters; failed: Ch. {2}</value>
+  </data>
+  <data name="PartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapter; failed: Ch. {2}</value>
+  </data>
+  <data name="KeptCompletedChaptersCleanedFormat" xml:space="preserve">
+    <value>Kept {0} completed chapters; incomplete files cleaned up.</value>
+  </data>
+  <data name="KeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
+    <value>Kept {0} completed chapter; incomplete files cleaned up.</value>
+  </data>
+  <data name="RetryingFailedChaptersFormat" xml:space="preserve">
+    <value>Retrying failed chapters (round {0}, {1} remaining)...</value>
+  </data>
+  <data name="NovelExportingItemFormat" xml:space="preserve">
+    <value>Exporting {0}</value>
+  </data>
+  <data name="NovelExportItemCompletedFormat" xml:space="preserve">
+    <value>Export completed: {0}</value>
+  </data>
+  <data name="NovelExportItemCancelledFormat" xml:space="preserve">
+    <value>Export cancelled: {0}</value>
+  </data>
+  <data name="NovelFileExportedFormat" xml:space="preserve">
+    <value>Exported file: {0}</value>
+  </data>
+  <data name="NovelPartialChaptersExportedFormat" xml:space="preserve">
+    <value>Exported {0} ({1}/{2} chapters); missing: Ch. {3}</value>
+  </data>
+  <data name="NovelExportCancelledFormat" xml:space="preserve">
+    <value>{0} export cancelled.</value>
+  </data>
+  <data name="NovelExportNoChaptersLoaded" xml:space="preserve">
+    <value>No chapter content could be fetched for export.</value>
+  </data>
+  <data name="ComicCatalog" xml:space="preserve">
+    <value>Chapters</value>
+  </data>
+  <data name="ComicDetail" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="ComicBookmark" xml:space="preserve">
+    <value>Bookmarks</value>
+  </data>
+  <data name="ComicRecommended" xml:space="preserve">
+    <value>Recommended</value>
+  </data>
+  <data name="ComicRelatedNovel" xml:space="preserve">
+    <value>Related Novels</value>
+  </data>
+  <data name="ComicToggleBookmark" xml:space="preserve">
+    <value>Toggle bookmark</value>
+  </data>
+  <data name="ComicBookmarkAdded" xml:space="preserve">
+    <value>Bookmark added</value>
+  </data>
+  <data name="ComicBookmarkRemoved" xml:space="preserve">
+    <value>Bookmark removed</value>
+  </data>
+  <data name="ComicNoBookmarks" xml:space="preserve">
+    <value>No bookmarks</value>
+  </data>
+  <data name="ComicNoBookmarksDescription" xml:space="preserve">
+    <value>Click the bookmark button or press Ctrl+M to save your position</value>
+  </data>
+  <data name="ComicNoChapters" xml:space="preserve">
+    <value>No chapters available</value>
+  </data>
+  <data name="ComicNoRecommended" xml:space="preserve">
+    <value>No recommended comics</value>
+  </data>
+  <data name="ComicNoRelatedNovels" xml:space="preserve">
+    <value>No related novels</value>
+  </data>
+  <data name="ComicNoDescription" xml:space="preserve">
+    <value>No description</value>
+  </data>
+  <data name="ComicLoadFailed" xml:space="preserve">
+    <value>Failed to load comic</value>
+  </data>
+  <data name="ComicChapterLoadFailed" xml:space="preserve">
+    <value>Failed to load chapter</value>
+  </data>
+  <data name="ComicImageLoadFailed" xml:space="preserve">
+    <value>Failed to load image, click to retry</value>
+  </data>
+  <data name="ComicRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="ComicPreviousChapter" xml:space="preserve">
+    <value>Previous chapter</value>
+  </data>
+  <data name="ComicNextChapter" xml:space="preserve">
+    <value>Next chapter</value>
+  </data>
+  <data name="ComicFirstChapterTip" xml:space="preserve">
+    <value>Already at the first chapter</value>
+  </data>
+  <data name="ComicLastChapterTip" xml:space="preserve">
+    <value>Already at the last chapter</value>
+  </data>
+  <data name="ComicLoadingNextChapter" xml:space="preserve">
+    <value>Loading next chapter...</value>
+  </data>
+  <data name="ComicNoMoreChapters" xml:space="preserve">
+    <value>You have finished all chapters</value>
+  </data>
+  <data name="ComicPageIndexFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="ComicIndicatorFormat" xml:space="preserve">
+    <value>Ch. {0} · {1}/{2}</value>
+  </data>
+  <data name="ComicChapterOnlyIndicatorFormat" xml:space="preserve">
+    <value>Ch. {0}</value>
+  </data>
+  <data name="ComicCopyChapterTitle" xml:space="preserve">
+    <value>Copy chapter title</value>
+  </data>
+  <data name="ComicCopied" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
+  <data name="ComicLocateCurrent" xml:space="preserve">
+    <value>Locate current chapter</value>
+  </data>
+  <data name="ComicAddToBookshelf" xml:space="preserve">
+    <value>Add to shelf</value>
+  </data>
+  <data name="ComicInBookshelf" xml:space="preserve">
+    <value>In shelf</value>
+  </data>
+  <data name="ComicIncognitoTooltip" xml:space="preserve">
+    <value>Incognito reading (history and cloud progress paused)</value>
+  </data>
+  <data name="ComicRestoredProgressFormat" xml:space="preserve">
+    <value>Resumed at {0}</value>
+  </data>
+  <data name="ComicChapterCountFormat" xml:space="preserve">
+    <value>{0} chapters</value>
+  </data>
+  <data name="ComicTotalReadCountFormat" xml:space="preserve">
+    <value>{0} reads</value>
+  </data>
+  <data name="ComicFavoriteCountFormat" xml:space="preserve">
+    <value>{0} favorites</value>
+  </data>
+  <data name="ComicTotalReadStatLabel" xml:space="preserve">
+    <value>Total reads</value>
+  </data>
+  <data name="ComicFavoriteStatLabel" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="ComicUseGlobalSettings" xml:space="preserve">
+    <value>Use global settings</value>
+  </data>
+  <data name="ComicUseGlobalSettingsDescription" xml:space="preserve">
+    <value>Turn off to store custom display and reading settings for this comic</value>
+  </data>
+  <data name="ComicTabDisplay" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="ComicTabRead" xml:space="preserve">
+    <value>Reading</value>
+  </data>
+  <data name="ComicWidthMode" xml:space="preserve">
+    <value>Width mode</value>
+  </data>
+  <data name="ComicWidthFit" xml:space="preserve">
+    <value>Fit window width</value>
+  </data>
+  <data name="ComicWidthPercent" xml:space="preserve">
+    <value>Window percentage</value>
+  </data>
+  <data name="ComicWidthMaxPixel" xml:space="preserve">
+    <value>Max width (px)</value>
+  </data>
+  <data name="ComicWidthPercentValue" xml:space="preserve">
+    <value>Width percentage</value>
+  </data>
+  <data name="ComicMaxPixelWidthValue" xml:space="preserve">
+    <value>Max display width</value>
+  </data>
+  <data name="ComicCanvasTheme" xml:space="preserve">
+    <value>Canvas background</value>
+  </data>
+  <data name="ComicCanvasSystem" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="ComicCanvasLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ComicCanvasDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ComicCanvasBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="ComicCanvasCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="ComicUseCustomCanvasTheme" xml:space="preserve">
+    <value>Use custom canvas background</value>
+  </data>
+  <data name="ComicCanvasBackgroundColor" xml:space="preserve">
+    <value>Canvas background color</value>
+  </data>
+  <data name="ComicWheelScrollSpeed" xml:space="preserve">
+    <value>Mouse wheel scroll speed</value>
+  </data>
+  <data name="ComicNightDimOpacity" xml:space="preserve">
+    <value>Night dimming overlay</value>
+  </data>
+  <data name="ComicNightDimOpacityDescription" xml:space="preserve">
+    <value>Dim bright white comic panels with a translucent overlay</value>
+  </data>
+  <data name="ComicClickToScroll" xml:space="preserve">
+    <value>Click top/bottom to scroll</value>
+  </data>
+  <data name="ComicShowBottomChapterTitle" xml:space="preserve">
+    <value>Show bottom chapter &amp; page badge</value>
+  </data>
+  <data name="ComicShowCatalogThumbnails" xml:space="preserve">
+    <value>Show thumbnails in chapter list</value>
+  </data>
+  <data name="ComicResetSettings" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="ComicDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="ComicDownloadCurrentChapter" xml:space="preserve">
+    <value>Download current chapter</value>
+  </data>
+  <data name="ComicDownloadAllChapters" xml:space="preserve">
+    <value>Download all chapters</value>
+  </data>
+  <data name="ComicDownloadSelectedChapters" xml:space="preserve">
+    <value>Download selected chapters</value>
+  </data>
+  <data name="ComicDownloadCover" xml:space="preserve">
+    <value>Download cover</value>
+  </data>
+  <data name="ComicExportCbz" xml:space="preserve">
+    <value>Export as CBZ</value>
+  </data>
+  <data name="ComicSelectChaptersTip" xml:space="preserve">
+    <value>Select chapters to download:
+- Single chapter: 2
+- Multiple chapters: 1,4
+- Range: 1-4
+- All: ALL
+- Last chapter: LAST</value>
+  </data>
+  <data name="ComicInvalidChapterSelection" xml:space="preserve">
+    <value>Invalid chapter format. Use examples like 1,3, 1-5, ALL, or LAST</value>
+  </data>
+  <data name="ComicNoMatchingChapters" xml:space="preserve">
+    <value>No matching chapters found</value>
+  </data>
+  <data name="ComicSwitchToOnlineReading" xml:space="preserve">
+    <value>Switch to online reading</value>
+  </data>
+  <data name="ComicSwitchToOnlineReadingDescription" xml:space="preserve">
+    <value>Load all online chapters and recommendations</value>
+  </data>
+  <data name="ComicOnlineReadingUnavailable" xml:space="preserve">
+    <value>Online reading is currently unavailable for this comic</value>
+  </data>
+  <data name="ComicDownloadedChapterCountFormat" xml:space="preserve">
+    <value>{0} chapters downloaded</value>
+  </data>
+  <data name="ComicDownloadedChapterCountSingularFormat" xml:space="preserve">
+    <value>{0} chapter downloaded</value>
+  </data>
+  <data name="ComicFetchingChapterContent" xml:space="preserve">
+    <value>Fetching chapter images...</value>
+  </data>
+  <data name="ComicDownloadingImagesProgressFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} images</value>
+  </data>
+  <data name="ComicSingleChapterDownloadedFormat" xml:space="preserve">
+    <value>{0} downloaded!</value>
+  </data>
+  <data name="ComicSingleChapterCancelledFormat" xml:space="preserve">
+    <value>Cancelled download for {0}</value>
+  </data>
+  <data name="ComicPreparingChapterDownloadFormat" xml:space="preserve">
+    <value>Preparing to download {0} chapters...</value>
+  </data>
+  <data name="ComicPreparingChapterDownloadSingularFormat" xml:space="preserve">
+    <value>Preparing to download {0} chapter...</value>
+  </data>
+  <data name="ComicDownloadedChaptersProgressFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapters</value>
+  </data>
+  <data name="ComicDownloadedChaptersProgressSingularFormat" xml:space="preserve">
+    <value>Downloaded {0}/{1} chapter</value>
+  </data>
+  <data name="ComicAllChaptersDownloadedFormat" xml:space="preserve">
+    <value>All {0} chapters downloaded!</value>
+  </data>
+  <data name="ComicAllChaptersDownloadedSingularFormat" xml:space="preserve">
+    <value>{0} chapter downloaded!</value>
+  </data>
+  <data name="ComicPartialChaptersDownloadFailedFormat" xml:space="preserve">
+    <value>Completed {0}/{1} chapters. Failed: {2}</value>
+  </data>
+  <data name="ComicPartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
+    <value>Completed {0}/{1} chapter. Failed: {2}</value>
+  </data>
+  <data name="ComicKeptCompletedChaptersCleanedFormat" xml:space="preserve">
+    <value>Kept {0} completed chapters and cleaned up incomplete files.</value>
+  </data>
+  <data name="ComicKeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
+    <value>Kept {0} completed chapter and cleaned up incomplete files.</value>
+  </data>
+  <data name="ComicRetryingFailedChaptersFormat" xml:space="preserve">
+    <value>Retrying failed chapters (round {0}, {1} remaining)...</value>
+  </data>
+  <data name="ComicExportingCbzFormat" xml:space="preserve">
+    <value>Exporting {0}</value>
+  </data>
+  <data name="ComicExportItemCompletedFormat" xml:space="preserve">
+    <value>Export completed {0}</value>
+  </data>
+  <data name="ComicExportItemCancelledFormat" xml:space="preserve">
+    <value>Export cancelled {0}</value>
+  </data>
+  <data name="ComicCbzExportedFormat" xml:space="preserve">
+    <value>Exported file: {0}</value>
+  </data>
+  <data name="ComicPartialCbzExportedFormat" xml:space="preserve">
+    <value>Exported {0} ({1}/{2} chapters). Missing: {3}</value>
+  </data>
+  <data name="ComicExportCancelledFormat" xml:space="preserve">
+    <value>{0} export cancelled.</value>
+  </data>
+  <data name="ComicExportNoChaptersLoaded" xml:space="preserve">
+    <value>No chapter images were loaded for export.</value>
   </data>
 </root>

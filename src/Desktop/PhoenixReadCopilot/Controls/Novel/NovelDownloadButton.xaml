@@ -27,7 +27,7 @@
             <AutoSuggestBox x:Name="SelectionBox"
                             Margin="0,8,0,0"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="{x:Bind strings:Resources.NovelSelectChaptersTip}"
+                            AutomationProperties.Name="{x:Bind strings:Resources.NovelDownloadSelectedChapters}"
                             QuerySubmitted="OnSelectionSubmitted"/>
         </TeachingTip>
     </Grid>

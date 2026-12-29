@@ -87,7 +87,7 @@ internal sealed partial class NovelMainHeader : UserControl
     private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs e)
     {
         double width = e.NewSize.Width;
-        CenterPanel.Visibility = width >= 540 ? Visibility.Visible : Visibility.Collapsed;
+        CenterPanel.Visibility = width >= 620 ? Visibility.Visible : Visibility.Collapsed;
 
         bool collapseWindowModes = width < 750;
         InlineWindowModePanel.Visibility = collapseWindowModes

@@ -20,6 +20,7 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class NovelDownloadService : INovelDownloadService, IDisposable
 {
     private const int BatchSize = 10;
+    private const int MaxRetryRounds = 2;
     private static readonly TimeSpan BatchInterval = TimeSpan.FromMilliseconds(1500);
 
     private readonly PhoenixReadApiClient _apiClient;
@@ -91,7 +92,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             tag: tag,
             headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
             progressBarTitle: displayTitle,
-            status: "ResolvingPlaybackSource".GetLocalized(),
+            status: "NovelFetchingChapterContent".GetLocalized(),
             progress: 0,
             isCompleted: false,
             showCancelButton: true
@@ -121,14 +122,11 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             );
             string fullPath = Path.Combine(folderPath, relFile);
 
-            _notificationService.UpdateProgressNotification(
-                tag: tag,
-                headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
-                progressBarTitle: displayTitle,
-                status: "Completed".GetLocalized(),
-                progress: 1.0,
-                isCompleted: true,
-                showCancelButton: false
+            await _notificationService.RemoveNotificationAsync(tag);
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemCompletedFormat".GetLocalized(details.Novel.Title),
+                message: "ItemDownloadCompletedExclaimFormat".GetLocalized(displayTitle),
+                folderPath: folderPath
             );
 
             OpenFolderIfConfigured(folderPath);
@@ -137,6 +135,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         catch (OperationCanceledException)
         {
             await _notificationService.RemoveNotificationAsync(tag);
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemCancelledFormat".GetLocalized(details.Novel.Title),
+                message: "ItemDownloadCancelledCleanedFormat".GetLocalized(displayTitle)
+            );
             return null;
         }
         catch (Exception ex)
@@ -147,8 +149,8 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             );
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
-                ex.Message
+                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                message: "ItemDownloadFailedWithReasonFormat".GetLocalized(displayTitle, ex.Message)
             );
             return null;
         }
@@ -182,6 +184,20 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         int total = chapters.Count;
         int done = 0;
 
+        _notificationService.UpdateProgressNotification(
+            tag: tag,
+            headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
+            progressBarTitle: details.Novel.Title,
+            status: "PreparingChapterDownloadFormat".GetLocalizedPlural(
+                total,
+                "PreparingChapterDownloadSingularFormat",
+                total
+            ),
+            progress: 0.0,
+            isCompleted: false,
+            showCancelButton: true
+        );
+
         try
         {
             string? coverFile = await EnsureCoverSavedAsync(details.Novel, folderPath, ct);
@@ -201,78 +217,171 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 }
             }
 
-            if (missing.Count > 0)
+            if (done > 0 && missing.Count > 0)
             {
-                for (int offset = 0; offset < missing.Count; offset += BatchSize)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    List<NovelChapter> batch = [.. missing.Skip(offset).Take(BatchSize)];
-                    _notificationService.UpdateProgressNotification(
-                        tag: tag,
-                        headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
-                        progressBarTitle: $"{done}/{total}",
-                        status: NovelContentParser.FormatChapterDisplayTitle(
-                            batch[0].ChapterNumber,
-                            batch[0].Title
-                        ),
-                        progress: (double)done / total,
-                        isCompleted: false,
-                        showCancelButton: true
-                    );
+                ReportChapterDownloadProgress(tag, details.Novel.Title, done, total);
+            }
 
+            List<NovelChapter> failedChapters = await DownloadBatchesAsync(
+                details,
+                missing,
+                folderPath,
+                coverFile,
+                ct
+            );
+
+            for (int round = 1; round <= MaxRetryRounds && failedChapters.Count > 0; round++)
+            {
+                _notificationService.UpdateProgressNotification(
+                    tag: tag,
+                    headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
+                    progressBarTitle: details.Novel.Title,
+                    status: "RetryingFailedChaptersFormat".GetLocalized(
+                        round,
+                        failedChapters.Count
+                    ),
+                    progress: (double)done / total,
+                    isCompleted: false,
+                    showCancelButton: true
+                );
+
+                await Task.Delay(TimeSpan.FromSeconds(2 * round), ct);
+                failedChapters = await DownloadBatchesAsync(
+                    details,
+                    failedChapters,
+                    folderPath,
+                    coverFile,
+                    ct
+                );
+            }
+
+            await _notificationService.RemoveNotificationAsync(tag);
+
+            if (failedChapters.Count == 0)
+            {
+                _notificationService.ShowSystemNotification(
+                    title: "DownloadItemCompletedFormat".GetLocalized(details.Novel.Title),
+                    message: "AllChaptersDownloadedFormat".GetLocalizedPlural(
+                        total,
+                        "AllChaptersDownloadedSingularFormat",
+                        total
+                    ),
+                    folderPath: folderPath
+                );
+                OpenFolderIfConfigured(folderPath);
+            }
+            else
+            {
+                string failedNums = string.Join(
+                    "、",
+                    failedChapters.Select(c => c.ChapterNumber).Distinct().OrderBy(n => n)
+                );
+                _notificationService.ShowSystemNotification(
+                    title: "DownloadItemCompletedFormat".GetLocalized(details.Novel.Title),
+                    message: "PartialChaptersDownloadFailedFormat".GetLocalizedPlural(
+                        total,
+                        "PartialChaptersDownloadFailedSingularFormat",
+                        done,
+                        total,
+                        failedNums
+                    ),
+                    folderPath: folderPath
+                );
+                if (done > 0)
+                {
+                    OpenFolderIfConfigured(folderPath);
+                }
+            }
+
+            async Task<List<NovelChapter>> DownloadBatchesAsync(
+                NovelDetails targetDetails,
+                List<NovelChapter> targets,
+                string targetFolder,
+                string? targetCoverFile,
+                CancellationToken batchCt
+            )
+            {
+                List<NovelChapter> failed = [];
+                for (int offset = 0; offset < targets.Count; offset += BatchSize)
+                {
+                    batchCt.ThrowIfCancellationRequested();
+                    List<NovelChapter> batch = [.. targets.Skip(offset).Take(BatchSize)];
                     Dictionary<string, NovelChapterContent> fetched = await FetchBatchSafelyAsync(
-                        details.Novel.Id,
+                        targetDetails.Novel.Id,
                         batch,
-                        ct
+                        batchCt
                     );
 
                     foreach (NovelChapter ch in batch)
                     {
                         if (fetched.TryGetValue(ch.Id, out NovelChapterContent? content))
                         {
-                            await SaveChapterJsonAsync(
-                                folderPath,
-                                details,
-                                ch,
-                                content,
-                                coverFile,
-                                ct
-                            );
+                            try
+                            {
+                                await SaveChapterJsonAsync(
+                                    targetFolder,
+                                    targetDetails,
+                                    ch,
+                                    content,
+                                    targetCoverFile,
+                                    batchCt
+                                );
+                                done++;
+                                ReportChapterDownloadProgress(
+                                    tag,
+                                    targetDetails.Novel.Title,
+                                    done,
+                                    total
+                                );
+                            }
+                            catch (OperationCanceledException)
+                            {
+                                throw;
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.ZLogWarning(
+                                    ex,
+                                    $"写入小说章节失败: novelId={targetDetails.Novel.Id}, chapter={ch.ChapterNumber}"
+                                );
+                                failed.Add(ch);
+                            }
                         }
-
-                        done++;
+                        else
+                        {
+                            failed.Add(ch);
+                        }
                     }
 
-                    if (offset + BatchSize < missing.Count)
+                    if (offset + BatchSize < targets.Count)
                     {
-                        await Task.Delay(BatchInterval, ct);
+                        await Task.Delay(BatchInterval, batchCt);
                     }
                 }
+
+                return failed;
             }
-
-            _notificationService.UpdateProgressNotification(
-                tag: tag,
-                headerTitle: "DownloadingItemFormat".GetLocalized(details.Novel.Title),
-                progressBarTitle: $"{done}/{total}",
-                status: "Completed".GetLocalized(),
-                progress: 1.0,
-                isCompleted: true,
-                showCancelButton: false
-            );
-
-            OpenFolderIfConfigured(folderPath);
         }
         catch (OperationCanceledException)
         {
             await _notificationService.RemoveNotificationAsync(tag);
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemCancelledFormat".GetLocalized(details.Novel.Title),
+                message: "KeptCompletedChaptersCleanedFormat".GetLocalizedPlural(
+                    done,
+                    "KeptCompletedChaptersCleanedSingularFormat",
+                    done
+                ),
+                folderPath: done > 0 && Directory.Exists(folderPath) ? folderPath : null
+            );
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"批量下载小说失败: novelId={details.Novel.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
-                ex.Message
+                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                message: ex.Message
             );
         }
         finally
@@ -333,16 +442,21 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         string folderPath = GetNovelFolderPath(details.Novel.Title, details.Novel.Id);
         Directory.CreateDirectory(folderPath);
         string safeName = LocalDownloadStore.SanitizeFileName(details.Novel.Title, "novel");
-        string epubPath = Path.Combine(folderPath, $"{safeName}.epub");
+        string fileName = $"{safeName}.epub";
+        string epubPath = Path.Combine(folderPath, fileName);
         string tempPath = epubPath + ".tmp";
 
         try
         {
             List<(NovelChapter Chapter, NovelChapterDocument Doc)> resolved =
-                await ResolveChaptersForExportAsync(details, chapters, tag, ct);
+                await ResolveChaptersForExportAsync(details, chapters, tag, fileName, ct);
             if (resolved.Count == 0)
             {
                 await _notificationService.RemoveNotificationAsync(tag);
+                _notificationService.ShowSystemNotification(
+                    title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                    message: "NovelExportNoChaptersLoaded".GetLocalized()
+                );
                 return null;
             }
 
@@ -358,16 +472,14 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             );
             File.Move(tempPath, epubPath, overwrite: true);
 
-            _notificationService.UpdateProgressNotification(
-                tag: tag,
-                headerTitle: details.Novel.Title,
-                progressBarTitle: $"{safeName}.epub",
-                status: "Completed".GetLocalized(),
-                progress: 1.0,
-                isCompleted: true,
-                showCancelButton: false
+            await NotifyExportCompletedAsync(
+                details.Novel.Title,
+                tag,
+                fileName,
+                chapters,
+                resolved,
+                folderPath
             );
-
             OpenFolderIfConfigured(folderPath);
             return epubPath;
         }
@@ -375,6 +487,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         {
             TryDeleteFile(tempPath);
             await _notificationService.RemoveNotificationAsync(tag);
+            _notificationService.ShowSystemNotification(
+                title: "NovelExportItemCancelledFormat".GetLocalized(details.Novel.Title),
+                message: "NovelExportCancelledFormat".GetLocalized(fileName)
+            );
             return null;
         }
         catch (Exception ex)
@@ -382,7 +498,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             TryDeleteFile(tempPath);
             _logger.ZLogError(ex, $"导出 EPUB 失败: novelId={details.Novel.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
-            _notificationService.ShowSystemNotification(details.Novel.Title, ex.Message);
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                message: ex.Message
+            );
             return null;
         }
         finally
@@ -414,16 +533,21 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         string folderPath = GetNovelFolderPath(details.Novel.Title, details.Novel.Id);
         Directory.CreateDirectory(folderPath);
         string safeName = LocalDownloadStore.SanitizeFileName(details.Novel.Title, "novel");
-        string txtPath = Path.Combine(folderPath, $"{safeName}.txt");
+        string fileName = $"{safeName}.txt";
+        string txtPath = Path.Combine(folderPath, fileName);
         string tempPath = txtPath + ".tmp";
 
         try
         {
             List<(NovelChapter Chapter, NovelChapterDocument Doc)> resolved =
-                await ResolveChaptersForExportAsync(details, chapters, tag, ct);
+                await ResolveChaptersForExportAsync(details, chapters, tag, fileName, ct);
             if (resolved.Count == 0)
             {
                 await _notificationService.RemoveNotificationAsync(tag);
+                _notificationService.ShowSystemNotification(
+                    title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                    message: "NovelExportNoChaptersLoaded".GetLocalized()
+                );
                 return null;
             }
 
@@ -461,16 +585,14 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             await File.WriteAllTextAsync(tempPath, sb.ToString(), new UTF8Encoding(false), ct);
             File.Move(tempPath, txtPath, overwrite: true);
 
-            _notificationService.UpdateProgressNotification(
-                tag: tag,
-                headerTitle: details.Novel.Title,
-                progressBarTitle: $"{safeName}.txt",
-                status: "Completed".GetLocalized(),
-                progress: 1.0,
-                isCompleted: true,
-                showCancelButton: false
+            await NotifyExportCompletedAsync(
+                details.Novel.Title,
+                tag,
+                fileName,
+                chapters,
+                resolved,
+                folderPath
             );
-
             OpenFolderIfConfigured(folderPath);
             return txtPath;
         }
@@ -478,6 +600,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         {
             TryDeleteFile(tempPath);
             await _notificationService.RemoveNotificationAsync(tag);
+            _notificationService.ShowSystemNotification(
+                title: "NovelExportItemCancelledFormat".GetLocalized(details.Novel.Title),
+                message: "NovelExportCancelledFormat".GetLocalized(fileName)
+            );
             return null;
         }
         catch (Exception ex)
@@ -485,7 +611,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             TryDeleteFile(tempPath);
             _logger.ZLogError(ex, $"导出 TXT 失败: novelId={details.Novel.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
-            _notificationService.ShowSystemNotification(details.Novel.Title, ex.Message);
+            _notificationService.ShowSystemNotification(
+                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                message: ex.Message
+            );
             return null;
         }
         finally
@@ -554,6 +683,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                     Id = e.VideoId,
                     ChapterNumber = e.Index,
                     Title = e.Title,
+                    VolumeName = e.VolumeName,
                 }),
         ];
 
@@ -566,13 +696,29 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         NovelDetails details,
         IReadOnlyList<NovelChapter> chapters,
         string tag,
+        string fileName,
         CancellationToken ct
     )
     {
         string folderPath = GetNovelFolderPath(details.Novel.Title, details.Novel.Id);
-        List<(NovelChapter Chapter, NovelChapterDocument Doc)> results = new(chapters.Count);
-        Dictionary<string, NovelChapterContent> contentMap = new(StringComparer.Ordinal);
+        List<(NovelChapter Chapter, NovelChapterDocument Doc)> results = [with(chapters.Count)];
+        Dictionary<string, NovelChapterContent> contentMap = [with(StringComparer.Ordinal)];
         List<NovelChapter> missing = [];
+        int total = chapters.Count;
+
+        _notificationService.UpdateProgressNotification(
+            tag: tag,
+            headerTitle: "NovelExportingItemFormat".GetLocalized(details.Novel.Title),
+            progressBarTitle: fileName,
+            status: "PreparingChapterDownloadFormat".GetLocalizedPlural(
+                total,
+                "PreparingChapterDownloadSingularFormat",
+                total
+            ),
+            progress: 0.0,
+            isCompleted: false,
+            showCancelButton: true
+        );
 
         foreach (NovelChapter ch in chapters)
         {
@@ -607,40 +753,68 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             missing.Add(ch);
         }
 
-        int total = chapters.Count;
         int ready = contentMap.Count;
-        for (int offset = 0; offset < missing.Count; offset += BatchSize)
+        if (ready > 0 && missing.Count > 0)
         {
-            ct.ThrowIfCancellationRequested();
-            List<NovelChapter> batch = [.. missing.Skip(offset).Take(BatchSize)];
+            ReportChapterExportProgress(tag, details.Novel.Title, fileName, ready, total);
+        }
+
+        List<NovelChapter> remaining = await FetchExportBatchesAsync(missing);
+        for (int round = 1; round <= MaxRetryRounds && remaining.Count > 0; round++)
+        {
             _notificationService.UpdateProgressNotification(
                 tag: tag,
-                headerTitle: details.Novel.Title,
-                progressBarTitle: $"{ready}/{total}",
-                status: NovelContentParser.FormatChapterDisplayTitle(
-                    batch[0].ChapterNumber,
-                    batch[0].Title
-                ),
+                headerTitle: "NovelExportingItemFormat".GetLocalized(details.Novel.Title),
+                progressBarTitle: fileName,
+                status: "RetryingFailedChaptersFormat".GetLocalized(round, remaining.Count),
                 progress: (double)ready / total,
                 isCompleted: false,
                 showCancelButton: true
             );
 
-            Dictionary<string, NovelChapterContent> fetched = await FetchBatchSafelyAsync(
-                details.Novel.Id,
-                batch,
-                ct
-            );
-            foreach ((string id, NovelChapterContent content) in fetched)
+            await Task.Delay(TimeSpan.FromSeconds(2 * round), ct);
+            remaining = await FetchExportBatchesAsync(remaining);
+        }
+
+        async Task<List<NovelChapter>> FetchExportBatchesAsync(List<NovelChapter> targets)
+        {
+            List<NovelChapter> failed = [];
+            for (int offset = 0; offset < targets.Count; offset += BatchSize)
             {
-                contentMap[id] = content;
-                ready++;
+                ct.ThrowIfCancellationRequested();
+                List<NovelChapter> batch = [.. targets.Skip(offset).Take(BatchSize)];
+                Dictionary<string, NovelChapterContent> fetched = await FetchBatchSafelyAsync(
+                    details.Novel.Id,
+                    batch,
+                    ct
+                );
+                foreach (NovelChapter ch in batch)
+                {
+                    if (fetched.TryGetValue(ch.Id, out NovelChapterContent? content))
+                    {
+                        contentMap[ch.Id] = content;
+                        ready++;
+                        ReportChapterExportProgress(
+                            tag,
+                            details.Novel.Title,
+                            fileName,
+                            ready,
+                            total
+                        );
+                    }
+                    else
+                    {
+                        failed.Add(ch);
+                    }
+                }
+
+                if (offset + BatchSize < targets.Count)
+                {
+                    await Task.Delay(BatchInterval, ct);
+                }
             }
 
-            if (offset + BatchSize < missing.Count)
-            {
-                await Task.Delay(BatchInterval, ct);
-            }
+            return failed;
         }
 
         foreach (NovelChapter ch in chapters)
@@ -654,21 +828,114 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         return results;
     }
 
+    private void ReportChapterDownloadProgress(string tag, string title, int done, int total) =>
+        _notificationService.UpdateProgressNotification(
+            tag: tag,
+            headerTitle: "DownloadingItemFormat".GetLocalized(title),
+            progressBarTitle: title,
+            status: "DownloadedChaptersProgressFormat".GetLocalizedPlural(
+                total,
+                "DownloadedChaptersProgressSingularFormat",
+                done,
+                total
+            ),
+            progress: total > 0 ? (double)done / total : 0.0,
+            isCompleted: false,
+            showCancelButton: true
+        );
+
+    private void ReportChapterExportProgress(
+        string tag,
+        string title,
+        string fileName,
+        int ready,
+        int total
+    ) =>
+        _notificationService.UpdateProgressNotification(
+            tag: tag,
+            headerTitle: "NovelExportingItemFormat".GetLocalized(title),
+            progressBarTitle: fileName,
+            status: "DownloadedChaptersProgressFormat".GetLocalizedPlural(
+                total,
+                "DownloadedChaptersProgressSingularFormat",
+                ready,
+                total
+            ),
+            progress: total > 0 ? (double)ready / total : 0.0,
+            isCompleted: false,
+            showCancelButton: true
+        );
+
+    private async Task NotifyExportCompletedAsync(
+        string bookTitle,
+        string tag,
+        string fileName,
+        IReadOnlyList<NovelChapter> requested,
+        IReadOnlyList<(NovelChapter Chapter, NovelChapterDocument Doc)> resolved,
+        string folderPath
+    )
+    {
+        await _notificationService.RemoveNotificationAsync(tag);
+        if (resolved.Count >= requested.Count)
+        {
+            _notificationService.ShowSystemNotification(
+                title: "NovelExportItemCompletedFormat".GetLocalized(bookTitle),
+                message: "NovelFileExportedFormat".GetLocalized(fileName),
+                folderPath: folderPath
+            );
+            return;
+        }
+
+        HashSet<string> okIds = [.. resolved.Select(r => r.Chapter.Id)];
+        string missingNums = string.Join(
+            "、",
+            requested
+                .Where(c => !okIds.Contains(c.Id))
+                .Select(c => c.ChapterNumber)
+                .Distinct()
+                .OrderBy(n => n)
+        );
+        _notificationService.ShowSystemNotification(
+            title: "NovelExportItemCompletedFormat".GetLocalized(bookTitle),
+            message: "NovelPartialChaptersExportedFormat".GetLocalized(
+                fileName,
+                resolved.Count,
+                requested.Count,
+                missingNums
+            ),
+            folderPath: folderPath
+        );
+    }
+
     private async Task<Dictionary<string, NovelChapterContent>> FetchBatchSafelyAsync(
         string novelId,
         List<NovelChapter> batch,
         CancellationToken ct
     )
     {
-        Dictionary<string, NovelChapterContent> map = new(StringComparer.Ordinal);
-        IReadOnlyList<NovelChapterContent> list =
-            await _apiClient.GetBatchNovelChapterContentsAsync(novelId, batch, ct);
-        foreach (NovelChapterContent item in list)
+        Dictionary<string, NovelChapterContent> map = [with(StringComparer.Ordinal)];
+        try
         {
-            if (!string.IsNullOrWhiteSpace(item.Id))
+            IReadOnlyList<NovelChapterContent> list =
+                await _apiClient.GetBatchNovelChapterContentsAsync(novelId, batch, ct);
+            foreach (NovelChapterContent item in list)
             {
-                map[item.Id] = item;
+                if (!string.IsNullOrWhiteSpace(item.Id))
+                {
+                    map[item.Id] = item;
+                }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(
+                ex,
+                $"批量拉取章节失败，回退逐章补拉: novelId={novelId}, count={batch.Count}"
+            );
         }
 
         // 若服务端短窗口截断了少量章节，逐章兜底补齐
@@ -735,6 +1002,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 Index = chapter.ChapterNumber,
                 VideoId = chapter.Id,
                 Title = chapter.Title,
+                VolumeName = chapter.VolumeName,
                 FileName = relPath,
             },
             coverFileName,

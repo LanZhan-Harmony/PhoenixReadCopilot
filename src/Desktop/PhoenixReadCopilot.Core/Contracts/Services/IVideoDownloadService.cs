@@ -1,4 +1,3 @@
-using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
 
@@ -7,7 +6,7 @@ namespace PhoenixReadCopilot.Core.Contracts.Services;
 /// <summary>
 /// 短剧、视频合集与短视频媒体下载服务契约.
 /// </summary>
-public interface IDownloadService
+public interface IVideoDownloadService
 {
     /// <summary>
     /// 获取当前配置的本地下载保存根目录（不主动创建）.
@@ -62,11 +61,6 @@ public interface IDownloadService
         IReadOnlyList<DownloadEpisodeItem> episodes,
         CancellationToken cancellationToken = default
     );
-
-    /// <summary>
-    /// 下载图文帖子（保存图片、article.md 与 metadata.json）.
-    /// </summary>
-    Task<string?> DownloadPostAsync(Post post, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 扫描指定媒体类型的本地已下载作品列表.

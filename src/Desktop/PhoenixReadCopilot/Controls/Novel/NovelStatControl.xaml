@@ -26,6 +26,13 @@
                             Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReadCount), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
+                            Symbol="Eye"
+                            Text="{x:Bind cvt:Converter.ComicTotalReadStatText(ViewModel.TotalReadCount), Mode=OneWay}"
+                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.ComicTotalReadStatLabel}"
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.TotalReadCount), Mode=OneWay}"/>
+        <comp:IconTextBlock VerticalAlignment="Center"
+                            IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                             Symbol="DocumentText"
                             Text="{x:Bind cvt:Converter.NovelWordStatText(ViewModel.WordCount), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"

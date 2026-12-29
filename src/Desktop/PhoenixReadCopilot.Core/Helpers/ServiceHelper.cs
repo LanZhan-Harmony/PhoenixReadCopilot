@@ -66,11 +66,15 @@ public static class ServiceHelper
         services.AddSingleton<INovelService, NovelService>();
         services.AddSingleton<INovelStoreService, NovelStoreService>();
         services.AddSingleton<INovelDownloadService, NovelDownloadService>();
+        services.AddSingleton<IComicService, ComicService>();
+        services.AddSingleton<IComicStoreService, ComicStoreService>();
+        services.AddSingleton<IComicDownloadService, ComicDownloadService>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<ICalendarService, CalendarService>();
         services.AddSingleton<ICommentService, CommentService>();
         services.AddSingleton<IDanmakuService, DanmakuService>();
-        services.AddSingleton<IDownloadService, DownloadService>();
+        services.AddSingleton<IPostDownloadService, PostDownloadService>();
+        services.AddSingleton<IVideoDownloadService, VideoDownloadService>();
         services.AddSingleton<IContentService, ContentService>();
         services.AddSingleton<IFavoriteService, FavoriteService>();
         services.AddSingleton<IFilterService, FilterService>();

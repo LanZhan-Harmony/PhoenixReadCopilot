@@ -64,6 +64,7 @@ internal static class ServiceHelper
             .AddTransient<VideoPlayerSession>()
             .AddTransient<VideoPlayerPageViewModel>()
             .AddTransient<NovelPageViewModel>()
+            .AddTransient<ComicPageViewModel>()
             // Components
             .AddTransient<CommentMainViewModel>();
 

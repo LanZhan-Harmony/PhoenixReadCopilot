@@ -213,16 +213,24 @@ internal sealed partial class NovelReaderBody : UserControl
 
     private void OnTurnPageRequested(object? sender, int delta)
     {
-        if (
-            ViewModel is null
-            || _currentDoc is null
-            || ViewModel.SettingsVm.ActiveSettings.Mode != NovelReaderMode.Paged
-        )
+        if (ViewModel is null || _currentDoc is null)
         {
             return;
         }
 
-        MoveSpread(delta);
+        if (ViewModel.SettingsVm.ActiveSettings.Mode == NovelReaderMode.Paged)
+        {
+            MoveSpread(delta);
+            return;
+        }
+
+        double maxOffset = Math.Max(0d, ScrollViewport.ScrollableHeight);
+        double target = Math.Clamp(
+            ScrollViewport.VerticalOffset + delta * ScrollViewport.ViewportHeight * 0.85d,
+            0d,
+            maxOffset
+        );
+        ScrollViewport.ChangeView(null, target, null, disableAnimation: false);
     }
 
     private void OnSurfaceSizeChanged(object sender, SizeChangedEventArgs e)

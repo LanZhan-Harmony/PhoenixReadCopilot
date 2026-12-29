@@ -154,6 +154,10 @@ internal static class LocalDownloadStore
                     {
                         existingEp.Title = episode.Title;
                     }
+                    if (!string.IsNullOrWhiteSpace(episode.VolumeName))
+                    {
+                        existingEp.VolumeName = episode.VolumeName;
+                    }
                     if (!string.IsNullOrWhiteSpace(episode.FileName))
                     {
                         existingEp.FileName = episode.FileName;

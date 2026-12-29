@@ -107,6 +107,15 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
             return;
         }
 
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ComicPage),
+                ComicNavigationArgs.FromComic(comic)
+            );
+            return;
+        }
+
         ItemServices.Notification.ShowInAppNotification(
             Resources.UnsupportedContentTip,
             NotificationType.Information

@@ -87,6 +87,29 @@ public interface IHistoryService
     );
 
     /// <summary>
+    /// 上报漫画阅读历史与精细图片进度.
+    /// </summary>
+    Task ReportComicHistoryAsync(
+        string comicId,
+        string chapterId,
+        int chapterIndex,
+        int imageIndex,
+        double chapterProgressRate,
+        double bookProgressRate,
+        Comic? comic = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 查询云端漫画精细阅读进度（未登录或无记录时返回 null）.
+    /// </summary>
+    Task<ProgressRecord?> GetComicProgressAsync(
+        string comicId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 分页获取短剧观看历史.
     /// </summary>
     Task<HistoryPage<Drama>> GetDramaHistoryAsync(
@@ -171,6 +194,20 @@ public interface IHistoryService
     /// 获取本地浏览的图文帖子历史（与在线历史通过 IsLocal 区分）.
     /// </summary>
     Task<IReadOnlyList<HistoryItem<Post>>> GetLocalPostHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地阅读的小说历史（与在线历史通过 IsLocal 区分）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<Novel>>> GetLocalNovelHistoryAsync(
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取本地阅读的漫画历史（与在线历史通过 IsLocal 区分）.
+    /// </summary>
+    Task<IReadOnlyList<HistoryItem<Comic>>> GetLocalComicHistoryAsync(
         CancellationToken cancellationToken = default
     );
 

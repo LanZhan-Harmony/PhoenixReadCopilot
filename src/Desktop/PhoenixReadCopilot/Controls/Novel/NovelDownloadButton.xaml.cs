@@ -155,11 +155,36 @@ internal sealed partial class NovelDownloadButton : UserControl
 
     private static List<int> ParseSelection(string selection, int max)
     {
+        if (max <= 0)
+        {
+            return [];
+        }
+
+        string trimmed = selection.Trim();
+        if (trimmed.Equals("ALL", StringComparison.OrdinalIgnoreCase))
+        {
+            return [.. Enumerable.Range(1, max)];
+        }
+
+        if (trimmed.Equals("LAST", StringComparison.OrdinalIgnoreCase))
+        {
+            return [max];
+        }
+
         HashSet<int> result = [];
-        string[] parts = selection.Split([',', ' ', '，'], StringSplitOptions.RemoveEmptyEntries);
+        string[] parts = trimmed.Split([',', ' ', '，'], StringSplitOptions.RemoveEmptyEntries);
         foreach (string p in parts)
         {
-            if (p.Contains('-'))
+            if (p.Equals("ALL", StringComparison.OrdinalIgnoreCase))
+            {
+                return [.. Enumerable.Range(1, max)];
+            }
+
+            if (p.Equals("LAST", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(max);
+            }
+            else if (p.Contains('-'))
             {
                 string[] range = p.Split('-');
                 if (
@@ -168,7 +193,9 @@ internal sealed partial class NovelDownloadButton : UserControl
                     && int.TryParse(range[1], out int end)
                 )
                 {
-                    for (int i = Math.Max(1, start); i <= Math.Min(max, end); i++)
+                    int low = Math.Max(1, Math.Min(start, end));
+                    int high = Math.Min(max, Math.Max(start, end));
+                    for (int i = low; i <= high; i++)
                     {
                         result.Add(i);
                     }

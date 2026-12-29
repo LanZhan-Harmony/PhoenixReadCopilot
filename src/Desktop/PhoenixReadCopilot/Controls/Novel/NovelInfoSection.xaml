@@ -87,7 +87,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Style="{StaticResource CaptionTextBlockStyle}"
-                               Text="{x:Bind cvt:Converter.NovelFavoriteButtonText(ViewModel.IsFavorited), Mode=OneWay}"/>
+                               Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
                 </StackPanel>
             </StackPanel>
 

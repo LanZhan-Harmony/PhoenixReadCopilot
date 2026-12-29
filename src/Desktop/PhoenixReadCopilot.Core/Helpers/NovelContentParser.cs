@@ -45,7 +45,7 @@ public static class NovelContentParser
 
         // 重新规范 0 基段落索引并统计字数
         int wordCount = 0;
-        List<NovelParagraph> normalized = new(paragraphs.Count);
+        List<NovelParagraph> normalized = [with(paragraphs.Count)];
         for (int i = 0; i < paragraphs.Count; i++)
         {
             NovelParagraph p = paragraphs[i];

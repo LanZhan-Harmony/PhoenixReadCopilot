@@ -78,12 +78,21 @@ internal class PathService : IPathService
     /// <inheritdoc/>
     public async Task ClearAllData()
     {
-        try
+        if (RuntimeHelper.IsMSIX)
         {
-            if (RuntimeHelper.IsMSIX)
+            try
             {
                 await ApplicationData.GetDefault().ClearAsync(ApplicationDataLocality.Local);
             }
+            catch
+            {
+                Directory.Delete(RootFolderPath, true);
+            }
+            return;
+        }
+
+        try
+        {
             Directory.Delete(RootFolderPath, true);
         }
         catch { }
@@ -105,7 +114,25 @@ internal class PathService : IPathService
     {
         if (RuntimeHelper.IsMSIX)
         {
-            return ApplicationData.GetDefault().LocalFolder.Path;
+            string packagedPath = ApplicationData.GetDefault().LocalFolder.Path;
+            try
+            {
+                Directory.CreateDirectory(packagedPath);
+                using FileStream fs = File.Create(
+                    Path.Combine(packagedPath, Path.GetRandomFileName()),
+                    1,
+                    FileOptions.DeleteOnClose
+                );
+                return packagedPath;
+            }
+            catch
+            {
+                string appDataPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "PhoenixReadCopilot"
+                );
+                return appDataPath;
+            }
         }
 
         string portablePath = Path.Combine(AppContext.BaseDirectory, "AppData");

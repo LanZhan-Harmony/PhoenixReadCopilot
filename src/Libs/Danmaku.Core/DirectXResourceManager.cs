@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Vortice.Direct2D1;
 using Vortice.Direct3D;
@@ -509,7 +510,7 @@ internal sealed class DirectXResourceManager : IDisposable
     /// <summary>
     /// 处理 SizeChanged 事件.
     /// </summary>
-    private void OnSizeChanged(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs e)
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         float newWidth = (float)e.NewSize.Width * _scale;
         float newHeight = (float)e.NewSize.Height * _scale;

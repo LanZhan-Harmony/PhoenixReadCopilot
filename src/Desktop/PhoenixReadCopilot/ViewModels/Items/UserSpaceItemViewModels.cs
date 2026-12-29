@@ -300,6 +300,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
     public Uri? CoverUri { get; }
     public string AuthorName { get; }
     public bool IsLocal => _localEntry is not null;
+    public LocalLibraryEntry? LocalEntry => _localEntry;
     public string BadgeText { get; }
     public string Tag { get; }
     public double Score { get; }
@@ -344,8 +345,15 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
             );
     }
 
-    public UserBookItemViewModel(Comic comic, int? episodeNumber = null, bool hideScore = false)
+    public UserBookItemViewModel(
+        Comic comic,
+        int? episodeNumber = null,
+        bool hideScore = false,
+        LocalLibraryEntry? localEntry = null
+    )
     {
+        _episodeNumber = episodeNumber;
+        _localEntry = localEntry;
         Data = new BookHistoryItem(comic);
         Id = comic.Id;
         IsComic = true;
@@ -354,18 +362,26 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         AuthorName = comic.Author.Name;
         Score = hideScore ? 0 : comic.Score;
         Tag = comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
-        BadgeText = episodeNumber is > 0
-            ? HistoryProgressFormatter.FormatChapter(
-                episodeNumber.Value,
-                comic.SerialCount,
-                comic.Status,
-                isComic: true
-            )!
-            : HistoryProgressFormatter.FormatBookStatusBadge(
-                comic.SerialCount,
-                comic.StatusText,
-                isComic: true,
-                fallback: Resources.Comic
+        BadgeText = localEntry is not null
+            ? FormatHelper.FormatPlural(
+                localEntry.AvailableEpisodes.Count,
+                Resources.ComicDownloadedChapterCountSingularFormat,
+                Resources.ComicDownloadedChapterCountFormat
+            )
+            : (
+                episodeNumber is > 0
+                    ? HistoryProgressFormatter.FormatChapter(
+                        episodeNumber.Value,
+                        comic.SerialCount,
+                        comic.Status,
+                        isComic: true
+                    )!
+                    : HistoryProgressFormatter.FormatBookStatusBadge(
+                        comic.SerialCount,
+                        comic.StatusText,
+                        isComic: true,
+                        fallback: Resources.Comic
+                    )
             );
     }
 
@@ -383,6 +399,19 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 typeof(NovelPage),
                 NovelNavigationArgs.FromNovel(
                     novel,
+                    initialChapterNumber: _episodeNumber,
+                    localEntry: _localEntry
+                )
+            );
+            return;
+        }
+
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ComicPage),
+                ComicNavigationArgs.FromComic(
+                    comic,
                     initialChapterNumber: _episodeNumber,
                     localEntry: _localEntry
                 )

@@ -35,9 +35,10 @@ public static class UpdateApplier
     private const string LocalBackupPrefix = ".phoenix-update-old-";
 
     private static readonly Lock ActiveStagingLock = new();
-    private static readonly HashSet<string> ActiveStagingDirectories = new(
-        StringComparer.OrdinalIgnoreCase
-    );
+    private static readonly HashSet<string> ActiveStagingDirectories =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+    ];
 
     // 命令行参数常量
     public const string HandoffVerb = "apply-update";

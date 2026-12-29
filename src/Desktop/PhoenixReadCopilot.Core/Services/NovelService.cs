@@ -41,7 +41,7 @@ public sealed class NovelService : INovelService
     private readonly Dictionary<
         string,
         LinkedListNode<(string Key, NovelChapterContent Value)>
-    > _lruMap = new(StringComparer.Ordinal);
+    > _lruMap = [with(StringComparer.Ordinal)];
     private readonly LinkedList<(string Key, NovelChapterContent Value)> _lruList = [];
 
     private readonly SemaphoreSlim _batchGate = new(1, 1);

@@ -79,6 +79,11 @@ public sealed class LocalEpisodeMetadata
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
+    /// 所属分卷名称（小说/漫画适用）.
+    /// </summary>
+    public string VolumeName { get; set; } = string.Empty;
+
+    /// <summary>
     /// 本地视频文件名（如 001.mp4）.
     /// </summary>
     public string FileName { get; set; } = string.Empty;

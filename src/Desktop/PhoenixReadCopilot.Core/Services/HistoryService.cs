@@ -367,6 +367,97 @@ public sealed class HistoryService : IHistoryService
     }
 
     /// <inheritdoc/>
+    public async Task ReportComicHistoryAsync(
+        string comicId,
+        string chapterId,
+        int chapterIndex,
+        int imageIndex,
+        double chapterProgressRate,
+        double bookProgressRate,
+        Comic? comic = null,
+        bool reportOnline = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(comicId);
+        long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        int safeChapterIndex = Math.Max(0, chapterIndex);
+        int safeImageIndex = Math.Max(0, imageIndex);
+
+        if (reportOnline)
+        {
+            ProgressUpdate progress = ProgressUpdate.FromComic(
+                comicId: comicId,
+                chapterId: chapterId,
+                pageIndex: safeImageIndex,
+                pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
+                chapterProgressRate: chapterProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                bookProgressRate: bookProgressRate.ToString(
+                    "F4",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                updatedAtUnixMilliseconds: nowMs
+            );
+
+            await ReportOnlineAsync(
+                HistoryUpdate.FromComic(comicId, safeChapterIndex, nowMs),
+                progress,
+                cancellationToken
+            );
+        }
+
+        if (reportOnline && comic is not null)
+        {
+            await _metadataCache.UpsertComicsAsync([comic], cancellationToken);
+        }
+
+        await UpsertIndexAsync(
+            _comicStore,
+            new StoredHistoryIndex
+            {
+                Id = comicId,
+                IsLocal = !reportOnline,
+                VideoId = chapterId,
+                EpisodeNumber = safeChapterIndex + 1,
+                UpdatedAtUnixMilliseconds = nowMs,
+            },
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProgressRecord?> GetComicProgressAsync(
+        string comicId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrWhiteSpace(comicId) || !_authService.IsAuthenticated)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _apiClient.GetProgressAsync(
+                ProgressQuery.FromComic(comicId.Trim()),
+                cancellationToken
+            );
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"查询云端漫画阅读进度失败: comicId={comicId}");
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
     public Task<HistoryPage<Drama>> GetDramaHistoryAsync(
         int count = 20,
         int offset = 0,
@@ -724,6 +815,28 @@ public sealed class HistoryService : IHistoryService
         );
 
     /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<Novel>>> GetLocalNovelHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        GetLocalOnlyAsync(
+            _novelStore,
+            ids => _metadataCache.ResolveNovelsAsync(ids, false, cancellationToken),
+            id => new Novel { Id = id },
+            cancellationToken
+        );
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<HistoryItem<Comic>>> GetLocalComicHistoryAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        GetLocalOnlyAsync(
+            _comicStore,
+            ids => _metadataCache.ResolveComicsAsync(ids, false, cancellationToken),
+            id => new Comic { Id = id },
+            cancellationToken
+        );
+
+    /// <inheritdoc/>
     public async Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
         bool deleteOnline = true,
@@ -766,8 +879,8 @@ public sealed class HistoryService : IHistoryService
                 await RemoveIndexAsync(_postStore, targetId, isLocal, cancellationToken);
                 break;
             case PhoenixContentType.Book:
-                await RemoveIndexAsync(_novelStore, targetId, isLocal: null, cancellationToken);
-                await RemoveIndexAsync(_comicStore, targetId, isLocal: null, cancellationToken);
+                await RemoveIndexAsync(_novelStore, targetId, isLocal, cancellationToken);
+                await RemoveIndexAsync(_comicStore, targetId, isLocal, cancellationToken);
                 break;
             case PhoenixContentType.Audiobook:
                 await RemoveIndexAsync(_audiobookStore, targetId, isLocal: null, cancellationToken);

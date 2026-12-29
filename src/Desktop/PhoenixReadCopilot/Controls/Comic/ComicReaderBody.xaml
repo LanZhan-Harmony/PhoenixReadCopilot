@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.Comic.ComicReaderBody"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             xmlns:view="using:PhoenixReadCopilot.ViewModels.View"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <Grid x:Name="RootCanvas"
+          Background="Transparent"
+          SizeChanged="OnViewportSizeChanged">
+        <!--  无缝长条漫虚拟化滚动画布（ScrollViewer + 内层全宽容器拦截滚轮）  -->
+        <ScrollViewer x:Name="ScrollViewport"
+                      Background="Transparent"
+                      HorizontalScrollBarVisibility="Auto"
+                      HorizontalScrollMode="Auto"
+                      MaxZoomFactor="3.0"
+                      MinZoomFactor="0.5"
+                      Tapped="OnScrollViewportTapped"
+                      VerticalScrollBarVisibility="Auto"
+                      VerticalScrollMode="Auto"
+                      ViewChanged="OnScrollViewChanged"
+                      ZoomMode="Enabled">
+            <Grid x:Name="ScrollContentHost"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Top"
+                  Background="Transparent"
+                  PointerWheelChanged="OnContentHostPointerWheelChanged">
+                <ItemsRepeater x:Name="SliceRepeater"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               ElementClearing="OnElementClearing"
+                               ElementPrepared="OnElementPrepared"
+                               UseLayoutRounding="True">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Orientation="Vertical" Spacing="0"/>
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="view:ComicReaderSlotViewModel">
+                            <Grid Width="{x:Bind DisplayWidth, Mode=OneWay}"
+                                  Height="{x:Bind DisplayHeight, Mode=OneWay}"
+                                  Margin="{x:Bind SliceMargin, Mode=OneWay}"
+                                  HorizontalAlignment="Center"
+                                  Background="Transparent"
+                                  UseLayoutRounding="True">
+                                <Image HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"
+                                       Stretch="Fill"/>
+                                <ProgressRing Width="28"
+                                              Height="28"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              IsActive="{x:Bind IsLoading, Mode=OneWay}"
+                                              Visibility="{x:Bind IsLoading, Mode=OneWay}"/>
+                                <Button HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Click="OnRetrySliceClick"
+                                        Content="{x:Bind strings:Resources.ComicImageLoadFailed}"
+                                        DataContext="{x:Bind}"
+                                        Visibility="{x:Bind IsFailed, Mode=OneWay}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </Grid>
+        </ScrollViewer>
+
+        <!--  夜间暗化遮罩：覆盖在漫画画面上方以压暗刺眼白底，不拦截交互  -->
+        <Rectangle x:Name="NightDimOverlay"
+                   Fill="Black"
+                   IsHitTestVisible="False"
+                   Opacity="{x:Bind ViewModel.SettingsVm.ActiveSettings.NightDimOpacity, Mode=OneWay}"/>
+
+        <!--  顶部前置话次加载指示  -->
+        <ProgressRing Width="24"
+                      Height="24"
+                      Margin="0,16,0,0"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Top"
+                      IsActive="{x:Bind IsPrepending, Mode=OneWay}"
+                      Visibility="{x:Bind IsPrepending, Mode=OneWay}"/>
+
+        <!--  底部悬浮信息胶囊（对齐 NovelReaderBody 样式，全屏/全窗口/小窗均保留）  -->
+        <Border x:Name="BottomIndicatorPill"
+                MaxWidth="420"
+                Margin="20,0,20,10"
+                Padding="10,4"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}"
+                CornerRadius="{StaticResource ControlCornerRadius}"
+                IsHitTestVisible="False"
+                Visibility="{x:Bind ViewModel.SettingsVm.ActiveSettings.ShowBottomChapterTitle, Mode=OneWay}">
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       MaxLines="1"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Text="{x:Bind ViewModel.BottomIndicatorText, Mode=OneWay}"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <!--  加载与错误覆盖层  -->
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind IsChapterLoading, Mode=OneWay}"/>
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    Visibility="{x:Bind IsChapterLoadFailed, Mode=OneWay}">
+            <comp:EmptyHolder Description="{x:Bind strings:Resources.ComicChapterLoadFailed}" Symbol="Image"/>
+            <Button HorizontalAlignment="Center"
+                    Click="OnRetryChapterClick"
+                    Content="{x:Bind strings:Resources.ComicRetry}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,6 +1,4 @@
 using FluentIcons.Common;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;

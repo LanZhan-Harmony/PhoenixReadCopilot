@@ -26,6 +26,7 @@ internal sealed class PageService : IPageService
         // 浮层/详情页面配置
         Configure<VideoPlayerPageViewModel, VideoPlayerPage>();
         Configure<NovelPageViewModel, NovelPage>();
+        Configure<ComicPageViewModel, ComicPage>();
         Configure<SearchPageViewModel, SearchPage>();
         Configure<ArticlePageViewModel, ArticlePage>();
     }

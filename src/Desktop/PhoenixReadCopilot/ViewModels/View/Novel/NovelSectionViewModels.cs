@@ -161,6 +161,12 @@ internal sealed partial class NovelInfoSectionViewModel(
     public partial long ReadCount { get; set; }
 
     [ObservableProperty]
+    public partial long TotalReadCount { get; set; }
+
+    [ObservableProperty]
+    public partial long FavoriteCount { get; set; }
+
+    [ObservableProperty]
     public partial long WordCount { get; set; }
 
     [ObservableProperty]
@@ -210,6 +216,8 @@ internal sealed partial class NovelInfoSectionViewModel(
         CoverUri = Uri.TryCreate(novel.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
         Score = novel.Score;
         ReadCount = novel.ReadCount;
+        TotalReadCount = novel.TotalReadCount;
+        FavoriteCount = novel.FavoriteCount;
         WordCount = novel.WordCount;
         SerialCount = novel.SerialCount;
         StatusText = novel.StatusText;
@@ -243,6 +251,8 @@ internal sealed partial class NovelInfoSectionViewModel(
         CoverUri = null;
         Score = 0;
         ReadCount = 0;
+        TotalReadCount = 0;
+        FavoriteCount = 0;
         WordCount = 0;
         SerialCount = 0;
         StatusText = string.Empty;

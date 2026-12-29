@@ -106,6 +106,11 @@ internal sealed partial class RootLayout : UserControl
             SecondaryTitleBar.Title = nPage.ViewModel.BookTitle;
             nPage.EnterHostModeState();
         }
+        else if (OverlayFrame.Content is ComicPage cPage)
+        {
+            SecondaryTitleBar.Title = cPage.ViewModel.ComicTitle;
+            cPage.EnterHostModeState();
+        }
     }
 
     private void OnPlayerMetadataPropertyChanged(
@@ -152,6 +157,10 @@ internal sealed partial class RootLayout : UserControl
         {
             nPage.ExitHostModeState();
         }
+        else if (OverlayFrame.Content is ComicPage cPage)
+        {
+            cPage.ExitHostModeState();
+        }
     }
 
     /// <summary>
@@ -174,6 +183,11 @@ internal sealed partial class RootLayout : UserControl
         else if (OverlayFrame.Content is NovelPage nPage)
         {
             nPage.ViewModel.ExitCurrentWindowMode();
+            isHandled = true;
+        }
+        else if (OverlayFrame.Content is ComicPage cPage)
+        {
+            cPage.ViewModel.ExitCurrentWindowMode();
             isHandled = true;
         }
 

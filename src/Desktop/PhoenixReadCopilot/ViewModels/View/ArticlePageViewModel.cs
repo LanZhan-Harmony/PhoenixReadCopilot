@@ -27,7 +27,7 @@ internal sealed partial class ArticlePageViewModel(
     ILikeService likeService,
     IFavoriteService favoriteService,
     IHistoryService historyService,
-    IDownloadService downloadService,
+    IPostDownloadService postDownloadService,
     IShareService shareService,
     IAuthenticationService authService,
     IStatisticsService statisticsService,
@@ -42,7 +42,7 @@ internal sealed partial class ArticlePageViewModel(
     private readonly ILikeService _likeService = likeService;
     private readonly IFavoriteService _favoriteService = favoriteService;
     private readonly IHistoryService _historyService = historyService;
-    private readonly IDownloadService _downloadService = downloadService;
+    private readonly IPostDownloadService _postDownloadService = postDownloadService;
     private readonly IShareService _shareService = shareService;
     private readonly IAuthenticationService _authService = authService;
     private readonly IStatisticsService _statisticsService = statisticsService;
@@ -338,7 +338,7 @@ internal sealed partial class ArticlePageViewModel(
         try
         {
             IReadOnlyList<LocalLibraryEntry> downloaded =
-                await _downloadService.GetDownloadedLibraryAsync(MediaType.Post);
+                await _postDownloadService.GetDownloadedPostsAsync();
             if (_postId == postId)
             {
                 IsDownloaded = downloaded.Any(e =>
@@ -591,7 +591,7 @@ internal sealed partial class ArticlePageViewModel(
         IsDownloading = true;
         try
         {
-            string? dir = await _downloadService.DownloadPostAsync(target);
+            string? dir = await _postDownloadService.DownloadPostAsync(target);
             if (!string.IsNullOrEmpty(dir))
             {
                 IsDownloaded = true;

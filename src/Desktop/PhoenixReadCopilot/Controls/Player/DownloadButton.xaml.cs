@@ -14,8 +14,8 @@ namespace PhoenixReadCopilot.Controls.Player;
 /// </summary>
 internal sealed partial class DownloadButton : UserControl
 {
-    private readonly IDownloadService _downloadService =
-        Ioc.Default.GetRequiredService<IDownloadService>();
+    private readonly IVideoDownloadService _downloadService =
+        Ioc.Default.GetRequiredService<IVideoDownloadService>();
     private readonly INotificationService _notificationService =
         Ioc.Default.GetRequiredService<INotificationService>();
 
