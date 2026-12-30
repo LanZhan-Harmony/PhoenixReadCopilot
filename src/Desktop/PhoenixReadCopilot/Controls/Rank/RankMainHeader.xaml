@@ -35,15 +35,12 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <comp:IconTextBlock Grid.Column="0"
-                            Margin="2,0,0,0"
-                            VerticalAlignment="Center"
-                            IconSize="14"
-                            IconTextSpacing="10"
-                            Symbol="{x:Bind ViewModel.SelectedSection.Icon, Mode=OneWay}"
-                            Text="{x:Bind ViewModel.SelectedSection.Title, Mode=OneWay}"
-                            TextSize="14"
-                            TextWeight="Bold"/>
+        <TextBlock Grid.Column="0"
+                   Margin="2,0,0,0"
+                   VerticalAlignment="Center"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   Text="{x:Bind ViewModel.SelectedSection.Title, Mode=OneWay}"/>
         <ScrollViewer Grid.Column="1"
                       VerticalAlignment="Center"
                       HorizontalScrollBarVisibility="Hidden"

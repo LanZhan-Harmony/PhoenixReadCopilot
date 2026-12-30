@@ -11,7 +11,8 @@ public sealed record ArticleNavigationArgs(
     string Title = "",
     Post? Post = null,
     int InitialImageIndex = 0,
-    LocalLibraryEntry? LocalEntry = null
+    LocalLibraryEntry? LocalEntry = null,
+    bool IsIncognito = false
 )
 {
     /// <summary>
@@ -20,13 +21,15 @@ public sealed record ArticleNavigationArgs(
     public static ArticleNavigationArgs FromPost(
         Post post,
         int initialImageIndex = 0,
-        LocalLibraryEntry? localEntry = null
+        LocalLibraryEntry? localEntry = null,
+        bool isIncognito = false
     ) =>
         new(
             post.Id,
             !string.IsNullOrWhiteSpace(post.Title) ? post.Title : post.Author.Name,
             post,
             initialImageIndex,
-            localEntry
+            localEntry,
+            isIncognito
         );
 }

@@ -175,44 +175,73 @@ internal sealed partial class UserSpacePageViewModel
         return playlist;
     }
 
+    private const int MaxCircleSafetyPages = 3;
+
+    private static bool IsCircleVideoSubTab(UserSpaceSubTabItemViewModel? subTab) =>
+        string.Equals(subTab?.Value as string, "CircleVideo", StringComparison.Ordinal);
+
     private async Task LoadCircleDataAsync(
         UserSpaceSubTabItemViewModel? subTab,
         long requestId,
         CancellationToken ct
     )
     {
-        bool wantVideo = string.Equals(
-            subTab?.Value as string,
-            "CircleVideo",
-            StringComparison.Ordinal
-        );
-        CirclePage page = await _userService.GetUserCircleAsync(
-            _userId,
-            count: 30,
-            cursor: _circleCursor,
-            cancellationToken: ct
-        );
-        if (requestId != _currentRequestId || ct.IsCancellationRequested)
-        {
-            return;
-        }
+        int addedForActiveTab = 0;
+        int safetyPages = 0;
 
-        foreach (CircleItem item in page.Items)
+        while (HasMore && safetyPages < MaxCircleSafetyPages && !ct.IsCancellationRequested)
         {
-            if (wantVideo && item.Value is ShortVideo sv)
+            safetyPages++;
+            string requestCursor = _circleCursor;
+            CirclePage page = await _userService.GetUserCircleAsync(
+                _userId,
+                count: 30,
+                cursor: requestCursor,
+                cancellationToken: ct
+            );
+            if (requestId != _currentRequestId || ct.IsCancellationRequested)
             {
-                ShortVideos.Add(
-                    new UserShortVideoItemViewModel(sv, getPlaylistVideos: BuildShortVideoPlaylist)
-                );
+                return;
             }
-            else if (!wantVideo && item.Value is Post post)
+
+            int addedPosts = 0;
+            int addedVideos = 0;
+            foreach (CircleItem item in page.Items)
             {
-                Posts.Add(new UserPostItemViewModel(post));
+                switch (item.Value)
+                {
+                    case ShortVideo sv
+                        when !string.IsNullOrWhiteSpace(sv.Id)
+                            && _seenCircleShortVideoIds.Add(sv.Id):
+                        ShortVideos.Add(
+                            new UserShortVideoItemViewModel(
+                                sv,
+                                getPlaylistVideos: BuildShortVideoPlaylist
+                            )
+                        );
+                        addedVideos++;
+                        break;
+                    case Post post
+                        when !string.IsNullOrWhiteSpace(post.Id) && _seenCirclePostIds.Add(post.Id):
+                        Posts.Add(new UserPostItemViewModel(post));
+                        addedPosts++;
+                        break;
+                }
+            }
+
+            bool hasValidCursor =
+                !string.IsNullOrWhiteSpace(page.Cursor)
+                && !string.Equals(page.Cursor, requestCursor, StringComparison.Ordinal);
+            _circleCursor = hasValidCursor ? page.Cursor : _circleCursor;
+            HasMore = page.HasMore && hasValidCursor;
+
+            bool wantVideo = IsCircleVideoSubTab(SelectedSection?.SelectedSubTab ?? subTab);
+            addedForActiveTab += wantVideo ? addedVideos : addedPosts;
+            if (addedForActiveTab > 0 || !HasMore)
+            {
+                break;
             }
         }
-
-        _circleCursor = page.Cursor;
-        HasMore = page.HasMore;
     }
 
     private async Task LoadReviewsDataAsync(long requestId, CancellationToken ct)

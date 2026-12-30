@@ -36,6 +36,11 @@
                                     Style="{StaticResource GridRepeaterItemStyle}">
                                 <Button.ContextFlyout>
                                     <MenuFlyout ShouldConstrainToRootBounds="False">
+                                        <MenuFlyoutItem Command="{x:Bind ReadIncognitoCommand}" Text="{x:Bind strings:Resources.ReadIncognito}">
+                                            <MenuFlyoutItem.Icon>
+                                                <ic:SymbolIcon Symbol="EyeOff"/>
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
                                         <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
                                             <MenuFlyoutItem.Icon>
                                                 <ic:SymbolIcon Symbol="Open"/>

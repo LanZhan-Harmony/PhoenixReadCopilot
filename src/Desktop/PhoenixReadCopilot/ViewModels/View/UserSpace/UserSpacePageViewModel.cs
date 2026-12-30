@@ -44,6 +44,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private UserProfile? _phoenixProfile;
     private string _worksCursor = string.Empty;
     private string _circleCursor = string.Empty;
+    private readonly HashSet<string> _seenCirclePostIds = [with(StringComparer.Ordinal)];
+    private readonly HashSet<string> _seenCircleShortVideoIds = [with(StringComparer.Ordinal)];
     private int _offset;
     private bool _isUninitializing;
 
@@ -525,6 +527,25 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         SelectedSection.SelectedSubTab = subTab;
         subTab.PageViewModel = this;
         CurrentContent = subTab;
+
+        if (SelectedSection.Id == "Circle")
+        {
+            CheckEmptyState(SelectedSection);
+            bool isCurrentEmpty = IsCircleVideoSubTab(subTab)
+                ? ShortVideos.Count == 0
+                : Posts.Count == 0;
+            if (isCurrentEmpty && !IsSearchActive && HasMore && !IsLoading)
+            {
+                await LoadSectionDataAsync(SelectedSection, subTab, reset: false);
+            }
+            else
+            {
+                DataUpdated?.Invoke(this, EventArgs.Empty);
+            }
+
+            return;
+        }
+
         await LoadSectionDataAsync(SelectedSection, subTab, reset: true);
     }
 
@@ -583,6 +604,8 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             ClearAllItemCollections();
             _worksCursor = string.Empty;
             _circleCursor = string.Empty;
+            _seenCirclePostIds.Clear();
+            _seenCircleShortVideoIds.Clear();
             _offset = 0;
             HasMore = true;
             IsEmpty = false;
@@ -704,7 +727,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 || Reservations.Count > 0
                 || Reviews.Count > 0,
             "Reservation" or "Reservations" => Reservations.Count > 0,
-            "Circle" => Posts.Count > 0 || ShortVideos.Count > 0,
+            "Circle" => IsCircleVideoSubTab(section.SelectedSubTab)
+                ? ShortVideos.Count > 0
+                : Posts.Count > 0,
             "Reviews" => Reviews.Count > 0,
             "Follows" or "Fans" => Relations.Count > 0,
             _ => Videos.Count > 0,

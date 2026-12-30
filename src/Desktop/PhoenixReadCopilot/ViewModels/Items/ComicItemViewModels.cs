@@ -7,6 +7,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
+using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Windows;
 using Resources = PhoenixReadCopilot.Strings.Resources;
 
@@ -100,6 +101,18 @@ internal sealed partial class ComicRelatedItemViewModel(Comic comic, Action<Comi
 
     [RelayCommand]
     private void Open() => onOpen(Data);
+
+    [RelayCommand]
+    private void ReadIncognito()
+    {
+        if (!string.IsNullOrWhiteSpace(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ComicPage),
+                ComicNavigationArgs.FromComic(Data, isIncognito: true)
+            );
+        }
+    }
 
     [RelayCommand]
     private void OpenInNewWindow()

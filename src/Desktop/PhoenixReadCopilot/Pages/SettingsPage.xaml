@@ -289,6 +289,42 @@
                             </community:SettingsCard.HeaderIcon>
                             <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsFilterPageVisible, Mode=TwoWay}"/>
                         </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Community}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="DesignIdeas"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsCommunityPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Novel}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="BookOpen"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsNovelDiscoverPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Comic}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="BookStar"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsComicDiscoverPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Audiobook}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Headphones"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsAudiobookDiscoverPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Classic}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Library"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsClassicDiscoverPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
+                        <community:SettingsCard Header="{x:Bind strings:Resources.Knowledge}">
+                            <community:SettingsCard.HeaderIcon>
+                                <ic:SymbolIcon Symbol="Lightbulb"/>
+                            </community:SettingsCard.HeaderIcon>
+                            <ToggleSwitch IsOn="{x:Bind ViewModel.Settings.IsKnowledgeDiscoverPageVisible, Mode=TwoWay}"/>
+                        </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 

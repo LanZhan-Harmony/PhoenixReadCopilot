@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
+using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
 
@@ -109,6 +110,18 @@ internal sealed partial class AudiobookRelatedCardItemViewModel : ObservableObje
 
     [RelayCommand]
     private void Open() => _onOpen(this);
+
+    [RelayCommand]
+    private void ListenIncognito()
+    {
+        if (!string.IsNullOrWhiteSpace(Audiobook.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(AudiobookPage),
+                AudiobookNavigationArgs.FromAudiobook(Audiobook, isIncognito: true)
+            );
+        }
+    }
 
     [RelayCommand]
     private void OpenInNewWindow()

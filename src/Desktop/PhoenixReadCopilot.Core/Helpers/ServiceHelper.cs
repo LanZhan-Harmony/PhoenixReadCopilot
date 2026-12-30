@@ -76,6 +76,7 @@ public static class ServiceHelper
         services.AddSingleton<ICalendarService, CalendarService>();
         services.AddSingleton<ICommentService, CommentService>();
         services.AddSingleton<IDanmakuService, DanmakuService>();
+        services.AddSingleton<IDiscoverService, DiscoverService>();
         services.AddSingleton<IPostDownloadService, PostDownloadService>();
         services.AddSingleton<IVideoDownloadService, VideoDownloadService>();
         services.AddSingleton<IContentService, ContentService>();

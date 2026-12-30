@@ -747,7 +747,10 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
 
     private void OnOpenRelatedAudiobook(AudiobookRelatedCardItemViewModel item)
     {
-        AudiobookNavigationArgs args = AudiobookNavigationArgs.FromAudiobook(item.Audiobook);
+        AudiobookNavigationArgs args = AudiobookNavigationArgs.FromAudiobook(
+            item.Audiobook,
+            isIncognito: IsIncognito
+        );
         _ = InitializePageAsync(args);
     }
 

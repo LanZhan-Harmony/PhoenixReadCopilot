@@ -75,6 +75,13 @@ public static class AiContentFilterHelper
             _ => true,
         };
 
+    public static bool IsAllowed(CommunityDiscoverItem item) =>
+        item.Value switch
+        {
+            ShortVideo sv => !sv.IsAiGenerated,
+            _ => true,
+        };
+
     public static bool IsAllowed(LikeItem item) =>
         item.Target.Value switch
         {

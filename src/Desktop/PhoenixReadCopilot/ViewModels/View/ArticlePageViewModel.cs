@@ -119,6 +119,10 @@ internal sealed partial class ArticlePageViewModel(
     [ObservableProperty]
     public partial bool IsSeparateWindow { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTitleRow))]
+    public partial bool IsIncognito { get; set; }
+
     /// <summary>
     /// 是否处于任意独占窗口模式（全屏 / 全窗口 / 小窗）.
     /// </summary>
@@ -126,7 +130,13 @@ internal sealed partial class ArticlePageViewModel(
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayTitle))]
+    [NotifyPropertyChangedFor(nameof(ShowTitleRow))]
     public partial string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 是否显示标题行（存在标题或处于无痕查看模式时显示）.
+    /// </summary>
+    public bool ShowTitleRow => !string.IsNullOrEmpty(Title) || IsIncognito;
 
     [ObservableProperty]
     public partial string Content { get; set; } = string.Empty;
@@ -210,6 +220,7 @@ internal sealed partial class ArticlePageViewModel(
         if (parameter is ArticleNavigationArgs navArgs)
         {
             preferredImageIndex = navArgs.InitialImageIndex;
+            IsIncognito = navArgs.IsIncognito;
             if (navArgs.LocalEntry is not null)
             {
                 InitializeLocalPost(navArgs.LocalEntry, preferredImageIndex);
@@ -218,8 +229,13 @@ internal sealed partial class ArticlePageViewModel(
         }
         else if (parameter is LocalLibraryEntry localEntry)
         {
+            IsIncognito = false;
             InitializeLocalPost(localEntry);
             return;
+        }
+        else
+        {
+            IsIncognito = false;
         }
 
         _localEntry = null;
@@ -270,14 +286,17 @@ internal sealed partial class ArticlePageViewModel(
                 detailedPost.IsFavorited,
                 detailedPost
             );
-            _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
-            RecordPostReadStart(detailedPost);
+            if (!IsIncognito)
+            {
+                _ = _historyService.ReportPostHistoryAsync(postId, detailedPost);
+                RecordPostReadStart(detailedPost);
+            }
             _ = RefreshDownloadedStateAsync(postId);
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"获取图文详情失败: {postId}");
-            if (initialPost is not null)
+            if (initialPost is not null && !IsIncognito)
             {
                 _ = _historyService.ReportPostHistoryAsync(postId, initialPost);
                 RecordPostReadStart(initialPost);
@@ -320,7 +339,7 @@ internal sealed partial class ArticlePageViewModel(
 
         ApplyPost(localPost, initialImageIndex);
         CommentMainViewModel.Clear();
-        if (!string.IsNullOrEmpty(_postId))
+        if (!string.IsNullOrEmpty(_postId) && !IsIncognito)
         {
             _ = _historyService.ReportPostHistoryAsync(_postId, localPost, reportOnline: false);
             RecordPostReadStart(localPost);
@@ -384,7 +403,7 @@ internal sealed partial class ArticlePageViewModel(
 
     private void RecordPostReadStart(Post post)
     {
-        if (string.IsNullOrWhiteSpace(post.Id) || _postReadCounted)
+        if (IsIncognito || string.IsNullOrWhiteSpace(post.Id) || _postReadCounted)
         {
             return;
         }
@@ -402,7 +421,7 @@ internal sealed partial class ArticlePageViewModel(
     {
         string postId = _postId;
         long enteredTick = _postEnteredTickMs;
-        if (string.IsNullOrWhiteSpace(postId) || enteredTick <= 0)
+        if (IsIncognito || string.IsNullOrWhiteSpace(postId) || enteredTick <= 0)
         {
             return;
         }
@@ -523,7 +542,8 @@ internal sealed partial class ArticlePageViewModel(
             DisplayTitle,
             IsLocalMode ? null : Post,
             SelectedImageIndex,
-            IsLocalMode ? _localEntry : null
+            IsLocalMode ? _localEntry : null,
+            IsIncognito
         );
         StandaloneWindow.OpenArticle(args);
     }
@@ -859,7 +879,13 @@ internal sealed partial class ArticlePageViewModel(
                 return;
             }
 
-            await InitializeAsync(onlinePost);
+            await InitializeAsync(
+                ArticleNavigationArgs.FromPost(
+                    onlinePost,
+                    SelectedImageIndex,
+                    isIncognito: IsIncognito
+                )
+            );
         }
         catch (Exception ex)
         {
@@ -935,7 +961,13 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (item is not null && !string.IsNullOrEmpty(item.Drama.Id))
         {
-            NavigateFromArticle(typeof(VideoPlayerPage), PlayableMedia.FromDrama(item.Drama));
+            NavigateFromArticle(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromDrama(item.Drama) with
+                {
+                    IsIncognito = IsIncognito,
+                }
+            );
         }
     }
 

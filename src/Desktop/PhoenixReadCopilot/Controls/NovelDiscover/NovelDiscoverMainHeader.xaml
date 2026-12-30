@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.NovelDiscover.NovelDiscoverMainHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:community="using:CommunityToolkit.WinUI.Controls"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <Grid Padding="16,0" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Column="0"
+                   Margin="2,0,0,0"
+                   VerticalAlignment="Center"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   Text="{x:Bind ViewModel.SelectedSection.Title, Mode=OneWay}"/>
+
+        <ScrollViewer Grid.Column="1"
+                      VerticalAlignment="Center"
+                      HorizontalScrollBarVisibility="Hidden"
+                      HorizontalScrollMode="Auto"
+                      VerticalScrollBarVisibility="Disabled"
+                      VerticalScrollMode="Disabled"
+                      Visibility="{x:Bind ViewModel.IsLeaderboardSection, Mode=OneWay}">
+            <SelectorBar x:Name="BoardSelector"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         SelectionChanged="OnBoardSelectionChanged"/>
+        </ScrollViewer>
+
+        <StackPanel Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+            <community:Segmented x:Name="AudienceSegmented"
+                                 VerticalAlignment="Center"
+                                 SelectionChanged="OnAudienceSelectionChanged"
+                                 SelectionMode="Single"
+                                 Visibility="{x:Bind ViewModel.SupportsAudienceFilter, Mode=OneWay}">
+                <community:SegmentedItem x:Name="MaleAudienceItem"
+                                         Content="{x:Bind strings:Resources.AudienceMale}"
+                                         Tag="Male"/>
+                <community:SegmentedItem x:Name="FemaleAudienceItem"
+                                         Content="{x:Bind strings:Resources.AudienceFemale}"
+                                         Tag="Female"/>
+            </community:Segmented>
+
+            <Button AutomationProperties.Name="{x:Bind ViewModel.ActionButtonText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.RefreshActionCommand}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.ActionButtonText, Mode=OneWay}">
+                <comp:IconTextBlock IconSize="13"
+                                    IconTextSpacing="8"
+                                    Symbol="{x:Bind ViewModel.ActionButtonSymbol, Mode=OneWay}"
+                                    Text="{x:Bind ViewModel.ActionButtonText, Mode=OneWay}"
+                                    TextSize="14"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -124,6 +124,33 @@ internal sealed class NavigationViewService : INavigationViewService
                 SetNavItemVisibility(typeof(CalendarPage), _settings.IsCalendarPageVisible),
             nameof(AppSettings.IsFilterPageVisible) => () =>
                 SetNavItemVisibility(typeof(FilterPage), _settings.IsFilterPageVisible),
+            nameof(AppSettings.IsCommunityPageVisible) => () =>
+                SetNavItemVisibility(typeof(CommunityPage), _settings.IsCommunityPageVisible),
+            nameof(AppSettings.IsNovelDiscoverPageVisible) => () =>
+                SetNavItemVisibility(
+                    typeof(NovelDiscoverPage),
+                    _settings.IsNovelDiscoverPageVisible
+                ),
+            nameof(AppSettings.IsComicDiscoverPageVisible) => () =>
+                SetNavItemVisibility(
+                    typeof(ComicDiscoverPage),
+                    _settings.IsComicDiscoverPageVisible
+                ),
+            nameof(AppSettings.IsAudiobookDiscoverPageVisible) => () =>
+                SetNavItemVisibility(
+                    typeof(AudiobookDiscoverPage),
+                    _settings.IsAudiobookDiscoverPageVisible
+                ),
+            nameof(AppSettings.IsClassicDiscoverPageVisible) => () =>
+                SetNavItemVisibility(
+                    typeof(ClassicDiscoverPage),
+                    _settings.IsClassicDiscoverPageVisible
+                ),
+            nameof(AppSettings.IsKnowledgeDiscoverPageVisible) => () =>
+                SetNavItemVisibility(
+                    typeof(KnowledgeDiscoverPage),
+                    _settings.IsKnowledgeDiscoverPageVisible
+                ),
             _ => null,
         };
 
@@ -220,6 +247,12 @@ internal sealed class NavigationViewService : INavigationViewService
             GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar, accessKey: "NR"),
             GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar, accessKey: "NC"),
             GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch, accessKey: "NF"),
+            GetItem<CommunityPage>(Resources.Community, Symbol.DesignIdeas, accessKey: "NM"),
+            GetItem<NovelDiscoverPage>(Resources.Novel, Symbol.BookOpen, accessKey: "NN"),
+            GetItem<ComicDiscoverPage>(Resources.Comic, Symbol.BookStar, accessKey: "NO"),
+            GetItem<AudiobookDiscoverPage>(Resources.Audiobook, Symbol.Headphones, accessKey: "NA"),
+            GetItem<ClassicDiscoverPage>(Resources.Classic, Symbol.Library, accessKey: "NL"),
+            GetItem<KnowledgeDiscoverPage>(Resources.Knowledge, Symbol.Lightbulb, accessKey: "NK"),
         ];
     }
 

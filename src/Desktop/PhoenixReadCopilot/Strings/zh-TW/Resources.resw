@@ -2079,7 +2079,7 @@
     <value>{0} 在讀</value>
   </data>
   <data name="NovelTotalWordCountFormat" xml:space="preserve">
-    <value>{0}字</value>
+    <value>{0} 字</value>
   </data>
   <data name="NovelDownload" xml:space="preserve">
     <value>下載小說</value>
@@ -2795,5 +2795,41 @@
   </data>
   <data name="VideoDurationStatFormat" xml:space="preserve">
     <value>{0} 時長</value>
+  </data>
+  <data name="ReadIncognito" xml:space="preserve">
+    <value>無痕閱讀</value>
+  </data>
+  <data name="ListenIncognito" xml:space="preserve">
+    <value>無痕聽書</value>
+  </data>
+  <data name="ViewIncognito" xml:space="preserve">
+    <value>無痕檢視</value>
+  </data>
+  <data name="ArticleIncognitoTooltip" xml:space="preserve">
+    <value>無痕檢視中，不會上報歷史與統計</value>
+  </data>
+  <data name="Community" xml:space="preserve">
+    <value>社區</value>
+  </data>
+  <data name="ChangeBatch" xml:space="preserve">
+    <value>換一批</value>
+  </data>
+  <data name="AudienceMale" xml:space="preserve">
+    <value>男生</value>
+  </data>
+  <data name="AudienceFemale" xml:space="preserve">
+    <value>女生</value>
+  </data>
+  <data name="Classic" xml:space="preserve">
+    <value>經典</value>
+  </data>
+  <data name="Knowledge" xml:space="preserve">
+    <value>知識</value>
+  </data>
+  <data name="BoardMale" xml:space="preserve">
+    <value>男生榜</value>
+  </data>
+  <data name="BoardFemale" xml:space="preserve">
+    <value>女生榜</value>
   </data>
 </root>

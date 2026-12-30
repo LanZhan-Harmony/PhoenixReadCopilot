@@ -34,15 +34,12 @@
                                                          Click="OnSectionButtonClick"
                                                          DataContext="{x:Bind}"
                                                          Style="{StaticResource SideSelectableItemStyle}">
-                                <comp:IconTextBlock x:Name="TemplateContent"
-                                                          Margin="12,0"
-                                                          VerticalAlignment="Center"
-                                                          IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                          IconSize="16"
-                                                          IconTextSpacing="12"
-                                                          Symbol="{x:Bind Icon}"
-                                                          Text="{x:Bind Title}"
-                                                          TextSize="14"/>
+                                <TextBlock x:Name="TemplateContent"
+                                           Margin="12,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="14"
+                                           Text="{x:Bind Title}"
+                                           TextTrimming="CharacterEllipsis"/>
                             </comp:SelectableButton>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>

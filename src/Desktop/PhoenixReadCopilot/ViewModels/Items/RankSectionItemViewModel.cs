@@ -1,7 +1,6 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
 using PhoenixReadCopilot.ViewModels.View;
-using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -9,7 +8,6 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// 榜单区块项视图模型（动态一级分类或演员榜）.
 /// </summary>
 internal sealed class RankSectionItemViewModel(
-    Symbol symbol,
     string title,
     string id,
     ShortDramaLeaderboardCategory? category = null,
@@ -17,11 +15,6 @@ internal sealed class RankSectionItemViewModel(
     RankPageViewModel? pageViewModel = null
 ) : ViewModelBase, IRankSectionItemViewModel
 {
-    /// <summary>
-    /// 图标.
-    /// </summary>
-    public Symbol Icon { get; init; } = symbol;
-
     /// <summary>
     /// 标题.
     /// </summary>

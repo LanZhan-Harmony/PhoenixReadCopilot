@@ -264,13 +264,34 @@
                           ViewChanged="OnContentScrollViewChanged"
                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.CommentMainViewModel.HasSelectedItem), Mode=OneWay}">
                 <StackPanel Spacing="12">
-                    <!--  标题  -->
-                    <TextBlock FontWeight="Bold"
-                               IsTextSelectionEnabled="True"
-                               Style="{StaticResource SubtitleTextBlockStyle}"
-                               Text="{x:Bind ViewModel.Title, Mode=OneWay}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Title), Mode=OneWay}"/>
+                    <!--  标题与无痕查看指示  -->
+                    <Grid Visibility="{x:Bind ViewModel.ShowTitleRow, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Margin="0,2,8,0"
+                                Padding="6"
+                                VerticalAlignment="Top"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.ArticleIncognitoTooltip}"
+                                Visibility="{x:Bind ViewModel.IsIncognito, Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Symbol="EyeOff"/>
+                        </Border>
+                        <TextBlock Grid.Column="1"
+                                   FontWeight="Bold"
+                                   IsTextSelectionEnabled="True"
+                                   Style="{StaticResource SubtitleTextBlockStyle}"
+                                   Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Title), Mode=OneWay}"/>
+                    </Grid>
 
                     <!--  正文纯文本  -->
                     <TextBlock FontSize="14"

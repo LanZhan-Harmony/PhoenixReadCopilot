@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl x:Class="PhoenixReadCopilot.Controls.NovelDiscover.NovelDiscoverSideBody"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+             xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:strings="using:PhoenixReadCopilot.Strings"
+             Loaded="OnLoaded"
+             Unloaded="OnUnloaded"
+             mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer Padding="2,8,8,8"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalScrollMode="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <comp:RevealFocusPanel x:Name="SectionRevealFocusPanel">
+                <ItemsRepeater x:Name="SectionRepeater"
+                               ElementClearing="SectionRepeater_ElementClearing"
+                               ElementPrepared="SectionRepeater_ElementPrepared"
+                               ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}">
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="items:NovelDiscoverSectionItemViewModel">
+                            <comp:SelectableButton Height="40"
+                                                   MinWidth="0"
+                                                   MinHeight="0"
+                                                   Margin="8,0"
+                                                   AutomationProperties.Name="{x:Bind Title}"
+                                                   Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                   BorderThickness="0"
+                                                   Click="OnSectionButtonClick"
+                                                   DataContext="{x:Bind}"
+                                                   Style="{StaticResource SideSelectableItemStyle}">
+                                <TextBlock x:Name="TemplateContent"
+                                           Margin="12,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="14"
+                                           Text="{x:Bind Title}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </comp:SelectableButton>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="8"/>
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+            </comp:RevealFocusPanel>
+        </ScrollViewer>
+        <comp:SideBottomLoadingWidget VerticalAlignment="Bottom"
+                                      Text="{x:Bind strings:Resources.GettingPartitions}"
+                                      Visibility="{x:Bind ViewModel.IsPartitionLoading, Mode=OneWay}"/>
+        <animations:Implicit.ShowAnimations>
+            <animations:TranslationAnimation From="-20,0"
+                                             To="0,0"
+                                             Duration="0:0:0.24"/>
+            <animations:OpacityAnimation From="0.0"
+                                         To="1.0"
+                                         Duration="0:0:0.2"/>
+        </animations:Implicit.ShowAnimations>
+        <animations:Implicit.HideAnimations>
+            <animations:TranslationAnimation From="0,0"
+                                             To="-20,0"
+                                             Duration="0:0:0.24"/>
+            <animations:OpacityAnimation From="1.0"
+                                         To="0.0"
+                                         Duration="0:0:0.2"/>
+        </animations:Implicit.HideAnimations>
+    </Grid>
+</UserControl>

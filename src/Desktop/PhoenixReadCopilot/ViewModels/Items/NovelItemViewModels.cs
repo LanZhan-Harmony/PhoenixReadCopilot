@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Reading;
+using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Windows;
 using Resources = PhoenixReadCopilot.Strings.Resources;
 
@@ -94,6 +95,18 @@ internal sealed partial class NovelRelatedItemViewModel(Novel novel, Action<Nove
     private void Open() => onOpen(Data);
 
     [RelayCommand]
+    private void ReadIncognito()
+    {
+        if (!string.IsNullOrWhiteSpace(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(Pages.Overlay.NovelPage),
+                NovelNavigationArgs.FromNovel(Data, isIncognito: true)
+            );
+        }
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (!string.IsNullOrWhiteSpace(Data.Id))
@@ -124,6 +137,8 @@ internal sealed partial class NovelAdaptationItemViewModel : ViewModelBase
     public Drama? Drama { get; }
     public Audiobook? Audiobook { get; }
     public bool IsDrama => Drama is not null;
+    public string IncognitoMenuText =>
+        IsDrama ? Resources.PlayIncognito : Resources.ListenIncognito;
     public string Title { get; }
     public string Subtitle { get; }
     public Uri? CoverUri { get; }
@@ -164,6 +179,30 @@ internal sealed partial class NovelAdaptationItemViewModel : ViewModelBase
 
     [RelayCommand]
     private void Open() => _onOpen(this);
+
+    [RelayCommand]
+    private void OpenIncognito()
+    {
+        if (Drama is { Id.Length: > 0 } drama)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(VideoPlayerPage),
+                PlayableMedia.FromDrama(drama) with
+                {
+                    IsIncognito = true,
+                }
+            );
+            return;
+        }
+
+        if (Audiobook is { Id.Length: > 0 } audiobook)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(AudiobookPage),
+                AudiobookNavigationArgs.FromAudiobook(audiobook, isIncognito: true)
+            );
+        }
+    }
 
     [RelayCommand]
     private void OpenInNewWindow()

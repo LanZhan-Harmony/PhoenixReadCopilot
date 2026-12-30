@@ -2796,4 +2796,40 @@
   <data name="VideoDurationStatFormat" xml:space="preserve">
     <value>{0} duration</value>
   </data>
+  <data name="ReadIncognito" xml:space="preserve">
+    <value>Read in incognito</value>
+  </data>
+  <data name="ListenIncognito" xml:space="preserve">
+    <value>Listen in incognito</value>
+  </data>
+  <data name="ViewIncognito" xml:space="preserve">
+    <value>View in incognito</value>
+  </data>
+  <data name="ArticleIncognitoTooltip" xml:space="preserve">
+    <value>Viewing in incognito (history and stats are not recorded)</value>
+  </data>
+  <data name="Community" xml:space="preserve">
+    <value>Community</value>
+  </data>
+  <data name="ChangeBatch" xml:space="preserve">
+    <value>Shuffle</value>
+  </data>
+  <data name="AudienceMale" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="AudienceFemale" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="Classic" xml:space="preserve">
+    <value>Classics</value>
+  </data>
+  <data name="Knowledge" xml:space="preserve">
+    <value>Knowledge</value>
+  </data>
+  <data name="BoardMale" xml:space="preserve">
+    <value>Male Ranking</value>
+  </data>
+  <data name="BoardFemale" xml:space="preserve">
+    <value>Female Ranking</value>
+  </data>
 </root>

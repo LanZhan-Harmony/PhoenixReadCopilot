@@ -407,6 +407,48 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsFilterPageVisible { get; set; } = true;
 
+    [ObservableProperty]
+    public partial bool IsCommunityPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsNovelDiscoverPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double NovelDiscoverPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsNovelDiscoverPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial bool IsComicDiscoverPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double ComicDiscoverPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsComicDiscoverPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial bool IsAudiobookDiscoverPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsClassicDiscoverPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double ClassicDiscoverPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsClassicDiscoverPageNavColumnManualHide { get; set; } = false;
+
+    [ObservableProperty]
+    public partial bool IsKnowledgeDiscoverPageVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double KnowledgeDiscoverPageNavColumnWidth { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial bool IsKnowledgeDiscoverPageNavColumnManualHide { get; set; } = false;
+
     /// ================= 版本信息 =================
     [ObservableProperty]
     public partial string AppVersion { get; set; } = string.Empty;
@@ -425,6 +467,18 @@ public sealed partial class AppSettings : ObservableObject
                 ? defaultValue
                 : CalendarPageNavColumnWidth,
             "FilterPage" => FilterPageNavColumnWidth <= 0 ? defaultValue : FilterPageNavColumnWidth,
+            "NovelDiscoverPage" => NovelDiscoverPageNavColumnWidth <= 0
+                ? defaultValue
+                : NovelDiscoverPageNavColumnWidth,
+            "ComicDiscoverPage" => ComicDiscoverPageNavColumnWidth <= 0
+                ? defaultValue
+                : ComicDiscoverPageNavColumnWidth,
+            "ClassicDiscoverPage" => ClassicDiscoverPageNavColumnWidth <= 0
+                ? defaultValue
+                : ClassicDiscoverPageNavColumnWidth,
+            "KnowledgeDiscoverPage" => KnowledgeDiscoverPageNavColumnWidth <= 0
+                ? defaultValue
+                : KnowledgeDiscoverPageNavColumnWidth,
             "UserSpacePage" => UserSpacePageNavColumnWidth <= 0
                 ? defaultValue
                 : UserSpacePageNavColumnWidth,
@@ -456,6 +510,18 @@ public sealed partial class AppSettings : ObservableObject
             case "FilterPage":
                 FilterPageNavColumnWidth = value;
                 break;
+            case "NovelDiscoverPage":
+                NovelDiscoverPageNavColumnWidth = value;
+                break;
+            case "ComicDiscoverPage":
+                ComicDiscoverPageNavColumnWidth = value;
+                break;
+            case "ClassicDiscoverPage":
+                ClassicDiscoverPageNavColumnWidth = value;
+                break;
+            case "KnowledgeDiscoverPage":
+                KnowledgeDiscoverPageNavColumnWidth = value;
+                break;
             case "UserSpacePage":
                 UserSpacePageNavColumnWidth = value;
                 break;
@@ -486,6 +552,10 @@ public sealed partial class AppSettings : ObservableObject
             "RankPage" => IsRankPageNavColumnManualHide,
             "CalendarPage" => IsCalendarPageNavColumnManualHide,
             "FilterPage" => IsFilterPageNavColumnManualHide,
+            "NovelDiscoverPage" => IsNovelDiscoverPageNavColumnManualHide,
+            "ComicDiscoverPage" => IsComicDiscoverPageNavColumnManualHide,
+            "ClassicDiscoverPage" => IsClassicDiscoverPageNavColumnManualHide,
+            "KnowledgeDiscoverPage" => IsKnowledgeDiscoverPageNavColumnManualHide,
             "UserSpacePage" => IsUserSpacePageNavColumnManualHide,
             "SearchPage" => IsSearchPageNavColumnManualHide,
             "VideoPlayerPage" => IsVideoPlayerPageNavColumnManualHide,
@@ -510,6 +580,18 @@ public sealed partial class AppSettings : ObservableObject
                 break;
             case "FilterPage":
                 IsFilterPageNavColumnManualHide = value;
+                break;
+            case "NovelDiscoverPage":
+                IsNovelDiscoverPageNavColumnManualHide = value;
+                break;
+            case "ComicDiscoverPage":
+                IsComicDiscoverPageNavColumnManualHide = value;
+                break;
+            case "ClassicDiscoverPage":
+                IsClassicDiscoverPageNavColumnManualHide = value;
+                break;
+            case "KnowledgeDiscoverPage":
+                IsKnowledgeDiscoverPageNavColumnManualHide = value;
                 break;
             case "UserSpacePage":
                 IsUserSpacePageNavColumnManualHide = value;
@@ -544,6 +626,12 @@ public sealed partial class AppSettings : ObservableObject
             "RankPage" => IsRankPageVisible,
             "CalendarPage" => IsCalendarPageVisible,
             "FilterPage" => IsFilterPageVisible,
+            "CommunityPage" => IsCommunityPageVisible,
+            "NovelDiscoverPage" => IsNovelDiscoverPageVisible,
+            "ComicDiscoverPage" => IsComicDiscoverPageVisible,
+            "AudiobookDiscoverPage" => IsAudiobookDiscoverPageVisible,
+            "ClassicDiscoverPage" => IsClassicDiscoverPageVisible,
+            "KnowledgeDiscoverPage" => IsKnowledgeDiscoverPageVisible,
             _ => true,
         };
     }

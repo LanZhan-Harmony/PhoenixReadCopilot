@@ -34,6 +34,18 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
     }
 
     [RelayCommand]
+    private void ViewIncognito()
+    {
+        if (!string.IsNullOrEmpty(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ArticlePage),
+                ArticleNavigationArgs.FromPost(Data, isIncognito: true)
+            );
+        }
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (!string.IsNullOrEmpty(Data.Id))
@@ -133,6 +145,33 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void ReadIncognito()
+    {
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(Pages.Overlay.NovelPage),
+                NovelNavigationArgs.FromNovel(novel, isIncognito: true)
+            );
+            return;
+        }
+
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ComicPage),
+                ComicNavigationArgs.FromComic(comic, isIncognito: true)
+            );
+            return;
+        }
+
+        ItemServices.Notification.ShowInAppNotification(
+            Resources.UnsupportedContentTip,
+            NotificationType.Information
+        );
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
@@ -196,6 +235,18 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
             ItemServices.Navigation.NavigateToOver(
                 typeof(AudiobookPage),
                 AudiobookNavigationArgs.FromAudiobook(Data)
+            );
+        }
+    }
+
+    [RelayCommand]
+    private void ListenIncognito()
+    {
+        if (!string.IsNullOrWhiteSpace(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(AudiobookPage),
+                AudiobookNavigationArgs.FromAudiobook(Data, isIncognito: true)
             );
         }
     }

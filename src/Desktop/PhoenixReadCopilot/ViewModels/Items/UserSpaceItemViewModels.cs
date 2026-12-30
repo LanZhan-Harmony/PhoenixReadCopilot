@@ -274,6 +274,32 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
     }
 
     [RelayCommand]
+    private void ViewIncognito()
+    {
+        if (LocalEntry is not null)
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ArticlePage),
+                new ArticleNavigationArgs(
+                    LocalEntry.Metadata.MediaId,
+                    Title,
+                    LocalEntry: LocalEntry,
+                    IsIncognito: true
+                )
+            );
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(Data.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ArticlePage),
+                ArticleNavigationArgs.FromPost(Data, isIncognito: true)
+            );
+        }
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (LocalEntry is not null)
@@ -447,6 +473,43 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
     }
 
     [RelayCommand]
+    private void ReadIncognito()
+    {
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(Pages.Overlay.NovelPage),
+                NovelNavigationArgs.FromNovel(
+                    novel,
+                    initialChapterNumber: _episodeNumber,
+                    isIncognito: true,
+                    localEntry: _localEntry
+                )
+            );
+            return;
+        }
+
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            ItemServices.Navigation.NavigateToOver(
+                typeof(ComicPage),
+                ComicNavigationArgs.FromComic(
+                    comic,
+                    initialChapterNumber: _episodeNumber,
+                    isIncognito: true,
+                    localEntry: _localEntry
+                )
+            );
+            return;
+        }
+
+        ItemServices.Notification.ShowInAppNotification(
+            Resources.UnsupportedContentTip,
+            NotificationType.Information
+        );
+    }
+
+    [RelayCommand]
     private void OpenInNewWindow()
     {
         if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
@@ -546,6 +609,25 @@ internal sealed partial class UserAudiobookItemViewModel(
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
                 initialChapterNumber: episodeNumber,
+                localEntry: LocalEntry
+            )
+        );
+    }
+
+    [RelayCommand]
+    private void ListenIncognito()
+    {
+        if (string.IsNullOrWhiteSpace(Data.Id))
+        {
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(
+            typeof(AudiobookPage),
+            AudiobookNavigationArgs.FromAudiobook(
+                Data,
+                initialChapterNumber: episodeNumber,
+                isIncognito: true,
                 localEntry: LocalEntry
             )
         );

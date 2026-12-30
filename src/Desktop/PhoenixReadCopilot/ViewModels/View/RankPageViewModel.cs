@@ -11,7 +11,6 @@ using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
 using ZLogger;
-using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.ViewModels.View;
 
@@ -181,7 +180,6 @@ internal sealed partial class RankPageViewModel(
         }
 
         _actorSection ??= new RankSectionItemViewModel(
-            Symbol.PeopleStar,
             Resources.LeaderboardActor,
             ActorSectionId,
             isActorLeaderboard: true,
@@ -287,7 +285,6 @@ internal sealed partial class RankPageViewModel(
             if (!_categorySectionCache.TryGetValue(category.Id, out RankSectionItemViewModel? vm))
             {
                 vm = new RankSectionItemViewModel(
-                    ResolveCategoryIcon(category.Id),
                     category.Name,
                     category.Id,
                     category: category,
@@ -334,17 +331,6 @@ internal sealed partial class RankPageViewModel(
         return switchedSection;
     }
 
-    private static Symbol ResolveCategoryIcon(string categoryId) =>
-        categoryId switch
-        {
-            "all" => Symbol.RibbonStar,
-            "human" => Symbol.MoviesAndTv,
-            "comic_series_rank" => Symbol.BookOpen,
-            RankService.AiDramaCategoryId => Symbol.Sparkle,
-            "series_album" => Symbol.Video,
-            _ => Symbol.RibbonStar,
-        };
-
     public async Task SelectSectionAsync(RankSectionItemViewModel? vm)
     {
         if (vm is null || vm == SelectedSection)
@@ -365,17 +351,7 @@ internal sealed partial class RankPageViewModel(
 
             if (vm.Category is { } category)
             {
-                ShortDramaLeaderboardBoard? previousBoard = CurrentBoard;
-                ShortDramaLeaderboardBoard? nextBoard = previousBoard is not null
-                    ? category.Boards.FirstOrDefault(b =>
-                        string.Equals(b.Id, previousBoard.Id, StringComparison.Ordinal)
-                    )
-                        ?? category.Boards.FirstOrDefault(b =>
-                            string.Equals(b.Name, previousBoard.Name, StringComparison.Ordinal)
-                        )
-                    : null;
-                nextBoard ??= category.Boards.FirstOrDefault();
-
+                ShortDramaLeaderboardBoard? nextBoard = category.Boards.FirstOrDefault();
                 CurrentBoard = nextBoard;
                 ApplyBoardFilters(nextBoard);
             }

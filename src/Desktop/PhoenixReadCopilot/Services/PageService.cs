@@ -20,6 +20,12 @@ internal sealed class PageService : IPageService
         Configure<RankPageViewModel, RankPage>();
         Configure<CalendarPageViewModel, CalendarPage>();
         Configure<FilterPageViewModel, FilterPage>();
+        Configure<CommunityPageViewModel, CommunityPage>();
+        Configure<NovelDiscoverPageViewModel, NovelDiscoverPage>();
+        Configure<ComicDiscoverPageViewModel, ComicDiscoverPage>();
+        Configure<AudiobookDiscoverPageViewModel, AudiobookDiscoverPage>();
+        ConfigurePage<ClassicDiscoverPage>();
+        ConfigurePage<KnowledgeDiscoverPage>();
         Configure<SettingsPageViewModel, SettingsPage>();
         Configure<UserSpacePageViewModel, UserSpacePage>();
 
@@ -62,6 +68,17 @@ internal sealed class PageService : IPageService
             _pages[vmType.Name] = viewType;
 
             // 注册 View 全名与类名
+            _pages[viewType.FullName!] = viewType;
+            _pages[viewType.Name] = viewType;
+        }
+    }
+
+    private void ConfigurePage<TView>()
+        where TView : Page
+    {
+        lock (_pages)
+        {
+            Type viewType = typeof(TView);
             _pages[viewType.FullName!] = viewType;
             _pages[viewType.Name] = viewType;
         }
