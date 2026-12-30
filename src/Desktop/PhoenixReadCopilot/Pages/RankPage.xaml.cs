@@ -21,5 +21,5 @@ internal sealed partial class RankPage : Page
         InitializeComponent();
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => ViewModel.Initialize();
+    private void OnLoaded(object sender, RoutedEventArgs e) => _ = ViewModel.InitializeAsync();
 }

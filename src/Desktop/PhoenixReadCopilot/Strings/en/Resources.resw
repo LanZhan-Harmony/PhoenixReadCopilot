@@ -2629,7 +2629,7 @@
     <value>Active listeners</value>
   </data>
   <data name="AudiobookTotalListenStatFormat" xml:space="preserve">
-    <value>{0} total listens</value>
+    <value>{0} listens</value>
   </data>
   <data name="AudiobookTotalListenStatLabel" xml:space="preserve">
     <value>Total listens</value>
@@ -2762,5 +2762,38 @@
   </data>
   <data name="Volume" xml:space="preserve">
     <value>Volume</value>
+  </data>
+  <data name="RankHistoryPeriod" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="CopyrightOwnerLabel" xml:space="preserve">
+    <value>Producer</value>
+  </data>
+  <data name="NovelSameCopyrightOwner" xml:space="preserve">
+    <value>Same Producer</value>
+  </data>
+  <data name="NovelNoSameCopyrightOwner" xml:space="preserve">
+    <value>No other works from the same producer</value>
+  </data>
+  <data name="PublishedTimeFormat" xml:space="preserve">
+    <value>Published {0}</value>
+  </data>
+  <data name="UpdatedTimeFormat" xml:space="preserve">
+    <value>Updated {0}</value>
+  </data>
+  <data name="UpdateTime" xml:space="preserve">
+    <value>Updated time</value>
+  </data>
+  <data name="VideoPlayStatFormat" xml:space="preserve">
+    <value>{0} plays</value>
+  </data>
+  <data name="VideoCommentStatFormat" xml:space="preserve">
+    <value>{0} comments</value>
+  </data>
+  <data name="VideoHeatStatFormat" xml:space="preserve">
+    <value>{0} heat</value>
+  </data>
+  <data name="VideoDurationStatFormat" xml:space="preserve">
+    <value>{0} duration</value>
   </data>
 </root>

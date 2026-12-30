@@ -11,6 +11,8 @@
       xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Loaded="OnLoaded"
+      Unloaded="OnUnloaded"
       mc:Ignorable="d">
 
     <Page.Resources>
@@ -73,6 +75,20 @@
     </Page.Resources>
 
     <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="DefaultState"/>
+                <VisualState x:Name="HostModeState">
+                    <VisualState.Setters>
+                        <Setter Target="GalleryGrid.(Grid.ColumnSpan)" Value="3"/>
+                        <Setter Target="ColumnDivider.Visibility" Value="Collapsed"/>
+                        <Setter Target="SidePanelGrid.Visibility" Value="Collapsed"/>
+                        <Setter Target="ExitHostModeButton.Visibility" Value="Visible"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="3*"/>
             <ColumnDefinition Width="Auto"/>
@@ -82,7 +98,7 @@
         </Grid.ColumnDefinitions>
 
         <!--  左侧：沉浸式多图大画廊 (小红书风格)  -->
-        <Grid>
+        <Grid x:Name="GalleryGrid">
             <FlipView x:Name="ImageFlipView"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch"
@@ -138,12 +154,13 @@
         </Grid>
 
         <!--  分割竖线  -->
-        <Border Grid.Column="1"
+        <Border x:Name="ColumnDivider"
+                Grid.Column="1"
                 Width="1"
                 Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
 
         <!--  右侧：作者卡片、正文内容与完整评论互动区  -->
-        <Grid Grid.Column="2">
+        <Grid x:Name="SidePanelGrid" Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -178,20 +195,64 @@
                                Text="{x:Bind ViewModel.PublishTime, Mode=OneWay}"/>
                 </StackPanel>
 
-                <Button Grid.Column="2"
-                        Height="32"
-                        Padding="12,0"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="{x:Bind ViewModel.FollowText, Mode=OneWay}"
-                        Command="{x:Bind ViewModel.ToggleFollowCommand}"
-                        CornerRadius="16"
-                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}"
-                        Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
-                    <comp:IconTextBlock IconSize="12"
-                                        IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
-                                        Symbol="Heart"
-                                        Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
-                </Button>
+                <StackPanel Grid.Column="2"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                    <Button Height="32"
+                            Padding="12,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind ViewModel.FollowText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ToggleFollowCommand}"
+                            CornerRadius="16"
+                            Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                        <comp:IconTextBlock IconSize="12"
+                                            IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
+                                            Symbol="Heart"
+                                            Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
+                    </Button>
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
+                        <ic:SymbolIcon FontSize="14" Symbol="MoreHorizontal"/>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}"/>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.OpenInNewWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.OpenInNewWindow}"
+                                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Open"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
             </Grid>
 
             <!--  2. 正文与关联短剧  -->
@@ -368,6 +429,22 @@
                 <comment:CommentReplyPanel Grid.Row="1" ViewModel="{x:Bind ViewModel.CommentMainViewModel.SelectedItem, Mode=OneWay}"/>
             </Grid>
         </Grid>
+
+        <!--  全屏/全窗口/小窗态保留的右上角退出按钮  -->
+        <Button x:Name="ExitHostModeButton"
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Margin="0,12,12,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="{x:Bind cvt:Converter.NovelExitHostModeTooltip(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"
+                Click="OnExitHostModeButtonClick"
+                Opacity="0.65"
+                Style="{StaticResource IconButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelExitHostModeTooltip(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"
+                Visibility="Collapsed">
+            <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.NovelExitHostModeSymbol(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"/>
+        </Button>
 
         <!--  加载动画  -->
         <comp:LoadingWidget Grid.Column="0"

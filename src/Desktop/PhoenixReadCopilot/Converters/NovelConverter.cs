@@ -78,13 +78,32 @@ internal static partial class Converter
             : string.Empty;
 
     public static string NovelSerialStatText(int count) =>
-        count > 0 ? string.Format(Resources.NovelChapterCountFormat, count) : string.Empty;
+        count > 0
+            ? FormatHelper.FormatPlural(
+                count,
+                Resources.ChapterCountSingularFormat,
+                Resources.ChapterCountFormat
+            )
+            : string.Empty;
 
     public static string NovelScoreText(double score) =>
         score > 0 ? score.ToString("0.0") : string.Empty;
 
-    public static string NovelAuthorSubtitle(string? introduction) =>
-        !string.IsNullOrWhiteSpace(introduction) ? introduction.Trim() : Resources.Author;
+    public static string PublishedTimeText(long unixSeconds)
+    {
+        string formatted = FormatHelper.FormatUnixSeconds(unixSeconds);
+        return string.IsNullOrEmpty(formatted)
+            ? string.Empty
+            : string.Format(Resources.PublishedTimeFormat, formatted);
+    }
+
+    public static string UpdatedTimeText(long unixSeconds)
+    {
+        string formatted = FormatHelper.FormatUnixSeconds(unixSeconds);
+        return string.IsNullOrEmpty(formatted)
+            ? string.Empty
+            : string.Format(Resources.UpdatedTimeFormat, formatted);
+    }
 
     public static string NovelCompactOverlayTooltip(bool isCompact) =>
         isCompact ? Resources.NovelExitCompactOverlay : Resources.NovelCompactOverlay;

@@ -5,6 +5,7 @@
              xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ic="using:FluentIcons.WinUI"
              xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
@@ -32,6 +33,15 @@
                                     Command="{x:Bind OpenCommand}"
                                     DataContext="{x:Bind}"
                                     Style="{StaticResource GridRepeaterItemStyle}">
+                                <Button.ContextFlyout>
+                                    <MenuFlyout ShouldConstrainToRootBounds="False">
+                                        <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
+                                            <MenuFlyoutItem.Icon>
+                                                <ic:SymbolIcon Symbol="Open"/>
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </Button.ContextFlyout>
                                 <Grid x:Name="TemplateContent">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*"/>

@@ -104,7 +104,9 @@
                        Style="{StaticResource CaptionTextBlockStyle}"/>
             <community:SettingsExpander.Items>
                 <community:SettingsCard ContentAlignment="Left">
-                    <ScrollViewer MaxHeight="220"
+                    <ScrollViewer Width="336"
+                                  MaxHeight="220"
+                                  Padding="0,0,12,0"
                                   HorizontalAlignment="Stretch"
                                   Style="{StaticResource PageScrollViewerStyle}">
                         <comp:RevealFocusPanel x:Name="ToneRevealFocusPanel">
@@ -115,16 +117,14 @@
             </community:SettingsExpander.Items>
         </community:SettingsExpander>
 
-        <!--  语速（对齐 VideoTransportControl 滑动条）  -->
+        <!--  语速  -->
         <community:SettingsCard Header="{x:Bind strings:Resources.PlaybackRate}">
             <Slider x:Name="SpeedSlider"
-                    Width="180"
+                    Width="160"
                     IsThumbToolTipEnabled="True"
                     Maximum="3.0"
                     Minimum="0.5"
                     StepFrequency="0.1"
-                    TickFrequency="0.1"
-                    TickPlacement="Outside"
                     ValueChanged="OnSpeedValueChanged"
                     Value="1.0"/>
         </community:SettingsCard>
@@ -132,12 +132,11 @@
         <!--  音量  -->
         <community:SettingsCard Header="{x:Bind strings:Resources.Volume}">
             <Slider x:Name="VolumeSlider"
-                    Width="180"
+                    Width="160"
                     IsThumbToolTipEnabled="True"
                     Maximum="100"
                     Minimum="0"
                     StepFrequency="1"
-                    TickFrequency="1"
                     ValueChanged="OnVolumeValueChanged"
                     Value="100"/>
         </community:SettingsCard>

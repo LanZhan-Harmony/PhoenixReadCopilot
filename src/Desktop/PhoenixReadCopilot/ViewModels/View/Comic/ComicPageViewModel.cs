@@ -11,7 +11,6 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Reading;
-using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.Windows;
@@ -208,7 +207,6 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         );
         DetailSection = new ComicInfoSectionViewModel(
             ToggleFavoriteAsync,
-            OpenAuthorSpace,
             SwitchToOnlineReadingAsync
         );
         BookmarkSection = new ComicBookmarkSectionViewModel(
@@ -639,7 +637,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        new ComicWindow().OpenComic(
+        StandaloneWindow.OpenComic(
             new ComicNavigationArgs(
                 _comicId,
                 ComicTitle,
@@ -984,17 +982,6 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         DetailSection.IsFavorited = next;
     }
 
-    private void OpenAuthorSpace()
-    {
-        string? authorId = _details?.Comic.Author.Id;
-        if (string.IsNullOrWhiteSpace(authorId))
-        {
-            return;
-        }
-
-        _navigationService.NavigateToOver(typeof(UserSpacePage), _details!.Comic.Author);
-    }
-
     private async Task SwitchToOnlineReadingAsync()
     {
         if (string.IsNullOrWhiteSpace(_comicId))
@@ -1053,7 +1040,10 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        _navigationService.NavigateToOver(typeof(NovelPage), NovelNavigationArgs.FromNovel(novel));
+        _navigationService.NavigateToOver(
+            typeof(Pages.Overlay.NovelPage),
+            NovelNavigationArgs.FromNovel(novel)
+        );
     }
 
     private void JumpToBookmark(ComicBookmark bookmark)

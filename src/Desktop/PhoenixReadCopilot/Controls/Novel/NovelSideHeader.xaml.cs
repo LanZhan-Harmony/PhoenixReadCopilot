@@ -47,10 +47,7 @@ internal sealed partial class NovelSideHeader : UserControl
     private void OnViewModelChanged(NovelPageViewModel? oldValue, NovelPageViewModel? newValue)
     {
         oldValue?.SectionInitialized -= OnSectionInitialized;
-        if (newValue is not null)
-        {
-            newValue.SectionInitialized += OnSectionInitialized;
-        }
+        newValue?.SectionInitialized += OnSectionInitialized;
 
         InitializeTabs();
     }

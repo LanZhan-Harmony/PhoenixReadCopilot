@@ -246,7 +246,6 @@
                                             Maximum="100"
                                             Minimum="0"
                                             StepFrequency="1"
-                                            TickFrequency="1"
                                             Value="{x:Bind ViewModel.Volume, Mode=TwoWay}"/>
                                 </StackPanel>
                             </Flyout>

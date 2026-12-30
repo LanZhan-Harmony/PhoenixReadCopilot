@@ -61,17 +61,17 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <TitleBar x:Name="MainTitleBar"
-                  Title="{x:Bind strings:Resources.AppName}"
-                  BackRequested="OnBackRequested"
-                  IsBackButtonEnabled="True"
-                  IsBackButtonVisible="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
-                  SizeChanged="OnMainTitleBarSizeChanged">
-            <TitleBar.IconSource>
+        <comp:AppTitleBar x:Name="MainTitleBar"
+                          Title="{x:Bind strings:Resources.AppName}"
+                          BackRequested="OnBackRequested"
+                          IsBackButtonEnabled="True"
+                          IsBackButtonVisible="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
+                          SizeChanged="OnMainTitleBarSizeChanged">
+            <comp:AppTitleBar.IconSource>
                 <ImageIconSource ImageSource="/Assets/Logo/Icon.ico"/>
-            </TitleBar.IconSource>
+            </comp:AppTitleBar.IconSource>
 
-            <TitleBar.LeftHeader>
+            <comp:AppTitleBar.LeftHeader>
                 <StackPanel Margin="12,0,0,0"
                             VerticalAlignment="Center"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -95,7 +95,7 @@
                                                   Symbol="CalendarClock"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.ViewLater}"/>
                 </StackPanel>
-            </TitleBar.LeftHeader>
+            </comp:AppTitleBar.LeftHeader>
 
             <comp:AppSearchBox x:Name="SearchBox"
                                      MinWidth="380"
@@ -104,7 +104,7 @@
                                      HorizontalAlignment="Stretch"
                                      VerticalAlignment="Center"/>
 
-            <TitleBar.RightHeader>
+            <comp:AppTitleBar.RightHeader>
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -118,8 +118,8 @@
                     <local:Pinner Grid.Column="1" VerticalAlignment="Center"/>
                     <comp:HeaderAccountControl Grid.Column="2"/>
                 </Grid>
-            </TitleBar.RightHeader>
-        </TitleBar>
+            </comp:AppTitleBar.RightHeader>
+        </comp:AppTitleBar>
 
         <TitleBar x:Name="SecondaryTitleBar"
                   Title="{x:Bind strings:Resources.AppName}"

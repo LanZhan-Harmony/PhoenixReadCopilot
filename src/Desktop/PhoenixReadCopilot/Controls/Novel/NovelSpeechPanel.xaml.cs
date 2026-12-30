@@ -327,7 +327,7 @@ internal sealed partial class NovelSpeechPanel : UserControl
 
         if (ViewModel.IsSeparateWindow)
         {
-            new AudiobookWindow().OpenAudiobook(args);
+            StandaloneWindow.OpenAudiobook(args);
         }
         else
         {

@@ -15,6 +15,11 @@
                 AutomationProperties.Name="{x:Bind Title}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
+                    <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
+                        <MenuFlyoutItem.Icon>
+                            <ic:SymbolIcon Symbol="Open"/>
+                        </MenuFlyoutItem.Icon>
+                    </MenuFlyoutItem>
                     <MenuFlyoutItem Command="{x:Bind AddToViewLaterCommand}" Text="{x:Bind strings:Resources.AddToViewLater}">
                         <MenuFlyoutItem.Icon>
                             <ic:SymbolIcon Symbol="CalendarAdd"/>

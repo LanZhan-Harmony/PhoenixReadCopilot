@@ -2333,7 +2333,7 @@
     <value>共 {0} 話</value>
   </data>
   <data name="ComicTotalReadCountFormat" xml:space="preserve">
-    <value>{0} 閱讀</value>
+    <value>{0} 人氣</value>
   </data>
   <data name="ComicFavoriteCountFormat" xml:space="preserve">
     <value>{0} 收藏</value>
@@ -2623,13 +2623,13 @@
     <value>倒退 15 秒</value>
   </data>
   <data name="AudiobookListenStatFormat" xml:space="preserve">
-    <value>{0} 人在聽</value>
+    <value>{0} 在聽</value>
   </data>
   <data name="AudiobookListenStatLabel" xml:space="preserve">
     <value>在聽人數</value>
   </data>
   <data name="AudiobookTotalListenStatFormat" xml:space="preserve">
-    <value>總收聽 {0}</value>
+    <value>{0} 收聽</value>
   </data>
   <data name="AudiobookTotalListenStatLabel" xml:space="preserve">
     <value>累計收聽量</value>
@@ -2762,5 +2762,38 @@
   </data>
   <data name="Volume" xml:space="preserve">
     <value>音量</value>
+  </data>
+  <data name="RankHistoryPeriod" xml:space="preserve">
+    <value>往期</value>
+  </data>
+  <data name="CopyrightOwnerLabel" xml:space="preserve">
+    <value>出品方</value>
+  </data>
+  <data name="NovelSameCopyrightOwner" xml:space="preserve">
+    <value>同出品方</value>
+  </data>
+  <data name="NovelNoSameCopyrightOwner" xml:space="preserve">
+    <value>暫無同出品方其他作品</value>
+  </data>
+  <data name="PublishedTimeFormat" xml:space="preserve">
+    <value>{0} 發布</value>
+  </data>
+  <data name="UpdatedTimeFormat" xml:space="preserve">
+    <value>{0} 更新</value>
+  </data>
+  <data name="UpdateTime" xml:space="preserve">
+    <value>更新時間</value>
+  </data>
+  <data name="VideoPlayStatFormat" xml:space="preserve">
+    <value>{0} 播放</value>
+  </data>
+  <data name="VideoCommentStatFormat" xml:space="preserve">
+    <value>{0} 評論</value>
+  </data>
+  <data name="VideoHeatStatFormat" xml:space="preserve">
+    <value>{0} 熱度</value>
+  </data>
+  <data name="VideoDurationStatFormat" xml:space="preserve">
+    <value>{0} 時長</value>
   </data>
 </root>

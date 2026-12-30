@@ -1,5 +1,6 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Strings;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -26,4 +27,14 @@ internal sealed partial class RankDramaItemViewModel(
     /// 是否为前三名.
     /// </summary>
     public bool IsTopRank => Rank is >= 1 and <= 3;
+
+    /// <summary>
+    /// 未上线剧集角标文案（预告 / 待上线）.
+    /// </summary>
+    public string UpcomingStatusText => HasTrailers ? Resources.Trailer : Resources.Upcoming;
+
+    /// <summary>
+    /// 标题最大行数（未上线卡片需为预约按钮留出空间）.
+    /// </summary>
+    public int TitleMaxLines => IsUpcoming ? 1 : 2;
 }

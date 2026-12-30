@@ -1160,67 +1160,8 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         }
         else
         {
-            HashSet<int> triedTones = [];
-            AudiobookMedia? resolvedMedia = null;
-            string bookId = !string.IsNullOrWhiteSpace(PlaybackBookId)
-                ? PlaybackBookId
-                : SourceAudiobookId;
-
-            while (true)
-            {
-                triedTones.Add(CurrentToneId);
-                try
-                {
-                    resolvedMedia = await _audiobookService.ResolveMediaAsync(
-                        bookId,
-                        chapter.Id,
-                        CurrentToneId,
-                        ct
-                    );
-                    break;
-                }
-                catch (PhoenixReadApiProviderException ex)
-                    when (string.Equals(ex.ProviderCode, "101019", StringComparison.Ordinal))
-                {
-                    int rejectedTone = CurrentToneId;
-                    _logger.ZLogWarning(
-                        $"服务端拒绝音色 NO_THIS_TONE(101019): bookId={bookId}, chapterId={chapter.Id}, toneId={rejectedTone}"
-                    );
-                    AvailableTones = [.. AvailableTones.Where(t => t.ToneId != rejectedTone)];
-                    AudiobookToneOption? fallback = AvailableTones.FirstOrDefault(t =>
-                        !triedTones.Contains(t.ToneId) && !t.IsHuman
-                    ) ?? AvailableTones.FirstOrDefault(t => !triedTones.Contains(t.ToneId));
-                    if (fallback is null)
-                    {
-                        TonesChanged?.Invoke(this, EventArgs.Empty);
-                        throw;
-                    }
-
-                    CurrentToneId = fallback.ToneId;
-                    CurrentTone = fallback;
-                    if (
-                        fallback.ToneId > 0
-                        && !string.IsNullOrWhiteSpace(RelatedNovelId)
-                        && _aiChapters.Count > 0
-                    )
-                    {
-                        PlaybackBookId = RelatedNovelId;
-                        bookId = RelatedNovelId;
-                        Chapters = _aiChapters;
-                        int mappedIdx = FindChapterIndex(Chapters, null, chapter.ChapterNumber);
-                        if (mappedIdx >= 0)
-                        {
-                            CurrentChapterIndex = mappedIdx;
-                            chapter = Chapters[mappedIdx];
-                        }
-                    }
-
-                    TonesChanged?.Invoke(this, EventArgs.Empty);
-                    ChapterChanged?.Invoke(this, EventArgs.Empty);
-                }
-            }
-
-            AudiobookMedia media = resolvedMedia!;
+            (AudiobookMedia media, chapter, string bookId) =
+                await ResolveOnlineMediaWithToneFallbackAsync(chapter, ct);
             timepoints = await _audiobookService.GetTimepointsAsync(
                 bookId,
                 chapter.Id,
@@ -1249,75 +1190,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         // 无论真人还是 AI，只要返回了时间轴就拉取章节正文渲染同步高亮
         if (timepoints.Count > 0)
         {
-            try
-            {
-                NovelChapterContent? content = localContent;
-                if (content is null && !IsLocalMode)
-                {
-                    string novelBookId = !string.IsNullOrWhiteSpace(ReadAlongNovelId)
-                        ? ReadAlongNovelId
-                        : PlaybackBookId;
-                    content = await _novelService.GetChapterContentAsync(
-                        novelBookId,
-                        chapter.Id,
-                        ct
-                    );
-                }
-
-                if (content is not null && gen == _loadGeneration)
-                {
-                    CurrentDocument = NovelContentParser.Parse(
-                        content,
-                        new NovelChapter
-                        {
-                            Id = chapter.Id,
-                            Title = chapter.Title,
-                            ChapterNumber = chapter.ChapterNumber,
-                        }
-                    );
-                    _useZeroBasedBodyIndex = DetectZeroBasedBodyIndex(CurrentDocument, timepoints);
-                    int firstRaw =
-                        CurrentDocument.Paragraphs.Count > 0
-                            ? CurrentDocument.Paragraphs[0].RawIndex
-                            : 0;
-                    int minPara = int.MaxValue;
-                    int maxPara = int.MinValue;
-                    foreach (AudiobookTimepoint tp in timepoints)
-                    {
-                        if (!tp.IsTitle)
-                        {
-                            minPara = Math.Min(minPara, tp.StartParagraphIndex);
-                            maxPara = Math.Max(maxPara, tp.StartParagraphIndex);
-                        }
-                    }
-
-                    string firstTps = string.Join(
-                        "; ",
-                        timepoints
-                            .Take(4)
-                            .Select(tp =>
-                                $"({(tp.IsTitle ? "T" : tp.StartParagraphIndex)}:{tp.StartParagraphOffset}-{tp.EndParagraphOffset}@{tp.StartOffsetMs}-{tp.EndOffsetMs})"
-                            )
-                    );
-                    string firstLens = string.Join(
-                        ",",
-                        CurrentDocument
-                            .Paragraphs.Take(4)
-                            .Select(p => $"{p.RawIndex}:{p.Text.Length}")
-                    );
-                    _logger.ZLogInformation(
-                        $"有声书时间轴对齐 chapterId={chapter.Id} contentParas={content.ParagraphCount} parsed={CurrentDocument.Paragraphs.Count} firstRaw={firstRaw} minPara={(minPara == int.MaxValue ? -1 : minPara)} maxPara={(maxPara == int.MinValue ? -1 : maxPara)} zeroBased={_useZeroBasedBodyIndex} tps=[{firstTps}] lens=[{firstLens}]"
-                    );
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.ZLogWarning(ex, $"加载有声字幕正文失败: chapterId={chapter.Id}");
-            }
+            await LoadSubtitleDocumentAsync(chapter, timepoints, localContent, gen, ct);
         }
 
         if (gen != _loadGeneration)
@@ -1354,6 +1227,115 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         UpdateSmtcMetadata();
         UpdateHighlightForPosition(Position, force: true);
         RaiseStateChanged();
+    }
+
+    private async Task<(
+        AudiobookMedia Media,
+        AudiobookChapter Chapter,
+        string BookId
+    )> ResolveOnlineMediaWithToneFallbackAsync(AudiobookChapter chapter, CancellationToken ct)
+    {
+        HashSet<int> triedTones = [];
+        string bookId = !string.IsNullOrWhiteSpace(PlaybackBookId)
+            ? PlaybackBookId
+            : SourceAudiobookId;
+
+        while (true)
+        {
+            triedTones.Add(CurrentToneId);
+            try
+            {
+                AudiobookMedia media = await _audiobookService.ResolveMediaAsync(
+                    bookId,
+                    chapter.Id,
+                    CurrentToneId,
+                    ct
+                );
+                return (media, chapter, bookId);
+            }
+            catch (PhoenixReadApiProviderException ex)
+                when (string.Equals(ex.ProviderCode, "101019", StringComparison.Ordinal))
+            {
+                int rejectedTone = CurrentToneId;
+                _logger.ZLogWarning(
+                    $"服务端拒绝音色 NO_THIS_TONE(101019): bookId={bookId}, chapterId={chapter.Id}, toneId={rejectedTone}"
+                );
+                AvailableTones = [.. AvailableTones.Where(t => t.ToneId != rejectedTone)];
+                AudiobookToneOption? fallback = AvailableTones.FirstOrDefault(t =>
+                    !triedTones.Contains(t.ToneId) && !t.IsHuman
+                ) ?? AvailableTones.FirstOrDefault(t => !triedTones.Contains(t.ToneId));
+                if (fallback is null)
+                {
+                    TonesChanged?.Invoke(this, EventArgs.Empty);
+                    throw;
+                }
+
+                CurrentToneId = fallback.ToneId;
+                CurrentTone = fallback;
+                if (
+                    fallback.ToneId > 0
+                    && !string.IsNullOrWhiteSpace(RelatedNovelId)
+                    && _aiChapters.Count > 0
+                )
+                {
+                    PlaybackBookId = RelatedNovelId;
+                    bookId = RelatedNovelId;
+                    Chapters = _aiChapters;
+                    int mappedIdx = FindChapterIndex(Chapters, null, chapter.ChapterNumber);
+                    if (mappedIdx >= 0)
+                    {
+                        CurrentChapterIndex = mappedIdx;
+                        chapter = Chapters[mappedIdx];
+                    }
+                }
+
+                TonesChanged?.Invoke(this, EventArgs.Empty);
+                ChapterChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    private async Task LoadSubtitleDocumentAsync(
+        AudiobookChapter chapter,
+        IReadOnlyList<AudiobookTimepoint> timepoints,
+        NovelChapterContent? localContent,
+        int gen,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            NovelChapterContent? content = localContent;
+            if (content is null && !IsLocalMode)
+            {
+                string novelBookId = !string.IsNullOrWhiteSpace(ReadAlongNovelId)
+                    ? ReadAlongNovelId
+                    : PlaybackBookId;
+                content = await _novelService.GetChapterContentAsync(novelBookId, chapter.Id, ct);
+            }
+
+            if (content is not null && gen == _loadGeneration)
+            {
+                CurrentDocument = NovelContentParser.Parse(
+                    content,
+                    new NovelChapter
+                    {
+                        Id = chapter.Id,
+                        Title = chapter.Title,
+                        ChapterNumber = chapter.ChapterNumber,
+                    }
+                );
+                _useZeroBasedBodyIndex = DetectZeroBasedBodyIndex(CurrentDocument, timepoints);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"加载有声字幕正文失败: chapterId={chapter.Id}");
+        }
     }
 
     private async Task<MpvClient> EnsureClientAsync(CancellationToken ct)

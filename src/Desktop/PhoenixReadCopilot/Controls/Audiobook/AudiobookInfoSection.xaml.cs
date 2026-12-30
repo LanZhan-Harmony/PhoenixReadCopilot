@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Audiobook;
 
@@ -22,6 +23,14 @@ internal sealed partial class AudiobookInfoSection : UserControl
     public AudiobookInfoSection()
     {
         InitializeComponent();
+    }
+
+    private void OnCoverClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.CoverUri is { } coverUri)
+        {
+            new GalleryWindow(coverUri, [coverUri]).Activate();
+        }
     }
 
     private void OnTagButtonClick(object sender, RoutedEventArgs e)

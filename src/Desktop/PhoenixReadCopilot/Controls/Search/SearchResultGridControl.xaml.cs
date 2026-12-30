@@ -43,6 +43,22 @@ internal sealed partial class SearchResultGridControl : UserControl
         new PropertyMetadata(null)
     );
 
+    /// <summary>
+    /// 网格项最小高度.
+    /// </summary>
+    public double MinItemHeight
+    {
+        get => (double)GetValue(MinItemHeightProperty);
+        set => SetValue(MinItemHeightProperty, value);
+    }
+
+    public static readonly DependencyProperty MinItemHeightProperty = DependencyProperty.Register(
+        nameof(MinItemHeight),
+        typeof(double),
+        typeof(SearchResultGridControl),
+        new PropertyMetadata(320d)
+    );
+
     public SearchResultGridControl()
     {
         InitializeComponent();

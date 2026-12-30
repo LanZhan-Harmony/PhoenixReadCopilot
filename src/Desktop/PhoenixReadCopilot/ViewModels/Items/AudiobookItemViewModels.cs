@@ -4,6 +4,7 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -98,7 +99,7 @@ internal sealed partial class AudiobookRelatedCardItemViewModel : ObservableObje
         Audiobook = audiobook;
         _onOpen = onOpen;
         CoverUri = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
-        BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
+        BadgeText = HistoryProgressFormatter.FormatBookCountBadge(
             audiobook.SerialCount,
             audiobook.StatusText,
             isComic: false,
@@ -108,4 +109,13 @@ internal sealed partial class AudiobookRelatedCardItemViewModel : ObservableObje
 
     [RelayCommand]
     private void Open() => _onOpen(this);
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (!string.IsNullOrWhiteSpace(Audiobook.Id))
+        {
+            StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(Audiobook));
+        }
+    }
 }

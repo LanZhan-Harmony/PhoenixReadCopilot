@@ -36,8 +36,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserDramaItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
@@ -58,8 +57,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserVideoAlbumItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.VideoAlbums, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.VideoAlbums, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
@@ -80,8 +78,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserShortVideoItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.ShortVideos, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.ShortVideos, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
@@ -102,8 +99,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserPostItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Posts, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.Posts, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
@@ -124,8 +120,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserBookItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Books, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.Books, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
@@ -146,12 +141,11 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserAudiobookItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Audiobooks, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.Audiobooks, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"
-                                               MinItemHeight="320"
+                                               MinItemHeight="240"
                                                MinItemWidth="180"
                                                MinRowSpacing="4"/>
                         </ItemsRepeater.Layout>
@@ -206,8 +200,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserReservationDramaItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}"
->
+                                   ItemsSource="{x:Bind PageViewModel.Reservations, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"

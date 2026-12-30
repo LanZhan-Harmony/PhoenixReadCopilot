@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
+using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Windows;
 using Resources = PhoenixReadCopilot.Strings.Resources;
@@ -82,7 +83,7 @@ internal sealed partial class NovelRelatedItemViewModel(Novel novel, Action<Nove
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(novel.CoverUrl);
     public double Score => Data.Score;
     public string BadgeText { get; } =
-        HistoryProgressFormatter.FormatBookStatusBadge(
+        HistoryProgressFormatter.FormatBookCountBadge(
             novel.SerialCount,
             novel.StatusText,
             isComic: false,
@@ -97,7 +98,7 @@ internal sealed partial class NovelRelatedItemViewModel(Novel novel, Action<Nove
     {
         if (!string.IsNullOrWhiteSpace(Data.Id))
         {
-            new NovelWindow().OpenNovel(NovelNavigationArgs.FromNovel(Data));
+            StandaloneWindow.OpenNovel(NovelNavigationArgs.FromNovel(Data));
         }
     }
 
@@ -163,4 +164,19 @@ internal sealed partial class NovelAdaptationItemViewModel : ViewModelBase
 
     [RelayCommand]
     private void Open() => _onOpen(this);
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (Drama is { Id.Length: > 0 } drama)
+        {
+            new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(drama));
+            return;
+        }
+
+        if (Audiobook is { Id.Length: > 0 } audiobook)
+        {
+            StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(audiobook));
+        }
+    }
 }

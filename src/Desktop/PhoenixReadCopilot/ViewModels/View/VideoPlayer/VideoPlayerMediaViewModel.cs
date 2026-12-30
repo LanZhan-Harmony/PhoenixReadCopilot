@@ -805,9 +805,9 @@ internal sealed partial class VideoPlayerMediaViewModel(
         {
             _ = ChangeFormatAsync(selectedFormat, pageToken, loadToken);
         }
-        else if (Player is not null)
+        else
         {
-            Player.IsPlayerDataLoading = false;
+            Player?.IsPlayerDataLoading = false;
         }
     }
 }

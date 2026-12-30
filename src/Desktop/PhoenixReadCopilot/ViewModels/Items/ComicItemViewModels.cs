@@ -91,7 +91,7 @@ internal sealed partial class ComicRelatedItemViewModel(Comic comic, Action<Comi
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(comic.CoverUrl);
     public double Score => Data.Score;
     public string BadgeText { get; } =
-        HistoryProgressFormatter.FormatBookStatusBadge(
+        HistoryProgressFormatter.FormatBookCountBadge(
             comic.SerialCount,
             comic.StatusText,
             isComic: true,
@@ -106,7 +106,7 @@ internal sealed partial class ComicRelatedItemViewModel(Comic comic, Action<Comi
     {
         if (!string.IsNullOrWhiteSpace(Data.Id))
         {
-            new ComicWindow().OpenComic(ComicNavigationArgs.FromComic(Data));
+            StandaloneWindow.OpenComic(ComicNavigationArgs.FromComic(Data));
         }
     }
 

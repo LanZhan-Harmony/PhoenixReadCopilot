@@ -5,7 +5,7 @@ using PhoenixReadCopilot.Core.Models.Reading;
 namespace PhoenixReadCopilot.Contracts.Services;
 
 /// <summary>
-/// 全局单例有声听书播放会话服务契约（与页面生命周期解耦，供 AudiobookPage、AudiobookWindow、NovelPage 及迷你播控条共享）.
+/// 全局单例有声听书播放会话服务契约（与页面生命周期解耦，供 AudiobookPage、StandaloneWindow、NovelPage 及迷你播控条共享）.
 /// </summary>
 internal interface IAudiobookPlaybackService : IAsyncDisposable
 {

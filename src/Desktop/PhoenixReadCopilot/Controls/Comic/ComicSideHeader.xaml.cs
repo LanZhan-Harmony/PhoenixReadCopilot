@@ -47,10 +47,7 @@ internal sealed partial class ComicSideHeader : UserControl
     private void OnViewModelChanged(ComicPageViewModel? oldValue, ComicPageViewModel? newValue)
     {
         oldValue?.SectionInitialized -= OnSectionInitialized;
-        if (newValue is not null)
-        {
-            newValue.SectionInitialized += OnSectionInitialized;
-        }
+        newValue?.SectionInitialized += OnSectionInitialized;
 
         InitializeTabs();
     }

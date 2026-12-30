@@ -20,13 +20,22 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <comp:CoverImage Grid.Column="0"
-                                 Width="120"
-                                 Height="160"
-                                 CornerRadius="6"
-                                 DecodePixelWidth="120"
-                                 Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"
-                                 Symbol="Book"/>
+                <Button MinWidth="0"
+                        MinHeight="0"
+                        Padding="0"
+                        AutomationProperties.Name="{x:Bind ViewModel.ComicTitle, Mode=OneWay}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OnCoverClick"
+                        CornerRadius="6"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.ComicTitle, Mode=OneWay}">
+                    <comp:CoverImage Width="120"
+                                     Height="160"
+                                     CornerRadius="6"
+                                     DecodePixelWidth="120"
+                                     Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"
+                                     Symbol="Book"/>
+                </Button>
                 <StackPanel Grid.Column="1" Spacing="8">
                     <TextBlock FontSize="16"
                                FontWeight="SemiBold"
@@ -136,48 +145,44 @@
                 </Grid>
             </Button>
 
-            <!--  作者（可点击跳转作者主页 UserSpacePage）  -->
-            <TextBlock Margin="0,8,0,0"
-                       FontSize="14"
-                       FontWeight="SemiBold"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Text="{x:Bind strings:Resources.Author}"
-                       Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}"/>
-            <Button Padding="10,8"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    AutomationProperties.Name="{x:Bind strings:Resources.AuthorSpace}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Command="{x:Bind ViewModel.OpenAuthorSpaceCommand, Mode=OneWay}"
-                    CornerRadius="6"
-                    IsEnabled="{x:Bind ViewModel.CanOpenAuthorSpace, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <PersonPicture Width="40"
-                                   Height="40"
-                                   DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                                   ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.AuthorAvatarUri, 40), Mode=OneWay}"/>
-                    <StackPanel Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Spacing="2">
-                        <TextBlock FontSize="14"
-                                   FontWeight="SemiBold"
-                                   Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   MaxLines="1"
-                                   Text="{x:Bind cvt:Converter.NovelAuthorSubtitle(ViewModel.AuthorIntroduction), Mode=OneWay}"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelAuthorSubtitle(ViewModel.AuthorIntroduction), Mode=OneWay}"/>
-                    </StackPanel>
-                </Grid>
-            </Button>
+            <!--  作者  -->
+            <StackPanel Margin="0,8,0,0"
+                        Spacing="4"
+                        Visibility="{x:Bind ViewModel.HasAuthor, Mode=OneWay}">
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{x:Bind strings:Resources.Author}"/>
+                <TextBlock Margin="2,0,0,0"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           IsTextSelectionEnabled="True"
+                           Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                           TextWrapping="Wrap"/>
+                <TextBlock Margin="2,0,0,0"
+                           FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           IsTextSelectionEnabled="True"
+                           LineHeight="20"
+                           Text="{x:Bind ViewModel.AuthorIntroduction, Mode=OneWay}"
+                           TextWrapping="Wrap"
+                           Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.AuthorIntroduction), Mode=OneWay}"/>
+            </StackPanel>
+
+            <!--  出品方  -->
+            <StackPanel Margin="0,8,0,0"
+                        Spacing="4"
+                        Visibility="{x:Bind ViewModel.HasCopyrightOwner, Mode=OneWay}">
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{x:Bind strings:Resources.CopyrightOwnerLabel}"/>
+                <TextBlock Margin="2,0,0,0"
+                           FontSize="14"
+                           IsTextSelectionEnabled="True"
+                           Text="{x:Bind ViewModel.CopyrightOwner, Mode=OneWay}"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
         </StackPanel>
     </ScrollView>
 </UserControl>

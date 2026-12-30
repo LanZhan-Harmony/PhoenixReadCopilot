@@ -393,20 +393,11 @@ internal sealed partial class AudiobookStage : UserControl
     private void OnStageSizeChanged(object sender, SizeChangedEventArgs e)
     {
         Vector2 sz = new((float)e.NewSize.Width, (float)e.NewSize.Height);
-        if (_gradientContainer is not null)
-        {
-            _gradientContainer.Size = sz;
-        }
+        _gradientContainer?.Size = sz;
 
-        if (_gradVisualA is not null)
-        {
-            _gradVisualA.Size = sz;
-        }
+        _gradVisualA?.Size = sz;
 
-        if (_gradVisualB is not null)
-        {
-            _gradVisualB.Size = sz;
-        }
+        _gradVisualB?.Size = sz;
     }
 
     private async Task UpdateBackgroundAsync(bool forceReloadBytes)
@@ -556,13 +547,6 @@ internal sealed partial class AudiobookStage : UserControl
 
         bool isDark = ActualTheme == ElementTheme.Dark;
         List<Color> colors = CoverVisualHelper.BuildBackgroundGradientColors(palette, isDark);
-        string hexStops = string.Join(
-            ", ",
-            colors.Select(c => $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}")
-        );
-        _logger.ZLogInformation(
-            $"应用有声书取色渐变: palette={palette.Count}, stops=[{hexStops}], size={sz.X:0}x{sz.Y:0}, dark={isDark}"
-        );
 
         SpriteVisual target = _useGradA ? _gradVisualA! : _gradVisualB!;
         SpriteVisual old = _useGradA ? _gradVisualB! : _gradVisualA!;

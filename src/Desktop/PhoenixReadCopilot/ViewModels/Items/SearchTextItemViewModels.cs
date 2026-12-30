@@ -7,6 +7,7 @@ using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
@@ -29,6 +30,15 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (!string.IsNullOrEmpty(Data.Id))
+        {
+            StandaloneWindow.OpenArticle(ArticleNavigationArgs.FromPost(Data));
         }
     }
 
@@ -101,7 +111,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(NovelPage),
+                typeof(Pages.Overlay.NovelPage),
                 NovelNavigationArgs.FromNovel(novel)
             );
             return;
@@ -113,6 +123,27 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
                 typeof(ComicPage),
                 ComicNavigationArgs.FromComic(comic)
             );
+            return;
+        }
+
+        ItemServices.Notification.ShowInAppNotification(
+            Resources.UnsupportedContentTip,
+            NotificationType.Information
+        );
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            StandaloneWindow.OpenNovel(NovelNavigationArgs.FromNovel(novel));
+            return;
+        }
+
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            StandaloneWindow.OpenComic(ComicNavigationArgs.FromComic(comic));
             return;
         }
 
@@ -166,6 +197,15 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
                 typeof(AudiobookPage),
                 AudiobookNavigationArgs.FromAudiobook(Data)
             );
+        }
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (!string.IsNullOrWhiteSpace(Data.Id))
+        {
+            StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(Data));
         }
     }
 

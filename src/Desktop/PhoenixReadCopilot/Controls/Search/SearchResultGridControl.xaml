@@ -25,7 +25,7 @@
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
-                                           MinItemHeight="320"
+                                           MinItemHeight="{x:Bind MinItemHeight, Mode=OneWay}"
                                            MinItemWidth="180"
                                            MinRowSpacing="4"/>
                     </ItemsRepeater.Layout>

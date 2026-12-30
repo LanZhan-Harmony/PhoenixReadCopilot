@@ -30,6 +30,31 @@ internal sealed partial class NovelListSection : UserControl
         InitializeComponent();
     }
 
+    private void OnScrollViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
+    {
+        if (
+            ViewModel is null
+            || !ViewModel.HasMore
+            || ViewModel.IsLoading
+            || ViewModel.IsLoadingMore
+            || sender is not ScrollViewer sv
+        )
+        {
+            return;
+        }
+
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            if (
+                ViewModel is { HasMore: true, IsLoading: false, IsLoadingMore: false }
+                && sv.ExtentHeight - sv.ViewportHeight - sv.VerticalOffset <= 240
+            )
+            {
+                _ = ViewModel.LoadMoreAsync();
+            }
+        });
+    }
+
     private void OnElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
         if (args.Element is FrameworkElement element)

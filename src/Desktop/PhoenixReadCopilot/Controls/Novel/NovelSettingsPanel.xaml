@@ -15,6 +15,7 @@
 
     <UserControl.Resources>
         <Thickness x:Key="SettingsExpanderItemPadding">40,8,0,8</Thickness>
+        <x:Double x:Key="SettingsCardWrapThreshold">0</x:Double>
     </UserControl.Resources>
 
     <Grid Width="400"

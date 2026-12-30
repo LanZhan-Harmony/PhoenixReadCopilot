@@ -2,6 +2,7 @@ using FluentIcons.Common;
 using Microsoft.UI.Xaml;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Strings;
 
 namespace PhoenixReadCopilot.Converters;
@@ -18,6 +19,15 @@ internal static partial class Converter
 
     public static string AudiobookChapterCountText(int count) =>
         string.Format(Resources.AudiobookChapterCountFormat, count);
+
+    public static string AudiobookSerialStatText(int count) =>
+        count > 0
+            ? FormatHelper.FormatPlural(
+                count,
+                Resources.ChapterCountSingularFormat,
+                Resources.ChapterCountFormat
+            )
+            : string.Empty;
 
     public static string AudiobookDurationText(TimeSpan value)
     {

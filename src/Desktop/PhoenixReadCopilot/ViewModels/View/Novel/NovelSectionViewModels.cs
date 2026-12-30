@@ -124,7 +124,6 @@ internal sealed partial class NovelCatalogSectionViewModel(Action<int> onSelectC
 /// </summary>
 internal sealed partial class NovelInfoSectionViewModel(
     Func<Task> onToggleFavoriteAsync,
-    Action onOpenAuthorSpace,
     Func<Task> onSwitchToOnlineAsync
 ) : ViewModelBase, INovelSectionViewModel
 {
@@ -143,10 +142,16 @@ internal sealed partial class NovelInfoSectionViewModel(
     public partial string AuthorIntroduction { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial Uri? AuthorAvatarUri { get; set; }
+    public partial string CopyrightOwner { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool CanOpenAuthorSpace { get; set; }
+    public partial bool HasCopyrightOwner { get; set; }
+
+    [ObservableProperty]
+    public partial long CreatedAtUnixSeconds { get; set; }
+
+    [ObservableProperty]
+    public partial long UpdatedAtUnixSeconds { get; set; }
 
     [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
@@ -201,15 +206,11 @@ internal sealed partial class NovelInfoSectionViewModel(
         BookTitle = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
         AuthorName = novel.Author.Name;
         AuthorIntroduction = novel.Author.Introduction;
-        AuthorAvatarUri = Uri.TryCreate(
-            novel.Author.AvatarUrl,
-            UriKind.Absolute,
-            out Uri? avatarUri
-        )
-            ? avatarUri
-            : null;
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
-        CanOpenAuthorSpace = !string.IsNullOrWhiteSpace(novel.Author.Id);
+        CopyrightOwner = novel.CopyrightOwner?.Trim() ?? string.Empty;
+        HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
+        CreatedAtUnixSeconds = novel.CreatedAtUnixSeconds;
+        UpdatedAtUnixSeconds = novel.UpdatedAtUnixSeconds;
         Description = !string.IsNullOrWhiteSpace(novel.Description)
             ? novel.Description.Trim()
             : Resources.NovelNoDescription;
@@ -244,9 +245,11 @@ internal sealed partial class NovelInfoSectionViewModel(
         BookTitle = string.Empty;
         AuthorName = string.Empty;
         AuthorIntroduction = string.Empty;
-        AuthorAvatarUri = null;
         HasAuthor = false;
-        CanOpenAuthorSpace = false;
+        CopyrightOwner = string.Empty;
+        HasCopyrightOwner = false;
+        CreatedAtUnixSeconds = 0;
+        UpdatedAtUnixSeconds = 0;
         Description = string.Empty;
         CoverUri = null;
         Score = 0;
@@ -282,15 +285,6 @@ internal sealed partial class NovelInfoSectionViewModel(
         finally
         {
             IsFavoriteBusy = false;
-        }
-    }
-
-    [RelayCommand]
-    private void OpenAuthorSpace()
-    {
-        if (CanOpenAuthorSpace)
-        {
-            onOpenAuthorSpace();
         }
     }
 
@@ -349,13 +343,13 @@ internal sealed partial class NovelBookmarkSectionViewModel(
 }
 
 /// <summary>
-/// 小说同作者/相关推荐列表分区视图模型（懒加载）.
+/// 小说同作者/同出品方/都在读推荐列表分区视图模型（懒加载 + 可选分页）.
 /// </summary>
 internal sealed partial class NovelListSectionViewModel(
     NovelSectionType sectionType,
     string title,
     string emptyText,
-    Func<string, CancellationToken, Task<IReadOnlyList<Novel>>> fetcher,
+    Func<string, int, CancellationToken, Task<NovelPage>> fetcher,
     Action<Novel> onOpenNovel,
     DispatcherQueue dispatcherQueue,
     ILogger logger
@@ -363,6 +357,8 @@ internal sealed partial class NovelListSectionViewModel(
 {
     private string _novelId = string.Empty;
     private bool _hasLoaded;
+    private int _nextOffset;
+    private readonly HashSet<string> _loadedIds = [with(StringComparer.Ordinal)];
     private CancellationTokenSource? _cts;
 
     public NovelSectionType SectionType { get; } = sectionType;
@@ -375,6 +371,12 @@ internal sealed partial class NovelListSectionViewModel(
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
+    public partial bool IsLoadingMore { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasMore { get; set; }
+
+    [ObservableProperty]
     public partial bool IsEmpty { get; set; }
 
     public void Reset(string novelId)
@@ -384,35 +386,60 @@ internal sealed partial class NovelListSectionViewModel(
         _cts = null;
         _novelId = novelId;
         _hasLoaded = false;
+        _nextOffset = 0;
+        _loadedIds.Clear();
+        HasMore = false;
         IsLoading = false;
+        IsLoadingMore = false;
         IsEmpty = false;
         Items.Clear();
     }
 
-    public async Task EnsureLoadedAsync()
-    {
-        if (_hasLoaded || IsLoading || string.IsNullOrWhiteSpace(_novelId))
-        {
-            return;
-        }
+    public Task EnsureLoadedAsync() =>
+        _hasLoaded || IsLoading || string.IsNullOrWhiteSpace(_novelId)
+            ? Task.CompletedTask
+            : LoadPageAsync(isLoadMore: false);
 
+    public Task LoadMoreAsync() =>
+        !_hasLoaded || !HasMore || IsLoading || IsLoadingMore || string.IsNullOrWhiteSpace(_novelId)
+            ? Task.CompletedTask
+            : LoadPageAsync(isLoadMore: true);
+
+    private async Task LoadPageAsync(bool isLoadMore)
+    {
         string targetId = _novelId;
+        int requestOffset = isLoadMore ? _nextOffset : 0;
+
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         CancellationToken ct = _cts.Token;
 
-        IsLoading = true;
-        IsEmpty = false;
+        if (isLoadMore)
+        {
+            IsLoadingMore = true;
+        }
+        else
+        {
+            IsLoading = true;
+            IsEmpty = false;
+        }
+
         try
         {
-            IReadOnlyList<Novel> list = await fetcher(targetId, ct);
+            NovelPage page = await fetcher(targetId, requestOffset, ct);
             if (ct.IsCancellationRequested || targetId != _novelId)
             {
                 return;
             }
 
             _hasLoaded = true;
+            _nextOffset =
+                page.NextOffset > requestOffset
+                    ? page.NextOffset
+                    : requestOffset + page.Items.Count;
+            HasMore = page.HasMore && page.Items.Count > 0;
+
             dispatcherQueue.TryEnqueue(() =>
             {
                 if (targetId != _novelId)
@@ -420,10 +447,15 @@ internal sealed partial class NovelListSectionViewModel(
                     return;
                 }
 
-                Items.Clear();
-                foreach (Novel n in list)
+                if (!isLoadMore)
                 {
-                    if (!string.IsNullOrWhiteSpace(n.Id))
+                    Items.Clear();
+                    _loadedIds.Clear();
+                }
+
+                foreach (Novel n in page.Items)
+                {
+                    if (!string.IsNullOrWhiteSpace(n.Id) && _loadedIds.Add(n.Id))
                     {
                         Items.Add(new NovelRelatedItemViewModel(n, onOpenNovel));
                     }
@@ -438,7 +470,7 @@ internal sealed partial class NovelListSectionViewModel(
             logger.ZLogWarning(ex, $"加载小说分区失败: section={SectionType}, novelId={targetId}");
             dispatcherQueue.TryEnqueue(() =>
             {
-                if (targetId == _novelId)
+                if (targetId == _novelId && !isLoadMore)
                 {
                     IsEmpty = Items.Count == 0;
                 }
@@ -451,6 +483,7 @@ internal sealed partial class NovelListSectionViewModel(
                 if (targetId == _novelId)
                 {
                     IsLoading = false;
+                    IsLoadingMore = false;
                 }
             });
         }

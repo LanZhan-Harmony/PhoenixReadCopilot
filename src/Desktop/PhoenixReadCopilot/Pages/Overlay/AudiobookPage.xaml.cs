@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -6,6 +7,7 @@ using Microsoft.UI.Xaml.Navigation;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 using Windows.System;
 
 namespace PhoenixReadCopilot.Pages.Overlay;
@@ -13,16 +15,30 @@ namespace PhoenixReadCopilot.Pages.Overlay;
 /// <summary>
 /// 有声听书播放页面（无顶栏舞台 + 贯穿整宽底部播控甲板 + 可收起右栏）.
 /// </summary>
-internal sealed partial class AudiobookPage : Page
+internal sealed partial class AudiobookPage : Page, IHostableOverlayPage
 {
     private UIElement? _keyRoot;
 
     public AudiobookPageViewModel ViewModel { get; } =
         Ioc.Default.GetRequiredService<AudiobookPageViewModel>();
 
+    /// <inheritdoc/>
+    public string HostTitle => ViewModel.BookTitle;
+
+    /// <inheritdoc/>
+    public event EventHandler? HostTitleChanged;
+
+    /// <inheritdoc/>
+    public bool IsSeparateWindow
+    {
+        get => ViewModel.IsSeparateWindow;
+        set => ViewModel.IsSeparateWindow = value;
+    }
+
     public AudiobookPage()
     {
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     public void EnterHostModeState(PlayerDisplayMode mode)
@@ -40,9 +56,23 @@ internal sealed partial class AudiobookPage : Page
         TransportBar.SetCompactLayout(false);
     }
 
+    /// <inheritdoc/>
+    public void ExitCurrentWindowMode() => ViewModel.ExitCurrentWindowMode();
+
+    /// <inheritdoc/>
+    public void CleanOnHostClose() => ViewModel.Clean();
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AudiobookPageViewModel.BookTitle))
+        {
+            HostTitleChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (Frame.Tag is "AudiobookWindow")
+        if (Frame.Tag is "StandaloneWindow")
         {
             ViewModel.IsSeparateWindow = true;
         }
@@ -60,6 +90,8 @@ internal sealed partial class AudiobookPage : Page
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         if (XamlRoot?.Content is UIElement root && !ReferenceEquals(_keyRoot, root))
         {
             _keyRoot = root;
@@ -69,11 +101,9 @@ internal sealed partial class AudiobookPage : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        if (_keyRoot is not null)
-        {
-            _keyRoot.PreviewKeyDown -= OnWindowPreviewKeyDown;
-            _keyRoot = null;
-        }
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _keyRoot?.PreviewKeyDown -= OnWindowPreviewKeyDown;
+        _keyRoot = null;
 
         ViewModel.Clean();
     }

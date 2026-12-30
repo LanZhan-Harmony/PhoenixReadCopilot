@@ -46,19 +46,13 @@ internal sealed partial class AudiobookCatalogSection : UserControl
 
         DetachViewModel();
         _attachedVm = vm;
-        if (_attachedVm is not null)
-        {
-            _attachedVm.LocateRequested += OnLocateRequested;
-        }
+        _attachedVm?.LocateRequested += OnLocateRequested;
     }
 
     private void DetachViewModel()
     {
-        if (_attachedVm is not null)
-        {
-            _attachedVm.LocateRequested -= OnLocateRequested;
-            _attachedVm = null;
-        }
+        _attachedVm?.LocateRequested -= OnLocateRequested;
+        _attachedVm = null;
     }
 
     private void OnLocateRequested(object? sender, int index)

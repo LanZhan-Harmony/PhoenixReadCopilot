@@ -149,7 +149,6 @@ internal sealed partial class ComicCatalogSectionViewModel(Action<int> onSelectC
 /// </summary>
 internal sealed partial class ComicInfoSectionViewModel(
     Func<Task> onToggleFavoriteAsync,
-    Action onOpenAuthorSpace,
     Func<Task> onSwitchToOnlineAsync
 ) : ViewModelBase, IComicSectionViewModel
 {
@@ -168,10 +167,16 @@ internal sealed partial class ComicInfoSectionViewModel(
     public partial string AuthorIntroduction { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial Uri? AuthorAvatarUri { get; set; }
+    public partial string CopyrightOwner { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool CanOpenAuthorSpace { get; set; }
+    public partial bool HasCopyrightOwner { get; set; }
+
+    [ObservableProperty]
+    public partial long CreatedAtUnixSeconds { get; set; }
+
+    [ObservableProperty]
+    public partial long UpdatedAtUnixSeconds { get; set; }
 
     [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
@@ -223,9 +228,11 @@ internal sealed partial class ComicInfoSectionViewModel(
         ComicTitle = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         AuthorName = comic.Author.Name;
         AuthorIntroduction = comic.Author.Introduction;
-        AuthorAvatarUri = UriHelper.TryCreateAbsolute(comic.Author.AvatarUrl);
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
-        CanOpenAuthorSpace = !string.IsNullOrWhiteSpace(comic.Author.Id);
+        CopyrightOwner = comic.CopyrightOwner?.Trim() ?? string.Empty;
+        HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
+        CreatedAtUnixSeconds = comic.CreatedAtUnixSeconds;
+        UpdatedAtUnixSeconds = comic.UpdatedAtUnixSeconds;
         Description = !string.IsNullOrWhiteSpace(comic.Description)
             ? comic.Description.Trim()
             : Resources.ComicNoDescription;
@@ -259,9 +266,11 @@ internal sealed partial class ComicInfoSectionViewModel(
         ComicTitle = string.Empty;
         AuthorName = string.Empty;
         AuthorIntroduction = string.Empty;
-        AuthorAvatarUri = null;
         HasAuthor = false;
-        CanOpenAuthorSpace = false;
+        CopyrightOwner = string.Empty;
+        HasCopyrightOwner = false;
+        CreatedAtUnixSeconds = 0;
+        UpdatedAtUnixSeconds = 0;
         Description = string.Empty;
         CoverUri = null;
         Score = 0;
@@ -296,15 +305,6 @@ internal sealed partial class ComicInfoSectionViewModel(
         finally
         {
             IsFavoriteBusy = false;
-        }
-    }
-
-    [RelayCommand]
-    private void OpenAuthorSpace()
-    {
-        if (CanOpenAuthorSpace)
-        {
-            onOpenAuthorSpace();
         }
     }
 

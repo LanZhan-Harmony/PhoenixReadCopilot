@@ -126,7 +126,6 @@
                                             Maximum="100"
                                             Minimum="0"
                                             StepFrequency="1"
-                                            TickFrequency="1"
                                             ValueChanged="OnVolumeSliderValueChanged"
                                             Value="{x:Bind ViewModel.Volume, Mode=OneWay}"/>
                                 </StackPanel>
@@ -156,8 +155,6 @@
                                             Maximum="{x:Bind ViewModel.MaxSpeed, Mode=OneWay}"
                                             Minimum="{x:Bind ViewModel.SpeedStep, Mode=OneWay}"
                                             StepFrequency="{x:Bind ViewModel.SpeedStep, Mode=OneWay}"
-                                            TickFrequency="{x:Bind ViewModel.SpeedStep, Mode=OneWay}"
-                                            TickPlacement="Outside"
                                             ValueChanged="OnSpeedSliderValueChanged"
                                             Value="{x:Bind ViewModel.Speed, Mode=OneWay}"/>
                                 </StackPanel>

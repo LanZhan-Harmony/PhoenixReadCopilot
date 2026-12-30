@@ -194,19 +194,13 @@ public sealed partial class CustomAcrylicBackdrop : SystemBackdrop
     private static void OnKindChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         CustomAcrylicBackdrop self = (CustomAcrylicBackdrop)d;
-        if (self._controller is not null)
-        {
-            self._controller.Kind = (DesktopAcrylicKind)e.NewValue;
-        }
+        self._controller?.Kind = (DesktopAcrylicKind)e.NewValue;
     }
 
     private static void OnTintColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         CustomAcrylicBackdrop self = (CustomAcrylicBackdrop)d;
-        if (self._controller is not null)
-        {
-            self._controller.TintColor = (Color)e.NewValue;
-        }
+        self._controller?.TintColor = (Color)e.NewValue;
     }
 
     private static void OnTintOpacityChanged(
@@ -231,10 +225,7 @@ public sealed partial class CustomAcrylicBackdrop : SystemBackdrop
     )
     {
         CustomAcrylicBackdrop self = (CustomAcrylicBackdrop)d;
-        if (self._controller is not null)
-        {
-            self._controller.LuminosityOpacity = (float)e.NewValue;
-        }
+        self._controller?.LuminosityOpacity = (float)e.NewValue;
     }
 
     private static void OnFallbackColorChanged(
@@ -243,9 +234,6 @@ public sealed partial class CustomAcrylicBackdrop : SystemBackdrop
     )
     {
         CustomAcrylicBackdrop self = (CustomAcrylicBackdrop)d;
-        if (self._controller is not null)
-        {
-            self._controller.FallbackColor = (Color)e.NewValue;
-        }
+        self._controller?.FallbackColor = (Color)e.NewValue;
     }
 }

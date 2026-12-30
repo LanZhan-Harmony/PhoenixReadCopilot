@@ -326,10 +326,7 @@ internal sealed class VideoPlaybackCoordinator(
     /// </summary>
     public void StopStallMonitor()
     {
-        if (_stallTimer is not null)
-        {
-            _stallTimer.Stop();
-        }
+        _stallTimer?.Stop();
     }
 
     private void StartStallMonitor(TimeSpan timeout)

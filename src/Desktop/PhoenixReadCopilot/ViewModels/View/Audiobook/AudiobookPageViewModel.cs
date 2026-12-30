@@ -9,7 +9,6 @@ using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Reading;
-using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Services;
 using PhoenixReadCopilot.Strings;
@@ -438,7 +437,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
             !IsSeparateWindow
             && _navigationService is NavigationService navService
             && navService.OverlayFrame?.BackStack.LastOrDefault() is { } prev
-            && prev.SourcePageType == typeof(NovelPage)
+            && prev.SourcePageType == typeof(Pages.Overlay.NovelPage)
             && prev.Parameter is NovelNavigationArgs prevArgs
             && string.Equals(prevArgs.NovelId, novelId, StringComparison.Ordinal)
         )
@@ -458,11 +457,11 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
         );
         if (IsSeparateWindow)
         {
-            new NovelWindow().OpenNovel(navArgs);
+            StandaloneWindow.OpenNovel(navArgs);
         }
         else
         {
-            _navigationService.NavigateToOver(typeof(NovelPage), navArgs);
+            _navigationService.NavigateToOver(typeof(Pages.Overlay.NovelPage), navArgs);
         }
     }
 
@@ -571,7 +570,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
             AutoStartPlayback: true,
             LocalEntry: _playback.LocalEntry
         );
-        new AudiobookWindow().OpenAudiobook(args);
+        StandaloneWindow.OpenAudiobook(args);
         if (!IsSeparateWindow)
         {
             _navigationService.GoBack();
@@ -636,21 +635,6 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
         {
             InfoSection.IsFavoriteBusy = false;
         }
-    }
-
-    public void OpenAuthorSpace()
-    {
-        if (string.IsNullOrWhiteSpace(InfoSection.AuthorId))
-        {
-            return;
-        }
-
-        if (IsSeparateWindow)
-        {
-            _windowService.ActivateMainWindow();
-        }
-
-        _navigationService.NavigateTo(typeof(UserSpacePage), InfoSection.AuthorId);
     }
 
     public void SearchByTag(string tag)

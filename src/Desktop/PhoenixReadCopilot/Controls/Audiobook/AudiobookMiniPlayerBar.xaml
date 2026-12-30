@@ -12,15 +12,27 @@
              Visibility="Collapsed"
              mc:Ignorable="d">
 
-    <Grid VerticalAlignment="Center">
-        <!--  展开态：标题栏紧凑单行胶囊（40px 高）  -->
-        <Grid x:Name="ExpandedCard"
-              Height="40"
-              MaxWidth="216"
-              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-              BorderThickness="1"
-              CornerRadius="20">
+    <Grid x:Name="RootHost"
+          Height="40"
+          MaxWidth="216"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Center"
+          SizeChanged="OnRootHostSizeChanged">
+
+        <!--  隐藏主题探针：仅用于随深浅主题自动解析 Composition 圆角胶囊的填充色与描边色  -->
+        <Border x:Name="ThemeProbe"
+                Width="0"
+                Height="0"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                IsHitTestVisible="False"
+                Opacity="0"/>
+
+        <!--  Layer 0：Composition 圆角胶囊背景与 1px 描边宿主（Morph 变形零布局抖动）  -->
+        <Grid x:Name="PillChromeHost" IsHitTestVisible="False"/>
+
+        <!--  Layer 1：展开态文字、右侧操作按钮与底部进度条（收起时先淡出）  -->
+        <Grid x:Name="ExpandedContent">
             <Grid Padding="4,0,8,0" ColumnSpacing="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -45,13 +57,11 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <comp:CoverImage x:Name="ExpandedCover"
-                                         Grid.Column="0"
-                                         Width="28"
-                                         Height="28"
-                                         CornerRadius="14"
-                                         DecodePixelWidth="28"
-                                         Symbol="Headphones"/>
+                        <!--  封面占位框：实际渲染由 Layer 2 的共享 CoverButton 承担并负责平移动画  -->
+                        <Border Grid.Column="0"
+                                Width="28"
+                                Height="28"
+                                IsHitTestVisible="False"/>
                         <comp:MarqueeText x:Name="TitleText"
                                           Grid.Column="1"
                                           MaxWidth="112"
@@ -124,22 +134,21 @@
                          Minimum="0"/>
         </Grid>
 
-        <!--  折叠态：28×28 圆形封面标  -->
-        <Button x:Name="CollapsedBadge"
-                Width="30"
-                Height="30"
+        <!--  Layer 2：唯一共享封面按钮（展开态打开听书页，折叠态展开胶囊；Composition 平移无闪烁）  -->
+        <Button x:Name="CoverButton"
+                Width="28"
+                Height="28"
+                Margin="6,0,0,0"
                 Padding="0"
-                HorizontalAlignment="Center"
+                HorizontalAlignment="Left"
                 VerticalAlignment="Center"
-                AutomationProperties.Name="{x:Bind strings:Resources.AudiobookMiniExpand}"
+                AutomationProperties.Name="{x:Bind strings:Resources.AudiobookOpenPlayerPage}"
                 Background="Transparent"
                 BorderBrush="Transparent"
                 BorderThickness="0"
-                Click="OnToggleCollapseClick"
-                CornerRadius="16"
-                ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookMiniExpand}"
-                Visibility="Collapsed">
-            <comp:CoverImage x:Name="CollapsedCover"
+                Click="OnCoverButtonClick"
+                CornerRadius="14">
+            <comp:CoverImage x:Name="CoverVisualImage"
                              Width="28"
                              Height="28"
                              CornerRadius="14"

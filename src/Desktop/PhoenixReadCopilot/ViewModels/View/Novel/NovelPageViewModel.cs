@@ -11,7 +11,6 @@ using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Reading;
-using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
@@ -63,6 +62,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
     public NovelInfoSectionViewModel DetailSection { get; }
     public NovelBookmarkSectionViewModel BookmarkSection { get; }
     public NovelListSectionViewModel SameAuthorSection { get; }
+    public NovelListSectionViewModel SameCopyrightOwnerSection { get; }
     public NovelListSectionViewModel RelatedSection { get; }
     public NovelAdaptationSectionViewModel AdaptationSection { get; }
 
@@ -219,7 +219,6 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         );
         DetailSection = new NovelInfoSectionViewModel(
             ToggleFavoriteAsync,
-            OpenAuthorSpace,
             SwitchToOnlineReadingAsync
         );
         BookmarkSection = new NovelBookmarkSectionViewModel(JumpToBookmark, DeleteBookmarkAsync);
@@ -227,7 +226,18 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             NovelSectionType.SameAuthor,
             Resources.NovelSameAuthor,
             Resources.NovelNoSameAuthor,
-            _novelService.GetSameAuthorNovelsAsync,
+            (id, offset, ct) =>
+                _novelService.GetSameAuthorNovelsAsync(id, offset, cancellationToken: ct),
+            OpenAnotherNovel,
+            _dispatcherQueue,
+            _logger
+        );
+        SameCopyrightOwnerSection = new NovelListSectionViewModel(
+            NovelSectionType.SameCopyrightOwner,
+            Resources.NovelSameCopyrightOwner,
+            Resources.NovelNoSameCopyrightOwner,
+            (id, offset, ct) =>
+                _novelService.GetSameCopyrightOwnerNovelsAsync(id, offset, cancellationToken: ct),
             OpenAnotherNovel,
             _dispatcherQueue,
             _logger
@@ -236,7 +246,12 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             NovelSectionType.Related,
             Resources.NovelRelated,
             Resources.NovelNoRelated,
-            _novelService.GetRelatedNovelsAsync,
+            async (id, _, ct) =>
+                new PhoenixReadApi.NovelPage
+                {
+                    Items = await _novelService.GetRelatedNovelsAsync(id, ct),
+                    HasMore = false,
+                },
             OpenAnotherNovel,
             _dispatcherQueue,
             _logger
@@ -260,7 +275,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
     }
 
     /// <inheritdoc/>
-    protected override string GetPageKey() => nameof(NovelPage);
+    protected override string GetPageKey() => nameof(Pages.Overlay.NovelPage);
 
     /// <inheritdoc/>
     protected override double GetDefaultNavColumnWidth() => 360d;
@@ -330,14 +345,19 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         if (args.Novel is not null)
         {
             DetailSection.ApplyNovel(args.Novel);
+            UpdateSameCopyrightOwnerTabVisibility(
+                !string.IsNullOrWhiteSpace(args.Novel.CopyrightOwner)
+            );
         }
         else
         {
             DetailSection.BookTitle = args.Title;
             DetailSection.CoverUri = args.CoverUri;
+            UpdateSameCopyrightOwnerTabVisibility(false);
         }
 
         SameAuthorSection.Reset(_novelId);
+        SameCopyrightOwnerSection.Reset(_novelId);
         RelatedSection.Reset(_novelId);
         AdaptationSection.Reset(_novelId);
         CatalogSection.SetChapters([], string.Empty);
@@ -388,6 +408,9 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             DetailSection.ApplyNovel(details.Novel);
             DetailSection.DownloadDetails = details;
             DetailSection.IsFavorited = await favTask;
+            UpdateSameCopyrightOwnerTabVisibility(
+                !string.IsNullOrWhiteSpace(details.Novel.CopyrightOwner)
+            );
             OnPropertyChanged(nameof(TotalChapterCount));
 
             _bookmarks = [.. await bookmarksTask];
@@ -462,7 +485,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             && _details.Chapters.Count > 0
         )
         {
-            var snap = CaptureAnchorSnapshot();
+            (int ParagraphIndex, int CharOffset, string PreviewText) snap = CaptureAnchorSnapshot();
             _jumpBackTarget = (CurrentChapterIndex, snap.ParagraphIndex, snap.CharOffset);
             HasJumpBack = true;
         }
@@ -761,7 +784,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        var snap = CaptureAnchorSnapshot();
+        (int ParagraphIndex, int CharOffset, string PreviewText) snap = CaptureAnchorSnapshot();
         NovelBookmark bookmark = new()
         {
             Id = $"{_novelId}_{chapter.Id}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
@@ -957,7 +980,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             chapterId,
             IsIncognito: IsIncognito
         );
-        new NovelWindow().OpenNovel(args);
+        StandaloneWindow.OpenNovel(args);
     }
 
     [RelayCommand]
@@ -1007,16 +1030,33 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         ExitCurrentWindowMode();
     }
 
-    private void OpenAuthorSpace()
+    private void UpdateSameCopyrightOwnerTabVisibility(bool visible)
     {
-        User? author = _details?.Novel.Author;
-        if (author is null || string.IsNullOrWhiteSpace(author.Id))
+        bool exists = Sections.Contains(SameCopyrightOwnerSection);
+        if (visible && !exists)
         {
-            return;
-        }
+            int insertIdx = Sections.IndexOf(SameAuthorSection);
+            if (insertIdx >= 0)
+            {
+                Sections.Insert(insertIdx + 1, SameCopyrightOwnerSection);
+            }
+            else
+            {
+                Sections.Add(SameCopyrightOwnerSection);
+            }
 
-        ExitCurrentWindowMode();
-        _navigationService.NavigateToOver(typeof(UserSpacePage), author);
+            SectionInitialized?.Invoke(this, EventArgs.Empty);
+        }
+        else if (!visible && exists)
+        {
+            if (SelectedSection == SameCopyrightOwnerSection)
+            {
+                SelectedSection = CatalogSection;
+            }
+
+            Sections.Remove(SameCopyrightOwnerSection);
+            SectionInitialized?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private async Task SwitchToOnlineReadingAsync()

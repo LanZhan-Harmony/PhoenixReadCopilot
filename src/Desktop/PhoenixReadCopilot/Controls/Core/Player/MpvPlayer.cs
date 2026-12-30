@@ -110,10 +110,7 @@ internal sealed partial class MpvPlayer : Control
 
     private void OnOverlayContentChanged(UIElement? overlayContent)
     {
-        if (_islandPlayer is not null)
-        {
-            _islandPlayer.OverlayContent = overlayContent;
-        }
+        _islandPlayer?.OverlayContent = overlayContent;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

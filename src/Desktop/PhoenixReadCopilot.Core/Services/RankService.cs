@@ -15,26 +15,25 @@ public sealed class RankService(
     ILogger<RankService> logger
 ) : IRankService
 {
+    /// <summary>
+    /// AI 剧一级分类的服务端标识.
+    /// </summary>
+    public const string AiDramaCategoryId = "ai_playlet";
+
     private readonly PhoenixReadApiClient _apiClient = apiClient;
     private readonly ISettingsService _settingsService = settingsService;
     private readonly ILogger<RankService> _logger = logger;
-    private readonly Lock _filterCacheLock = new();
-    private readonly Dictionary<
-        (ShortDramaLeaderboardCategory Category, ShortDramaLeaderboardType Type),
-        IReadOnlyList<ShortDramaFilterGroup>
-    > _filterCache = [];
+    private readonly Lock _categoriesLock = new();
+    private IReadOnlyList<ShortDramaLeaderboardCategory>? _categoriesCache;
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<ShortDramaFilterGroup>> GetShortDramaLeaderboardFiltersAsync(
-        ShortDramaLeaderboardCategory category,
-        ShortDramaLeaderboardType type,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<
+        IReadOnlyList<ShortDramaLeaderboardCategory>
+    > GetShortDramaLeaderboardCategoriesAsync(CancellationToken cancellationToken = default)
     {
-        (ShortDramaLeaderboardCategory, ShortDramaLeaderboardType) key = (category, type);
-        lock (_filterCacheLock)
+        lock (_categoriesLock)
         {
-            if (_filterCache.TryGetValue(key, out IReadOnlyList<ShortDramaFilterGroup>? cached))
+            if (_categoriesCache is { Count: > 0 } cached)
             {
                 return cached;
             }
@@ -42,19 +41,18 @@ public sealed class RankService(
 
         try
         {
-            IReadOnlyList<ShortDramaFilterGroup> groups =
-                await _apiClient.GetShortDramaLeaderboardFiltersAsync(
-                    category: category,
-                    type: type,
-                    cancellationToken: cancellationToken
-                );
+            IReadOnlyList<ShortDramaLeaderboardCategory> categories =
+                await _apiClient.GetShortDramaLeaderboardCategoriesAsync(cancellationToken);
 
-            lock (_filterCacheLock)
+            if (categories.Count > 0)
             {
-                _filterCache[key] = groups;
+                lock (_categoriesLock)
+                {
+                    _categoriesCache = categories;
+                }
             }
 
-            return groups;
+            return categories;
         }
         catch (OperationCanceledException)
         {
@@ -62,16 +60,17 @@ public sealed class RankService(
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"获取短剧排行榜筛选项失败: category={category}, type={type}");
+            _logger.ZLogError(ex, $"获取短剧排行榜动态分类失败");
             throw;
         }
     }
 
     /// <inheritdoc/>
     public async Task<ShortDramaLeaderboardPage> GetShortDramaLeaderboardAsync(
-        ShortDramaLeaderboardCategory category,
-        ShortDramaLeaderboardType type,
+        string? categoryId = null,
+        string? boardId = null,
         string? filterItemId = null,
+        string? historyPeriodId = null,
         int offset = 0,
         string? sessionId = null,
         IEnumerable<string>? seenIds = null,
@@ -81,15 +80,16 @@ public sealed class RankService(
         try
         {
             ShortDramaLeaderboardPage page = await _apiClient.GetShortDramaLeaderboardAsync(
-                category: category,
-                type: type,
+                categoryId: categoryId,
+                boardId: boardId,
                 filterItemId: filterItemId,
+                historyPeriodId: historyPeriodId,
                 offset: offset,
                 sessionId: sessionId,
                 seenIds: seenIds,
                 cancellationToken: cancellationToken
             );
-            return category == ShortDramaLeaderboardCategory.AiDrama
+            return string.Equals(categoryId, AiDramaCategoryId, StringComparison.Ordinal)
                 ? page
                 : AiContentFilterHelper.Filter(page, _settingsService);
         }
@@ -101,7 +101,7 @@ public sealed class RankService(
         {
             _logger.ZLogError(
                 ex,
-                $"获取短剧排行榜失败: category={category}, type={type}, filterItemId={filterItemId}, offset={offset}"
+                $"获取短剧排行榜失败: categoryId={categoryId}, boardId={boardId}, filterItemId={filterItemId}, historyPeriodId={historyPeriodId}, offset={offset}"
             );
             throw;
         }

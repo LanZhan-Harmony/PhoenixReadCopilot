@@ -3,6 +3,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.Contracts.Services;
+using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Pages;
@@ -10,6 +11,7 @@ using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Services;
 using PhoenixReadCopilot.ViewModels.Core;
 using PhoenixReadCopilot.ViewModels.Items;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls;
 
@@ -59,8 +61,8 @@ internal sealed partial class RootLayout : UserControl
     /// <summary>
     /// 获取主标题栏.
     /// </summary>
-    /// <returns><see cref="TitleBar"/>.</returns>
-    public TitleBar GetMainTitleBar() => MainTitleBar;
+    /// <returns><see cref="AppTitleBar"/>.</returns>
+    public AppTitleBar GetMainTitleBar() => MainTitleBar;
 
     /// <summary>
     /// 获取二级标题栏.
@@ -101,20 +103,10 @@ internal sealed partial class RootLayout : UserControl
             vPage.ViewModel.Metadata.PropertyChanged += OnPlayerMetadataPropertyChanged;
             vPage.EnterPlayerHostMode();
         }
-        else if (OverlayFrame.Content is NovelPage nPage)
+        else if (OverlayFrame.Content is IHostableOverlayPage hostablePage)
         {
-            SecondaryTitleBar.Title = nPage.ViewModel.BookTitle;
-            nPage.EnterHostModeState();
-        }
-        else if (OverlayFrame.Content is ComicPage cPage)
-        {
-            SecondaryTitleBar.Title = cPage.ViewModel.ComicTitle;
-            cPage.EnterHostModeState();
-        }
-        else if (OverlayFrame.Content is AudiobookPage aPage)
-        {
-            SecondaryTitleBar.Title = aPage.ViewModel.BookTitle;
-            aPage.EnterHostModeState(mode);
+            SecondaryTitleBar.Title = hostablePage.HostTitle;
+            hostablePage.EnterHostModeState(mode);
         }
     }
 
@@ -158,17 +150,9 @@ internal sealed partial class RootLayout : UserControl
             vPage.ViewModel.Metadata.PropertyChanged -= OnPlayerMetadataPropertyChanged;
             vPage.ExitPlayerHostMode();
         }
-        else if (OverlayFrame.Content is NovelPage nPage)
+        else if (OverlayFrame.Content is IHostableOverlayPage hostablePage)
         {
-            nPage.ExitHostModeState();
-        }
-        else if (OverlayFrame.Content is ComicPage cPage)
-        {
-            cPage.ExitHostModeState();
-        }
-        else if (OverlayFrame.Content is AudiobookPage aPage)
-        {
-            aPage.ExitHostModeState();
+            hostablePage.ExitHostModeState();
         }
     }
 
@@ -189,19 +173,9 @@ internal sealed partial class RootLayout : UserControl
             vPage.ViewModel.Player.BackToDefaultMode();
             isHandled = true;
         }
-        else if (OverlayFrame.Content is NovelPage nPage)
+        else if (OverlayFrame.Content is IHostableOverlayPage hostablePage)
         {
-            nPage.ViewModel.ExitCurrentWindowMode();
-            isHandled = true;
-        }
-        else if (OverlayFrame.Content is ComicPage cPage)
-        {
-            cPage.ViewModel.ExitCurrentWindowMode();
-            isHandled = true;
-        }
-        else if (OverlayFrame.Content is AudiobookPage aPage)
-        {
-            aPage.ViewModel.ExitCurrentWindowMode();
+            hostablePage.ExitCurrentWindowMode();
             isHandled = true;
         }
 
@@ -277,7 +251,7 @@ internal sealed partial class RootLayout : UserControl
         _navigationViewService.UnregisterEvents();
     }
 
-    private void OnBackRequested(TitleBar sender, object args) => ViewModel.Back();
+    private void OnBackRequested(AppTitleBar sender, object args) => ViewModel.Back();
 
     private void OnFavoriteButtonClick(object sender, EventArgs e) =>
         ViewModel.NavigateTo(typeof(UserSpacePage), "Favorite");

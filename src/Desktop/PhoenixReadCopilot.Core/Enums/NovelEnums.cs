@@ -63,4 +63,5 @@ public enum NovelSectionType
     SameAuthor = 3,
     Related = 4,
     Adaptation = 5,
+    SameCopyrightOwner = 6,
 }

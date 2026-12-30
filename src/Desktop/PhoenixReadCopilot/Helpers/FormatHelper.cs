@@ -72,6 +72,22 @@ internal static class FormatHelper
     }
 
     /// <summary>
+    /// 按当前区域设置将 Unix 秒时间戳格式化为本地完整日期时间（精确到秒）.
+    /// </summary>
+    public static string FormatUnixSeconds(long unixSeconds)
+    {
+        if (unixSeconds <= 0)
+        {
+            return string.Empty;
+        }
+
+        return DateTimeOffset
+            .FromUnixTimeSeconds(unixSeconds)
+            .ToLocalTime()
+            .ToString("G", CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>
     /// 按单复数格式化文本（数量为 1 时使用单数格式）.
     /// </summary>
     public static string FormatPlural(long count, string singularFormat, string pluralFormat) =>

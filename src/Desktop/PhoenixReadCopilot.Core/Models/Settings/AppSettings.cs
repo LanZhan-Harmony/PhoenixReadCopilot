@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Models.Reading;
 
 namespace PhoenixReadCopilot.Core.Models.Settings;
 
@@ -290,20 +291,32 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty]
     public partial bool IsAudiobookWindowMaximized { get; set; } = false;
 
+    [ObservableProperty]
+    public partial int ArticleWindowPositionLeft { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial int ArticleWindowPositionTop { get; set; } = 0;
+
+    [ObservableProperty]
+    public partial double ArticleWindowWidth { get; set; } = 1120;
+
+    [ObservableProperty]
+    public partial double ArticleWindowHeight { get; set; } = 760;
+
+    [ObservableProperty]
+    public partial bool IsArticleWindowMaximized { get; set; } = false;
+
     // ================= 小说阅读器 =================
     [ObservableProperty]
-    public partial PhoenixReadCopilot.Core.Models.Reading.NovelReaderSettings GlobalNovelReaderSettings { get; set; } =
-        new();
+    public partial NovelReaderSettings GlobalNovelReaderSettings { get; set; } = new();
 
     // ================= 漫画阅读器 =================
     [ObservableProperty]
-    public partial PhoenixReadCopilot.Core.Models.Reading.ComicReaderSettings GlobalComicReaderSettings { get; set; } =
-        new();
+    public partial ComicReaderSettings GlobalComicReaderSettings { get; set; } = new();
 
     // ================= 有声听书 =================
     [ObservableProperty]
-    public partial PhoenixReadCopilot.Core.Models.Reading.AudiobookReaderSettings GlobalAudiobookReaderSettings { get; set; } =
-        new();
+    public partial AudiobookReaderSettings GlobalAudiobookReaderSettings { get; set; } = new();
 
     [ObservableProperty]
     public partial int LastAudiobookToneId { get; set; } = -1;
@@ -314,9 +327,6 @@ public sealed partial class AppSettings : ObservableObject
 
     [ObservableProperty]
     public partial bool IsRankPageNavColumnManualHide { get; set; } = false;
-
-    [ObservableProperty]
-    public partial string RankPageLastSelectedSectionId { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial double CalendarPageNavColumnWidth { get; set; } = 0;

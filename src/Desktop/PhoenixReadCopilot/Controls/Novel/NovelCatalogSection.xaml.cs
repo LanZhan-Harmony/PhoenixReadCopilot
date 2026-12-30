@@ -56,10 +56,7 @@ internal sealed partial class NovelCatalogSection : UserControl
     )
     {
         oldValue?.LocateRequested -= OnLocateRequested;
-        if (newValue is not null)
-        {
-            newValue.LocateRequested += OnLocateRequested;
-        }
+        newValue?.LocateRequested += OnLocateRequested;
     }
 
     private void OnLocateRequested(object? sender, NovelChapterItemViewModel target)

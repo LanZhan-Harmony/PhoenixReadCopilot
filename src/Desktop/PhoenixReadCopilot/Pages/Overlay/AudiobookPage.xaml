@@ -41,6 +41,9 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="{x:Bind cvt:Converter.DoubleToGridLength(ViewModel.NavColumnWidth), Mode=OneWay}"/>
             </Grid.ColumnDefinitions>
+            <Grid.ChildrenTransitions>
+                <RepositionThemeTransition IsStaggeringEnabled="False"/>
+            </Grid.ChildrenTransitions>
 
             <!--  左侧全高舞台（无顶栏！）  -->
             <audiobook:AudiobookStage x:Name="Stage"

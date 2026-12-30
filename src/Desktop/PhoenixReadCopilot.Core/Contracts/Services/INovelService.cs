@@ -17,10 +17,22 @@ public interface INovelService
     );
 
     /// <summary>
-    /// 获取同作者其他小说.
+    /// 获取同作者其他小说（支持分页）.
     /// </summary>
-    Task<IReadOnlyList<Novel>> GetSameAuthorNovelsAsync(
+    Task<NovelPage> GetSameAuthorNovelsAsync(
         string novelId,
+        int offset = 0,
+        int count = 31,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// 获取同出品方 / 版权方其他小说（支持分页）.
+    /// </summary>
+    Task<NovelPage> GetSameCopyrightOwnerNovelsAsync(
+        string novelId,
+        int offset = 0,
+        int count = 31,
         CancellationToken cancellationToken = default
     );
 

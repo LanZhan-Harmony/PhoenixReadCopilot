@@ -1,18 +1,17 @@
 using PhoenixReadApi;
 using PhoenixReadCopilot.Contracts.ViewModels;
-using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.ViewModels.View;
 using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.ViewModels.Items;
 
 /// <summary>
-/// 榜单区块项视图模型（一级分类或演员榜）.
+/// 榜单区块项视图模型（动态一级分类或演员榜）.
 /// </summary>
 internal sealed class RankSectionItemViewModel(
     Symbol symbol,
     string title,
-    RankSectionType type,
+    string id,
     ShortDramaLeaderboardCategory? category = null,
     bool isActorLeaderboard = false,
     RankPageViewModel? pageViewModel = null
@@ -29,9 +28,9 @@ internal sealed class RankSectionItemViewModel(
     public string Title { get; init; } = title;
 
     /// <summary>
-    /// 类型.
+    /// 分类或固定区块唯一标识.
     /// </summary>
-    public RankSectionType Type { get; init; } = type;
+    public string Id { get; init; } = id;
 
     /// <summary>
     /// 短剧排行榜一级分类（如果是短剧榜单）.
@@ -50,8 +49,11 @@ internal sealed class RankSectionItemViewModel(
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) =>
-        obj is RankSectionItemViewModel model && Type == model.Type;
+        obj is RankSectionItemViewModel model
+        && IsActorLeaderboard == model.IsActorLeaderboard
+        && string.Equals(Id, model.Id, StringComparison.Ordinal);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Type);
+    public override int GetHashCode() =>
+        HashCode.Combine(IsActorLeaderboard, StringComparer.Ordinal.GetHashCode(Id));
 }

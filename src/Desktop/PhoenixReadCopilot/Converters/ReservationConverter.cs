@@ -19,6 +19,11 @@ internal static partial class Converter
         isReserved ? Resources.Reserved : Resources.Reserve;
 
     /// <summary>
+    /// 预约按钮是否可用（提交中禁用）.
+    /// </summary>
+    public static bool ReservationActionEnabled(bool isReserving) => !isReserving;
+
+    /// <summary>
     /// 预约按钮样式.
     /// </summary>
     public static Style? ReservationActionStyle(bool isReserved) =>

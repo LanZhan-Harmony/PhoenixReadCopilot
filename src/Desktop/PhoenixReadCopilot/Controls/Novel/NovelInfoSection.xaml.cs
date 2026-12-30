@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Novel;
 
@@ -30,6 +31,14 @@ internal sealed partial class NovelInfoSection : UserControl
     public NovelInfoSection()
     {
         InitializeComponent();
+    }
+
+    private void OnCoverClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.CoverUri is { } coverUri)
+        {
+            new GalleryWindow(coverUri, [coverUri]).Activate();
+        }
     }
 
     private void OnTagButtonClick(object sender, RoutedEventArgs e)

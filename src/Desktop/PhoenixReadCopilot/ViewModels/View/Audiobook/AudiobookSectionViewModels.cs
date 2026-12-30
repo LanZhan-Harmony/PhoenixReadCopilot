@@ -179,19 +179,24 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
     public partial bool CanReadAlong { get; set; }
 
     [ObservableProperty]
-    public partial string AuthorId { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string AuthorName { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string AuthorIntroduction { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial Uri? AuthorAvatarUri { get; set; }
+    public partial string CopyrightOwner { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasCopyrightOwner { get; set; }
+
+    [ObservableProperty]
+    public partial long CreatedAtUnixSeconds { get; set; }
+
+    [ObservableProperty]
+    public partial long UpdatedAtUnixSeconds { get; set; }
 
     public bool HasAuthor => !string.IsNullOrWhiteSpace(AuthorName);
-    public bool CanOpenAuthorSpace => !string.IsNullOrWhiteSpace(AuthorId);
 
     [ObservableProperty]
     public partial string DownloadRangeText { get; set; } = string.Empty;
@@ -220,23 +225,17 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
         Tags = new ObservableCollection<string>(
             ab.Tags.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.Ordinal)
         );
-        AuthorId = ab.Author.Id;
         AuthorName = ab.Author.Name;
         AuthorIntroduction = ab.Author.Introduction;
-        AuthorAvatarUri =
-            !string.IsNullOrWhiteSpace(ab.Author.AvatarUrl)
-            && Uri.TryCreate(ab.Author.AvatarUrl, UriKind.Absolute, out Uri? avatarUri)
-                ? avatarUri
-                : null;
+        CopyrightOwner = ab.CopyrightOwner?.Trim() ?? string.Empty;
+        HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
+        CreatedAtUnixSeconds = ab.CreatedAtUnixSeconds;
+        UpdatedAtUnixSeconds = ab.UpdatedAtUnixSeconds;
         OnPropertyChanged(nameof(HasAuthor));
-        OnPropertyChanged(nameof(CanOpenAuthorSpace));
     }
 
     [RelayCommand]
     private Task ToggleFavoriteAsync() => Owner.ToggleFavoriteAsync();
-
-    [RelayCommand]
-    private void OpenAuthorSpace() => Owner.OpenAuthorSpace();
 
     [RelayCommand]
     private void OpenReadAlong() => Owner.OpenReadAlong();

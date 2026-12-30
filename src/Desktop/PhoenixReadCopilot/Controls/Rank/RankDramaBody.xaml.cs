@@ -91,8 +91,9 @@ internal sealed partial class RankDramaBody : UserControl
         if (
             e.PropertyName
             is nameof(ViewModel.SelectedSection)
-                or nameof(ViewModel.CurrentLeaderboardType)
+                or nameof(ViewModel.CurrentBoard)
                 or nameof(ViewModel.CurrentFilterItemId)
+                or nameof(ViewModel.CurrentHistoryPeriodId)
         )
         {
             VideoScrollView.ChangeView(null, 0, null, true);

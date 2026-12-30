@@ -274,6 +274,27 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
     }
 
     [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (LocalEntry is not null)
+        {
+            StandaloneWindow.OpenArticle(
+                new ArticleNavigationArgs(
+                    LocalEntry.Metadata.MediaId,
+                    Title,
+                    LocalEntry: LocalEntry
+                )
+            );
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(Data.Id))
+        {
+            StandaloneWindow.OpenArticle(ArticleNavigationArgs.FromPost(Data));
+        }
+    }
+
+    [RelayCommand]
     private Task AddToViewLaterAsync() =>
         ItemServices.AddToViewLaterAsync(
             Data,
@@ -396,7 +417,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(NovelPage),
+                typeof(Pages.Overlay.NovelPage),
                 NovelNavigationArgs.FromNovel(
                     novel,
                     initialChapterNumber: _episodeNumber,
@@ -410,6 +431,39 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         {
             ItemServices.Navigation.NavigateToOver(
                 typeof(ComicPage),
+                ComicNavigationArgs.FromComic(
+                    comic,
+                    initialChapterNumber: _episodeNumber,
+                    localEntry: _localEntry
+                )
+            );
+            return;
+        }
+
+        ItemServices.Notification.ShowInAppNotification(
+            Resources.UnsupportedContentTip,
+            NotificationType.Information
+        );
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (Data.Value is Novel novel && !string.IsNullOrWhiteSpace(novel.Id))
+        {
+            StandaloneWindow.OpenNovel(
+                NovelNavigationArgs.FromNovel(
+                    novel,
+                    initialChapterNumber: _episodeNumber,
+                    localEntry: _localEntry
+                )
+            );
+            return;
+        }
+
+        if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
+        {
+            StandaloneWindow.OpenComic(
                 ComicNavigationArgs.FromComic(
                     comic,
                     initialChapterNumber: _episodeNumber,
@@ -489,6 +543,23 @@ internal sealed partial class UserAudiobookItemViewModel(
 
         ItemServices.Navigation.NavigateToOver(
             typeof(AudiobookPage),
+            AudiobookNavigationArgs.FromAudiobook(
+                Data,
+                initialChapterNumber: episodeNumber,
+                localEntry: LocalEntry
+            )
+        );
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (string.IsNullOrWhiteSpace(Data.Id))
+        {
+            return;
+        }
+
+        StandaloneWindow.OpenAudiobook(
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
                 initialChapterNumber: episodeNumber,
@@ -620,5 +691,26 @@ internal static class HistoryProgressFormatter
         }
 
         return hasStatus ? statusText! : fallback;
+    }
+
+    public static string FormatBookCountBadge(
+        int serialCount,
+        string? statusText,
+        bool isComic,
+        string fallback
+    )
+    {
+        if (serialCount > 0)
+        {
+            return FormatHelper.FormatPlural(
+                serialCount,
+                isComic
+                    ? Resources.ComicEpisodeCountSingularFormat
+                    : Resources.ChapterCountSingularFormat,
+                isComic ? Resources.ComicEpisodeCountFormat : Resources.ChapterCountFormat
+            );
+        }
+
+        return !string.IsNullOrWhiteSpace(statusText) ? statusText : fallback;
     }
 }

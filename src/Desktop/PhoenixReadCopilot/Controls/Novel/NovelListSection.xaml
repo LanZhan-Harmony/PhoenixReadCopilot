@@ -15,11 +15,12 @@
         <comp:RevealFocusPanel x:Name="GridViewRevealFocusPanel"
                                EnableLight="True"
                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsEmpty), Mode=OneWay}">
-            <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
-                <ItemsRepeater Margin="12"
-                               ElementClearing="OnElementClearing"
-                               ElementPrepared="OnElementPrepared"
-                               ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
+            <ScrollViewer Style="{StaticResource PageScrollViewerStyle}" ViewChanged="OnScrollViewChanged">
+                <StackPanel>
+                    <ItemsRepeater Margin="12"
+                                   ElementClearing="OnElementClearing"
+                                   ElementPrepared="OnElementPrepared"
+                                   ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
@@ -133,6 +134,13 @@
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
+                <ProgressRing Width="20"
+                              Height="20"
+                              Margin="0,0,0,16"
+                              HorizontalAlignment="Center"
+                              IsActive="{x:Bind ViewModel.IsLoadingMore, Mode=OneWay}"
+                              Visibility="{x:Bind ViewModel.IsLoadingMore, Mode=OneWay}"/>
+                </StackPanel>
             </ScrollViewer>
         </comp:RevealFocusPanel>
 

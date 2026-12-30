@@ -1,10 +1,13 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.ViewModels.View;
+using PhoenixReadCopilot.Windows;
 using Windows.System;
 
 namespace PhoenixReadCopilot.Pages.Overlay;
@@ -12,34 +15,63 @@ namespace PhoenixReadCopilot.Pages.Overlay;
 /// <summary>
 /// 漫画阅读页面.
 /// </summary>
-internal sealed partial class ComicPage : Page
+internal sealed partial class ComicPage : Page, IHostableOverlayPage
 {
     private UIElement? _hostRoot;
 
     public ComicPageViewModel ViewModel { get; } =
         Ioc.Default.GetRequiredService<ComicPageViewModel>();
 
+    /// <inheritdoc/>
+    public string HostTitle => ViewModel.ComicTitle;
+
+    /// <inheritdoc/>
+    public event EventHandler? HostTitleChanged;
+
+    /// <inheritdoc/>
+    public bool IsSeparateWindow
+    {
+        get => ViewModel.IsSeparateWindow;
+        set => ViewModel.IsSeparateWindow = value;
+    }
+
     public ComicPage()
     {
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     /// <summary>
     /// 进入独占窗口模式展示态（全屏/全窗口/小窗均隐藏页面内顶栏与右栏，仅保留右上角退出按钮与底部胶囊）.
     /// </summary>
-    public void EnterHostModeState() => VisualStateManager.GoToState(this, "HostModeState", false);
+    public void EnterHostModeState(PlayerDisplayMode mode) =>
+        VisualStateManager.GoToState(this, "HostModeState", false);
 
     /// <summary>
     /// 退出独占窗口模式展示态.
     /// </summary>
     public void ExitHostModeState() => VisualStateManager.GoToState(this, "DefaultState", false);
 
+    /// <inheritdoc/>
+    public void ExitCurrentWindowMode() => ViewModel.ExitCurrentWindowMode();
+
+    /// <inheritdoc/>
+    public void CleanOnHostClose() => ViewModel.Clean();
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ComicPageViewModel.ComicTitle))
+        {
+            HostTitleChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private void OnExitHostModeButtonClick(object sender, RoutedEventArgs e) =>
         ViewModel.ExitCurrentWindowMode();
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        if (Frame.Tag is "ComicWindow")
+        if (Frame.Tag is "StandaloneWindow")
         {
             ViewModel.IsSeparateWindow = true;
         }
@@ -58,12 +90,15 @@ internal sealed partial class ComicPage : Page
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         AttachHostKeyboardHook();
         Focus(FocusState.Programmatic);
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         DetachHostKeyboardHook();
         ViewModel.Clean();
     }
@@ -80,11 +115,8 @@ internal sealed partial class ComicPage : Page
 
     private void DetachHostKeyboardHook()
     {
-        if (_hostRoot is not null)
-        {
-            _hostRoot.PreviewKeyDown -= OnHostPreviewKeyDown;
-            _hostRoot = null;
-        }
+        _hostRoot?.PreviewKeyDown -= OnHostPreviewKeyDown;
+        _hostRoot = null;
     }
 
     private void OnHostPreviewKeyDown(object sender, KeyRoutedEventArgs e)

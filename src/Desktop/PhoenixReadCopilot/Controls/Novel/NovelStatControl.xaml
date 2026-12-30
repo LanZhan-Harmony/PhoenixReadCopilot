@@ -40,17 +40,24 @@
                             Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.WordCount), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
-                            Symbol="TextBulletList"
-                            Text="{x:Bind cvt:Converter.NovelSerialStatText(ViewModel.SerialCount), Mode=OneWay}"
-                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.NovelSerialStatLabel}"
-                            Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.SerialCount), Mode=OneWay}"/>
-        <comp:IconTextBlock VerticalAlignment="Center"
-                            IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
-                            Symbol="Clock"
+                            Symbol="Info"
                             Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.NovelStatusStatLabel}"
                             Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.StatusText), Mode=OneWay}"/>
+        <comp:IconTextBlock VerticalAlignment="Center"
+                            IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
+                            Symbol="Clock"
+                            Text="{x:Bind cvt:Converter.PublishedTimeText(ViewModel.CreatedAtUnixSeconds), Mode=OneWay}"
+                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.PublishTime}"
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.CreatedAtUnixSeconds), Mode=OneWay}"/>
+        <comp:IconTextBlock VerticalAlignment="Center"
+                            IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
+                            Symbol="ArrowUpload"
+                            Text="{x:Bind cvt:Converter.UpdatedTimeText(ViewModel.UpdatedAtUnixSeconds), Mode=OneWay}"
+                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.UpdateTime}"
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.UpdatedAtUnixSeconds), Mode=OneWay}"/>
     </StackPanel>
 </UserControl>

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
-using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Core.Services;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
@@ -15,7 +16,7 @@ using Symbol = FluentIcons.Common.Symbol;
 namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
-/// 榜单页面视图模型（一级分类 → 二级榜单 → 三级互斥筛选）.
+/// 榜单页面视图模型（动态一级分类 → 二级榜单 → 三级互斥筛选 / 历史期数）.
 /// </summary>
 internal sealed partial class RankPageViewModel(
     IRankService rankService,
@@ -25,65 +26,24 @@ internal sealed partial class RankPageViewModel(
     ISettingsService settingsService
 ) : LayoutPageViewModelBase(settingsService)
 {
-    private static readonly IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardType Type
-    )> _allBoards =
-    [
-        (Resources.BoardRecommend, ShortDramaLeaderboardType.Recommend),
-        (Resources.BoardHotPlay, ShortDramaLeaderboardType.HotPlay),
-        (Resources.BoardPrestige, ShortDramaLeaderboardType.Prestige),
-        (Resources.BoardReservation, ShortDramaLeaderboardType.Reservation),
-        (Resources.BoardNewRelease, ShortDramaLeaderboardType.NewRelease),
-        (Resources.BoardHotSearch, ShortDramaLeaderboardType.HotSearch),
-        (Resources.BoardChaseUpdate, ShortDramaLeaderboardType.ChaseUpdate),
-        (Resources.BoardMustWatch, ShortDramaLeaderboardType.MustWatch),
-        (Resources.BoardMostFavorited, ShortDramaLeaderboardType.MostFavorited),
-    ];
-
-    private static readonly IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardType Type
-    )> _liveOrAiBoards =
-    [
-        (Resources.BoardRecommend, ShortDramaLeaderboardType.Recommend),
-        (Resources.BoardHotPlay, ShortDramaLeaderboardType.HotPlay),
-        (Resources.BoardPrestige, ShortDramaLeaderboardType.Prestige),
-        (Resources.BoardNewRelease, ShortDramaLeaderboardType.NewRelease),
-        (Resources.BoardReservation, ShortDramaLeaderboardType.Reservation),
-        (Resources.BoardHotSearch, ShortDramaLeaderboardType.HotSearch),
-        (Resources.BoardMustWatch, ShortDramaLeaderboardType.MustWatch),
-        (Resources.BoardMostFavorited, ShortDramaLeaderboardType.MostFavorited),
-    ];
-
-    private static readonly IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardType Type
-    )> _motionComicBoards =
-    [
-        (Resources.BoardRecommend, ShortDramaLeaderboardType.Recommend),
-        (Resources.BoardHotPlay, ShortDramaLeaderboardType.HotPlay),
-        (Resources.BoardPrestige, ShortDramaLeaderboardType.Prestige),
-        (Resources.BoardNewRelease, ShortDramaLeaderboardType.NewRelease),
-        (Resources.BoardReservation, ShortDramaLeaderboardType.Reservation),
-        (Resources.BoardHotSearch, ShortDramaLeaderboardType.HotSearch),
-    ];
-
-    private static readonly IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardType Type
-    )> _seriesAlbumBoards =
-    [
-        (Resources.BoardRecommend, ShortDramaLeaderboardType.Recommend),
-        (Resources.BoardNewSeason, ShortDramaLeaderboardType.NewSeason),
-    ];
+    private const string ActorSectionId = "actor_leaderboard";
+    private const string DefaultHistoryPeriodValue = "date_all";
 
     private readonly IRankService _rankService = rankService;
     private readonly ILogger<RankPageViewModel> _logger = logger;
     private readonly INavigationService _navigationService = navigationService;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
+    private readonly Dictionary<string, RankSectionItemViewModel> _categorySectionCache = new(
+        StringComparer.Ordinal
+    );
     private readonly Dictionary<string, List<RankDramaItemViewModel>> _videoCache = [];
     private readonly Dictionary<string, List<ActorItemViewModel>> _actorCache = [];
+
+    private IReadOnlyList<ShortDramaLeaderboardCategory> _allCategories = [];
+    private RankSectionItemViewModel? _actorSection;
+    private bool _isCategoriesLoaded;
+    private bool _isInitializing;
+    private bool _isSettingsSubscribed;
 
     private int _leaderboardOffset;
     private string? _leaderboardSessionId;
@@ -94,11 +54,7 @@ internal sealed partial class RankPageViewModel(
     private bool _hasMoreActor = true;
 
     private long _currentRequestId;
-    private long _filterRequestId;
     private CancellationTokenSource? _cancellationTokenSource;
-    private CancellationTokenSource? _filterCancellationTokenSource;
-    private RankSectionItemViewModel? _aiDramaSection;
-    private bool _isSettingsSubscribed;
 
     [ObservableProperty]
     public partial bool IsPartitionLoading { get; set; }
@@ -119,11 +75,10 @@ internal sealed partial class RankPageViewModel(
     public partial bool IsActorLeaderboard { get; set; }
 
     /// <summary>
-    /// 当前选中的二级排行榜类型.
+    /// 当前选中的二级榜单定义.
     /// </summary>
     [ObservableProperty]
-    public partial ShortDramaLeaderboardType CurrentLeaderboardType { get; set; } =
-        ShortDramaLeaderboardType.Recommend;
+    public partial ShortDramaLeaderboardBoard? CurrentBoard { get; set; }
 
     /// <summary>
     /// 当前选中的三级互斥筛选项 ID（null 表示总榜/未筛选）.
@@ -144,16 +99,40 @@ internal sealed partial class RankPageViewModel(
     public partial bool HasActiveFilter { get; set; }
 
     /// <summary>
-    /// 当前分类与榜单组合是否存在可用筛选分组.
+    /// 当前榜单是否存在可用筛选分组.
     /// </summary>
     [ObservableProperty]
     public partial bool HasFilters { get; set; }
+
+    /// <summary>
+    /// 当前选中的历史期数 ID（null 表示默认最新期/总榜）.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? CurrentHistoryPeriodId { get; set; }
+
+    /// <summary>
+    /// 历史期数按钮显示文字.
+    /// </summary>
+    [ObservableProperty]
+    public partial string CurrentHistoryButtonText { get; set; } = Resources.RankHistoryPeriod;
+
+    /// <summary>
+    /// 当前是否已选中特定历史期数.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool HasActiveHistoryFilter { get; set; }
+
+    /// <summary>
+    /// 当前榜单是否存在可用历史期数分组.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool HasHistoryFilters { get; set; }
 
     [ObservableProperty]
     public partial string? BoardTitle { get; set; }
 
     /// <summary>
-    /// 区块加载完成.
+    /// 区块加载或变更完成.
     /// </summary>
     public event EventHandler? SectionInitialized;
 
@@ -163,14 +142,19 @@ internal sealed partial class RankPageViewModel(
     public event EventHandler? VideoListUpdated;
 
     /// <summary>
-    /// 左侧分区列表（一级分类与演员榜）.
+    /// 左侧分区列表（动态一级分类与演员榜）.
     /// </summary>
     public ObservableCollection<RankSectionItemViewModel> Sections { get; } = [];
 
     /// <summary>
-    /// 当前分类与榜单对应的三级互斥筛选分组.
+    /// 当前榜单对应的三级互斥筛选分组.
     /// </summary>
     public ObservableCollection<RankFilterGroupViewModel> FilterGroups { get; } = [];
+
+    /// <summary>
+    /// 当前榜单对应的历史期数筛选分组.
+    /// </summary>
+    public ObservableCollection<RankFilterGroupViewModel> HistoryFilterGroups { get; } = [];
 
     /// <summary>
     /// 短剧视频榜单列表 (供短剧榜单 Repeater 使用).
@@ -182,27 +166,13 @@ internal sealed partial class RankPageViewModel(
     /// </summary>
     public ObservableCollection<ActorItemViewModel> Actors { get; } = [];
 
-    /// <summary>
-    /// 获取指定一级分类支持的二级榜单列表.
-    /// </summary>
-    public static IReadOnlyList<(
-        string Title,
-        ShortDramaLeaderboardType Type
-    )> GetBoardsForCategory(ShortDramaLeaderboardCategory category) =>
-        category switch
-        {
-            ShortDramaLeaderboardCategory.All => _allBoards,
-            ShortDramaLeaderboardCategory.LiveDrama => _liveOrAiBoards,
-            ShortDramaLeaderboardCategory.MotionComic => _motionComicBoards,
-            ShortDramaLeaderboardCategory.AiDrama => _liveOrAiBoards,
-            ShortDramaLeaderboardCategory.SeriesAlbum => _seriesAlbumBoards,
-            _ => _allBoards,
-        };
-
     /// <inheritdoc/>
     protected override string GetPageKey() => nameof(RankPage);
 
-    public void Initialize()
+    /// <summary>
+    /// 异步初始化榜单动态分类并加载默认榜单.
+    /// </summary>
+    public async Task InitializeAsync()
     {
         if (!_isSettingsSubscribed)
         {
@@ -210,93 +180,57 @@ internal sealed partial class RankPageViewModel(
             _isSettingsSubscribed = true;
         }
 
-        if (Sections.Count > 0)
-        {
-            SyncAiDramaSectionVisibility();
-            return;
-        }
-
-        Sections.Add(
-            new RankSectionItemViewModel(
-                Symbol.RibbonStar,
-                Resources.RankCategoryAll,
-                RankSectionType.All,
-                category: ShortDramaLeaderboardCategory.All,
-                pageViewModel: this
-            )
-        );
-
-        Sections.Add(
-            new RankSectionItemViewModel(
-                Symbol.MoviesAndTv,
-                Resources.RankCategoryLiveDrama,
-                RankSectionType.LiveDrama,
-                category: ShortDramaLeaderboardCategory.LiveDrama,
-                pageViewModel: this
-            )
-        );
-
-        Sections.Add(
-            new RankSectionItemViewModel(
-                Symbol.BookOpen,
-                Resources.RankCategoryMotionComic,
-                RankSectionType.MotionComic,
-                category: ShortDramaLeaderboardCategory.MotionComic,
-                pageViewModel: this
-            )
-        );
-
-        _aiDramaSection = new RankSectionItemViewModel(
-            Symbol.Sparkle,
-            Resources.RankCategoryAiDrama,
-            RankSectionType.AiDrama,
-            category: ShortDramaLeaderboardCategory.AiDrama,
+        _actorSection ??= new RankSectionItemViewModel(
+            Symbol.PeopleStar,
+            Resources.LeaderboardActor,
+            ActorSectionId,
+            isActorLeaderboard: true,
             pageViewModel: this
         );
 
-        if (!_settings.HideAiGeneratedContent)
+        if (_isCategoriesLoaded)
         {
-            Sections.Add(_aiDramaSection);
+            RebuildSections(preserveSelection: true);
+            return;
         }
 
-        Sections.Add(
-            new RankSectionItemViewModel(
-                Symbol.Video,
-                Resources.RankCategorySeriesAlbum,
-                RankSectionType.SeriesAlbum,
-                category: ShortDramaLeaderboardCategory.SeriesAlbum,
-                pageViewModel: this
-            )
-        );
-
-        Sections.Add(
-            new RankSectionItemViewModel(
-                Symbol.PeopleStar,
-                Resources.LeaderboardActor,
-                RankSectionType.LeaderboardActor,
-                isActorLeaderboard: true,
-                pageViewModel: this
-            )
-        );
-
-        string lastSelectedSectionId = _settings.RankPageLastSelectedSectionId;
-        RankSectionItemViewModel? targetSection = null;
-        if (
-            !string.IsNullOrEmpty(lastSelectedSectionId)
-            && Enum.TryParse(lastSelectedSectionId, out RankSectionType sectionType)
-        )
+        if (_isInitializing)
         {
-            targetSection = Sections.FirstOrDefault(p => p.Type == sectionType);
+            return;
         }
 
-        _ = SelectSectionAsync(targetSection ?? Sections.First());
-        SectionInitialized?.Invoke(this, EventArgs.Empty);
+        _isInitializing = true;
+        IsPartitionLoading = true;
+        try
+        {
+            IReadOnlyList<ShortDramaLeaderboardCategory> categories =
+                await _rankService.GetShortDramaLeaderboardCategoriesAsync();
+            _allCategories = categories;
+            _isCategoriesLoaded = categories.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogError(ex, $"初始化短剧排行榜动态分类失败，将仅展示演员榜.");
+        }
+        finally
+        {
+            IsPartitionLoading = false;
+            _isInitializing = false;
+        }
+
+        RebuildSections(preserveSelection: SelectedSection is not null);
+        if (SelectedSection is null && Sections.Count > 0)
+        {
+            await SelectSectionAsync(Sections[0]);
+            SectionInitialized?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    private void OnSettingsPropertyChanged(
-        object? sender,
-        System.ComponentModel.PropertyChangedEventArgs e
-    )
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(_settings.HideAiGeneratedContent))
         {
@@ -305,52 +239,111 @@ internal sealed partial class RankPageViewModel(
 
         if (_dispatcherQueue.HasThreadAccess)
         {
-            SyncAiDramaSectionVisibility();
+            OnHideAiGeneratedContentChanged();
         }
         else
         {
-            _dispatcherQueue.TryEnqueue(SyncAiDramaSectionVisibility);
+            _dispatcherQueue.TryEnqueue(OnHideAiGeneratedContentChanged);
         }
     }
 
-    private void SyncAiDramaSectionVisibility()
+    private void OnHideAiGeneratedContentChanged()
     {
-        if (Sections.Count == 0 || _aiDramaSection is null)
+        _videoCache.Clear();
+        bool switchedSection = RebuildSections(preserveSelection: true);
+        if (
+            !switchedSection
+            && SelectedSection?.Category is { } category
+            && !string.Equals(category.Id, RankService.AiDramaCategoryId, StringComparison.Ordinal)
+        )
         {
-            return;
+            _ = RefreshVideoAsync();
+        }
+    }
+
+    private bool RebuildSections(bool preserveSelection)
+    {
+        if (_actorSection is null)
+        {
+            return false;
         }
 
         bool hideAi = _settings.HideAiGeneratedContent;
-        int existingIndex = Sections.IndexOf(_aiDramaSection);
-
-        if (hideAi && existingIndex >= 0)
+        List<RankSectionItemViewModel> desired = [];
+        foreach (ShortDramaLeaderboardCategory category in _allCategories)
         {
-            bool wasSelected = SelectedSection?.Type == RankSectionType.AiDrama;
-            Sections.RemoveAt(existingIndex);
-
-            if (wasSelected && Sections.Count > 0)
+            if (
+                hideAi
+                && string.Equals(
+                    category.Id,
+                    RankService.AiDramaCategoryId,
+                    StringComparison.Ordinal
+                )
+            )
             {
-                _ = SelectSectionAsync(Sections[0]);
+                continue;
             }
 
-            SectionInitialized?.Invoke(this, EventArgs.Empty);
-        }
-        else if (!hideAi && existingIndex < 0)
-        {
-            int insertIndex = 0;
-            for (int i = 0; i < Sections.Count; i++)
+            if (!_categorySectionCache.TryGetValue(category.Id, out RankSectionItemViewModel? vm))
             {
-                if (Sections[i].Type == RankSectionType.MotionComic)
-                {
-                    insertIndex = i + 1;
-                    break;
-                }
+                vm = new RankSectionItemViewModel(
+                    ResolveCategoryIcon(category.Id),
+                    category.Name,
+                    category.Id,
+                    category: category,
+                    pageViewModel: this
+                );
+                _categorySectionCache[category.Id] = vm;
             }
 
-            Sections.Insert(insertIndex, _aiDramaSection);
+            desired.Add(vm);
+        }
+
+        desired.Add(_actorSection);
+
+        bool changed =
+            Sections.Count != desired.Count
+            || desired.Where((item, index) => !Equals(Sections[index], item)).Any();
+
+        if (changed)
+        {
+            Sections.Clear();
+            foreach (RankSectionItemViewModel item in desired)
+            {
+                Sections.Add(item);
+            }
+        }
+
+        bool switchedSection = false;
+        if (
+            preserveSelection
+            && SelectedSection is not null
+            && !Sections.Contains(SelectedSection)
+            && Sections.Count > 0
+        )
+        {
+            switchedSection = true;
+            _ = SelectSectionAsync(Sections[0]);
+        }
+
+        if (changed)
+        {
             SectionInitialized?.Invoke(this, EventArgs.Empty);
         }
+
+        return switchedSection;
     }
+
+    private static Symbol ResolveCategoryIcon(string categoryId) =>
+        categoryId switch
+        {
+            "all" => Symbol.RibbonStar,
+            "human" => Symbol.MoviesAndTv,
+            "comic_series_rank" => Symbol.BookOpen,
+            RankService.AiDramaCategoryId => Symbol.Sparkle,
+            "series_album" => Symbol.Video,
+            _ => Symbol.RibbonStar,
+        };
 
     public async Task SelectSectionAsync(RankSectionItemViewModel? vm)
     {
@@ -360,7 +353,6 @@ internal sealed partial class RankPageViewModel(
         }
 
         CancelPendingLoad();
-        ResetFilterState();
 
         try
         {
@@ -368,68 +360,65 @@ internal sealed partial class RankPageViewModel(
             Actors.Clear();
 
             SelectedSection = vm;
-            _settings.RankPageLastSelectedSectionId = vm.Type.ToString();
-            IsLeaderboardSection = vm.Category.HasValue;
+            IsLeaderboardSection = vm.Category is not null;
             IsActorLeaderboard = vm.IsActorLeaderboard;
 
             if (vm.Category is { } category)
             {
-                IReadOnlyList<(string Title, ShortDramaLeaderboardType Type)> supportedBoards =
-                    GetBoardsForCategory(category);
-                if (supportedBoards.All(b => b.Type != CurrentLeaderboardType))
-                {
-                    CurrentLeaderboardType = supportedBoards[0].Type;
-                }
+                ShortDramaLeaderboardBoard? previousBoard = CurrentBoard;
+                ShortDramaLeaderboardBoard? nextBoard = previousBoard is not null
+                    ? category.Boards.FirstOrDefault(b =>
+                        string.Equals(b.Id, previousBoard.Id, StringComparison.Ordinal)
+                    )
+                        ?? category.Boards.FirstOrDefault(b =>
+                            string.Equals(b.Name, previousBoard.Name, StringComparison.Ordinal)
+                        )
+                    : null;
+                nextBoard ??= category.Boards.FirstOrDefault();
 
-                _ = LoadFiltersAsync(category, CurrentLeaderboardType);
+                CurrentBoard = nextBoard;
+                ApplyBoardFilters(nextBoard);
             }
             else
             {
-                ClearFilterGroups();
+                CurrentBoard = null;
+                ApplyBoardFilters(null);
             }
 
             await LoadCurrentCacheOrFetchAsync(vm);
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"切换榜单分区时出错. Section: {vm.Type}");
+            _logger.ZLogError(ex, $"切换榜单分区时出错. Section: {vm.Id}");
         }
     }
 
-    public async Task ChangeLeaderboardTypeAsync(string boardTypeName)
+    public async Task ChangeBoardAsync(string boardId)
     {
-        if (!Enum.TryParse(boardTypeName, out ShortDramaLeaderboardType boardType))
-        {
-            return;
-        }
-
         if (SelectedSection?.Category is not { } category)
         {
             return;
         }
 
-        if (GetBoardsForCategory(category).All(b => b.Type != boardType))
-        {
-            return;
-        }
-
-        if (CurrentLeaderboardType == boardType)
+        ShortDramaLeaderboardBoard? board = category.Boards.FirstOrDefault(b =>
+            string.Equals(b.Id, boardId, StringComparison.Ordinal)
+        );
+        if (board is null || string.Equals(CurrentBoard?.Id, board.Id, StringComparison.Ordinal))
         {
             return;
         }
 
         CancelPendingLoad();
-        ResetFilterState();
         Videos.Clear();
-        CurrentLeaderboardType = boardType;
+        CurrentBoard = board;
+        ApplyBoardFilters(board);
 
-        _ = LoadFiltersAsync(category, boardType);
         await LoadCurrentCacheOrFetchAsync(SelectedSection);
     }
 
     public async Task SelectFilterOptionAsync(RankFilterOptionViewModel? option)
     {
-        if (SelectedSection?.Category is not { } category)
+        if (SelectedSection?.Category is null || CurrentBoard is null)
         {
             return;
         }
@@ -449,13 +438,45 @@ internal sealed partial class RankPageViewModel(
         HasActiveFilter = normalizedId is not null;
         CurrentFilterButtonText =
             normalizedId is not null && option is not null ? option.Name : Resources.Filter;
-        UpdateFilterSelectionStates();
+        UpdateSelectionStates(FilterGroups, CurrentFilterItemId, isHistory: false);
+
+        await LoadCurrentCacheOrFetchAsync(SelectedSection);
+    }
+
+    public async Task SelectHistoryOptionAsync(RankFilterOptionViewModel? option)
+    {
+        if (SelectedSection?.Category is null || CurrentBoard is null)
+        {
+            return;
+        }
+
+        string? normalizedId =
+            option is null || IsDefaultHistoryValue(option.Value) ? null : option.Value.Trim();
+
+        if (string.Equals(CurrentHistoryPeriodId, normalizedId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        CancelPendingLoad();
+        Videos.Clear();
+
+        CurrentHistoryPeriodId = normalizedId;
+        HasActiveHistoryFilter = normalizedId is not null;
+        CurrentHistoryButtonText =
+            normalizedId is not null && option is not null
+                ? option.Name
+                : Resources.RankHistoryPeriod;
+        UpdateSelectionStates(HistoryFilterGroups, CurrentHistoryPeriodId, isHistory: true);
 
         await LoadCurrentCacheOrFetchAsync(SelectedSection);
     }
 
     [RelayCommand]
     private Task ResetFilterAsync() => SelectFilterOptionAsync(null);
+
+    [RelayCommand]
+    private Task ResetHistoryAsync() => SelectHistoryOptionAsync(null);
 
     public async Task LoadVideosAsync()
     {
@@ -475,12 +496,13 @@ internal sealed partial class RankPageViewModel(
         {
             if (SelectedSection is { } section)
             {
-                if (section.Category is { } category)
+                if (section.Category is { } category && CurrentBoard is { } board)
                 {
                     await LoadDramaLeaderboardAsync(
-                        category,
-                        CurrentLeaderboardType,
+                        category.Id,
+                        board.Id,
                         CurrentFilterItemId,
+                        CurrentHistoryPeriodId,
                         requestId,
                         ct
                     );
@@ -524,8 +546,9 @@ internal sealed partial class RankPageViewModel(
         {
             string cacheKey = GetCacheKey(
                 SelectedSection,
-                CurrentLeaderboardType,
-                CurrentFilterItemId
+                CurrentBoard,
+                CurrentFilterItemId,
+                CurrentHistoryPeriodId
             );
             _videoCache.Remove(cacheKey);
             _actorCache.Remove(cacheKey);
@@ -537,7 +560,12 @@ internal sealed partial class RankPageViewModel(
 
     private async Task LoadCurrentCacheOrFetchAsync(RankSectionItemViewModel vm)
     {
-        string cacheKey = GetCacheKey(vm, CurrentLeaderboardType, CurrentFilterItemId);
+        string cacheKey = GetCacheKey(
+            vm,
+            CurrentBoard,
+            CurrentFilterItemId,
+            CurrentHistoryPeriodId
+        );
         if (vm.IsActorLeaderboard)
         {
             if (
@@ -558,7 +586,7 @@ internal sealed partial class RankPageViewModel(
                 await LoadVideosAsync();
             }
         }
-        else
+        else if (CurrentBoard is not null)
         {
             if (
                 _videoCache.TryGetValue(cacheKey, out List<RankDramaItemViewModel>? cacheVideos)
@@ -580,101 +608,68 @@ internal sealed partial class RankPageViewModel(
         }
     }
 
-    private async Task LoadFiltersAsync(
-        ShortDramaLeaderboardCategory category,
-        ShortDramaLeaderboardType type
-    )
+    private void ApplyBoardFilters(ShortDramaLeaderboardBoard? board)
     {
-        long filterRequestId = ++_filterRequestId;
-        _filterCancellationTokenSource?.Cancel();
-        _filterCancellationTokenSource?.Dispose();
-        _filterCancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        CancellationToken ct = _filterCancellationTokenSource.Token;
-
-        try
-        {
-            IReadOnlyList<ShortDramaFilterGroup> groups =
-                await _rankService.GetShortDramaLeaderboardFiltersAsync(category, type, ct);
-
-            if (filterRequestId != _filterRequestId || ct.IsCancellationRequested)
-            {
-                return;
-            }
-
-            _dispatcherQueue.TryEnqueue(() =>
-            {
-                if (filterRequestId != _filterRequestId || ct.IsCancellationRequested)
-                {
-                    return;
-                }
-
-                FilterGroups.Clear();
-                foreach (ShortDramaFilterGroup group in groups)
-                {
-                    if (group.Items.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    List<RankFilterOptionViewModel> options =
-                    [
-                        .. group.Items.Select(item => new RankFilterOptionViewModel(
-                            item.Name,
-                            item.Value
-                        )),
-                    ];
-                    FilterGroups.Add(new RankFilterGroupViewModel(group.Name, options));
-                }
-
-                HasFilters = FilterGroups.Count > 0;
-                UpdateFilterSelectionStates();
-            });
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception ex)
-        {
-            _logger.ZLogError(
-                ex,
-                $"尝试加载短剧排行榜筛选分组时出错. Category: {category}, Type: {type}"
-            );
-            _dispatcherQueue.TryEnqueue(() =>
-            {
-                if (filterRequestId == _filterRequestId)
-                {
-                    ClearFilterGroups();
-                }
-            });
-        }
-    }
-
-    private void ResetFilterState()
-    {
-        _filterRequestId++;
-        _filterCancellationTokenSource?.Cancel();
-        _filterCancellationTokenSource?.Dispose();
-        _filterCancellationTokenSource = null;
-
         CurrentFilterItemId = null;
         HasActiveFilter = false;
         CurrentFilterButtonText = Resources.Filter;
-        ClearFilterGroups();
+        PopulateFilterGroups(FilterGroups, board?.Filters);
+        HasFilters = FilterGroups.Count > 0;
+        UpdateSelectionStates(FilterGroups, null, isHistory: false);
+
+        CurrentHistoryPeriodId = null;
+        HasActiveHistoryFilter = false;
+        CurrentHistoryButtonText = Resources.RankHistoryPeriod;
+        PopulateFilterGroups(HistoryFilterGroups, board?.HistoryFilters);
+        HasHistoryFilters = HistoryFilterGroups.Count > 0;
+        UpdateSelectionStates(HistoryFilterGroups, null, isHistory: true);
     }
 
-    private void ClearFilterGroups()
+    private static void PopulateFilterGroups(
+        ObservableCollection<RankFilterGroupViewModel> target,
+        IReadOnlyList<ShortDramaFilterGroup>? source
+    )
     {
-        FilterGroups.Clear();
-        HasFilters = false;
+        target.Clear();
+        if (source is not { Count: > 0 })
+        {
+            return;
+        }
+
+        foreach (ShortDramaFilterGroup group in source)
+        {
+            if (group.Items.Count == 0)
+            {
+                continue;
+            }
+
+            List<RankFilterOptionViewModel> options =
+            [
+                .. group.Items.Select(item => new RankFilterOptionViewModel(item.Name, item.Value)),
+            ];
+            target.Add(new RankFilterGroupViewModel(group.Name, options));
+        }
     }
 
-    private void UpdateFilterSelectionStates()
+    private static bool IsDefaultHistoryValue(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+        || string.Equals(value.Trim(), DefaultHistoryPeriodValue, StringComparison.Ordinal);
+
+    private static void UpdateSelectionStates(
+        ObservableCollection<RankFilterGroupViewModel> groups,
+        string? activeId,
+        bool isHistory
+    )
     {
-        foreach (RankFilterGroupViewModel group in FilterGroups)
+        foreach (RankFilterGroupViewModel group in groups)
         {
             foreach (RankFilterOptionViewModel option in group.Items)
             {
-                option.IsSelected = CurrentFilterItemId is null
-                    ? string.IsNullOrWhiteSpace(option.Value)
-                    : string.Equals(option.Value, CurrentFilterItemId, StringComparison.Ordinal);
+                option.IsSelected = activeId is null
+                    ? isHistory
+                        ? IsDefaultHistoryValue(option.Value)
+                        : string.IsNullOrWhiteSpace(option.Value)
+                    : string.Equals(option.Value, activeId, StringComparison.Ordinal);
             }
         }
     }
@@ -690,7 +685,7 @@ internal sealed partial class RankPageViewModel(
 
     private void ResetPagination(RankSectionItemViewModel section)
     {
-        if (section.Category.HasValue)
+        if (section.Category is not null)
         {
             _leaderboardOffset = 0;
             _leaderboardSessionId = null;
@@ -706,8 +701,9 @@ internal sealed partial class RankPageViewModel(
 
     private static string GetCacheKey(
         RankSectionItemViewModel section,
-        ShortDramaLeaderboardType type,
-        string? filterItemId
+        ShortDramaLeaderboardBoard? board,
+        string? filterItemId,
+        string? historyPeriodId
     )
     {
         if (section.IsActorLeaderboard)
@@ -715,19 +711,18 @@ internal sealed partial class RankPageViewModel(
             return "Actor";
         }
 
-        if (section.Category is { } category)
-        {
-            string filterKey = string.IsNullOrWhiteSpace(filterItemId) ? "all" : filterItemId;
-            return $"Leaderboard_{category}_{type}_{filterKey}";
-        }
-
-        return section.Type.ToString();
+        string categoryKey = section.Category?.Id ?? section.Id;
+        string boardKey = board?.Id ?? string.Empty;
+        string filterKey = string.IsNullOrWhiteSpace(filterItemId) ? "all" : filterItemId;
+        string historyKey = string.IsNullOrWhiteSpace(historyPeriodId) ? "latest" : historyPeriodId;
+        return $"Leaderboard_{categoryKey}_{boardKey}_{filterKey}_{historyKey}";
     }
 
     private async Task LoadDramaLeaderboardAsync(
-        ShortDramaLeaderboardCategory category,
-        ShortDramaLeaderboardType type,
+        string categoryId,
+        string boardId,
         string? filterItemId,
+        string? historyPeriodId,
         long requestId,
         CancellationToken ct
     )
@@ -740,9 +735,10 @@ internal sealed partial class RankPageViewModel(
         try
         {
             ShortDramaLeaderboardPage page = await _rankService.GetShortDramaLeaderboardAsync(
-                category: category,
-                type: type,
+                categoryId: categoryId,
+                boardId: boardId,
                 filterItemId: filterItemId,
+                historyPeriodId: historyPeriodId,
                 offset: _leaderboardOffset,
                 sessionId: _leaderboardSessionId,
                 cancellationToken: ct
@@ -788,8 +784,9 @@ internal sealed partial class RankPageViewModel(
                         _videoCache[
                             GetCacheKey(
                                 SelectedSection,
-                                CurrentLeaderboardType,
-                                CurrentFilterItemId
+                                CurrentBoard,
+                                CurrentFilterItemId,
+                                CurrentHistoryPeriodId
                             )
                         ] = [.. Videos];
                     }
@@ -806,7 +803,7 @@ internal sealed partial class RankPageViewModel(
         {
             _logger.ZLogError(
                 ex,
-                $"尝试加载红果短剧排行榜时出错. Category: {category}, Type: {type}, FilterItemId: {filterItemId}"
+                $"尝试加载红果短剧排行榜时出错. CategoryId: {categoryId}, BoardId: {boardId}, FilterItemId: {filterItemId}, HistoryPeriodId: {historyPeriodId}"
             );
         }
     }
@@ -871,8 +868,9 @@ internal sealed partial class RankPageViewModel(
                         _actorCache[
                             GetCacheKey(
                                 SelectedSection,
-                                CurrentLeaderboardType,
-                                CurrentFilterItemId
+                                CurrentBoard,
+                                CurrentFilterItemId,
+                                CurrentHistoryPeriodId
                             )
                         ] = [.. Actors];
                     }

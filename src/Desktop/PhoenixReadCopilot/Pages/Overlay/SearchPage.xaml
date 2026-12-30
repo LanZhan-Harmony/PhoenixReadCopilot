@@ -46,7 +46,9 @@
             </DataTemplate>
 
             <DataTemplate x:Key="AudiobookSectionTemplate" x:DataType="components1:AudiobookSearchSectionDetailViewModel">
-                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchAudiobookItemTemplate}" ViewModel="{x:Bind}"/>
+                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchAudiobookItemTemplate}"
+                                                MinItemHeight="240"
+                                                ViewModel="{x:Bind}"/>
             </DataTemplate>
 
             <selector:SearchSectionTemplateSelector x:Key="SectionSelector"

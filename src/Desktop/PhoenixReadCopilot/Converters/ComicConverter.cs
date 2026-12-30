@@ -36,7 +36,13 @@ internal static partial class Converter
         string.Format(Resources.ComicChapterCountFormat, count);
 
     public static string ComicSerialStatText(int count) =>
-        count > 0 ? string.Format(Resources.ComicChapterCountFormat, count) : string.Empty;
+        count > 0
+            ? FormatHelper.FormatPlural(
+                count,
+                Resources.ComicEpisodeCountSingularFormat,
+                Resources.ComicEpisodeCountFormat
+            )
+            : string.Empty;
 
     public static string ComicTotalReadStatText(long totalReadCount) =>
         totalReadCount > 0

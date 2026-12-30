@@ -5,16 +5,19 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Models.Download;
 using PhoenixReadCopilot.Core.Models.Media;
+using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Core.Models.Statistics;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Components;
 using PhoenixReadCopilot.ViewModels.Items;
+using PhoenixReadCopilot.Windows;
 using Windows.ApplicationModel.DataTransfer;
 using ZLogger;
 
@@ -35,6 +38,7 @@ internal sealed partial class ArticlePageViewModel(
     IAuthenticationService authService,
     IStatisticsService statisticsService,
     INavigationService navigationService,
+    IWindowService windowService,
     ILogger<ArticlePageViewModel> logger,
     INotificationService notificationService,
     CommentMainViewModel commentMainViewModel
@@ -51,12 +55,14 @@ internal sealed partial class ArticlePageViewModel(
     private readonly IAuthenticationService _authService = authService;
     private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly INavigationService _navigationService = navigationService;
+    private readonly IWindowService _windowService = windowService;
     private readonly ILogger<ArticlePageViewModel> _logger = logger;
     private readonly INotificationService _notificationService = notificationService;
     private readonly DispatcherQueue? _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
 
     private bool _isReservationSubscribed;
     private string _postId = string.Empty;
+    private LocalLibraryEntry? _localEntry;
     private long _postEnteredTickMs;
     private bool _postReadCounted;
 
@@ -99,13 +105,43 @@ internal sealed partial class ArticlePageViewModel(
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySpecialWindowMode))]
+    public partial bool IsFullScreen { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySpecialWindowMode))]
+    public partial bool IsFullWindow { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAnySpecialWindowMode))]
+    public partial bool IsCompactOverlay { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsSeparateWindow { get; set; }
+
+    /// <summary>
+    /// 是否处于任意独占窗口模式（全屏 / 全窗口 / 小窗）.
+    /// </summary>
+    public bool IsAnySpecialWindowMode => IsFullScreen || IsFullWindow || IsCompactOverlay;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
     public partial string Title { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string Content { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
     public partial string AuthorName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 窗口标题展示文本（优先图文标题，其次作者名，最后应用名）.
+    /// </summary>
+    public string DisplayTitle =>
+        !string.IsNullOrWhiteSpace(Title)
+            ? Title
+            : (!string.IsNullOrWhiteSpace(AuthorName) ? AuthorName : Resources.AppName);
 
     [ObservableProperty]
     public partial string AuthorAvatarUrl { get; set; } = string.Empty;
@@ -139,7 +175,7 @@ internal sealed partial class ArticlePageViewModel(
 
     [ObservableProperty]
     public partial ObservableCollection<ArticleRelatedDramaItemViewModel> RelatedDramas { get; set; } =
-        [];
+    [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOnlineMode))]
@@ -170,17 +206,29 @@ internal sealed partial class ArticlePageViewModel(
         await CommitPostReadSessionAsync();
         SubscribeReservationChanged();
 
-        if (parameter is LocalLibraryEntry localEntry)
+        int preferredImageIndex = 0;
+        if (parameter is ArticleNavigationArgs navArgs)
+        {
+            preferredImageIndex = navArgs.InitialImageIndex;
+            if (navArgs.LocalEntry is not null)
+            {
+                InitializeLocalPost(navArgs.LocalEntry, preferredImageIndex);
+                return;
+            }
+        }
+        else if (parameter is LocalLibraryEntry localEntry)
         {
             InitializeLocalPost(localEntry);
             return;
         }
 
+        _localEntry = null;
         IsLocalMode = false;
         IsDownloaded = false;
 
         Post? initialPost = parameter switch
         {
+            ArticleNavigationArgs args => args.Post,
             Post p => p,
             CircleItem { Value: Post cp } => cp,
             UserWork { Value: Post up } => up,
@@ -188,10 +236,14 @@ internal sealed partial class ArticlePageViewModel(
             _ => null,
         };
 
-        string postId = initialPost?.Id ?? (parameter as string ?? string.Empty);
+        string postId = parameter switch
+        {
+            ArticleNavigationArgs args when !string.IsNullOrEmpty(args.PostId) => args.PostId,
+            _ => initialPost?.Id ?? (parameter as string ?? string.Empty),
+        };
         if (initialPost is not null)
         {
-            ApplyPost(initialPost);
+            ApplyPost(initialPost, preferredImageIndex);
         }
 
         if (string.IsNullOrEmpty(postId))
@@ -210,7 +262,7 @@ internal sealed partial class ArticlePageViewModel(
         try
         {
             Post detailedPost = await _contentService.GetPostDetailsAsync(postId);
-            ApplyPost(detailedPost);
+            ApplyPost(detailedPost, initialPost is not null ? null : preferredImageIndex);
             _likeService.SyncLikedState(postId, LikeType.Post, detailedPost.IsLiked);
             _favoriteService.SyncFavoritedState(
                 postId,
@@ -237,8 +289,9 @@ internal sealed partial class ArticlePageViewModel(
         }
     }
 
-    private void InitializeLocalPost(LocalLibraryEntry localEntry)
+    private void InitializeLocalPost(LocalLibraryEntry localEntry, int initialImageIndex = 0)
     {
+        _localEntry = localEntry;
         _postId = localEntry.Metadata.MediaId;
         _postEnteredTickMs = Environment.TickCount64;
         _postReadCounted = false;
@@ -265,7 +318,7 @@ internal sealed partial class ArticlePageViewModel(
             Images = localImages,
         };
 
-        ApplyPost(localPost);
+        ApplyPost(localPost, initialImageIndex);
         CommentMainViewModel.Clear();
         if (!string.IsNullOrEmpty(_postId))
         {
@@ -275,10 +328,11 @@ internal sealed partial class ArticlePageViewModel(
     }
 
     /// <summary>
-    /// 离开图文页面时结算图文停留阅读时长.
+    /// 离开图文页面时结算图文停留阅读时长并退出特殊窗口模式.
     /// </summary>
     public Task CleanAsync()
     {
+        ExitCurrentWindowMode();
         UnsubscribeReservationChanged();
         return CommitPostReadSessionAsync();
     }
@@ -406,8 +460,9 @@ internal sealed partial class ArticlePageViewModel(
         catch { }
     }
 
-    private void ApplyPost(Post post)
+    private void ApplyPost(Post post, int? preferredImageIndex = null)
     {
+        int targetIndex = preferredImageIndex ?? SelectedImageIndex;
         Post = post;
         Title = post.Title;
         Content = post.PureText;
@@ -442,7 +497,7 @@ internal sealed partial class ArticlePageViewModel(
             Images.Add(img);
         }
 
-        SelectedImageIndex = 0;
+        SelectedImageIndex = Math.Clamp(targetIndex, 0, Math.Max(0, Images.Count - 1));
         OnPropertyChanged(nameof(PipsPageCount));
         OnPropertyChanged(nameof(ShowPipsPager));
 
@@ -452,6 +507,124 @@ internal sealed partial class ArticlePageViewModel(
             bool isReserved =
                 !string.IsNullOrEmpty(drama.Id) && _reservationService.IsReserved(drama.Id);
             RelatedDramas.Add(new ArticleRelatedDramaItemViewModel(drama, isReserved));
+        }
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (string.IsNullOrWhiteSpace(_postId))
+        {
+            return;
+        }
+
+        ArticleNavigationArgs args = new(
+            _postId,
+            DisplayTitle,
+            IsLocalMode ? null : Post,
+            SelectedImageIndex,
+            IsLocalMode ? _localEntry : null
+        );
+        StandaloneWindow.OpenArticle(args);
+    }
+
+    [RelayCommand]
+    private void ToggleFullScreen()
+    {
+        if (IsFullScreen)
+        {
+            ExitCurrentWindowMode();
+        }
+        else
+        {
+            if (IsFullWindow)
+            {
+                _windowService.ExitOverlap();
+                IsFullWindow = false;
+            }
+
+            if (IsCompactOverlay)
+            {
+                _windowService.ExitCompactOverlay();
+                IsCompactOverlay = false;
+            }
+
+            IsFullScreen = true;
+            _windowService.EnterFullScreen();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleFullWindow()
+    {
+        if (IsFullWindow)
+        {
+            ExitCurrentWindowMode();
+        }
+        else
+        {
+            if (IsFullScreen)
+            {
+                _windowService.ExitFullScreen();
+                IsFullScreen = false;
+            }
+
+            if (IsCompactOverlay)
+            {
+                _windowService.ExitCompactOverlay();
+                IsCompactOverlay = false;
+            }
+
+            IsFullWindow = true;
+            _windowService.EnterOverlap();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleCompactOverlay()
+    {
+        if (IsCompactOverlay)
+        {
+            ExitCurrentWindowMode();
+        }
+        else
+        {
+            if (IsFullScreen)
+            {
+                _windowService.ExitFullScreen();
+                IsFullScreen = false;
+            }
+
+            if (IsFullWindow)
+            {
+                _windowService.ExitOverlap();
+                IsFullWindow = false;
+            }
+
+            IsCompactOverlay = true;
+            _windowService.EnterCompactOverlay();
+        }
+    }
+
+    /// <summary>
+    /// 退出当前独占窗口模式（全屏 / 全窗口 / 小窗）.
+    /// </summary>
+    public void ExitCurrentWindowMode()
+    {
+        if (IsFullScreen)
+        {
+            IsFullScreen = false;
+            _windowService.ExitFullScreen();
+        }
+        else if (IsFullWindow)
+        {
+            IsFullWindow = false;
+            _windowService.ExitOverlap();
+        }
+        else if (IsCompactOverlay)
+        {
+            IsCompactOverlay = false;
+            _windowService.ExitCompactOverlay();
         }
     }
 
@@ -547,11 +720,11 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (Post?.Author is { Id.Length: > 0 } author)
         {
-            _navigationService.NavigateToOver(typeof(UserSpacePage), author);
+            NavigateFromArticle(typeof(UserSpacePage), author);
         }
         else if (!string.IsNullOrEmpty(AuthorId))
         {
-            _navigationService.NavigateToOver(typeof(UserSpacePage), AuthorId);
+            NavigateFromArticle(typeof(UserSpacePage), AuthorId);
         }
     }
 
@@ -705,7 +878,12 @@ internal sealed partial class ArticlePageViewModel(
     [RelayCommand]
     private async Task ToggleDramaReservationAsync(ArticleRelatedDramaItemViewModel? item)
     {
-        if (item is null || item.IsReserving || !item.CanReserve || string.IsNullOrEmpty(item.Drama.Id))
+        if (
+            item is null
+            || item.IsReserving
+            || !item.CanReserve
+            || string.IsNullOrEmpty(item.Drama.Id)
+        )
         {
             return;
         }
@@ -757,10 +935,21 @@ internal sealed partial class ArticlePageViewModel(
     {
         if (item is not null && !string.IsNullOrEmpty(item.Drama.Id))
         {
-            _navigationService.NavigateToOver(
-                typeof(VideoPlayerPage),
-                PlayableMedia.FromDrama(item.Drama)
-            );
+            NavigateFromArticle(typeof(VideoPlayerPage), PlayableMedia.FromDrama(item.Drama));
         }
+    }
+
+    private void NavigateFromArticle(Type pageType, object parameter)
+    {
+        if (IsSeparateWindow)
+        {
+            _windowService.ActivateMainWindow();
+        }
+        else
+        {
+            ExitCurrentWindowMode();
+        }
+
+        _navigationService.NavigateToOver(pageType, parameter);
     }
 }

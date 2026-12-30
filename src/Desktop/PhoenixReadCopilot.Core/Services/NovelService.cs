@@ -26,7 +26,10 @@ public sealed class NovelService : INovelService
     private readonly ConcurrentDictionary<string, NovelDetails> _detailsCache = new(
         StringComparer.Ordinal
     );
-    private readonly ConcurrentDictionary<string, IReadOnlyList<Novel>> _sameAuthorCache = new(
+    private readonly ConcurrentDictionary<string, NovelPage> _sameAuthorCache = new(
+        StringComparer.Ordinal
+    );
+    private readonly ConcurrentDictionary<string, NovelPage> _sameCopyrightOwnerCache = new(
         StringComparer.Ordinal
     );
     private readonly ConcurrentDictionary<string, IReadOnlyList<Novel>> _relatedCache = new(
@@ -87,25 +90,61 @@ public sealed class NovelService : INovelService
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Novel>> GetSameAuthorNovelsAsync(
+    public async Task<NovelPage> GetSameAuthorNovelsAsync(
         string novelId,
+        int offset = 0,
+        int count = 31,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(novelId);
-        string key = novelId.Trim();
+        string id = novelId.Trim();
+        int safeOffset = Math.Max(0, offset);
+        int safeCount = Math.Clamp(count, 1, 50);
+        string key = $"{id}:{safeOffset}:{safeCount}";
 
-        if (_sameAuthorCache.TryGetValue(key, out IReadOnlyList<Novel>? cached))
+        if (_sameAuthorCache.TryGetValue(key, out NovelPage? cached))
         {
             return cached;
         }
 
-        IReadOnlyList<Novel> items = await _apiClient.GetNovelSameAuthorNovelsAsync(
-            key,
+        NovelPage page = await _apiClient.GetNovelSameAuthorNovelsAsync(
+            id,
+            safeOffset,
+            safeCount,
             cancellationToken
         );
-        _sameAuthorCache[key] = items;
-        return items;
+        _sameAuthorCache[key] = page;
+        return page;
+    }
+
+    /// <inheritdoc/>
+    public async Task<NovelPage> GetSameCopyrightOwnerNovelsAsync(
+        string novelId,
+        int offset = 0,
+        int count = 31,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(novelId);
+        string id = novelId.Trim();
+        int safeOffset = Math.Max(0, offset);
+        int safeCount = Math.Clamp(count, 1, 50);
+        string key = $"{id}:{safeOffset}:{safeCount}";
+
+        if (_sameCopyrightOwnerCache.TryGetValue(key, out NovelPage? cached))
+        {
+            return cached;
+        }
+
+        NovelPage page = await _apiClient.GetNovelSameCopyrightOwnerNovelsAsync(
+            id,
+            safeOffset,
+            safeCount,
+            cancellationToken
+        );
+        _sameCopyrightOwnerCache[key] = page;
+        return page;
     }
 
     /// <inheritdoc/>
