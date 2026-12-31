@@ -37,9 +37,10 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
         ComicLeaderboardType,
         List<ComicDiscoverItemViewModel>
     > _leaderboardCache = [];
-    private readonly Dictionary<string, CategoryCacheState> _categoryCache = new(
-        StringComparer.Ordinal
-    );
+    private readonly Dictionary<string, CategoryCacheState> _categoryCache =
+    [
+        with(StringComparer.Ordinal),
+    ];
 
     private bool _isCategoriesLoaded;
     private bool _isInitializing;
@@ -240,7 +241,12 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
 
         if (section.IsLeaderboard)
         {
-            if (_leaderboardCache.TryGetValue(CurrentLeaderboardType, out var cached))
+            if (
+                _leaderboardCache.TryGetValue(
+                    CurrentLeaderboardType,
+                    out List<ComicDiscoverItemViewModel>? cached
+                )
+            )
             {
                 foreach (ComicDiscoverItemViewModel item in cached)
                 {
@@ -297,7 +303,7 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
 
         CurrentLeaderboardType = type;
 
-        if (_leaderboardCache.TryGetValue(type, out var cached))
+        if (_leaderboardCache.TryGetValue(type, out List<ComicDiscoverItemViewModel>? cached))
         {
             foreach (ComicDiscoverItemViewModel item in cached)
             {

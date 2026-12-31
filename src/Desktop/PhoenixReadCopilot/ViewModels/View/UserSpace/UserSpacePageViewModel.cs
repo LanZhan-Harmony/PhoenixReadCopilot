@@ -414,11 +414,23 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         }
     }
 
-    private void OnHistoryServiceChanged(object? sender, EventArgs e)
+    private void OnHistoryServiceChanged(object? sender, HistoryChangedEventArgs e)
     {
         if (_isUninitializing || !IsMe || SelectedSection?.Id != "History" || IsSelectionMode)
         {
             return;
+        }
+
+        if (e.ContentType is not null)
+        {
+            PhoenixContentType activeType = SelectedSection.SelectedSubTab?.Value
+                is PhoenixContentType t
+                ? t
+                : PhoenixContentType.Drama;
+            if (e.ContentType.Value != activeType)
+            {
+                return;
+            }
         }
 
         _dispatcherQueue.TryEnqueue(() =>
@@ -426,6 +438,18 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             if (_isUninitializing || !IsMe || SelectedSection?.Id != "History" || IsSelectionMode)
             {
                 return;
+            }
+
+            if (e.ContentType is not null)
+            {
+                PhoenixContentType activeType = SelectedSection.SelectedSubTab?.Value
+                    is PhoenixContentType t
+                    ? t
+                    : PhoenixContentType.Drama;
+                if (e.ContentType.Value != activeType)
+                {
+                    return;
+                }
             }
 
             _ = LoadSectionDataAsync(

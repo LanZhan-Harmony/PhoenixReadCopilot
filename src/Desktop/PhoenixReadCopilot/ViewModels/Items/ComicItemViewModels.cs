@@ -93,7 +93,7 @@ internal sealed partial class ComicRelatedItemViewModel(Comic comic, Action<Comi
     public double Score => Data.Score;
     public string BadgeText { get; } =
         HistoryProgressFormatter.FormatBookCountBadge(
-            comic.SerialCount,
+            comic.ChapterCount,
             comic.StatusText,
             isComic: true,
             fallback: Resources.Comic

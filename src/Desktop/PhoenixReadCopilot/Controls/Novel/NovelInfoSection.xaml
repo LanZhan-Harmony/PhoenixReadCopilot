@@ -155,7 +155,6 @@
                            Text="{x:Bind strings:Resources.Author}"/>
                 <TextBlock Margin="2,0,0,0"
                            FontSize="14"
-                           FontWeight="SemiBold"
                            IsTextSelectionEnabled="True"
                            Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
                            TextWrapping="Wrap"/>

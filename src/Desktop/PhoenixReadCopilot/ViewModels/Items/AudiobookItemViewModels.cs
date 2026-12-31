@@ -101,7 +101,7 @@ internal sealed partial class AudiobookRelatedCardItemViewModel : ObservableObje
         _onOpen = onOpen;
         CoverUri = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
         BadgeText = HistoryProgressFormatter.FormatBookCountBadge(
-            audiobook.SerialCount,
+            audiobook.ChapterCount,
             audiobook.StatusText,
             isComic: false,
             fallback: Resources.Audiobook

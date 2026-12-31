@@ -668,7 +668,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             Description = entry.Metadata.Description,
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
-            SerialCount =
+            ChapterCount =
                 entry.Metadata.TotalEpisodeCount > 0
                     ? entry.Metadata.TotalEpisodeCount
                     : entry.AvailableEpisodes.Count,
@@ -1273,7 +1273,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 : null,
             TotalEpisodeCount: details.Chapters.Count > 0
                 ? details.Chapters.Count
-                : details.Novel.SerialCount
+                : details.Novel.ChapterCount
         );
 
     private void OpenFolderIfConfigured(string folderPath)

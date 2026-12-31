@@ -205,7 +205,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
         try
         {
             bool targetActive = !IsReserved;
-            long releaseTimeSeconds = DailyRelease.PublishTime?.ToUnixTimeSeconds() ?? 0;
+            long releaseTimeSeconds = DailyRelease.ScheduledReleaseAt?.ToUnixTimeSeconds() ?? 0;
             bool success = await ItemServices.Reservation.SetReservationAsync(
                 Drama.Id,
                 targetActive,

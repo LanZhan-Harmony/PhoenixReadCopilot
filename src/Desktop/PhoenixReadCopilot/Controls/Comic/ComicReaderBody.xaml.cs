@@ -52,6 +52,7 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
 
     private double? _targetScrollOffset;
     private long _lastProgrammaticScrollTicks;
+    private FrameworkElement? _scrollTemplateRoot;
 
     public bool IsPrepending
     {
@@ -161,6 +162,7 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        AttachScrollTemplateWheelHandler();
         AttachViewModel(ViewModel);
         ApplyCanvasTheme();
         ConsumePendingJumpIfReady();
@@ -168,6 +170,7 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        DetachScrollTemplateWheelHandler();
         DetachViewModel(ViewModel);
         CancelAllLoads();
     }
@@ -232,7 +235,7 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
     {
         CancelAllLoads();
         _mountedChapters.Clear();
-        ReplaceSlotsCollection(new ObservableCollection<ComicReaderSlotViewModel>());
+        ReplaceSlotsCollection([]);
         _targetScrollOffset = null;
         _lastScrollOffset = 0d;
         IsChapterLoading = false;
@@ -768,6 +771,40 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
         else if (isScrollingUp && offset < PrependThresholdDip)
         {
             _ = TryPrependPreviousChapterAsync();
+        }
+    }
+
+    /// <summary>
+    /// 在 ScrollViewer 模板根节点拦截滚轮：先于 ScrollViewer 原生处理冒泡到达，覆盖宽度留白区及 ZoomFactor 小于 1.0 的外侧空白区.
+    /// </summary>
+    private void AttachScrollTemplateWheelHandler()
+    {
+        ScrollViewport.ApplyTemplate();
+        if (
+            VisualTreeHelper.GetChildrenCount(ScrollViewport) == 0
+            || VisualTreeHelper.GetChild(ScrollViewport, 0) is not FrameworkElement root
+            || ReferenceEquals(_scrollTemplateRoot, root)
+        )
+        {
+            return;
+        }
+
+        DetachScrollTemplateWheelHandler();
+        _scrollTemplateRoot = root;
+        _scrollTemplateRoot.PointerWheelChanged += OnScrollTemplateRootPointerWheelChanged;
+    }
+
+    private void DetachScrollTemplateWheelHandler()
+    {
+        _scrollTemplateRoot?.PointerWheelChanged -= OnScrollTemplateRootPointerWheelChanged;
+        _scrollTemplateRoot = null;
+    }
+
+    private void OnScrollTemplateRootPointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        if (!e.Handled)
+        {
+            TryHandlePointerWheel(e);
         }
     }
 

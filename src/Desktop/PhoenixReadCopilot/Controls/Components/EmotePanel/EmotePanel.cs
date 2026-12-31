@@ -1,8 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Helpers.Media;
 
 namespace PhoenixReadCopilot.Controls.Components;
 
@@ -60,11 +60,7 @@ internal sealed partial class EmotePanel : Control
 
             if (button.Content is Image image)
             {
-                image.Source = new BitmapImage(emoji.Uri)
-                {
-                    DecodePixelWidth = 28,
-                    DecodePixelType = DecodePixelType.Logical,
-                };
+                image.Source = BitmapImageCacheHelper.GetOrCreateLocalEmoji(emoji.Uri, 28);
             }
         }
     }

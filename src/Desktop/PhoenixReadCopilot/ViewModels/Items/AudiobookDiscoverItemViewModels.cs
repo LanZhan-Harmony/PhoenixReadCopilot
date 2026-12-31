@@ -28,7 +28,7 @@ internal sealed partial class AudiobookDiscoverItemViewModel(Audiobook audiobook
             : (Data.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
     public string BadgeText =>
         HistoryProgressFormatter.FormatBookStatusBadge(
-            Data.SerialCount,
+            Data.ChapterCount,
             Data.StatusText,
             isComic: false,
             fallback: Resources.Audiobook

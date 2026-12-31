@@ -50,7 +50,7 @@ internal sealed partial class UserSpacePageViewModel
                     TrailerVideoIds = item.TrailerVideoIds,
                 },
                 IsOnline = item.IsAvailable,
-                PublishTime =
+                ScheduledReleaseAt =
                     item.ReleaseAtUnixSeconds > 0
                         ? DateTimeOffset.FromUnixTimeSeconds(item.ReleaseAtUnixSeconds)
                         : null,

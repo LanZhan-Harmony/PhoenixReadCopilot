@@ -143,7 +143,7 @@ public sealed class SearchService : ISearchService
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(keyword);
-        return _apiClient.SearchDiscussionsAsync(
+        return _apiClient.SearchPostsAsync(
             keyword,
             offset,
             count,

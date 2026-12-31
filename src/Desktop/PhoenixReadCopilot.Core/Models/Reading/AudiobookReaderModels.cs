@@ -163,7 +163,7 @@ public sealed record AudiobookNavigationArgs(
             audiobook.Title,
             Uri.TryCreate(audiobook.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null,
             audiobook,
-            !string.IsNullOrWhiteSpace(audiobook.RelatedNovelId) ? audiobook.RelatedNovelId : null,
+            !string.IsNullOrWhiteSpace(audiobook.SourceNovelId) ? audiobook.SourceNovelId : null,
             initialChapterId,
             initialChapterNumber,
             initialToneId,

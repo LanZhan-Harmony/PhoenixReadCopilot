@@ -28,7 +28,7 @@ public sealed class HistoryService : IHistoryService
     private int _authEpoch;
 
     /// <inheritdoc/>
-    public event EventHandler? HistoryChanged;
+    public event EventHandler<HistoryChangedEventArgs>? HistoryChanged;
 
     public HistoryService(
         PhoenixReadApiClient apiClient,
@@ -82,7 +82,7 @@ public sealed class HistoryService : IHistoryService
             );
         }
 
-        HistoryChanged?.Invoke(this, EventArgs.Empty);
+        HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(null));
     }
 
     /// <inheritdoc/>
@@ -106,8 +106,21 @@ public sealed class HistoryService : IHistoryService
         if (reportOnline)
         {
             await ReportOnlineAsync(
-                HistoryUpdate.FromDrama(dramaId, videoId, epNum, posMs, posMs, nowMs),
-                ProgressUpdate.FromDrama(dramaId, videoId, posMs, durMs, epNum - 1, nowMs),
+                HistoryUpdate.FromDrama(
+                    dramaId: dramaId,
+                    videoId: videoId,
+                    episodeNumber: epNum,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: posMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
+                ProgressUpdate.FromDrama(
+                    dramaId: dramaId,
+                    videoId: videoId,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: durMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
                 cancellationToken
             );
         }
@@ -119,6 +132,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _dramaStore,
+            PhoenixContentType.Drama,
             new StoredHistoryIndex
             {
                 Id = dramaId,
@@ -154,8 +168,21 @@ public sealed class HistoryService : IHistoryService
         if (reportOnline)
         {
             await ReportOnlineAsync(
-                HistoryUpdate.FromVideoAlbum(albumId, videoId, epNum, posMs, posMs, nowMs),
-                ProgressUpdate.FromVideoAlbum(albumId, videoId, posMs, durMs, epNum - 1, nowMs),
+                HistoryUpdate.FromVideoAlbum(
+                    albumId: albumId,
+                    videoId: videoId,
+                    episodeNumber: epNum,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: posMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
+                ProgressUpdate.FromVideoAlbum(
+                    albumId: albumId,
+                    videoId: videoId,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: durMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
                 cancellationToken
             );
         }
@@ -167,6 +194,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _videoAlbumStore,
+            PhoenixContentType.VideoAlbum,
             new StoredHistoryIndex
             {
                 Id = albumId,
@@ -199,8 +227,18 @@ public sealed class HistoryService : IHistoryService
         if (reportOnline)
         {
             await ReportOnlineAsync(
-                HistoryUpdate.FromShortVideo(videoId, posMs, posMs, nowMs),
-                ProgressUpdate.FromShortVideo(videoId, posMs, durMs, 0, nowMs),
+                HistoryUpdate.FromShortVideo(
+                    videoId: videoId,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: posMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
+                ProgressUpdate.FromShortVideo(
+                    videoId: videoId,
+                    currentPositionMs: posMs,
+                    accumulatedPlayTimeMs: durMs,
+                    updatedAtUnixMilliseconds: nowMs
+                ),
                 cancellationToken
             );
         }
@@ -212,6 +250,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _shortVideoStore,
+            PhoenixContentType.ShortVideo,
             new StoredHistoryIndex
             {
                 Id = videoId,
@@ -253,6 +292,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _postStore,
+            PhoenixContentType.Post,
             new StoredHistoryIndex
             {
                 Id = postId,
@@ -286,15 +326,15 @@ public sealed class HistoryService : IHistoryService
         if (reportOnline)
         {
             ProgressUpdate progress = ProgressUpdate.FromNovel(
-                bookId: novelId,
+                novelId: novelId,
                 chapterId: chapterId,
                 pageIndex: 0,
                 pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
-                chapterProgressRate: chapterProgressRate.ToString(
+                chapterProgressPercent: chapterProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                bookProgressRate: bookProgressRate.ToString(
+                overallProgressRate: bookProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -325,6 +365,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _novelStore,
+            PhoenixContentType.Book,
             new StoredHistoryIndex
             {
                 Id = novelId,
@@ -391,11 +432,11 @@ public sealed class HistoryService : IHistoryService
                 chapterId: chapterId,
                 pageIndex: safeImageIndex,
                 pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
-                chapterProgressRate: chapterProgressRate.ToString(
+                chapterProgressPercent: chapterProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                bookProgressRate: bookProgressRate.ToString(
+                overallProgressRate: bookProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -416,6 +457,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _comicStore,
+            PhoenixContentType.Book,
             new StoredHistoryIndex
             {
                 Id = comicId,
@@ -482,14 +524,14 @@ public sealed class HistoryService : IHistoryService
         if (reportOnline)
         {
             ProgressUpdate progress = ProgressUpdate.FromAudiobook(
-                listenBookId: safeListenBookId,
+                audiobookId: safeListenBookId,
                 chapterId: chapterId,
-                currentPlayTimeMs: Math.Max(0, currentPositionMs),
-                bookProgressRate: bookProgressRate.ToString(
+                currentPositionMs: Math.Max(0, currentPositionMs),
+                chapterProgressPercent: chapterProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                chapterProgressRate: chapterProgressRate.ToString(
+                overallProgressRate: bookProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -499,10 +541,11 @@ public sealed class HistoryService : IHistoryService
 
             await ReportOnlineAsync(
                 HistoryUpdate.FromAudiobook(
-                    audiobookId.Trim(),
-                    safeListenBookId,
-                    safeChapterIndex,
-                    nowMs
+                    novelId: audiobookId.Trim(),
+                    audiobookId: toneId > 0 ? string.Empty : safeListenBookId,
+                    chapterIndex: safeChapterIndex,
+                    toneId: Math.Max(0, toneId),
+                    updatedAtUnixMilliseconds: nowMs
                 ),
                 progress,
                 cancellationToken
@@ -516,6 +559,7 @@ public sealed class HistoryService : IHistoryService
 
         await UpsertIndexAsync(
             _audiobookStore,
+            PhoenixContentType.Audiobook,
             new StoredHistoryIndex
             {
                 Id = audiobookId.Trim(),
@@ -567,7 +611,7 @@ public sealed class HistoryService : IHistoryService
     ) =>
         GetHistoryCoreAsync(
             _dramaStore,
-            (o, c, ct) => _apiClient.GetDramaHistoryAsync(o, c, cancellationToken: ct),
+            (o, _, ct) => _apiClient.GetDramaHistoryAsync(offset: o, cancellationToken: ct),
             d => d.Id,
             (ids, force, ct) => _metadataCache.ResolveDramasAsync(ids, force, ct),
             id => new Drama { Id = id },
@@ -586,7 +630,7 @@ public sealed class HistoryService : IHistoryService
     ) =>
         GetHistoryCoreAsync(
             _videoAlbumStore,
-            (o, c, ct) => _apiClient.GetVideoAlbumHistoryAsync(o, c, cancellationToken: ct),
+            (o, _, ct) => _apiClient.GetVideoAlbumHistoryAsync(offset: o, cancellationToken: ct),
             a => a.Id,
             (ids, force, ct) => _metadataCache.ResolveVideoAlbumsAsync(ids, force, ct),
             id => new VideoAlbum { Id = id },
@@ -605,7 +649,7 @@ public sealed class HistoryService : IHistoryService
     ) =>
         GetHistoryCoreAsync(
             _shortVideoStore,
-            (o, c, ct) => _apiClient.GetShortVideoHistoryAsync(o, c, cancellationToken: ct),
+            (o, _, ct) => _apiClient.GetShortVideoHistoryAsync(offset: o, cancellationToken: ct),
             s => s.Id,
             (ids, force, ct) => _metadataCache.ResolveShortVideosAsync(ids, force, ct),
             id => new ShortVideo { Id = id },
@@ -631,8 +675,7 @@ public sealed class HistoryService : IHistoryService
             try
             {
                 HistoryPage<Post> remotePage = await _apiClient.GetPostHistoryAsync(
-                    normalizedOffset,
-                    clampedCount,
+                    offset: normalizedOffset,
                     cancellationToken: cancellationToken
                 );
 
@@ -690,8 +733,7 @@ public sealed class HistoryService : IHistoryService
             try
             {
                 HistoryPage<BookHistoryItem> remotePage = await _apiClient.GetBookHistoryAsync(
-                    normalizedOffset,
-                    clampedCount,
+                    offset: normalizedOffset,
                     cancellationToken: cancellationToken
                 );
 
@@ -745,14 +787,16 @@ public sealed class HistoryService : IHistoryService
                     novelRemote,
                     x => ((Novel)x.Target.Value).Id,
                     normalizedOffset == 0,
-                    cancellationToken
+                    cancellationToken,
+                    isChapterBased: true
                 );
                 await SyncRemoteIndicesAsync(
                     _comicStore,
                     comicRemote,
                     x => ((Comic)x.Target.Value).Id,
                     normalizedOffset == 0,
-                    cancellationToken
+                    cancellationToken,
+                    isChapterBased: true
                 );
 
                 List<HistoryItem<BookHistoryItem>> hydrated =
@@ -840,7 +884,7 @@ public sealed class HistoryService : IHistoryService
                             ? n
                             : new Novel { Id = pair.Index.Id }
                     );
-                return ToHistoryItem(pair.Index, target);
+                return ToHistoryItem(pair.Index, target, isChapterBased: true);
             }),
         ];
 
@@ -861,14 +905,15 @@ public sealed class HistoryService : IHistoryService
     ) =>
         GetHistoryCoreAsync(
             _audiobookStore,
-            (o, c, ct) => _apiClient.GetAudiobookHistoryAsync(o, c, cancellationToken: ct),
+            (o, _, ct) => _apiClient.GetAudiobookHistoryAsync(offset: o, cancellationToken: ct),
             a => a.Id,
             (ids, force, ct) => _metadataCache.ResolveAudiobooksAsync(ids, force, ct),
             id => new Audiobook { Id = id },
             count,
             offset,
             forceRefresh,
-            cancellationToken
+            cancellationToken,
+            isChapterBased: true
         );
 
     /// <inheritdoc/>
@@ -923,7 +968,8 @@ public sealed class HistoryService : IHistoryService
             _novelStore,
             ids => _metadataCache.ResolveNovelsAsync(ids, false, cancellationToken),
             id => new Novel { Id = id },
-            cancellationToken
+            cancellationToken,
+            isChapterBased: true
         );
 
     /// <inheritdoc/>
@@ -934,7 +980,8 @@ public sealed class HistoryService : IHistoryService
             _comicStore,
             ids => _metadataCache.ResolveComicsAsync(ids, false, cancellationToken),
             id => new Comic { Id = id },
-            cancellationToken
+            cancellationToken,
+            isChapterBased: true
         );
 
     /// <inheritdoc/>
@@ -945,7 +992,8 @@ public sealed class HistoryService : IHistoryService
             _audiobookStore,
             ids => _metadataCache.ResolveAudiobooksAsync(ids, false, cancellationToken),
             id => new Audiobook { Id = id },
-            cancellationToken
+            cancellationToken,
+            isChapterBased: true
         );
 
     /// <inheritdoc/>
@@ -999,7 +1047,7 @@ public sealed class HistoryService : IHistoryService
                 break;
         }
 
-        HistoryChanged?.Invoke(this, EventArgs.Empty);
+        HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(entry.ContentType));
     }
 
     /// <inheritdoc/>
@@ -1080,7 +1128,7 @@ public sealed class HistoryService : IHistoryService
             }
         }
 
-        HistoryChanged?.Invoke(this, EventArgs.Empty);
+        HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(contentType));
     }
 
     private async Task<HistoryPage<TApi>> GetHistoryCoreAsync<TApi>(
@@ -1097,7 +1145,8 @@ public sealed class HistoryService : IHistoryService
         int count,
         int offset,
         bool forceRefresh,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool isChapterBased = false
     )
         where TApi : class
     {
@@ -1133,7 +1182,8 @@ public sealed class HistoryService : IHistoryService
                     rawItems,
                     x => idSelector(x.Target),
                     normalizedOffset == 0,
-                    cancellationToken
+                    cancellationToken,
+                    isChapterBased
                 );
 
                 List<HistoryItem<TApi>> hydrated =
@@ -1173,7 +1223,8 @@ public sealed class HistoryService : IHistoryService
             stubFactory,
             clampedCount,
             normalizedOffset,
-            cancellationToken
+            cancellationToken,
+            isChapterBased
         );
     }
 
@@ -1184,7 +1235,8 @@ public sealed class HistoryService : IHistoryService
         Func<string, TApi> stubFactory,
         int count,
         int offset,
-        CancellationToken ct
+        CancellationToken ct,
+        bool isChapterBased = false
     )
         where TApi : class
     {
@@ -1209,7 +1261,11 @@ public sealed class HistoryService : IHistoryService
         List<HistoryItem<TApi>> items =
         [
             .. slice.Select(idx =>
-                ToHistoryItem(idx, map.TryGetValue(idx.Id, out TApi? v) ? v : stubFactory(idx.Id))
+                ToHistoryItem(
+                    idx,
+                    map.TryGetValue(idx.Id, out TApi? v) ? v : stubFactory(idx.Id),
+                    isChapterBased
+                )
             ),
         ];
 
@@ -1225,7 +1281,8 @@ public sealed class HistoryService : IHistoryService
         UserScopedJsonStore<StoredHistoryIndex> store,
         Func<IEnumerable<string>, Task<IReadOnlyDictionary<string, TApi>>> resolver,
         Func<string, TApi> stubFactory,
-        CancellationToken ct
+        CancellationToken ct,
+        bool isChapterBased = false
     )
         where TApi : class
     {
@@ -1243,7 +1300,11 @@ public sealed class HistoryService : IHistoryService
         return
         [
             .. locals.Select(idx =>
-                ToHistoryItem(idx, map.TryGetValue(idx.Id, out TApi? v) ? v : stubFactory(idx.Id))
+                ToHistoryItem(
+                    idx,
+                    map.TryGetValue(idx.Id, out TApi? v) ? v : stubFactory(idx.Id),
+                    isChapterBased
+                )
             ),
         ];
     }
@@ -1253,7 +1314,8 @@ public sealed class HistoryService : IHistoryService
         IReadOnlyList<HistoryItem<TApi>> remoteItems,
         Func<HistoryItem<TApi>, string> idSelector,
         bool replaceOnlineEntries,
-        CancellationToken ct
+        CancellationToken ct,
+        bool isChapterBased = false
     ) =>
         store.MutateAsync(
             (items, _) =>
@@ -1277,7 +1339,9 @@ public sealed class HistoryService : IHistoryService
                         Id = id,
                         IsLocal = false,
                         VideoId = remote.VideoId,
-                        EpisodeNumber = remote.EpisodeNumber,
+                        EpisodeNumber = isChapterBased
+                            ? Math.Max(0, remote.ChapterIndex) + 1
+                            : remote.EpisodeNumber,
                         CurrentPositionMs = remote.CurrentPositionMs,
                         DurationMs = remote.DurationMs,
                         UpdatedAtUnixMilliseconds = remote.UpdatedAtUnixMilliseconds,
@@ -1304,6 +1368,7 @@ public sealed class HistoryService : IHistoryService
 
     private async Task UpsertIndexAsync(
         UserScopedJsonStore<StoredHistoryIndex> store,
+        PhoenixContentType contentType,
         StoredHistoryIndex entry,
         CancellationToken ct
     )
@@ -1321,7 +1386,7 @@ public sealed class HistoryService : IHistoryService
             ct
         );
 
-        HistoryChanged?.Invoke(this, EventArgs.Empty);
+        HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(contentType));
     }
 
     private static Task RemoveIndexAsync(
@@ -1401,13 +1466,18 @@ public sealed class HistoryService : IHistoryService
         }
     }
 
-    private static HistoryItem<TApi> ToHistoryItem<TApi>(StoredHistoryIndex idx, TApi target) =>
+    private static HistoryItem<TApi> ToHistoryItem<TApi>(
+        StoredHistoryIndex idx,
+        TApi target,
+        bool isChapterBased = false
+    ) =>
         new()
         {
             Id = idx.Id,
             Target = target,
             VideoId = idx.VideoId,
-            EpisodeNumber = idx.EpisodeNumber,
+            EpisodeNumber = isChapterBased ? 0 : idx.EpisodeNumber,
+            ChapterIndex = isChapterBased ? Math.Max(0, idx.EpisodeNumber - 1) : 0,
             CurrentPositionMs = idx.CurrentPositionMs,
             AccumulatedPlayTimeMs = idx.CurrentPositionMs,
             DurationMs = idx.DurationMs,
@@ -1424,6 +1494,7 @@ public sealed class HistoryService : IHistoryService
             Target = newTarget,
             VideoId = source.VideoId,
             EpisodeNumber = source.EpisodeNumber,
+            ChapterIndex = source.ChapterIndex,
             CurrentPositionMs = source.CurrentPositionMs,
             AccumulatedPlayTimeMs = source.AccumulatedPlayTimeMs,
             DurationMs = source.DurationMs,

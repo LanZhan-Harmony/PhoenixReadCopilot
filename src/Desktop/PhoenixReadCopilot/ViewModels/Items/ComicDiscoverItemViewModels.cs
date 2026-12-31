@@ -88,7 +88,7 @@ internal sealed partial class ComicDiscoverItemViewModel : ViewModelBase
             ? comic.Category
             : (comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
         BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
-            comic.SerialCount,
+            comic.ChapterCount,
             comic.StatusText,
             isComic: true,
             fallback: Resources.Comic

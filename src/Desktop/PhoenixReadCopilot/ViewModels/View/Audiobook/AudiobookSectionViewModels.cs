@@ -110,7 +110,7 @@ internal sealed partial class AudiobookCatalogSectionViewModel(
             }
         }
 
-        Items = new ObservableCollection<AudiobookChapterItemViewModel>(list);
+        Items = [with(list)];
         IsEmpty = Items.Count == 0;
     }
 
@@ -214,19 +214,22 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
                 ? uri
                 : coverFallback;
         Score = ab.Score;
-        ListenCount = ab.ListenCount;
+        ListenCount = ab.ActiveListenerCount;
         TotalListenCount = ab.TotalListenCount;
         FavoriteCount = ab.FavoriteCount;
         WordCount = ab.WordCount;
-        DurationSeconds = ab.DurationSeconds;
-        SerialCount = ab.SerialCount;
+        DurationSeconds = (int)ab.Duration.TotalSeconds;
+        SerialCount = ab.ChapterCount;
         StatusText = ab.StatusText;
         IsLocalMode = isLocalMode;
-        Tags = new ObservableCollection<string>(
-            ab.Tags.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.Ordinal)
-        );
+        Tags =
+        [
+            with(
+                ab.Tags.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.Ordinal)
+            ),
+        ];
         AuthorName = ab.Author.Name;
-        AuthorIntroduction = ab.Author.Introduction;
+        AuthorIntroduction = ab.Author.Description;
         CopyrightOwner = ab.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
         CreatedAtUnixSeconds = ab.CreatedAtUnixSeconds;
@@ -301,8 +304,8 @@ internal sealed partial class AudiobookToneSectionViewModel(
             }
         }
 
-        HumanTones = new ObservableCollection<AudiobookToneItemViewModel>(human);
-        AiTones = new ObservableCollection<AudiobookToneItemViewModel>(ai);
+        HumanTones = [with(human)];
+        AiTones = [with(ai)];
         HasHumanTones = human.Count > 0;
         HasAiTones = ai.Count > 0;
         IsEmpty = human.Count == 0 && ai.Count == 0;
@@ -347,9 +350,10 @@ internal sealed partial class AudiobookListSectionViewModel(
 
     public void SetItems(IReadOnlyList<Audiobook> books)
     {
-        Items = new ObservableCollection<AudiobookRelatedCardItemViewModel>(
-            books.Select(b => new AudiobookRelatedCardItemViewModel(b, _onOpenAudiobook))
-        );
+        Items =
+        [
+            with(books.Select(b => new AudiobookRelatedCardItemViewModel(b, _onOpenAudiobook))),
+        ];
         IsEmpty = Items.Count == 0;
     }
 }

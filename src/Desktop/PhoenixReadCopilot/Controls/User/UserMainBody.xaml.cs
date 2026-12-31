@@ -156,6 +156,7 @@ internal sealed partial class UserMainBody : UserControl
         {
             CompositionFactory.DisableStandardReposition(element);
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
+            CoverImage.Reload(element);
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
                 CompositionFactory.SetStandardReposition(element);
@@ -184,6 +185,7 @@ internal sealed partial class UserMainBody : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
+            CoverImage.Reload(element);
         }
     }
 

@@ -93,10 +93,7 @@ internal static class NovelRichTextBuilder
 
             AppendInlines(para, p);
             rtb.Blocks.Add(para);
-            if (recordedParagraphs is not null)
-            {
-                recordedParagraphs.Add(para);
-            }
+            recordedParagraphs?.Add(para);
         }
 
         if (includeAuthorSpeak && !string.IsNullOrWhiteSpace(doc.AuthorSpeak))

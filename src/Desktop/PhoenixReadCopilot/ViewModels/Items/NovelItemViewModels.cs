@@ -85,7 +85,7 @@ internal sealed partial class NovelRelatedItemViewModel(Novel novel, Action<Nove
     public double Score => Data.Score;
     public string BadgeText { get; } =
         HistoryProgressFormatter.FormatBookCountBadge(
-            novel.SerialCount,
+            novel.ChapterCount,
             novel.StatusText,
             isComic: false,
             fallback: Resources.Novel

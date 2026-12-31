@@ -76,7 +76,7 @@ internal sealed partial class ArticlePageViewModel(
     public partial Post? Post { get; set; }
 
     [ObservableProperty]
-    public partial ObservableCollection<CircleImage> Images { get; set; } = [];
+    public partial ObservableCollection<PostImage> Images { get; set; } = [];
 
     [ObservableProperty]
     public partial int SelectedImageIndex { get; set; }
@@ -320,9 +320,9 @@ internal sealed partial class ArticlePageViewModel(
         OnPropertyChanged(nameof(CanSwitchToOnlineReading));
         SwitchToOnlineReadingCommand.NotifyCanExecuteChanged();
 
-        List<CircleImage> localImages =
+        List<PostImage> localImages =
         [
-            .. localEntry.AvailableEpisodes.Select(ep => new CircleImage
+            .. localEntry.AvailableEpisodes.Select(ep => new PostImage
             {
                 Url = Path.Combine(localEntry.FolderPath, ep.FileName),
             }),
@@ -332,7 +332,7 @@ internal sealed partial class ArticlePageViewModel(
         {
             Id = localEntry.Metadata.MediaId,
             Title = localEntry.Metadata.Title,
-            PureText = localEntry.Metadata.Description,
+            Text = localEntry.Metadata.Description,
             Author = new User { Name = localEntry.Metadata.Author },
             Images = localImages,
         };
@@ -452,8 +452,8 @@ internal sealed partial class ArticlePageViewModel(
             Title = !string.IsNullOrWhiteSpace(post.Title)
                 ? post.Title
                 : (
-                    !string.IsNullOrWhiteSpace(post.PureText)
-                        ? post.PureText[..Math.Min(40, post.PureText.Length)]
+                    !string.IsNullOrWhiteSpace(post.Text)
+                        ? post.Text[..Math.Min(40, post.Text.Length)]
                         : string.Empty
                 ),
             CoverUrl = isLocalMode
@@ -484,7 +484,7 @@ internal sealed partial class ArticlePageViewModel(
         int targetIndex = preferredImageIndex ?? SelectedImageIndex;
         Post = post;
         Title = post.Title;
-        Content = post.PureText;
+        Content = post.Text;
         AuthorName = post.Author.Name;
         AuthorAvatarUrl = post.Author.AvatarUrl;
         AuthorId = post.Author.Id;
@@ -511,7 +511,7 @@ internal sealed partial class ArticlePageViewModel(
         }
 
         Images.Clear();
-        foreach (CircleImage img in post.Images)
+        foreach (PostImage img in post.Images)
         {
             Images.Add(img);
         }
@@ -835,7 +835,7 @@ internal sealed partial class ArticlePageViewModel(
             {
                 Id = _postId,
                 Title = Title,
-                PureText = Content,
+                Text = Content,
                 Author = new User { Id = AuthorId, Name = AuthorName },
                 Images = [.. Images],
             };

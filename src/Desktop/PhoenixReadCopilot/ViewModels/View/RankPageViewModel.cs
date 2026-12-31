@@ -32,9 +32,10 @@ internal sealed partial class RankPageViewModel(
     private readonly ILogger<RankPageViewModel> _logger = logger;
     private readonly INavigationService _navigationService = navigationService;
     private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
-    private readonly Dictionary<string, RankSectionItemViewModel> _categorySectionCache = new(
-        StringComparer.Ordinal
-    );
+    private readonly Dictionary<string, RankSectionItemViewModel> _categorySectionCache =
+    [
+        with(StringComparer.Ordinal),
+    ];
     private readonly Dictionary<string, List<RankDramaItemViewModel>> _videoCache = [];
     private readonly Dictionary<string, List<ActorItemViewModel>> _actorCache = [];
 

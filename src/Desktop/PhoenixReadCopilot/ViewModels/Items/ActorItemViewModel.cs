@@ -126,7 +126,7 @@ internal sealed partial class ActorItemViewModel : ViewModelBase
 
         Popularity = data.Popularity;
         RepresentativeWork = data.RepresentativeWork;
-        SubTitleList = data.SubTitles.ToList() ?? [];
+        SubTitleList = data.Subtitles.ToList() ?? [];
         RankChangeType = data.RankChangeType;
         RankChangeValue = data.RankChangeValue;
     }

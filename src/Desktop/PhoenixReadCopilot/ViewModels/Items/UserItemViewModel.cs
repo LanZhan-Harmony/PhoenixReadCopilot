@@ -82,9 +82,9 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
         {
             AvatarUri = uri;
         }
-        Description = string.IsNullOrEmpty(user.Introduction)
+        Description = string.IsNullOrEmpty(user.Description)
             ? Resources.NoSelfIntroduce
-            : user.Introduction;
+            : user.Description;
         IsFollowed = ItemServices.Follow.IsFollowing(Id);
     }
 
@@ -111,7 +111,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
                     Name = user.Name,
                     AvatarUri = avatar,
                 },
-                Introduce = user.Introduction,
+                Introduce = user.Description,
             },
             Community = new UserCommunity(),
         };

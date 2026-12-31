@@ -227,7 +227,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     {
         ComicTitle = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         AuthorName = comic.Author.Name;
-        AuthorIntroduction = comic.Author.Introduction;
+        AuthorIntroduction = comic.Author.Description;
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
         CopyrightOwner = comic.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
@@ -238,10 +238,10 @@ internal sealed partial class ComicInfoSectionViewModel(
             : Resources.ComicNoDescription;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
         Score = comic.Score;
-        ReadCount = comic.ReadCount;
+        ReadCount = comic.ActiveReaderCount;
         TotalReadCount = comic.TotalReadCount;
         FavoriteCount = comic.FavoriteCount;
-        SerialCount = comic.SerialCount;
+        SerialCount = comic.ChapterCount;
         StatusText = comic.StatusText;
 
         Tags.Clear();

@@ -36,9 +36,10 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
     private readonly DispatcherQueue _dispatcherQueue;
 
     private readonly NovelDiscoverSectionItemViewModel _recommendSection;
-    private readonly Dictionary<string, CachedLeaderboardState> _leaderboardCache = new(
-        StringComparer.Ordinal
-    );
+    private readonly Dictionary<string, CachedLeaderboardState> _leaderboardCache =
+    [
+        with(StringComparer.Ordinal),
+    ];
     private readonly List<NovelDiscoverItemViewModel> _recommendCache = [];
     private readonly HashSet<string> _seenRecommendIds = [with(StringComparer.Ordinal)];
 

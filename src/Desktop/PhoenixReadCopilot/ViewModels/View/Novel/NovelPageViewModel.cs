@@ -1306,14 +1306,14 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         NovelReadingProgress? chosenLocal = local;
         if (
             remote is not null
-            && !string.IsNullOrWhiteSpace(remote.ItemId)
+            && !string.IsNullOrWhiteSpace(remote.ChapterId)
             && (
                 chosenLocal is null
                 || remote.UpdatedAtUnixMilliseconds > chosenLocal.UpdatedAtUnixMilliseconds
             )
         )
         {
-            int remoteIdx = FindChapterIndex(chapters, remote.ItemId);
+            int remoteIdx = FindChapterIndex(chapters, remote.ChapterId);
             if (remoteIdx >= 0)
             {
                 int para = remote.Position?.StartElementIndex ?? 0;

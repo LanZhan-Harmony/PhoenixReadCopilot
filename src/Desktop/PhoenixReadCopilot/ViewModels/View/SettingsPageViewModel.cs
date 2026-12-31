@@ -28,6 +28,7 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
     private readonly IDialogService _dialogService;
     private readonly AppUpdateService _appUpdateService;
     private readonly IBossKeyService _bossKeyService;
+    private readonly IImageCacheService _imageCacheService;
     public AppSettings Settings;
 
     [ObservableProperty]
@@ -242,11 +243,13 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
         IMaterialSelectorService materialSelectorService,
         IDialogService dialogService,
         AppUpdateService appUpdateService,
-        IBossKeyService bossKeyService
+        IBossKeyService bossKeyService,
+        IImageCacheService imageCacheService
     )
     {
         Settings = settingsService.Settings;
         _bossKeyService = bossKeyService;
+        _imageCacheService = imageCacheService;
         BossKeyVisuals = _bossKeyService.ParseShortcutKeys(Settings.BossKey);
         PlayerDisplayModeCollection = [.. Enum.GetValues<PlayerDisplayMode>()];
         PreferQualityCollection =
@@ -425,6 +428,7 @@ internal sealed partial class SettingsPageViewModel : ViewModelBase
             Directory.Delete(_pathService.CacheFolderPath, true);
         }
         catch { }
+        _imageCacheService.ClearMemoryIndex();
         _notificationService.ShowInAppNotification(
             Resources.CacheEmptied,
             NotificationType.Success

@@ -53,8 +53,8 @@
         <ScrollView x:Name="ImageScrollView"
                     HorizontalScrollBarVisibility="Auto"
                     HorizontalScrollMode="Enabled"
-                    MaxZoomFactor="1.5"
-                    MinZoomFactor="0.2"
+                    MaxZoomFactor="10.0"
+                    MinZoomFactor="0.1"
                     Tapped="OnScrollViewTapped"
                     VerticalScrollBarVisibility="Auto"
                     VerticalScrollMode="Enabled"
@@ -209,17 +209,18 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="sys:Uri">
                                 <comp:SelectableButton MinWidth="0"
-                                                             MinHeight="0"
-                                                             AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
-                                                             BorderThickness="0"
-                                                             Click="OnImageButtonClick"
-                                                             DataContext="{x:Bind}"
-                                                             Style="{StaticResource GridRepeaterSelectableItemStyle}"
-                                                             ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
+                                                       MinHeight="0"
+                                                       AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
+                                                       BorderThickness="0"
+                                                       Click="OnImageButtonClick"
+                                                       DataContext="{x:Bind}"
+                                                       Style="{StaticResource GridRepeaterSelectableItemStyle}"
+                                                       ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
                                     <comp:CoverImage x:Name="TemplateContent"
-                                                           Width="100"
-                                                           Height="80"
-                                                           Source="{x:Bind}"/>
+                                                     Width="100"
+                                                     Height="80"
+                                                     DecodePixelWidth="100"
+                                                     Source="{x:Bind}"/>
                                 </comp:SelectableButton>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>

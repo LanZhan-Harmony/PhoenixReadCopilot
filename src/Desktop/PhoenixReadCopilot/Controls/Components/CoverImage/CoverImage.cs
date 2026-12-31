@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.DependencyInjection;
 using FluentIcons.Common;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
@@ -5,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Helpers.Animations;
 using Symbol = FluentIcons.Common.Symbol;
 
@@ -19,6 +21,9 @@ internal sealed partial class CoverImage : Control
     private const string ImagePartName = "PART_Image";
 
     private Image? _image;
+    private Uri? _pendingSource;
+    private Uri? _loadedSource;
+    private CancellationTokenSource? _loadCts;
 
     /// <summary>
     /// 封面图片地址.
@@ -164,6 +169,8 @@ internal sealed partial class CoverImage : Control
     {
         if (d is CoverImage control)
         {
+            control._pendingSource = null;
+            control._loadedSource = null;
             control.QueueLoadImage();
         }
     }
@@ -180,17 +187,7 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
-        if (_image is not null)
-        {
-            _image.Tag = null;
-            _image.Source = null;
-            Visual? visual = _image.GetElementVisual();
-            if (visual is not null)
-            {
-                visual.StopAnimation(nameof(visual.Opacity));
-                visual.Opacity = 0f;
-            }
-        }
+        ResetImage();
     }
 
     private void QueueLoadImage()
@@ -200,20 +197,12 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
+        Uri? targetSource = Source;
         Visual? visual = _image.GetElementVisual();
 
-        if (Source is null)
+        if (targetSource is null)
         {
-            _image.Tag = null;
-            if (visual is not null)
-            {
-                visual.StopAnimation(nameof(visual.Opacity));
-                visual.Opacity = 0f;
-            }
-            if (_image.Source is BitmapImage currentBmp)
-            {
-                currentBmp.UriSource = null;
-            }
+            ResetImage();
             return;
         }
 
@@ -223,61 +212,111 @@ internal sealed partial class CoverImage : Control
         }
 
         if (
-            _image.Source is BitmapImage loadedBmp
-            && loadedBmp.UriSource == Source
+            _loadedSource == targetSource
+            && _image.Source is not null
             && visual is not null
             && visual.Opacity >= 1f
         )
         {
-            _image.Tag = Source;
+            _pendingSource = targetSource;
             return;
         }
 
-        if (Equals(_image.Tag, Source))
+        if (_pendingSource == targetSource)
         {
             return;
         }
 
-        _image.Tag = Source;
-        if (visual is not null)
+        CancelPendingLoad();
+        _pendingSource = targetSource;
+        _loadedSource = null;
+        _image.Source = null;
+        ResetOpacity(visual);
+
+        CancellationTokenSource cts = new();
+        _loadCts = cts;
+
+        bool enqueued = DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            visual.StopAnimation(nameof(visual.Opacity));
-            visual.Opacity = 0f;
-        }
-
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            if (_image is null || !Equals(_image.Tag, Source))
+            if (
+                cts.IsCancellationRequested
+                || !IsLoaded
+                || _image is null
+                || _pendingSource != targetSource
+            )
             {
-                return;
-            }
-
-            if (!IsLoaded)
-            {
-                _image.Tag = null;
-                return;
-            }
-
-            if (_image.Source is not BitmapImage bitmap)
-            {
-                bitmap = new BitmapImage
+                CleanupCts(cts);
+                if (_image is not null && _pendingSource == targetSource && !IsLoaded)
                 {
-                    DecodePixelType = DecodePixelType.Logical,
-                    DecodePixelWidth = DecodePixelWidth > 0 ? DecodePixelWidth : 300,
-                };
-                _image.Source = bitmap;
+                    _pendingSource = null;
+                }
+                return;
             }
 
-            if (bitmap.UriSource != Source)
-            {
-                bitmap.UriSource = Source;
-            }
+            _ = LoadImageAsync(targetSource, cts);
         });
+
+        if (!enqueued)
+        {
+            CleanupCts(cts);
+            _pendingSource = null;
+        }
+    }
+
+    private async Task LoadImageAsync(Uri source, CancellationTokenSource cts)
+    {
+        try
+        {
+            double scale = XamlRoot?.RasterizationScale is > 0 and var s ? s : 1.0;
+            int logicalWidth = DecodePixelWidth > 0 ? DecodePixelWidth : 300;
+            int targetPhysicalWidth = Math.Max(1, (int)Math.Ceiling(logicalWidth * scale));
+
+            Uri? resolvedUri = source;
+            if (source.Scheme is "http" or "https")
+            {
+                IImageCacheService? cacheService = Ioc.Default.GetService<IImageCacheService>();
+                if (cacheService is not null)
+                {
+                    resolvedUri = await cacheService.GetCachedImageUriAsync(
+                        source,
+                        targetPhysicalWidth,
+                        cts.Token
+                    );
+                }
+            }
+
+            if (
+                resolvedUri is null
+                || cts.IsCancellationRequested
+                || !IsLoaded
+                || _image is null
+                || _pendingSource != source
+            )
+            {
+                return;
+            }
+
+            _loadedSource = source;
+            _image.Source = new BitmapImage(resolvedUri)
+            {
+                DecodePixelType = DecodePixelType.Physical,
+                DecodePixelWidth = targetPhysicalWidth,
+                AutoPlay = false,
+            };
+        }
+        catch (OperationCanceledException)
+        {
+            // 滑出视口或切换源已取消
+        }
+        finally
+        {
+            CleanupCts(cts);
+        }
     }
 
     private void OnImageOpened(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded || _image is null)
+        if (!IsLoaded || _image is null || _loadedSource is null)
         {
             return;
         }
@@ -299,12 +338,36 @@ internal sealed partial class CoverImage : Control
 
     private void OnImageFailed(object sender, ExceptionRoutedEventArgs e)
     {
+        _loadedSource = null;
         if (!IsLoaded || _image is null)
         {
             return;
         }
 
-        Visual? visual = _image.GetElementVisual();
+        ResetOpacity(_image.GetElementVisual());
+    }
+
+    private void ResetImage()
+    {
+        CancelPendingLoad();
+        _pendingSource = null;
+        _loadedSource = null;
+
+        if (_image is null)
+        {
+            return;
+        }
+
+        if (!IsLoaded || _image.IsLoaded)
+        {
+            ResetOpacity(_image.GetElementVisual());
+        }
+
+        _image.Source = null;
+    }
+
+    private static void ResetOpacity(Visual? visual)
+    {
         if (visual is not null)
         {
             visual.StopAnimation(nameof(visual.Opacity));
@@ -312,35 +375,38 @@ internal sealed partial class CoverImage : Control
         }
     }
 
-    /// <summary>
-    /// 当容器被 ItemsRepeater 回收移出视口时清理图片，避免离屏容器常驻显存.
-    /// </summary>
-    public void Clear()
+    private void CancelPendingLoad()
     {
-        if (_image is null)
+        if (_loadCts is null)
         {
             return;
         }
 
-        _image.Tag = null;
-        if (IsLoaded && _image.IsLoaded)
+        CancellationTokenSource cts = _loadCts;
+        _loadCts = null;
+        try
         {
-            Visual? visual = _image.GetElementVisual();
-            if (visual is not null)
-            {
-                visual.StopAnimation(nameof(visual.Opacity));
-                visual.Opacity = 0f;
-            }
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException) { }
+    }
+
+    private void CleanupCts(CancellationTokenSource cts)
+    {
+        if (ReferenceEquals(_loadCts, cts))
+        {
+            _loadCts = null;
         }
 
-        if (!IsLoaded)
-        {
-            _image.Source = null;
-        }
-        else if (_image.Source is BitmapImage bmp)
-        {
-            bmp.UriSource = null;
-        }
+        cts.Dispose();
+    }
+
+    /// <summary>
+    /// 当容器被 ItemsRepeater 回收移出视口时清理图片并取消在途请求，避免离屏容器常驻显存.
+    /// </summary>
+    public void Clear()
+    {
+        ResetImage();
     }
 
     /// <summary>

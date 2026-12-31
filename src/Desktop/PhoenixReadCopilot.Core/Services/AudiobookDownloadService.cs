@@ -452,7 +452,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             Description = entry.Metadata.Description,
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
-            SerialCount =
+            ChapterCount =
                 entry.Metadata.TotalEpisodeCount > 0
                     ? entry.Metadata.TotalEpisodeCount
                     : chapters.Count,
@@ -585,7 +585,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             AudiobookChapterLocalManifest manifest = new()
             {
                 AudiobookId = details.Audiobook.Id,
-                RelatedNovelId = details.Audiobook.RelatedNovelId,
+                RelatedNovelId = details.Audiobook.SourceNovelId,
                 PlaybackBookId = playbackBookId,
                 ChapterId = chapter.Id,
                 ChapterNumber = chapter.ChapterNumber,
@@ -611,8 +611,8 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
                 details.Audiobook.Author.Name,
                 details.Audiobook.Description,
                 UriHelper.TryCreateAbsolute(details.Audiobook.CoverUrl),
-                details.Audiobook.SerialCount > 0
-                    ? details.Audiobook.SerialCount
+                details.Audiobook.ChapterCount > 0
+                    ? details.Audiobook.ChapterCount
                     : details.Chapters.Count
             );
             LocalEpisodeMetadata epMeta = new()

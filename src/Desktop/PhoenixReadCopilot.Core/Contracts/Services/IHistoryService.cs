@@ -3,6 +3,17 @@ using PhoenixReadApi;
 namespace PhoenixReadCopilot.Core.Contracts.Services;
 
 /// <summary>
+/// 历史记录变更事件参数.
+/// </summary>
+public sealed class HistoryChangedEventArgs(PhoenixContentType? contentType) : EventArgs
+{
+    /// <summary>
+    /// 发生变更的内容类型；为 null 时表示全部分区（如切换登录账号）.
+    /// </summary>
+    public PhoenixContentType? ContentType { get; } = contentType;
+}
+
+/// <summary>
 /// 播放/阅读历史记录服务契约（Users/{userKey}/History 存轻量进度索引，Cache/Metadata 存共享详情）.
 /// </summary>
 public interface IHistoryService
@@ -10,7 +21,7 @@ public interface IHistoryService
     /// <summary>
     /// 历史记录变更事件（上报、删除、清空或切换登录状态时触发）.
     /// </summary>
-    event EventHandler? HistoryChanged;
+    event EventHandler<HistoryChangedEventArgs>? HistoryChanged;
 
     /// <summary>
     /// 上报短剧观看历史与精细播放进度.

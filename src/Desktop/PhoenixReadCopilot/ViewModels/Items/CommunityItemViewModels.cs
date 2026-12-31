@@ -57,7 +57,7 @@ internal sealed partial class CommunityPostItemViewModel(Post post) : ViewModelB
 {
     public Post Data { get; } = post;
     public string Id => Data.Id;
-    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
+    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.Text;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
     public string AuthorAvatarUrl => Data.Author.AvatarUrl;

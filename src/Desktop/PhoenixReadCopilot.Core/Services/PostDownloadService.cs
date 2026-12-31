@@ -64,8 +64,8 @@ public sealed class PostDownloadService(
         string title = !string.IsNullOrWhiteSpace(post.Title)
             ? post.Title
             : (
-                !string.IsNullOrWhiteSpace(post.PureText)
-                    ? post.PureText[..Math.Min(24, post.PureText.Length)]
+                !string.IsNullOrWhiteSpace(post.Text)
+                    ? post.Text[..Math.Min(24, post.Text.Length)]
                     : post.Id
             );
         string targetDir = GetPostFolderPath(title, post.Id);
@@ -83,7 +83,7 @@ public sealed class PostDownloadService(
             for (int i = 0; i < post.Images.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                CircleImage img = post.Images[i];
+                PostImage img = post.Images[i];
                 if (string.IsNullOrWhiteSpace(img.Url))
                 {
                     continue;
@@ -124,9 +124,9 @@ public sealed class PostDownloadService(
                 md.AppendLine();
             }
 
-            if (!string.IsNullOrWhiteSpace(post.PureText))
+            if (!string.IsNullOrWhiteSpace(post.Text))
             {
-                md.AppendLine(post.PureText);
+                md.AppendLine(post.Text);
                 md.AppendLine();
             }
 
@@ -145,7 +145,7 @@ public sealed class PostDownloadService(
                 post.Id,
                 title,
                 post.Author.Name,
-                post.PureText,
+                post.Text,
                 CoverUri: null,
                 TotalEpisodeCount: imageMetas.Count
             );

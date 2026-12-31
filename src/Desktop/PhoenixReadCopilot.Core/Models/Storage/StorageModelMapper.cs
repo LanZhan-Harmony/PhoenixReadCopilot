@@ -103,7 +103,7 @@ public static class StorageModelMapper
             Title = source.Title,
             Images = string.IsNullOrEmpty(source.CoverUrl)
                 ? []
-                : [new CircleImage { Url = source.CoverUrl }],
+                : [new PostImage { Url = source.CoverUrl }],
             Author = new PhoenixReadApi.User
             {
                 Id = source.AuthorId,
@@ -121,7 +121,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            SerialCount = source.ChapterCount,
             IsComic = false,
         };
 
@@ -134,7 +134,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            SerialCount = source.ChapterCount,
             IsComic = true,
         };
 
@@ -154,7 +154,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            ChapterCount = source.SerialCount,
         };
 
     public static Comic ToComic(this StoredBook source) =>
@@ -165,7 +165,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            ChapterCount = source.SerialCount,
         };
 
     public static BookHistoryItem ToBookHistoryItem(this StoredBook source) =>
@@ -182,7 +182,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            SerialCount = source.ChapterCount,
         };
 
     public static Audiobook ToApi(this StoredAudiobook source) =>
@@ -193,7 +193,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.SerialCount,
+            ChapterCount = source.SerialCount,
         };
 
     public static StoredUser ToStored(this PhoenixReadApi.User source) =>

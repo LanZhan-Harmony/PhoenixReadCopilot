@@ -347,10 +347,10 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         if (!string.IsNullOrWhiteSpace(sourceAudiobookId) && sourceAudiobook is not null)
         {
             bool hasSeparateRelatedNovel =
-                !string.IsNullOrWhiteSpace(sourceAudiobook.RelatedNovelId)
+                !string.IsNullOrWhiteSpace(sourceAudiobook.SourceNovelId)
                 && !string.Equals(
                     sourceAudiobook.Id,
-                    sourceAudiobook.RelatedNovelId,
+                    sourceAudiobook.SourceNovelId,
                     StringComparison.Ordinal
                 );
             bool looksLikeHumanBook =
@@ -369,7 +369,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                         Title = Resources.AudiobookHumanVoiceLabel,
                         Subtitle = narrator,
                         IsHuman = true,
-                        DurationMs = sourceAudiobook.DurationSeconds * 1000L,
+                        DurationMs = (long)sourceAudiobook.Duration.TotalMilliseconds,
                     }
                 );
             }
@@ -395,12 +395,12 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                         new AudiobookToneOption
                         {
                             ToneId = tone.Id,
-                            Title = tone.Title,
+                            Title = tone.Name,
                             Subtitle = FormatToneSubtitle(tone),
                             IsHuman = false,
                             ParentToneId = tone.ParentToneId,
                             Gender = tone.Gender,
-                            DurationMs = tone.DurationMs,
+                            DurationMs = (long)tone.Duration.TotalMilliseconds,
                             IconUrl = tone.IconUrl,
                         }
                     );
@@ -999,9 +999,9 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         BookTitle = !string.IsNullOrWhiteSpace(ab.Title) ? ab.Title : args.Title;
         AuthorName = ab.Author.Name;
         CoverUri = UriHelper.TryCreateAbsolute(ab.CoverUrl) ?? args.CoverUri;
-        if (!string.IsNullOrWhiteSpace(ab.RelatedNovelId))
+        if (!string.IsNullOrWhiteSpace(ab.SourceNovelId))
         {
-            RelatedNovelId = ab.RelatedNovelId;
+            RelatedNovelId = ab.SourceNovelId;
         }
 
         _humanChapters = details.Chapters;
@@ -1054,8 +1054,8 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             ab.SupportsTextToSpeech
             && !ab.ToneIds.Contains(0)
             && (
-                string.IsNullOrWhiteSpace(ab.RelatedNovelId)
-                || string.Equals(ab.Id, ab.RelatedNovelId, StringComparison.Ordinal)
+                string.IsNullOrWhiteSpace(ab.SourceNovelId)
+                || string.Equals(ab.Id, ab.SourceNovelId, StringComparison.Ordinal)
             );
         int targetToneId = ResolveInitialToneId(tones, args.InitialToneId, preferred, preferAi);
         CurrentToneId = targetToneId;
@@ -1785,7 +1785,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             Audiobook = new Audiobook
             {
                 Id = novelDetails.Novel.Id,
-                RelatedNovelId = novelDetails.Novel.Id,
+                SourceNovelId = novelDetails.Novel.Id,
                 Title = !string.IsNullOrWhiteSpace(novelDetails.Novel.Title)
                     ? novelDetails.Novel.Title
                     : novelDetails.Novel.ShortTitle,
@@ -1796,10 +1796,10 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 Tags = novelDetails.Novel.Tags,
                 Status = novelDetails.Novel.Status,
                 StatusText = novelDetails.Novel.StatusText,
-                SerialCount = novelDetails.Novel.SerialCount,
+                ChapterCount = novelDetails.Novel.ChapterCount,
                 WordCount = novelDetails.Novel.WordCount,
                 Score = novelDetails.Novel.Score,
-                ListenCount = novelDetails.Novel.ReadCount,
+                ActiveListenerCount = novelDetails.Novel.ActiveReaderCount,
                 TotalListenCount = novelDetails.Novel.TotalReadCount,
                 FavoriteCount = novelDetails.Novel.FavoriteCount,
                 SupportsTextToSpeech = true,

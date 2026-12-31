@@ -18,7 +18,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
 {
     public Post Data { get; } = post;
     public string Id => Data.Id;
-    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
+    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.Text;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(post.Images.FirstOrDefault()?.Url);
     public string AuthorName => Data.Author.Name;
     public string AuthorAvatarUrl => Data.Author.AvatarUrl;
@@ -92,7 +92,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         Score = novel.Score;
         Tag = novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
         BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
-            novel.SerialCount,
+            novel.ChapterCount,
             novel.StatusText,
             isComic: false,
             fallback: Resources.Novel
@@ -110,7 +110,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         Score = comic.Score;
         Tag = comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
         BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
-            comic.SerialCount,
+            comic.ChapterCount,
             comic.StatusText,
             isComic: true,
             fallback: Resources.Comic
@@ -221,7 +221,7 @@ internal sealed partial class SearchAudiobookItemViewModel(Audiobook audiobook) 
             : (Data.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
     public string BadgeText =>
         HistoryProgressFormatter.FormatBookStatusBadge(
-            Data.SerialCount,
+            Data.ChapterCount,
             Data.StatusText,
             isComic: false,
             fallback: Resources.Audiobook

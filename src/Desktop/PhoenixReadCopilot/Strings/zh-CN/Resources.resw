@@ -199,7 +199,7 @@
     <value>已复制</value>
   </data>
   <data name="Copyright" xml:space="preserve">
-    <value>© 2026 Untamed Corporation。保留所有权利。</value>
+    <value>© 2027 Untamed Corporation。保留所有权利。</value>
   </data>
   <data name="CopyToClipboard" xml:space="preserve">
     <value>复制到剪切板</value>
@@ -1563,13 +1563,13 @@
     <value>{0}集/更新至{1}集</value>
   </data>
   <data name="ChapterProgressOngoingWithTotalFormat" xml:space="preserve">
-    <value>{0}章/更新至{1}章</value>
+    <value>{0}章/连载至{1}章</value>
   </data>
   <data name="ComicProgressWithTotalFormat" xml:space="preserve">
     <value>{0}话/{1}话</value>
   </data>
   <data name="ComicProgressOngoingWithTotalFormat" xml:space="preserve">
-    <value>{0}话/更新至{1}话</value>
+    <value>{0}话/连载至{1}话</value>
   </data>
   <data name="ComicProgressFormat" xml:space="preserve">
     <value>{0}话</value>

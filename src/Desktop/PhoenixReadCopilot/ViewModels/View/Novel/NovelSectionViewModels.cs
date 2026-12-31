@@ -205,7 +205,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     {
         BookTitle = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
         AuthorName = novel.Author.Name;
-        AuthorIntroduction = novel.Author.Introduction;
+        AuthorIntroduction = novel.Author.Description;
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
         CopyrightOwner = novel.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
@@ -216,11 +216,11 @@ internal sealed partial class NovelInfoSectionViewModel(
             : Resources.NovelNoDescription;
         CoverUri = Uri.TryCreate(novel.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
         Score = novel.Score;
-        ReadCount = novel.ReadCount;
+        ReadCount = novel.ActiveReaderCount;
         TotalReadCount = novel.TotalReadCount;
         FavoriteCount = novel.FavoriteCount;
         WordCount = novel.WordCount;
-        SerialCount = novel.SerialCount;
+        SerialCount = novel.ChapterCount;
         StatusText = novel.StatusText;
 
         Tags.Clear();

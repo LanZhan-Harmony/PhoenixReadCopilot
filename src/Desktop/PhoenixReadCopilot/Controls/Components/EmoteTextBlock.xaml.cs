@@ -2,9 +2,9 @@ using System.Text.RegularExpressions;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
-using Microsoft.UI.Xaml.Media.Imaging;
 using PhoenixReadCopilot.Core.Models.Appearance;
 using PhoenixReadCopilot.Helpers;
+using PhoenixReadCopilot.Helpers.Media;
 using PhoenixReadCopilot.Windows;
 
 namespace PhoenixReadCopilot.Controls.Components;
@@ -157,8 +157,7 @@ internal sealed partial class EmoteTextBlock : UserControl
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(2, 0, 2, -4),
                     };
-                    BitmapImage bitmap = new(localEmoji.Uri) { DecodePixelWidth = 40 };
-                    img.Source = bitmap;
+                    img.Source = BitmapImageCacheHelper.GetOrCreateLocalEmoji(localEmoji.Uri, 40);
                     inlineCon.Child = img;
                     para.Inlines.Add(inlineCon);
                 }
@@ -176,8 +175,7 @@ internal sealed partial class EmoteTextBlock : UserControl
                         VerticalAlignment = VerticalAlignment.Center,
                         Margin = new Thickness(2, 0, 2, -4),
                     };
-                    BitmapImage bitmap = new(emojiUri) { DecodePixelWidth = 40 };
-                    img.Source = bitmap;
+                    img.Source = BitmapImageCacheHelper.GetOrCreate(emojiUri, 40, autoPlay: true);
                     inlineCon.Child = img;
                     para.Inlines.Add(inlineCon);
                 }

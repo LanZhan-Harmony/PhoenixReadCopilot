@@ -335,7 +335,7 @@ internal sealed partial class ArticlePage : Page, IHostableOverlayPage
             return;
         }
         List<Uri> images = [];
-        foreach (CircleImage item in ViewModel.Images)
+        foreach (PostImage item in ViewModel.Images)
         {
             if (Uri.TryCreate(item.Url, UriKind.Absolute, out Uri? uri))
             {

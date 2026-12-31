@@ -174,7 +174,7 @@ internal sealed partial class UserSpacePageViewModel
             BackgroundCoverUrl = profile.BackgroundCoverUrl;
             Introduce = !string.IsNullOrWhiteSpace(me?.Description)
                 ? me.Description
-                : profile.User.Introduction;
+                : profile.User.Description;
             IsVerified = profile.IsVerified;
             IsCreator = profile.IsCreator;
             FollowerCount = profile.FollowerCount;
@@ -550,9 +550,9 @@ internal sealed partial class UserSpacePageViewModel
                     {
                         effectiveTotal = profile.CircleItems.Count;
                     }
-                    else if (isFavorites && effectiveTotal <= 0 && profile.Collections.Count > 0)
+                    else if (isFavorites && effectiveTotal <= 0 && profile.Favorites.Count > 0)
                     {
-                        effectiveTotal = profile.Collections.Count;
+                        effectiveTotal = profile.Favorites.Count;
                     }
                     else if (isLikes && effectiveTotal <= 0 && profile.Likes.Count > 0)
                     {
@@ -839,7 +839,7 @@ internal sealed partial class UserSpacePageViewModel
                     Name = name,
                     AvatarUri = avatar,
                 },
-                Introduce = profile.User.Introduction,
+                Introduce = profile.User.Description,
             },
             Community = new UserCommunity
             {

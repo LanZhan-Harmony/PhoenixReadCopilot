@@ -40,7 +40,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     /// <summary>
     /// 剧评内容.
     /// </summary>
-    public string Content => Data.Content;
+    public string Content => Data.Text;
 
     /// <summary>
     /// 评分（10分制）.

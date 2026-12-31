@@ -2,7 +2,9 @@
 CallNextHookEx
 ChangeWindowMessageFilterEx
 CoCreateInstance
+CoInitializeEx
 CoTaskMemFree
+CoUninitialize
 DefSubclassProc
 EnumThreadWindows
 GetActiveWindow
@@ -42,6 +44,14 @@ IDesktopWallpaper
 IPersistFile
 IPropertyStore
 IShellLinkW
+IWICBitmapDecoder
+IWICBitmapEncoder
+IWICBitmapFrameDecode
+IWICBitmapFrameEncode
+IWICBitmapScaler
+IWICFormatConverter
+IWICImagingFactory
+IWICStream
 ShellLink
 
 // Structs & Delegates
@@ -51,14 +61,25 @@ SUBCLASSPROC
 WINDOWPOS
 
 // Enums
+CLSCTX
+COINIT
+GENERIC_ACCESS_RIGHTS
 HOT_KEY_MODIFIERS
 OBJECT_IDENTIFIER
 SYSTEM_PARAMETERS_INFO_ACTION
 VIRTUAL_KEY
+WICBitmapDitherType
+WICBitmapEncoderCacheOption
+WICBitmapInterpolationMode
+WICBitmapPaletteType
+WICDecodeOptions
 WINDOW_STYLE
 
 // Constants
+CLSID_WICImagingFactory
 EVENT_OBJECT_CREATE
+GUID_ContainerFormatJpeg
+GUID_WICPixelFormat24bppBGR
 IDC_ARROW
 PKEY_AppUserModel_ID
 SC_CLOSE

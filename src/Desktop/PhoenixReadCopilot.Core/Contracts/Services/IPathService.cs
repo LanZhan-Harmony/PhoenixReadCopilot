@@ -38,6 +38,11 @@ public interface IPathService
     string MediaFolderPath { get; }
 
     /// <summary>
+    /// 图片缩略图缓存文件夹路径 (Cache/Images).
+    /// </summary>
+    string ImageCacheFolderPath { get; }
+
+    /// <summary>
     /// 用户数据根目录 (Users).
     /// </summary>
     string UsersFolderPath { get; }

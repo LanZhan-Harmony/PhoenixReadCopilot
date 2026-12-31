@@ -364,6 +364,7 @@ internal sealed partial class UserSpacePageViewModel
                                     Target = new BookHistoryItem(x.Target),
                                     VideoId = x.VideoId,
                                     EpisodeNumber = x.EpisodeNumber,
+                                    ChapterIndex = x.ChapterIndex,
                                     CurrentPositionMs = x.CurrentPositionMs,
                                     DurationMs = x.DurationMs,
                                     UpdatedAtUnixMilliseconds = x.UpdatedAtUnixMilliseconds,
@@ -380,6 +381,7 @@ internal sealed partial class UserSpacePageViewModel
                                     Target = new BookHistoryItem(x.Target),
                                     VideoId = x.VideoId,
                                     EpisodeNumber = x.EpisodeNumber,
+                                    ChapterIndex = x.ChapterIndex,
                                     CurrentPositionMs = x.CurrentPositionMs,
                                     DurationMs = x.DurationMs,
                                     UpdatedAtUnixMilliseconds = x.UpdatedAtUnixMilliseconds,
@@ -420,7 +422,7 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach ((HistoryItem<BookHistoryItem> item, bool isLocal) in combined)
                 {
-                    int? ep = item.EpisodeNumber > 0 ? item.EpisodeNumber : null;
+                    int? ep = Math.Max(0, item.ChapterIndex) + 1;
                     string? lastWatched = HistoryProgressFormatter.FormatLastWatched(
                         item.UpdatedAtUnixMilliseconds
                     );
@@ -527,7 +529,7 @@ internal sealed partial class UserSpacePageViewModel
                     Audiobooks.Add(
                         new UserAudiobookItemViewModel(
                             display,
-                            item.EpisodeNumber > 0 ? item.EpisodeNumber : null,
+                            Math.Max(0, item.ChapterIndex) + 1,
                             hideScore: true,
                             localEntry: localEntry
                         )
@@ -1127,11 +1129,11 @@ internal sealed partial class UserSpacePageViewModel
                     {
                         Id = entry.Metadata.MediaId,
                         Title = entry.Metadata.Title,
-                        PureText = entry.Metadata.Description,
+                        Text = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
                         Images = string.IsNullOrEmpty(entry.CoverPath)
                             ? []
-                            : [new CircleImage { Url = entry.CoverPath }],
+                            : [new PostImage { Url = entry.CoverPath }],
                     };
                     Posts.Add(new UserPostItemViewModel(post, localEntry: entry));
                 }
@@ -1156,7 +1158,7 @@ internal sealed partial class UserSpacePageViewModel
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
-                        SerialCount =
+                        ChapterCount =
                             entry.Metadata.TotalEpisodeCount > 0
                                 ? entry.Metadata.TotalEpisodeCount
                                 : entry.AvailableEpisodes.Count,
@@ -1184,7 +1186,7 @@ internal sealed partial class UserSpacePageViewModel
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
-                        SerialCount =
+                        ChapterCount =
                             entry.Metadata.TotalEpisodeCount > 0
                                 ? entry.Metadata.TotalEpisodeCount
                                 : entry.AvailableEpisodes.Count,
@@ -1212,7 +1214,7 @@ internal sealed partial class UserSpacePageViewModel
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
-                        SerialCount =
+                        ChapterCount =
                             entry.Metadata.TotalEpisodeCount > 0
                                 ? entry.Metadata.TotalEpisodeCount
                                 : entry.AvailableEpisodes.Count,
@@ -1252,9 +1254,9 @@ internal sealed partial class UserSpacePageViewModel
             Author = !string.IsNullOrWhiteSpace(target.Author.Name)
                 ? target.Author
                 : new User { Name = localEntry.Metadata.Author },
-            SerialCount =
-                target.SerialCount > 0
-                    ? target.SerialCount
+            ChapterCount =
+                target.ChapterCount > 0
+                    ? target.ChapterCount
                     : (
                         localEntry.Metadata.TotalEpisodeCount > 0
                             ? localEntry.Metadata.TotalEpisodeCount
@@ -1290,13 +1292,13 @@ internal sealed partial class UserSpacePageViewModel
             Status = target.Status,
             StatusText = target.StatusText,
             Score = target.Score,
-            ReadCount = target.ReadCount,
+            ActiveReaderCount = target.ActiveReaderCount,
             TotalReadCount = target.TotalReadCount,
             FavoriteCount = target.FavoriteCount,
             WordCount = target.WordCount,
-            SerialCount =
-                target.SerialCount > 0
-                    ? target.SerialCount
+            ChapterCount =
+                target.ChapterCount > 0
+                    ? target.ChapterCount
                     : (
                         localEntry.Metadata.TotalEpisodeCount > 0
                             ? localEntry.Metadata.TotalEpisodeCount
@@ -1333,11 +1335,11 @@ internal sealed partial class UserSpacePageViewModel
             Status = target.Status,
             StatusText = target.StatusText,
             Score = target.Score,
-            ReadCount = target.ReadCount,
+            ActiveReaderCount = target.ActiveReaderCount,
             WordCount = target.WordCount,
-            SerialCount =
-                target.SerialCount > 0
-                    ? target.SerialCount
+            ChapterCount =
+                target.ChapterCount > 0
+                    ? target.ChapterCount
                     : (
                         localEntry.Metadata.TotalEpisodeCount > 0
                             ? localEntry.Metadata.TotalEpisodeCount

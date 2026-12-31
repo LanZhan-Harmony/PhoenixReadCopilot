@@ -62,6 +62,7 @@ internal sealed partial class VideoRecommendSection : UserControl
         if (args.Element is FrameworkElement element)
         {
             RevealFocusPanel.SetAttachToPanel(element, GridViewRevealFocusPanel);
+            CoverImage.Reload(element);
             CompositionFactory.DisableStandardReposition(element);
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {

@@ -754,7 +754,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             Description = entry.Metadata.Description,
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
-            SerialCount =
+            ChapterCount =
                 entry.Metadata.TotalEpisodeCount > 0
                     ? entry.Metadata.TotalEpisodeCount
                     : entry.AvailableEpisodes.Count,
@@ -1126,7 +1126,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             details.Comic.Author.Name,
             details.Comic.Description,
             UriHelper.TryCreateAbsolute(details.Comic.CoverUrl),
-            details.Chapters.Count > 0 ? details.Chapters.Count : details.Comic.SerialCount
+            details.Chapters.Count > 0 ? details.Chapters.Count : details.Comic.ChapterCount
         );
 
     private static string BuildComicInfoXml(ComicDetails details, int pageCount)

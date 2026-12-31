@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
-using Microsoft.UI.Xaml.Media;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Reading;
@@ -13,6 +12,7 @@ using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Services;
 using Windows.UI;
+using Symbol = FluentIcons.Common.Symbol;
 
 namespace PhoenixReadCopilot.Controls.Audiobook;
 
@@ -26,6 +26,7 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
     private const float CollapsedSize = 30f;
     private const float CollapsedCornerRadius = 15f;
     private const float CoverSize = 28f;
+    private const double CoverRotationSeconds = 12d;
     private const float CoverExpandedLeft = 6f;
     private const float CoverCollapsedRight = 1f;
     private const double FallbackExpandedWidth = 216d;
@@ -44,6 +45,7 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
     private CompositionColorBrush? _pillStrokeBrush;
     private Visual? _contentVisual;
     private Visual? _coverVisual;
+    private Visual? _coverImageVisual;
     private CompositionScopedBatch? _activeBatch;
     private int _animGeneration;
 
@@ -168,9 +170,7 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
         UpdateCoverAccessibilityAndTooltip();
         MiniProgressBar.Value = _playback.ProgressPercent;
 
-        FluentIcons.Common.Symbol symbol = _playback.IsPlaying
-            ? FluentIcons.Common.Symbol.Pause
-            : FluentIcons.Common.Symbol.Play;
+        Symbol symbol = _playback.IsPlaying ? Symbol.Pause : Symbol.Play;
         PlayPauseIcon.Symbol = symbol;
         BufferingRing.IsActive = _playback.IsBuffering;
         BufferingRing.Visibility = _playback.IsBuffering
@@ -182,6 +182,55 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
     {
         bool show = _playback.HasActiveSession && !_isSuppressedByHostPage;
         Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCoverRotation(show);
+    }
+
+    /// <summary>
+    /// 独立旋转按钮内的封面，避免无限循环动画阻塞展开、折叠批次的完成回调.
+    /// </summary>
+    private void UpdateCoverRotation(bool isVisible)
+    {
+        if (_coverImageVisual is not { } visual)
+        {
+            return;
+        }
+
+        if (!_playback.HasActiveSession)
+        {
+            ResetCoverRotation();
+            return;
+        }
+
+        const string property = nameof(Visual.RotationAngleInDegrees);
+        var controller = visual.TryGetAnimationController(property);
+        if (!isVisible || !_playback.IsPlaying || _playback.IsBuffering)
+        {
+            controller?.Pause();
+            return;
+        }
+
+        if (controller is not null)
+        {
+            controller.Resume();
+            return;
+        }
+
+        using var rotation = visual
+            .Compositor.CreateScalarKeyFrameAnimation()
+            .AddKeyFrame(0f, 0f)
+            .AddKeyFrame(1f, 360f, visual.Compositor.GetLinearEase())
+            .SetDuration(CoverRotationSeconds)
+            .SetIterationBehavior(AnimationIterationBehavior.Forever);
+        visual.StartAnimation(property, rotation);
+    }
+
+    private void ResetCoverRotation()
+    {
+        if (_coverImageVisual is { } visual)
+        {
+            visual.StopAnimation(nameof(Visual.RotationAngleInDegrees));
+            visual.RotationAngleInDegrees = 0f;
+        }
     }
 
     private void UpdateCoverAccessibilityAndTooltip()
@@ -231,10 +280,16 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
         CoverButton.EnableCompositionTranslation();
         _contentVisual = ElementCompositionPreview.GetElementVisual(ExpandedContent);
         _coverVisual = ElementCompositionPreview.GetElementVisual(CoverButton);
+        _coverImageVisual = ElementCompositionPreview
+            .GetElementVisual(CoverVisualImage)
+            .SetCenterPoint(CoverSize / 2f, CoverSize / 2f, 0f);
     }
 
     private void DisposeCompositionResources()
     {
+        ResetCoverRotation();
+        _coverImageVisual = null;
+
         if (PillChromeHost is not null)
         {
             ElementCompositionPreview.SetElementChildVisual(PillChromeHost, null);
@@ -263,17 +318,13 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
         }
 
         bool isDark = ActualTheme == ElementTheme.Dark;
-        Color defaultFill = isDark
-            ? Color.FromArgb(255, 44, 44, 44)
-            : Color.FromArgb(255, 255, 255, 255);
-        Color defaultStroke = isDark
-            ? Color.FromArgb(40, 255, 255, 255)
-            : Color.FromArgb(25, 0, 0, 0);
 
-        _pillFillBrush.Color = ThemeProbe.Background is SolidColorBrush bg ? bg.Color : defaultFill;
-        _pillStrokeBrush.Color = ThemeProbe.BorderBrush is SolidColorBrush border
-            ? border.Color
-            : defaultStroke;
+        _pillFillBrush.Color = isDark
+            ? Color.FromArgb(0x0D, 255, 255, 255)
+            : Color.FromArgb(0xB3, 255, 255, 255);
+        _pillStrokeBrush.Color = isDark
+            ? Color.FromArgb(0x19, 0, 0, 0)
+            : Color.FromArgb(0x0F, 0, 0, 0);
     }
 
     private float GetTargetExpandedWidth()

@@ -182,11 +182,8 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
 
     private void DetachHostPage()
     {
-        if (_hostPage is not null)
-        {
-            _hostPage.HostTitleChanged -= OnHostTitleChanged;
-            _hostPage = null;
-        }
+        _hostPage?.HostTitleChanged -= OnHostTitleChanged;
+        _hostPage = null;
     }
 
     private void OnHostTitleChanged(object? sender, EventArgs e)

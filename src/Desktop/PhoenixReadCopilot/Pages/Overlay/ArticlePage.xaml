@@ -32,13 +32,10 @@
                     <Border Width="36"
                             Height="48"
                             CornerRadius="4">
-                        <Image Stretch="UniformToFill">
-                            <Image.Source>
-                                <BitmapImage DecodePixelType="Logical"
-                                             DecodePixelWidth="36"
-                                             UriSource="{x:Bind CoverUri}"/>
-                            </Image.Source>
-                        </Image>
+                        <comp:CoverImage CornerRadius="4"
+                                         DecodePixelWidth="36"
+                                         IconSize="18"
+                                         Source="{x:Bind CoverUri}"/>
                     </Border>
                     <TextBlock Grid.Column="1"
                                VerticalAlignment="Center"
@@ -75,6 +72,14 @@
     </Page.Resources>
 
     <Grid>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="2*"
+                              MinWidth="360"
+                              MaxWidth="520"/>
+        </Grid.ColumnDefinitions>
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="DefaultState"/>
@@ -88,14 +93,6 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="3*"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="2*"
-                              MinWidth="360"
-                              MaxWidth="520"/>
-        </Grid.ColumnDefinitions>
 
         <!--  左侧：沉浸式多图大画廊 (小红书风格)  -->
         <Grid x:Name="GalleryGrid">
@@ -115,7 +112,7 @@
                     </Style>
                 </FlipView.ItemContainerStyle>
                 <FlipView.ItemTemplate>
-                    <DataTemplate x:DataType="api:CircleImage">
+                    <DataTemplate x:DataType="api:PostImage">
                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <Button Padding="0"
                                     HorizontalAlignment="Stretch"
@@ -126,8 +123,7 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Click="OnCircleImageClick"
-                                    DataContext="{x:Bind Url}"
-                                    ToolTipService.ToolTip="{x:Bind strings:Resources.ViewImage}">
+                                    DataContext="{x:Bind Url}">
                                 <Image HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Stretch="Uniform">

@@ -25,7 +25,7 @@
             <StaticResource x:Key="MainNavViewItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
             <!--  selected  -->
             <StaticResource x:Key="MainNavViewItemForegroundSelected" ResourceKey="AccentFillColorDefaultBrush"/>
-            <StaticResource x:Key="MainNavViewItemBackgroundSelected" ResourceKey="ControlSolidFillColorDefaultBrush"/>
+            <StaticResource x:Key="MainNavViewItemBackgroundSelected" ResourceKey="LayerOnMicaBaseAltFillColorDefaultBrush"/>
             <!--  selected hover  -->
             <StaticResource x:Key="MainNavViewItemForegroundSelectedPointerOver" ResourceKey="AccentFillColorSecondaryBrush"/>
             <StaticResource x:Key="MainNavViewItemBackgroundSelectedPointerOver" ResourceKey="ControlSolidFillColorDefaultBrush"/>
@@ -47,7 +47,7 @@
             <StaticResource x:Key="MainNavViewItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
             <!--  selected  -->
             <StaticResource x:Key="MainNavViewItemForegroundSelected" ResourceKey="AccentFillColorDefaultBrush"/>
-            <StaticResource x:Key="MainNavViewItemBackgroundSelected" ResourceKey="ControlSolidFillColorDefaultBrush"/>
+            <StaticResource x:Key="MainNavViewItemBackgroundSelected" ResourceKey="LayerOnMicaBaseAltFillColorDefaultBrush"/>
             <!--  selected hover  -->
             <StaticResource x:Key="MainNavViewItemForegroundSelectedPointerOver" ResourceKey="AccentFillColorSecondaryBrush"/>
             <StaticResource x:Key="MainNavViewItemBackgroundSelectedPointerOver" ResourceKey="ControlSolidFillColorDefaultBrush"/>

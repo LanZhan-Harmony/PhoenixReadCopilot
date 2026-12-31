@@ -1,3 +1,4 @@
+using System.Net;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
@@ -31,6 +32,7 @@ internal static class ServiceHelper
             .AddSingleton<IThemeSelectorService, ThemeSelectorService>()
             .AddSingleton<IMaterialSelectorService, MaterialSelectorService>()
             .AddSingleton<IAudiobookPlaybackService, AudiobookPlaybackService>()
+            .AddSingleton<IImageCacheService, ImageCacheService>()
             // 1. 通用工具
             .AddSingleton<IPathService, PathService>()
             .AddSingleton<ILocalizationService, LocalizationService>()
@@ -73,6 +75,23 @@ internal static class ServiceHelper
             .AddTransient<AudiobookPageViewModel>()
             // Components
             .AddTransient<CommentMainViewModel>();
+
+        services
+            .AddHttpClient(ImageCacheService.HttpClientName)
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15))
+            .UseSocketsHttpHandler(
+                (handler, _) =>
+                {
+                    handler.AutomaticDecompression = DecompressionMethods.All;
+                    handler.AllowAutoRedirect = true;
+                    handler.PooledConnectionLifetime = TimeSpan.FromMinutes(15);
+                    handler.PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2);
+                    handler.EnableMultipleHttp2Connections = true;
+                    handler.MaxConnectionsPerServer = 8;
+                    handler.UseCookies = false;
+                }
+            )
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
         Core.Helpers.ServiceHelper.ConfigureCoreServices(services);
         ServiceProvider provider = services.BuildServiceProvider();

@@ -526,7 +526,7 @@ public sealed partial class AppTitleBar : Control
             return;
         }
 
-        List<RectInt32> passthroughRects = new(4);
+        List<RectInt32> passthroughRects = [with(4)];
 
         if (IsBackButtonVisible && IsBackButtonEnabled)
         {

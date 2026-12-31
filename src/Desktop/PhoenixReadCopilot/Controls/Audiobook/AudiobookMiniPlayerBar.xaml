@@ -19,15 +19,6 @@
           VerticalAlignment="Center"
           SizeChanged="OnRootHostSizeChanged">
 
-        <!--  隐藏主题探针：仅用于随深浅主题自动解析 Composition 圆角胶囊的填充色与描边色  -->
-        <Border x:Name="ThemeProbe"
-                Width="0"
-                Height="0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                IsHitTestVisible="False"
-                Opacity="0"/>
-
         <!--  Layer 0：Composition 圆角胶囊背景与 1px 描边宿主（Morph 变形零布局抖动）  -->
         <Grid x:Name="PillChromeHost" IsHitTestVisible="False"/>
 

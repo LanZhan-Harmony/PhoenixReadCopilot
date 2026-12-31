@@ -28,6 +28,9 @@ internal class PathService : IPathService
     public string MediaFolderPath { get; }
 
     /// <inheritdoc/>
+    public string ImageCacheFolderPath { get; }
+
+    /// <inheritdoc/>
     public string UsersFolderPath { get; }
 
     public PathService()
@@ -39,6 +42,7 @@ internal class PathService : IPathService
         CacheFolderPath = Path.Combine(RootFolderPath, "Cache");
         AuthFolderPath = Path.Combine(RootFolderPath, "Auth");
         MediaFolderPath = Path.Combine(CacheFolderPath, "Media");
+        ImageCacheFolderPath = Path.Combine(CacheFolderPath, "Image");
         UsersFolderPath = Path.Combine(RootFolderPath, "Users");
 
         EnsureDirectoryExists();
@@ -107,6 +111,7 @@ internal class PathService : IPathService
         Directory.CreateDirectory(CacheFolderPath);
         Directory.CreateDirectory(AuthFolderPath);
         Directory.CreateDirectory(MediaFolderPath);
+        Directory.CreateDirectory(ImageCacheFolderPath);
         Directory.CreateDirectory(UsersFolderPath);
     }
 

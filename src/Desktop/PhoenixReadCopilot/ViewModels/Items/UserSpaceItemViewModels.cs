@@ -244,7 +244,7 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
     public LocalLibraryEntry? LocalEntry { get; } = localEntry;
     public bool IsLocal => LocalEntry is not null;
     public string Id => Data.Id;
-    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.PureText;
+    public string Title => !string.IsNullOrWhiteSpace(Data.Title) ? Data.Title : Data.Text;
     public Uri? CoverUri { get; } =
         localEntry is not null
             ? UriHelper.TryCreateAbsolute(localEntry.CoverPath)
@@ -379,12 +379,12 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 episodeNumber is > 0
                     ? HistoryProgressFormatter.FormatChapter(
                         episodeNumber.Value,
-                        novel.SerialCount,
+                        novel.ChapterCount,
                         novel.Status,
                         isComic: false
                     )!
                     : HistoryProgressFormatter.FormatBookStatusBadge(
-                        novel.SerialCount,
+                        novel.ChapterCount,
                         novel.StatusText,
                         isComic: false,
                         fallback: Resources.Novel
@@ -419,12 +419,12 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 episodeNumber is > 0
                     ? HistoryProgressFormatter.FormatChapter(
                         episodeNumber.Value,
-                        comic.SerialCount,
+                        comic.ChapterCount,
                         comic.Status,
                         isComic: true
                     )!
                     : HistoryProgressFormatter.FormatBookStatusBadge(
-                        comic.SerialCount,
+                        comic.ChapterCount,
                         comic.StatusText,
                         isComic: true,
                         fallback: Resources.Comic
@@ -580,12 +580,12 @@ internal sealed partial class UserAudiobookItemViewModel(
         episodeNumber is > 0
             ? HistoryProgressFormatter.FormatChapter(
                 episodeNumber.Value,
-                audiobook.SerialCount,
+                audiobook.ChapterCount,
                 audiobook.Status,
                 isComic: false
             )!
             : HistoryProgressFormatter.FormatBookStatusBadge(
-                audiobook.SerialCount,
+                audiobook.ChapterCount,
                 audiobook.StatusText,
                 isComic: false,
                 fallback: Resources.Audiobook

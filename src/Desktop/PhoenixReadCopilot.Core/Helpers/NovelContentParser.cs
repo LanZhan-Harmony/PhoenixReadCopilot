@@ -32,9 +32,9 @@ public static class NovelContentParser
             ParseHtmlIntoParagraphs(content.HtmlContent, paragraphs);
         }
 
-        if (paragraphs.Count == 0 && !string.IsNullOrWhiteSpace(content.Content))
+        if (paragraphs.Count == 0 && !string.IsNullOrWhiteSpace(content.Text))
         {
-            ParsePlainTextIntoParagraphs(content.Content, paragraphs);
+            ParsePlainTextIntoParagraphs(content.Text, paragraphs);
         }
 
         // 若首段与章节标题重复，移除首段以避免正文出现双标题，同时记录原始段落偏移供有声时间轴对齐
@@ -71,7 +71,7 @@ public static class NovelContentParser
             Title = displayTitle,
             ChapterNumber = chapterNumber,
             Paragraphs = normalized,
-            AuthorSpeak = content.AuthorSpeak?.Trim() ?? string.Empty,
+            AuthorSpeak = content.AuthorNote?.Trim() ?? string.Empty,
             WordCount = chapterMeta is { WordCount: > 0 } ? chapterMeta.WordCount : wordCount,
         };
     }

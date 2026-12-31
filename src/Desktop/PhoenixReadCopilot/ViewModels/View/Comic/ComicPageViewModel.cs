@@ -825,14 +825,14 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         if (!IsLocalMode)
         {
             ProgressRecord? cloud = await _historyService.GetComicProgressAsync(_comicId, ct);
-            if (cloud is not null && !string.IsNullOrWhiteSpace(cloud.ItemId))
+            if (cloud is not null && !string.IsNullOrWhiteSpace(cloud.ChapterId))
             {
                 for (int i = 0; i < details.Chapters.Count; i++)
                 {
                     if (
                         string.Equals(
                             details.Chapters[i].Id,
-                            cloud.ItemId,
+                            cloud.ChapterId,
                             StringComparison.Ordinal
                         )
                     )

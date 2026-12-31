@@ -5,7 +5,6 @@ using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
-using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.ViewModels.View;
 using PhoenixReadCopilot.Windows;
 using Resources = PhoenixReadCopilot.Strings.Resources;
@@ -88,7 +87,7 @@ internal sealed partial class NovelDiscoverItemViewModel : ViewModelBase
             ? novel.Category
             : (novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
         BadgeText = HistoryProgressFormatter.FormatBookStatusBadge(
-            novel.SerialCount,
+            novel.ChapterCount,
             novel.StatusText,
             isComic: false,
             fallback: Resources.Novel

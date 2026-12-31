@@ -228,7 +228,7 @@ public static class AiContentFilterHelper
                 HasMore = page.HasMore,
                 SearchId = page.SearchId,
                 Passback = page.Passback,
-                Limited = page.Limited,
+                IsLimited = page.IsLimited,
                 Warning = page.Warning,
             };
     }

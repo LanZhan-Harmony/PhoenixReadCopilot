@@ -1,11 +1,13 @@
 using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices.WindowsRuntime;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Items;
@@ -35,6 +37,8 @@ internal partial class HeaderTile : Button
     private HoverLight? _sharedHoverLight;
     private AmbLight? _sharedAmbLight;
     private CompositionScopedBatch? _deselectBatch;
+    private CancellationTokenSource? _imageLoadCts;
+    private Uri? _pendingImageUri;
     private int _selectionVersion;
     private bool _hasLightsAttached;
     private bool _isImageLoaded;
@@ -224,6 +228,7 @@ internal partial class HeaderTile : Button
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        CancelPendingImageLoad();
         DetachLights();
         DetachDeselectBatch();
         _tileVisual?.StopAnimation(nameof(Visual.Scale));
@@ -369,24 +374,94 @@ internal partial class HeaderTile : Button
 
     private void UpdateImageSource()
     {
+        CancelPendingImageLoad();
         _isImageLoaded = false;
+        _pendingImageUri = null;
         if (_image is null)
         {
             return;
         }
 
-        if (Uri.TryCreate(ImageUri, UriKind.Absolute, out Uri? uri))
+        _image.Source = null;
+
+        if (!Uri.TryCreate(ImageUri, UriKind.Absolute, out Uri? uri))
         {
-            _image.Source = new BitmapImage(uri)
+            return;
+        }
+
+        _pendingImageUri = uri;
+        CancellationTokenSource cts = new();
+        _imageLoadCts = cts;
+        _ = LoadImageAsync(uri, cts);
+    }
+
+    private async Task LoadImageAsync(Uri uri, CancellationTokenSource cts)
+    {
+        try
+        {
+            double scale = XamlRoot?.RasterizationScale is > 0 and var s ? s : 1.0;
+            int targetPhysicalWidth = Math.Max(1, (int)Math.Ceiling(250 * scale));
+
+            Uri? resolvedUri = uri;
+            if (uri.Scheme is "http" or "https")
             {
-                DecodePixelType = DecodePixelType.Logical,
-                DecodePixelWidth = 250,
+                IImageCacheService? cacheService = Ioc.Default.GetService<IImageCacheService>();
+                if (cacheService is not null)
+                {
+                    resolvedUri = await cacheService.GetCachedImageUriAsync(
+                        uri,
+                        targetPhysicalWidth,
+                        cts.Token
+                    );
+                }
+            }
+
+            if (
+                resolvedUri is null
+                || cts.IsCancellationRequested
+                || _image is null
+                || _pendingImageUri != uri
+            )
+            {
+                return;
+            }
+
+            _image.Source = new BitmapImage(resolvedUri)
+            {
+                DecodePixelType = DecodePixelType.Physical,
+                DecodePixelWidth = targetPhysicalWidth,
+                AutoPlay = false,
             };
         }
-        else
+        catch (OperationCanceledException)
         {
-            _image.Source = null;
+            // 已取消加载
         }
+        finally
+        {
+            if (ReferenceEquals(_imageLoadCts, cts))
+            {
+                _imageLoadCts = null;
+            }
+
+            cts.Dispose();
+        }
+    }
+
+    private void CancelPendingImageLoad()
+    {
+        if (_imageLoadCts is null)
+        {
+            return;
+        }
+
+        CancellationTokenSource cts = _imageLoadCts;
+        _imageLoadCts = null;
+        try
+        {
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException) { }
     }
 
     private void OnImageOpened(object sender, RoutedEventArgs e)
