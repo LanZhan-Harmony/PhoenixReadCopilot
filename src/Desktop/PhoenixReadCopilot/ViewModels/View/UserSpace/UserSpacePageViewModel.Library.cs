@@ -1077,9 +1077,7 @@ internal sealed partial class UserSpacePageViewModel
                                 ? entry.Metadata.TotalItemCount
                                 : entry.AvailableItems.Count,
                     };
-                    VideoAlbums.Add(
-                        new UserVideoAlbumItemViewModel(album, localEntry: entry)
-                    );
+                    VideoAlbums.Add(new UserVideoAlbumItemViewModel(album, localEntry: entry));
                 }
                 HasMore = false;
                 break;

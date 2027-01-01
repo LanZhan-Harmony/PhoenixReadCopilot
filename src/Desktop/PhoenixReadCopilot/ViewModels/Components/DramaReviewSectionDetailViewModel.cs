@@ -393,7 +393,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService.ShowInAppNotification(
-                Strings.Resources.LoginRequiredBeforeReview,
+                Strings.Resources.LoginRequiredToReview,
                 NotificationType.Warning
             );
             return;

@@ -96,4 +96,14 @@ internal static class FormatHelper
             count == 1 ? singularFormat : pluralFormat,
             count
         );
+
+    /// <summary>
+    /// 按原始数量选择单复数，再使用本地化缩写显示统计值.
+    /// </summary>
+    public static string FormatCompactPlural(long count, string singularFormat, string pluralFormat) =>
+        string.Format(
+            CultureInfo.InvariantCulture,
+            count == 1 ? singularFormat : pluralFormat,
+            FormatCount(count)
+        );
 }

@@ -177,11 +177,10 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         _commentCount = Math.Max(0, count);
         CommentCountText =
             _commentCount > 0
-                ? string.Format(
-                    _commentCount == 1
-                        ? Resources.CommentCountSingularFormat
-                        : Resources.CommentCountFormat,
-                    FormatHelper.FormatCount(_commentCount)
+                ? FormatHelper.FormatCompactPlural(
+                    _commentCount,
+                    Resources.CommentCountSingularFormat,
+                    Resources.CommentCountFormat
                 )
                 : string.Empty;
 
@@ -353,7 +352,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
         if (!_authService.IsAuthenticated)
         {
             _notificationService?.ShowInAppNotification(
-                Resources.LoginRequiredBeforeComment,
+                Resources.LoginRequiredToComment,
                 NotificationType.Warning
             );
             return;

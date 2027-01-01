@@ -6,10 +6,18 @@ namespace PhoenixReadCopilot.Converters;
 internal static partial class Converter
 {
     public static string VideoPlayStatText(double count) =>
-        string.Format(Resources.VideoPlayStatFormat, FormatHelper.FormatCount((long)count));
+        FormatHelper.FormatCompactPlural(
+            (long)count,
+            Resources.VideoPlayStatSingularFormat,
+            Resources.VideoPlayStatFormat
+        );
 
     public static string VideoCommentStatText(double count) =>
-        string.Format(Resources.VideoCommentStatFormat, FormatHelper.FormatCount((long)count));
+        FormatHelper.FormatCompactPlural(
+            (long)count,
+            Resources.CommentCountSingularFormat,
+            Resources.CommentCountFormat
+        );
 
     public static string VideoHeatStatText(string? text) =>
         string.IsNullOrWhiteSpace(text)

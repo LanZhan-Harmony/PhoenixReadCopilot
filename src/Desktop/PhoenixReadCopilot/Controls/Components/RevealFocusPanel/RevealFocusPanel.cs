@@ -235,7 +235,7 @@ public sealed partial class RevealFocusPanel : Grid
         }
 
         _isResourceCreationScheduled = true;
-        bool enqueued = dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+        bool enqueued = dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             _isResourceCreationScheduled = false;
             if (!_isEffectsEnabled)
@@ -752,7 +752,7 @@ public sealed partial class RevealFocusPanel : Grid
         }
 
         _isBoundsRefreshScheduled = true;
-        bool enqueued = dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+        bool enqueued = dispatcherQueue.TryEnqueue(() =>
         {
             _isBoundsRefreshScheduled = false;
             if (!_isPointerInside || !IsLoaded)

@@ -344,10 +344,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         if (args.Novel is not null)
         {
             DetailSection.ApplyNovel(args.Novel);
-            UpdateSectionTabs(
-                IsLocalMode,
-                !string.IsNullOrWhiteSpace(args.Novel.CopyrightOwner)
-            );
+            UpdateSectionTabs(IsLocalMode, !string.IsNullOrWhiteSpace(args.Novel.CopyrightOwner));
         }
         else
         {
@@ -451,7 +448,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             if (!string.IsNullOrWhiteSpace(restoredLabel))
             {
                 _notificationService.ShowInAppNotification(
-                    string.Format(Resources.NovelRestoredProgressFormat, restoredLabel),
+                    string.Format(Resources.RestoredProgressFormat, restoredLabel),
                     NotificationType.Information
                 );
             }
@@ -1003,7 +1000,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
                 PinType.Book
             )
         );
-        _notificationService.ShowInAppNotification(Resources.Fixed, NotificationType.Success);
+        _notificationService.ShowInAppNotification(Resources.Pinned, NotificationType.Success);
     }
 
     [RelayCommand]
@@ -1036,12 +1033,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
 
     private void UpdateSectionTabs(bool isLocalMode, bool hasCopyrightOwner)
     {
-        List<INovelSectionViewModel> desired =
-        [
-            CatalogSection,
-            DetailSection,
-            BookmarkSection,
-        ];
+        List<INovelSectionViewModel> desired = [CatalogSection, DetailSection, BookmarkSection];
         if (!isLocalMode)
         {
             desired.Add(SameAuthorSection);

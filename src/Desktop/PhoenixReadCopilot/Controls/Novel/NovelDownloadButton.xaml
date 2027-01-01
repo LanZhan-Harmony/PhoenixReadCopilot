@@ -10,10 +10,10 @@
     <Grid>
         <DropDownButton x:Name="Btn"
                         HorizontalAlignment="Stretch"
-                        AutomationProperties.Name="{x:Bind strings:Resources.NovelDownload}"
+                        AutomationProperties.Name="{x:Bind strings:Resources.Download}"
                         Click="OnBtnClick"
                         Style="{StaticResource AccentDropDownButtonStyle}">
-            <TextBlock Text="{x:Bind strings:Resources.NovelDownload}"/>
+            <TextBlock Text="{x:Bind strings:Resources.Download}"/>
             <DropDownButton.Flyout>
                 <MenuFlyout x:Name="DownloadFlyout" ShouldConstrainToRootBounds="False"/>
             </DropDownButton.Flyout>
@@ -27,7 +27,7 @@
             <AutoSuggestBox x:Name="SelectionBox"
                             Margin="0,8,0,0"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="{x:Bind strings:Resources.NovelDownloadSelectedChapters}"
+                            AutomationProperties.Name="{x:Bind strings:Resources.DownloadSelectedChapters}"
                             QuerySubmitted="OnSelectionSubmitted"/>
         </TeachingTip>
     </Grid>

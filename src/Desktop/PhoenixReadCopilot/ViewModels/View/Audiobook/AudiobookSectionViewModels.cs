@@ -27,7 +27,7 @@ internal abstract partial class AudiobookSectionViewModelBase(
 internal sealed partial class AudiobookCatalogSectionViewModel(
     Action<AudiobookChapterItemViewModel> onSelectChapter,
     Action onLocateCurrent
-) : AudiobookSectionViewModelBase(AudiobookSectionType.Catalog, Resources.AudiobookTabCatalog)
+) : AudiobookSectionViewModelBase(AudiobookSectionType.Catalog, Resources.Catalog)
 {
     private readonly Action<AudiobookChapterItemViewModel> _onSelectChapter = onSelectChapter;
     private readonly Action _onLocateCurrent = onLocateCurrent;

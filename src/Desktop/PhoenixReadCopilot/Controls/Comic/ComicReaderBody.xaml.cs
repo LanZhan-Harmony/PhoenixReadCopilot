@@ -653,7 +653,7 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
         }
 
         // 在下一帧（ItemsRepeater 完成异步测量与内置锚定后）再校验一次，彻底抵消双重偏移/滞后偏移
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, () =>
+        DispatcherQueue.TryEnqueue(() =>
         {
             if (generation != _loadGeneration)
             {

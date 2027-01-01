@@ -33,12 +33,12 @@ internal sealed partial class NovelCatalogSectionViewModel(Action<int> onSelectC
     private string _currentChapterId = string.Empty;
 
     public NovelSectionType SectionType => NovelSectionType.Catalog;
-    public string Title => Resources.NovelCatalog;
+    public string Title => Resources.Catalog;
 
     public ObservableCollection<NovelChapterItemViewModel> Items { get; } = [];
 
     public List<string> SortOptions { get; } =
-    [Resources.NovelAscendingOrder, Resources.NovelReverseOrder];
+    [Resources.SortAscending, Resources.SortDescending];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSortIndex))]

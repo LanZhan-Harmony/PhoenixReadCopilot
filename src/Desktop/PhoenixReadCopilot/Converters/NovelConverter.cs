@@ -19,10 +19,10 @@ internal static partial class Converter
     public static string NovelColumnLayoutToText(NovelColumnLayout layout) =>
         layout switch
         {
-            NovelColumnLayout.Auto => Resources.NovelColumnAuto,
+            NovelColumnLayout.Auto => Resources.Automatic,
             NovelColumnLayout.Single => Resources.NovelColumnSingle,
             NovelColumnLayout.Double => Resources.NovelColumnDouble,
-            _ => Resources.NovelColumnAuto,
+            _ => Resources.Automatic,
         };
 
     public static string NovelPageTransitionToText(NovelPageTransition transition) =>
@@ -56,19 +56,21 @@ internal static partial class Converter
         };
 
     public static string NovelFavoriteButtonText(bool isFavorited) =>
-        isFavorited ? Resources.NovelInBookshelf : Resources.NovelAddToBookshelf;
-
-    public static string NovelWordCountText(int wordCount) =>
-        wordCount > 0 ? string.Format(Resources.NovelWordCountFormat, wordCount) : string.Empty;
+        isFavorited ? Resources.InBookshelf : Resources.AddToBookshelf;
 
     public static string NovelTotalChapterCountText(int count) =>
-        string.Format(Resources.NovelChapterCountFormat, count);
+        FormatHelper.FormatPlural(
+            count,
+            Resources.TotalChapterCountSingularFormat,
+            Resources.TotalChapterCountFormat
+        );
 
     public static string NovelWordStatText(long wordCount) =>
         wordCount > 0
-            ? string.Format(
-                Resources.NovelTotalWordCountFormat,
-                FormatHelper.FormatCount(wordCount)
+            ? FormatHelper.FormatCompactPlural(
+                wordCount,
+                Resources.NovelTotalWordCountSingularFormat,
+                Resources.NovelTotalWordCountFormat
             )
             : string.Empty;
 
@@ -105,20 +107,14 @@ internal static partial class Converter
             : string.Format(Resources.UpdatedTimeFormat, formatted);
     }
 
-    public static string NovelCompactOverlayTooltip(bool isCompact) =>
-        isCompact ? Resources.NovelExitCompactOverlay : Resources.NovelCompactOverlay;
-
-    public static string NovelFullWindowTooltip(bool isFullWindow) =>
-        isFullWindow ? Resources.NovelExitFullWindow : Resources.NovelFullWindow;
-
     public static Symbol NovelExitHostModeSymbol(bool isCompactOverlay, bool isFullWindow) =>
         isCompactOverlay ? CompactOverlaySymbol(true)
         : isFullWindow ? FullWindowSymbol(true)
         : FullScreenSymbol(true);
 
     public static string NovelExitHostModeTooltip(bool isCompactOverlay, bool isFullWindow) =>
-        isCompactOverlay ? Resources.NovelExitCompactOverlay
-        : isFullWindow ? Resources.NovelExitFullWindow
+        isCompactOverlay ? Resources.ExitCompactOverlay
+        : isFullWindow ? Resources.ExitFullWindow
         : Resources.ExitFullScreen;
 
     public static Color ArgbUintToColor(uint argb) =>

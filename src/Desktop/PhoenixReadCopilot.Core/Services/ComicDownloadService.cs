@@ -129,7 +129,9 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
                                         details.Comic.Title
                                     ),
                                     progressBarTitle: displayTitle,
-                                    status: "ComicDownloadingImagesProgressFormat".GetLocalized(
+                                    status: "ComicDownloadingImagesProgressFormat".GetLocalizedPlural(
+                                        imgTotal,
+                                        "ComicDownloadingImagesProgressSingularFormat",
                                         imgDone,
                                         imgTotal
                                     ),
@@ -159,7 +161,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemCancelledFormat".GetLocalized(details.Comic.Title),
-                message: "ComicSingleChapterCancelledFormat".GetLocalized(displayTitle)
+                message: "SingleChapterCancelledFormat".GetLocalized(displayTitle)
             );
             return null;
         }
@@ -293,7 +295,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             else
             {
                 string failedNums = string.Join(
-                    "、",
+                    "NumberListSeparator".GetLocalized(),
                     failedChapters.Select(c => c.ChapterNumber).Distinct().OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
@@ -663,10 +665,13 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
                         fileName,
                         done,
                         total,
-                        string.Join("、", failed.Select(c => c.ChapterNumber).OrderBy(n => n))
+                        string.Join(
+                            "NumberListSeparator".GetLocalized(),
+                            failed.Select(c => c.ChapterNumber).OrderBy(n => n)
+                        )
                     );
             _notificationService.ShowSystemNotification(
-                title: "ComicExportItemCompletedFormat".GetLocalized(details.Comic.Title),
+                title: "ExportItemCompletedFormat".GetLocalized(details.Comic.Title),
                 message: message,
                 folderPath: folderPath
             );
@@ -678,7 +683,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             TryDeleteFile(tempPath);
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "ComicExportItemCancelledFormat".GetLocalized(details.Comic.Title),
+                title: "ExportItemCancelledFormat".GetLocalized(details.Comic.Title),
                 message: "ComicExportCancelledFormat".GetLocalized(fileName)
             );
             return null;

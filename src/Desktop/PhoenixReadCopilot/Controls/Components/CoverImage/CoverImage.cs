@@ -27,6 +27,7 @@ internal sealed partial class CoverImage : Control
     private CancellationTokenSource? _loadCts;
     private int _imagePixelWidth;
     private int _imagePixelHeight;
+    private bool _isImageOpened;
 
     /// <summary>
     /// 封面图片地址.
@@ -301,7 +302,6 @@ internal sealed partial class CoverImage : Control
         }
 
         Uri? targetSource = Source;
-        Visual? visual = _imageHost.GetElementVisual();
 
         if (targetSource is null)
         {
@@ -314,12 +314,7 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
-        if (
-            _loadedSource == targetSource
-            && _imageBrush.ImageSource is not null
-            && visual is not null
-            && visual.Opacity >= 1f
-        )
+        if (_loadedSource == targetSource && _imageBrush.ImageSource is not null && _isImageOpened)
         {
             _pendingSource = targetSource;
             return;
@@ -333,8 +328,9 @@ internal sealed partial class CoverImage : Control
         CancelPendingLoad();
         _pendingSource = targetSource;
         _loadedSource = null;
+        _isImageOpened = false;
         _imageBrush.ImageSource = null;
-        ResetOpacity(visual);
+        ResetOpacity(_imageHost.GetElementVisual());
 
         CancellationTokenSource cts = new();
         _loadCts = cts;
@@ -349,11 +345,8 @@ internal sealed partial class CoverImage : Control
                 || _pendingSource != targetSource
             )
             {
+                ClearPendingIfCurrent(cts, targetSource);
                 CleanupCts(cts);
-                if (_imageHost is not null && _pendingSource == targetSource && !IsLoaded)
-                {
-                    _pendingSource = null;
-                }
                 return;
             }
 
@@ -362,8 +355,8 @@ internal sealed partial class CoverImage : Control
 
         if (!enqueued)
         {
+            ClearPendingIfCurrent(cts, targetSource);
             CleanupCts(cts);
-            _pendingSource = null;
         }
     }
 
@@ -398,10 +391,13 @@ internal sealed partial class CoverImage : Control
                 || _pendingSource != source
             )
             {
+                // 若因取消、下载返回空或短暂离树而提前退出，必须清除 _pendingSource，否则 Reload 会永久跳过
+                ClearPendingIfCurrent(cts, source);
                 return;
             }
 
             _loadedSource = source;
+            _isImageOpened = false;
             _imageBrush.ImageSource = new BitmapImage(resolvedUri)
             {
                 DecodePixelType = DecodePixelType.Physical,
@@ -411,7 +407,7 @@ internal sealed partial class CoverImage : Control
         }
         catch (OperationCanceledException)
         {
-            // 滑出视口或切换源已取消
+            ClearPendingIfCurrent(cts, source);
         }
         finally
         {
@@ -426,6 +422,8 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
+        _isImageOpened = true;
+
         if (_imageBrush?.ImageSource is BitmapImage bitmap)
         {
             UpdateImagePixelSize(bitmap.PixelWidth, bitmap.PixelHeight);
@@ -437,6 +435,8 @@ internal sealed partial class CoverImage : Control
             return;
         }
 
+        // 先将基础 Opacity 置为 1，再从 0->1 播放淡入动画，避免动画完成后底层 Opacity 仍停留在 0
+        visual.Opacity = 1f;
         CompositionAnimation fadeAnimation = CompositionFactory.CreateFade(
             visual.Compositor,
             1f,
@@ -448,7 +448,9 @@ internal sealed partial class CoverImage : Control
 
     private void OnImageFailed(object sender, ExceptionRoutedEventArgs e)
     {
+        _pendingSource = null;
         _loadedSource = null;
+        _isImageOpened = false;
         UpdateImagePixelSize(0, 0);
         if (!IsLoaded || _imageHost is null)
         {
@@ -463,6 +465,7 @@ internal sealed partial class CoverImage : Control
         CancelPendingLoad();
         _pendingSource = null;
         _loadedSource = null;
+        _isImageOpened = false;
         UpdateImagePixelSize(0, 0);
 
         if (_imageHost is null || _imageBrush is null)
@@ -483,7 +486,16 @@ internal sealed partial class CoverImage : Control
         if (visual is not null)
         {
             visual.StopAnimation(nameof(visual.Opacity));
-            visual.Opacity = 0f;
+            // 保持 Border 基础 Opacity=1，避免 WinUI 3 在 Opacity=0 时延迟触发 ImageBrush 解码与绘制
+            visual.Opacity = 1f;
+        }
+    }
+
+    private void ClearPendingIfCurrent(CancellationTokenSource cts, Uri source)
+    {
+        if (ReferenceEquals(_loadCts, cts) && _pendingSource == source)
+        {
+            _pendingSource = null;
         }
     }
 

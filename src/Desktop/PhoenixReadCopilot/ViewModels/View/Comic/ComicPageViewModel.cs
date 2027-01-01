@@ -335,7 +335,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
                 if (restored)
                 {
                     _notificationService.ShowInAppNotification(
-                        string.Format(Resources.ComicRestoredProgressFormat, ChapterTitle),
+                        string.Format(Resources.RestoredProgressFormat, ChapterTitle),
                         NotificationType.Information
                     );
                 }
@@ -638,7 +638,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
                 PinType.Book
             )
         );
-        _notificationService.ShowInAppNotification(Resources.Fixed, NotificationType.Success);
+        _notificationService.ShowInAppNotification(Resources.Pinned, NotificationType.Success);
     }
 
     [RelayCommand]

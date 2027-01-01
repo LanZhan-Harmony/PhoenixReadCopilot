@@ -18,7 +18,11 @@ internal static partial class Converter
         };
 
     public static string AudiobookChapterCountText(int count) =>
-        string.Format(Resources.AudiobookChapterCountFormat, count);
+        FormatHelper.FormatPlural(
+            count,
+            Resources.TotalChapterCountSingularFormat,
+            Resources.TotalChapterCountFormat
+        );
 
     public static string AudiobookSerialStatText(int count) =>
         count > 0
@@ -75,10 +79,14 @@ internal static partial class Converter
         string.Format(Resources.AudiobookListenStatFormat, LongCountToText(count));
 
     public static string AudiobookTotalListenStatText(long count) =>
-        string.Format(Resources.AudiobookTotalListenStatFormat, LongCountToText(count));
+        FormatHelper.FormatCompactPlural(
+            count,
+            Resources.AudiobookTotalListenStatSingularFormat,
+            Resources.AudiobookTotalListenStatFormat
+        );
 
     public static string AudiobookFavoriteButtonText(bool isFavorited) =>
-        isFavorited ? Resources.AudiobookFavorited : Resources.AudiobookAddFavorite;
+        isFavorited ? Resources.InBookshelf : Resources.AddToBookshelf;
 
     public static string AudiobookPlayPauseTooltip(bool isPlaying) =>
         isPlaying ? Resources.Pause : Resources.Play;
@@ -109,38 +117,10 @@ internal static partial class Converter
     }
 
     public static string AudiobookOrderText(bool isDescending) =>
-        isDescending ? Resources.AudiobookOrderDescending : Resources.AudiobookOrderAscending;
+        isDescending ? Resources.SortDescending : Resources.SortAscending;
 
     public static string AudiobookToggleNavColumnTooltip(bool isHidden) =>
         isHidden ? Resources.Show : Resources.Hide;
-
-    public static string AudiobookCompactOverlayTooltip(bool isCompactOverlay) =>
-        isCompactOverlay
-            ? Resources.AudiobookExitCompactOverlay
-            : Resources.AudiobookEnterCompactOverlay;
-
-    public static string AudiobookFullWindowTooltip(bool isFullWindow) =>
-        isFullWindow ? Resources.AudiobookExitFullWindow : Resources.AudiobookEnterFullWindow;
-
-    public static string AudiobookExitHostModeTooltip(bool isCompactOverlay, bool isFullWindow)
-    {
-        if (isCompactOverlay)
-        {
-            return Resources.AudiobookExitCompactOverlay;
-        }
-
-        return isFullWindow ? Resources.AudiobookExitFullWindow : Resources.ExitFullScreen;
-    }
-
-    public static Symbol AudiobookExitHostModeSymbol(bool isCompactOverlay, bool isFullWindow)
-    {
-        if (isCompactOverlay)
-        {
-            return Symbol.PictureInPictureExit;
-        }
-
-        return isFullWindow ? Symbol.ContractUpRight : Symbol.FullScreenMinimize;
-    }
 
     public static Visibility AudiobookToneBadgeVisibility(bool isUpgraded) =>
         isUpgraded ? Visibility.Visible : Visibility.Collapsed;

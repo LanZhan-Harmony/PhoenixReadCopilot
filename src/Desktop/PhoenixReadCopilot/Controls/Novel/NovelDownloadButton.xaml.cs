@@ -50,7 +50,7 @@ internal sealed partial class NovelDownloadButton : UserControl
             MenuFlyoutItem currentItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = Strings.Resources.NovelDownloadCurrentChapter,
+                Text = Strings.Resources.DownloadCurrentChapter,
             };
             currentItem.Click += async (_, _) =>
                 await _downloadService.DownloadSingleChapterAsync(details, currentChapter);
@@ -62,7 +62,7 @@ internal sealed partial class NovelDownloadButton : UserControl
             MenuFlyoutItem allItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = Strings.Resources.NovelDownloadAllChapters,
+                Text = Strings.Resources.DownloadAllChapters,
             };
             allItem.Click += async (_, _) =>
                 await _downloadService.DownloadChaptersAsync(details, details.Chapters);
@@ -71,7 +71,7 @@ internal sealed partial class NovelDownloadButton : UserControl
             MenuFlyoutItem selectItem = new()
             {
                 MinWidth = ActualWidth,
-                Text = Strings.Resources.NovelDownloadSelectedChapters,
+                Text = Strings.Resources.DownloadSelectedChapters,
             };
             selectItem.Click += (_, _) =>
             {
@@ -106,7 +106,7 @@ internal sealed partial class NovelDownloadButton : UserControl
         MenuFlyoutItem coverItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.NovelDownloadCover,
+            Text = Strings.Resources.DownloadCover,
         };
         coverItem.Click += async (_, _) => await _downloadService.DownloadCoverAsync(details);
         DownloadFlyout.Items.Add(coverItem);

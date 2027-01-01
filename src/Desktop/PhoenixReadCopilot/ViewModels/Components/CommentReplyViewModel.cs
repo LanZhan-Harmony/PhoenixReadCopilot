@@ -173,7 +173,7 @@ internal sealed partial class CommentReplyViewModel(
         if (!_authService.IsAuthenticated)
         {
             _notificationService?.ShowInAppNotification(
-                Resources.LoginRequiredBeforeReply,
+                Resources.LoginRequiredToReply,
                 NotificationType.Warning
             );
             return;

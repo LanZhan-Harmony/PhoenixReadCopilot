@@ -33,10 +33,10 @@
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Text="{x:Bind cvt:Converter.NovelTotalChapterCountText(ViewModel.Items.Count), Mode=OneWay}"/>
             <Button Grid.Column="1"
-                    AutomationProperties.Name="{x:Bind strings:Resources.NovelLocateCurrent}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.LocateCurrentChapter}"
                     Command="{x:Bind ViewModel.LocateCurrentCommand, Mode=OneWay}"
                     Style="{StaticResource IconButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind strings:Resources.NovelLocateCurrent}">
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.LocateCurrentChapter}">
                 <ic:SymbolIcon FontSize="13" Symbol="MyLocation"/>
             </Button>
             <ComboBox Grid.Column="2"

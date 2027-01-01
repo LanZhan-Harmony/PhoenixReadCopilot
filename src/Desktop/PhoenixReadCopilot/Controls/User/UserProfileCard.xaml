@@ -231,10 +231,10 @@
                     Width="32"
                     Height="32"
                     Padding="0"
-                    AutomationProperties.Name="{x:Bind strings:Resources.Fixed}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.Pinned}"
                     Command="{x:Bind ViewModel.PinCommand}"
                     CornerRadius="16"
-                    ToolTipService.ToolTip="{x:Bind strings:Resources.Fixed}">
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.Pinned}">
                 <ic:SymbolIcon FontSize="14" Symbol="Pin"/>
             </Button>
         </Grid>

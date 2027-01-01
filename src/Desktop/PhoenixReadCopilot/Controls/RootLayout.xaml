@@ -85,10 +85,10 @@
                                                   Symbol="History"
                                                   ToolTipService.ToolTip="{x:Bind strings:Resources.History}"/>
                     <comp:TopNavigationItem AccessKey="TF"
-                                                  AutomationProperties.Name="{x:Bind strings:Resources.Favorite}"
+                                                  AutomationProperties.Name="{x:Bind strings:Resources.Favorites}"
                                                   Click="OnFavoriteButtonClick"
                                                   Symbol="StarLineHorizontal3"
-                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}"/>
+                                                  ToolTipService.ToolTip="{x:Bind strings:Resources.Favorites}"/>
                     <comp:TopNavigationItem AccessKey="TL"
                                                   AutomationProperties.Name="{x:Bind strings:Resources.ViewLater}"
                                                   Click="OnViewLaterButtonClick"

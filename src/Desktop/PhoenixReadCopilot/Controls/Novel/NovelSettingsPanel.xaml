@@ -30,7 +30,7 @@
 
         <community:SettingsCard Grid.Row="0"
                                 Description="{x:Bind strings:Resources.NovelUseGlobalSettingsDescription}"
-                                Header="{x:Bind strings:Resources.NovelUseGlobalSettings}">
+                                Header="{x:Bind strings:Resources.UseGlobalSettings}">
             <ToggleSwitch MinWidth="0"
                           IsOn="{x:Bind ViewModel.UseGlobalSettings, Mode=TwoWay}"
                           OffContent=""

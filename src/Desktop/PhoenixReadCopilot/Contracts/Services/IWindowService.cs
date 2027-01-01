@@ -81,12 +81,12 @@ internal interface IWindowService
     void ExitFullScreen(Window? window = null);
 
     /// <summary>
-    /// 使当前（或指定）窗口进入重叠/画中画模式.
+    /// 使当前（或指定）窗口进入小窗模式.
     /// </summary>
     void EnterOverlap(Window? window = null);
 
     /// <summary>
-    /// 使当前（或指定）窗口退出重叠/画中画模式.
+    /// 使当前（或指定）窗口退出小窗模式.
     /// </summary>
     void ExitOverlap(Window? window = null);
 

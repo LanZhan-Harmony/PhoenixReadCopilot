@@ -279,7 +279,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             else
             {
                 string failedNums = string.Join(
-                    "、",
+                    "NumberListSeparator".GetLocalized(),
                     failedChapters.Select(c => c.ChapterNumber).Distinct().OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
@@ -494,7 +494,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             TryDeleteFile(tempPath);
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "NovelExportItemCancelledFormat".GetLocalized(details.Novel.Title),
+                title: "ExportItemCancelledFormat".GetLocalized(details.Novel.Title),
                 message: "NovelExportCancelledFormat".GetLocalized(fileName)
             );
             return null;
@@ -607,7 +607,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             TryDeleteFile(tempPath);
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "NovelExportItemCancelledFormat".GetLocalized(details.Novel.Title),
+                title: "ExportItemCancelledFormat".GetLocalized(details.Novel.Title),
                 message: "NovelExportCancelledFormat".GetLocalized(fileName)
             );
             return null;
@@ -885,7 +885,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         if (resolved.Count >= requested.Count)
         {
             _notificationService.ShowSystemNotification(
-                title: "NovelExportItemCompletedFormat".GetLocalized(bookTitle),
+                title: "ExportItemCompletedFormat".GetLocalized(bookTitle),
                 message: "NovelFileExportedFormat".GetLocalized(fileName),
                 folderPath: folderPath
             );
@@ -894,7 +894,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
 
         HashSet<string> okIds = [.. resolved.Select(r => r.Chapter.Id)];
         string missingNums = string.Join(
-            "、",
+            "NumberListSeparator".GetLocalized(),
             requested
                 .Where(c => !okIds.Contains(c.Id))
                 .Select(c => c.ChapterNumber)
@@ -902,7 +902,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 .OrderBy(n => n)
         );
         _notificationService.ShowSystemNotification(
-            title: "NovelExportItemCompletedFormat".GetLocalized(bookTitle),
+            title: "ExportItemCompletedFormat".GetLocalized(bookTitle),
             message: "NovelPartialChaptersExportedFormat".GetLocalized(
                 fileName,
                 resolved.Count,

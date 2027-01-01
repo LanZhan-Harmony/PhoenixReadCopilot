@@ -97,7 +97,7 @@ internal sealed partial class ComicDownloadButton : UserControl
         MenuFlyoutItem coverItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.ComicDownloadCover,
+            Text = Strings.Resources.DownloadCover,
         };
         coverItem.Click += async (_, _) => await _downloadService.DownloadCoverAsync(details);
         DownloadFlyout.Items.Add(coverItem);

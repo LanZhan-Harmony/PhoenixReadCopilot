@@ -524,7 +524,7 @@ internal sealed class DirectXResourceManager : IDisposable
         _logicalWidth = e.NewSize.Width;
         _logicalHeight = e.NewSize.Height;
 
-        _swapChainPanel.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+        _swapChainPanel.DispatcherQueue.TryEnqueue(() =>
         {
             ResizeSwapChain((float)_logicalWidth, (float)_logicalHeight);
 

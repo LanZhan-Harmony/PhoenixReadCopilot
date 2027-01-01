@@ -31,12 +31,12 @@ internal sealed partial class ComicCatalogSectionViewModel(Action<int> onSelectC
     private bool _showThumbnails = true;
 
     public ComicSectionType SectionType => ComicSectionType.Catalog;
-    public string Title => Resources.ComicCatalog;
+    public string Title => Resources.Catalog;
 
     public ObservableCollection<ComicChapterItemViewModel> Items { get; } = [];
 
     public List<string> SortOptions { get; } =
-    [Resources.NovelAscendingOrder, Resources.NovelReverseOrder];
+    [Resources.SortAscending, Resources.SortDescending];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSortIndex))]

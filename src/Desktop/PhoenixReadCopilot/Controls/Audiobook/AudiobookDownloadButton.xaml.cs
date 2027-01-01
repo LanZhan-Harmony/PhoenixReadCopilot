@@ -52,19 +52,19 @@ internal sealed partial class AudiobookDownloadButton : UserControl
         MenuFlyoutItem currentItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.AudiobookDownloadCurrentChapter,
+            Text = Strings.Resources.DownloadCurrentChapter,
             Command = ViewModel.DownloadCurrentChapterCommand,
         };
         MenuFlyoutItem allItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.AudiobookDownloadAllChapters,
+            Text = Strings.Resources.DownloadAllChapters,
             Command = ViewModel.DownloadAllChaptersCommand,
         };
         MenuFlyoutItem selectItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.AudiobookDownloadSelectedChapters,
+            Text = Strings.Resources.DownloadSelectedChapters,
         };
         selectItem.Click += (_, _) =>
         {
@@ -74,7 +74,7 @@ internal sealed partial class AudiobookDownloadButton : UserControl
         MenuFlyoutItem coverItem = new()
         {
             MinWidth = ActualWidth,
-            Text = Strings.Resources.AudiobookDownloadCover,
+            Text = Strings.Resources.DownloadCover,
             Command = ViewModel.DownloadCoverCommand,
         };
 

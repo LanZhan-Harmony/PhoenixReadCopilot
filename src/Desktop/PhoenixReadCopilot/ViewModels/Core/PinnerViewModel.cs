@@ -80,7 +80,7 @@ internal sealed partial class PinnerViewModel : ViewModelBase
         bool success = await _pinService.PinAsync(item);
         if (success)
         {
-            _notificationService.ShowInAppNotification(Resources.Fixed, NotificationType.Success);
+            _notificationService.ShowInAppNotification(Resources.Pinned, NotificationType.Success);
         }
         else
         {

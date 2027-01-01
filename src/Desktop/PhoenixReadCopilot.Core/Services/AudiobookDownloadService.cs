@@ -153,7 +153,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemCancelledFormat".GetLocalized(details.Audiobook.Title),
-                message: "AudiobookSingleChapterCancelledFormat".GetLocalized(displayTitle)
+                message: "SingleChapterCancelledFormat".GetLocalized(displayTitle)
             );
             return null;
         }
@@ -208,7 +208,12 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             tag: tag,
             headerTitle: "DownloadingItemFormat".GetLocalized(details.Audiobook.Title),
             progressBarTitle: details.Audiobook.Title,
-            status: "AudiobookDownloadBatchProgressFormat".GetLocalized(0, total),
+            status: "DownloadedChaptersProgressFormat".GetLocalizedPlural(
+                total,
+                "DownloadedChaptersProgressSingularFormat",
+                0,
+                total
+            ),
             progress: 0.0,
             isCompleted: false,
             showCancelButton: true
@@ -287,7 +292,11 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             {
                 _notificationService.ShowSystemNotification(
                     title: "DownloadItemCompletedFormat".GetLocalized(details.Audiobook.Title),
-                    message: "AudiobookBatchDownloadCompletedFormat".GetLocalized(completed),
+                    message: "AudiobookBatchDownloadCompletedFormat".GetLocalizedPlural(
+                        completed,
+                        "AudiobookBatchDownloadCompletedSingularFormat",
+                        completed
+                    ),
                     folderPath: folderPath
                 );
                 OpenFolderIfConfigured(folderPath);
@@ -309,7 +318,12 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemCancelledFormat".GetLocalized(details.Audiobook.Title),
-                message: "AudiobookBatchDownloadCancelledFormat".GetLocalized(completed, total)
+                message: "AudiobookBatchDownloadCancelledFormat".GetLocalizedPlural(
+                    total,
+                    "AudiobookBatchDownloadCancelledSingularFormat",
+                    completed,
+                    total
+                )
             );
         }
         catch (Exception ex)
@@ -648,7 +662,12 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             tag: tag,
             headerTitle: "DownloadingItemFormat".GetLocalized(title),
             progressBarTitle: title,
-            status: "AudiobookDownloadBatchProgressFormat".GetLocalized(completed, total),
+            status: "DownloadedChaptersProgressFormat".GetLocalizedPlural(
+                total,
+                "DownloadedChaptersProgressSingularFormat",
+                completed,
+                total
+            ),
             progress: progress,
             isCompleted: false,
             showCancelButton: true

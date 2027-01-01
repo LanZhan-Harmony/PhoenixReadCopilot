@@ -267,16 +267,16 @@
                     <StackPanel x:Name="InlineWindowModePanel"
                                 Orientation="Horizontal"
                                 Spacing="2">
-                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                                 Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
                                 Style="{StaticResource IconButtonStyle}"
-                                ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
                             <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
                         </Button>
-                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                        <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                                 Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
                                 Style="{StaticResource IconButtonStyle}"
-                                ToolTipService.ToolTip="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                                ToolTipService.ToolTip="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
                             <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
                         </Button>
                         <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"
@@ -306,7 +306,7 @@
                                 <MenuFlyoutItem x:Name="OverflowCompactOverlayItem"
                                                 MinWidth="180"
                                                 Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
-                                                Text="{x:Bind cvt:Converter.AudiobookCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                                                 Visibility="Collapsed">
                                     <MenuFlyoutItem.Icon>
                                         <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
@@ -315,7 +315,7 @@
                                 <MenuFlyoutItem x:Name="OverflowFullWindowItem"
                                                 MinWidth="180"
                                                 Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
-                                                Text="{x:Bind cvt:Converter.AudiobookFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                                                 Visibility="Collapsed">
                                     <MenuFlyoutItem.Icon>
                                         <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
@@ -347,7 +347,7 @@
                                 </MenuFlyoutItem>
                                 <MenuFlyoutItem MinWidth="180"
                                                 Command="{x:Bind ViewModel.CopyChapterTitleCommand, Mode=OneWay}"
-                                                Text="{x:Bind strings:Resources.AudiobookCopyChapterTitle}">
+                                                Text="{x:Bind strings:Resources.CopyChapterTitle}">
                                     <MenuFlyoutItem.Icon>
                                         <ic:SymbolIcon Symbol="TextDescription"/>
                                     </MenuFlyoutItem.Icon>

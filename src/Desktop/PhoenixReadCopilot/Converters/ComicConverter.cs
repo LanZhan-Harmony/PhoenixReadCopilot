@@ -30,10 +30,14 @@ internal static partial class Converter
     public static string ComicWheelScrollSpeedText(double speed) => $"{speed:0.#}×";
 
     public static string ComicFavoriteButtonText(bool isFavorited) =>
-        isFavorited ? Resources.ComicInBookshelf : Resources.ComicAddToBookshelf;
+        isFavorited ? Resources.InBookshelf : Resources.AddToBookshelf;
 
     public static string ComicTotalChapterCountText(int count) =>
-        string.Format(Resources.ComicChapterCountFormat, count);
+        FormatHelper.FormatPlural(
+            count,
+            Resources.ComicChapterCountSingularFormat,
+            Resources.ComicChapterCountFormat
+        );
 
     public static string ComicSerialStatText(int count) =>
         count > 0
@@ -46,17 +50,19 @@ internal static partial class Converter
 
     public static string TotalReadCountText(long totalReadCount) =>
         totalReadCount > 0
-            ? string.Format(
-                Resources.ComicTotalReadCountFormat,
-                FormatHelper.FormatCount(totalReadCount)
+            ? FormatHelper.FormatCompactPlural(
+                totalReadCount,
+                Resources.ComicTotalReadCountSingularFormat,
+                Resources.ComicTotalReadCountFormat
             )
             : string.Empty;
 
     public static string ComicFavoriteStatText(long favoriteCount) =>
         favoriteCount > 0
-            ? string.Format(
-                Resources.ComicFavoriteCountFormat,
-                FormatHelper.FormatCount(favoriteCount)
+            ? FormatHelper.FormatCompactPlural(
+                favoriteCount,
+                Resources.ComicFavoriteCountSingularFormat,
+                Resources.ComicFavoriteCountFormat
             )
             : string.Empty;
 

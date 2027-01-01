@@ -390,7 +390,7 @@ internal sealed partial class UserSpacePageViewModel
             // 收藏
             UserSpaceSectionItemViewModel favoriteSection = new(
                 "Favorite",
-                Resources.Favorite,
+                Resources.Favorites,
                 Symbol.StarLineHorizontal3
             );
             AddLibraryContentSubTabs(favoriteSection);
@@ -633,7 +633,7 @@ internal sealed partial class UserSpacePageViewModel
                         Sections.Add(
                             new UserSpaceSectionItemViewModel(
                                 "Favorite",
-                                Resources.Favorite,
+                                Resources.Favorites,
                                 Symbol.StarLineHorizontal3
                             )
                         );

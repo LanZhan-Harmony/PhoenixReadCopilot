@@ -36,7 +36,7 @@
                             Symbol="Clock"
                             Text="{x:Bind cvt:Converter.AudiobookDurationSecondsStatText(ViewModel.DurationSeconds), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookDurationStatLabel}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.TotalDuration}"
                             Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.DurationSeconds), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"

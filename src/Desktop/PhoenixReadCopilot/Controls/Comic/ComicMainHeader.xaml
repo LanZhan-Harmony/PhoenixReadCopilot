@@ -171,10 +171,10 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="2">
-            <Button AutomationProperties.Name="{x:Bind strings:Resources.ComicToggleBookmark}"
+            <Button AutomationProperties.Name="{x:Bind strings:Resources.ToggleBookmark}"
                     Command="{x:Bind ViewModel.ToggleBookmarkCommand, Mode=OneWay}"
                     Style="{StaticResource IconButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind strings:Resources.ComicToggleBookmark}">
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.ToggleBookmark}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="M" Modifiers="Control"/>
                 </Button.KeyboardAccelerators>
@@ -204,7 +204,7 @@
                         <MenuFlyoutItem x:Name="OverflowCompactOverlayItem"
                                         MinWidth="180"
                                         Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
-                                        Text="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                                        Text="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                                         Visibility="Collapsed">
                             <MenuFlyoutItem.Icon>
                                 <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
@@ -213,7 +213,7 @@
                         <MenuFlyoutItem x:Name="OverflowFullWindowItem"
                                         MinWidth="180"
                                         Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
-                                        Text="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                                        Text="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                                         Visibility="Collapsed">
                             <MenuFlyoutItem.Icon>
                                 <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
@@ -267,16 +267,16 @@
             <StackPanel x:Name="InlineWindowModePanel"
                         Orientation="Horizontal"
                         Spacing="2">
-                <Button AutomationProperties.Name="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
+                <Button AutomationProperties.Name="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}"
                         Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
                         Style="{StaticResource IconButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelCompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
                     <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
                 </Button>
-                <Button AutomationProperties.Name="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
+                <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}"
                         Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
                         Style="{StaticResource IconButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelFullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                        ToolTipService.ToolTip="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
                     <ic:SymbolIcon FontSize="14" Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
                 </Button>
                 <Button AutomationProperties.Name="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}"

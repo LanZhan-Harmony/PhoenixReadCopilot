@@ -32,7 +32,11 @@ internal sealed partial class NovelChapterItemViewModel(
     public string VolumeName => Chapter.VolumeName;
     public string WordCountText { get; } =
         chapter.WordCount > 0
-            ? string.Format(Resources.NovelWordCountFormat, chapter.WordCount)
+            ? FormatHelper.FormatPlural(
+                chapter.WordCount,
+                Resources.NovelWordCountSingularFormat,
+                Resources.NovelWordCountFormat
+            )
             : string.Empty;
 
     [ObservableProperty]

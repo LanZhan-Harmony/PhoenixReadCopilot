@@ -351,10 +351,7 @@ public partial class MarqueeText : Control
             _isUpdateScheduled = true;
 
             DispatcherQueue? queue = DispatcherQueue;
-            if (
-                queue is null
-                || !queue.TryEnqueue(DispatcherQueuePriority.Normal, RunScheduledUpdate)
-            )
+            if (queue is null || !queue.TryEnqueue(RunScheduledUpdate))
             {
                 _isUpdateScheduled = false;
             }

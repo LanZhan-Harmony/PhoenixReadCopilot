@@ -43,7 +43,7 @@ internal sealed class UserSpaceDeleteCoordinator(
             string message =
                 sectionId == "Downloads"
                     ? (
-                        isBatch
+                        isBatch && items.Count > 1
                             ? string.Format(
                                 Resources.ConfirmBatchDeleteLocalDownloadFormat,
                                 items.Count

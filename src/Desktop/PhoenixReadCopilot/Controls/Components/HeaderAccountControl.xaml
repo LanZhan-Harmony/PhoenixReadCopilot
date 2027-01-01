@@ -59,7 +59,7 @@
             <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.IsAuthenticated, Mode=OneWay}"/>
 
             <!--  其它项：始终显示  -->
-            <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFavoriteCommand}" Text="{x:Bind strings:Resources.Favorite}">
+            <MenuFlyoutItem Command="{x:Bind ViewModel.ShowFavoriteCommand}" Text="{x:Bind strings:Resources.Favorites}">
                 <MenuFlyoutItem.Icon>
                     <ic:SymbolIcon Symbol="StarLineHorizontal3"/>
                 </MenuFlyoutItem.Icon>

@@ -363,7 +363,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             else
             {
                 string failedNums = string.Join(
-                    "、",
+                    "NumberListSeparator".GetLocalized(),
                     failedItems.Select(f => f.Episode.Number).Distinct().OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
