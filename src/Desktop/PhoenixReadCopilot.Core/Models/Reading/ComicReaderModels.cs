@@ -152,7 +152,8 @@ public sealed record ComicNavigationArgs(
     string? InitialChapterId = null,
     int? InitialChapterNumber = null,
     bool IsIncognito = false,
-    LocalLibraryEntry? LocalEntry = null
+    LocalLibraryEntry? LocalEntry = null,
+    bool PreferSavedProgress = false
 )
 {
     public static ComicNavigationArgs FromComic(
@@ -160,7 +161,8 @@ public sealed record ComicNavigationArgs(
         string? initialChapterId = null,
         int? initialChapterNumber = null,
         bool isIncognito = false,
-        LocalLibraryEntry? localEntry = null
+        LocalLibraryEntry? localEntry = null,
+        bool preferSavedProgress = false
     ) =>
         new(
             comic.Id,
@@ -170,6 +172,7 @@ public sealed record ComicNavigationArgs(
             initialChapterId,
             initialChapterNumber,
             isIncognito,
-            localEntry
+            localEntry,
+            preferSavedProgress
         );
 }

@@ -443,7 +443,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 NovelNavigationArgs.FromNovel(
                     novel,
                     initialChapterNumber: _chapterNumber,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -456,7 +457,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 ComicNavigationArgs.FromComic(
                     comic,
                     initialChapterNumber: _chapterNumber,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -479,7 +481,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                     novel,
                     initialChapterNumber: _chapterNumber,
                     isIncognito: true,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -493,7 +496,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                     comic,
                     initialChapterNumber: _chapterNumber,
                     isIncognito: true,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -514,7 +518,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 NovelNavigationArgs.FromNovel(
                     novel,
                     initialChapterNumber: _chapterNumber,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -526,7 +531,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 ComicNavigationArgs.FromComic(
                     comic,
                     initialChapterNumber: _chapterNumber,
-                    localEntry: _localEntry
+                    localEntry: _localEntry,
+                    preferSavedProgress: true
                 )
             );
             return;
@@ -605,7 +611,8 @@ internal sealed partial class UserAudiobookItemViewModel(
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
                 initialChapterNumber: chapterNumber,
-                localEntry: LocalEntry
+                localEntry: LocalEntry,
+                preferSavedProgress: true
             )
         );
     }
@@ -624,7 +631,8 @@ internal sealed partial class UserAudiobookItemViewModel(
                 Data,
                 initialChapterNumber: chapterNumber,
                 isIncognito: true,
-                localEntry: LocalEntry
+                localEntry: LocalEntry,
+                preferSavedProgress: true
             )
         );
     }
@@ -641,7 +649,8 @@ internal sealed partial class UserAudiobookItemViewModel(
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
                 initialChapterNumber: chapterNumber,
-                localEntry: LocalEntry
+                localEntry: LocalEntry,
+                preferSavedProgress: true
             )
         );
     }

@@ -39,8 +39,8 @@ public sealed class ContentService(
 
     private readonly Dictionary<
         string,
-        (IReadOnlyList<RelatedWorkItem> Items, DateTime ExpireAt)
-    > _relatedWorksCache = [with(StringComparer.OrdinalIgnoreCase)];
+        (IReadOnlyList<Drama> Items, DateTime ExpireAt)
+    > _relatedDramasCache = [with(StringComparer.OrdinalIgnoreCase)];
 
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
 
@@ -163,14 +163,14 @@ public sealed class ContentService(
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RelatedWorkItem>> GetDramaRelatedWorksAsync(
+    public async Task<IReadOnlyList<Drama>> GetDramaRelatedDramasAsync(
         string dramaId,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dramaId);
 
-        if (await TryGetCacheAsync(_relatedWorksCache, dramaId, cancellationToken) is { } cached)
+        if (await TryGetCacheAsync(_relatedDramasCache, dramaId, cancellationToken) is { } cached)
         {
             return AiContentFilterHelper.FilterList(
                 cached,
@@ -181,11 +181,11 @@ public sealed class ContentService(
 
         try
         {
-            IReadOnlyList<RelatedWorkItem> items = await _apiClient.GetDramaRelatedWorksAsync(
+            IReadOnlyList<Drama> items = await _apiClient.GetDramaRelatedDramasAsync(
                 dramaId,
                 cancellationToken
             );
-            await SetCacheAsync(_relatedWorksCache, dramaId, items, cancellationToken);
+            await SetCacheAsync(_relatedDramasCache, dramaId, items, cancellationToken);
             return AiContentFilterHelper.FilterList(
                 items,
                 AiContentFilterHelper.IsAllowed,
@@ -194,7 +194,7 @@ public sealed class ContentService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.ZLogError(ex, $"获取短剧关联作品失败: dramaId={dramaId}");
+            _logger.ZLogError(ex, $"获取短剧相关推荐短剧失败: dramaId={dramaId}");
             throw;
         }
     }

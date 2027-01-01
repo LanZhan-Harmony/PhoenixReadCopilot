@@ -5,11 +5,23 @@
              xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:cvt="using:PhoenixReadCopilot.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:ic="using:FluentIcons.WinUI"
-             xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+             xmlns:local="using:PhoenixReadCopilot.Controls.Novel"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <local:NovelAdaptationDramaItemTemplate/>
+                <local:NovelAdaptationAudiobookItemTemplate/>
+            </ResourceDictionary.MergedDictionaries>
+            <selector:NovelAdaptationItemTemplateSelector x:Key="AdaptationItemSelector"
+                                                          AudiobookTemplate="{StaticResource NovelAdaptationAudiobookItemTemplate}"
+                                                          DramaTemplate="{StaticResource NovelAdaptationDramaItemTemplate}"/>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
     <Grid>
         <comp:RevealFocusPanel x:Name="GridViewRevealFocusPanel"
@@ -19,6 +31,7 @@
                 <ItemsRepeater Margin="12"
                                ElementClearing="OnElementClearing"
                                ElementPrepared="OnElementPrepared"
+                               ItemTemplate="{StaticResource AdaptationItemSelector}"
                                ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"
@@ -27,95 +40,6 @@
                                            MinItemWidth="130"
                                            MinRowSpacing="4"/>
                     </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="items:NovelAdaptationItemViewModel">
-                            <Button AutomationProperties.Name="{x:Bind Title}"
-                                    Command="{x:Bind OpenCommand}"
-                                    DataContext="{x:Bind}"
-                                    Style="{StaticResource GridRepeaterItemStyle}">
-                                <Button.ContextFlyout>
-                                    <MenuFlyout ShouldConstrainToRootBounds="False">
-                                        <MenuFlyoutItem Command="{x:Bind OpenIncognitoCommand}" Text="{x:Bind IncognitoMenuText}">
-                                            <MenuFlyoutItem.Icon>
-                                                <ic:SymbolIcon Symbol="EyeOff"/>
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                        <MenuFlyoutItem Command="{x:Bind OpenInNewWindowCommand}" Text="{x:Bind strings:Resources.OpenInNewWindow}">
-                                            <MenuFlyoutItem.Icon>
-                                                <ic:SymbolIcon Symbol="Open"/>
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </Button.ContextFlyout>
-                                <Grid x:Name="TemplateContent">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="65"/>
-                                    </Grid.RowDefinitions>
-
-                                    <comp:CoverImage Grid.Row="0"
-                                                     Margin="4"
-                                                     CornerRadius="5"
-                                                     Source="{x:Bind CoverUri}"
-                                                     Symbol="MoviesAndTv"/>
-
-                                    <Border Grid.Row="0"
-                                            Margin="12"
-                                            Padding="4"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Bottom"
-                                            Background="#99000000"
-                                            CornerRadius="{StaticResource ControlCornerRadius}">
-                                        <TextBlock Foreground="White"
-                                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                                   Text="{x:Bind BadgeText}"/>
-                                    </Border>
-
-                                    <Border Grid.Row="0"
-                                            Margin="12"
-                                            Padding="4"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Bottom"
-                                            Background="#B0D32F2F"
-                                            CornerRadius="{StaticResource ControlCornerRadius}"
-                                            Visibility="{x:Bind cvt:Converter.DoubleCountToVisibility(Score)}">
-                                        <comp:IconTextBlock Foreground="Gold"
-                                                            IconSize="{StaticResource CaptionTextBlockFontSize}"
-                                                            IconTextSpacing="3"
-                                                            IconVarient="Filled"
-                                                            IsReversed="True"
-                                                            Symbol="Star"
-                                                            Text="{x:Bind cvt:Converter.NovelScoreText(Score)}"
-                                                            TextWeight="Bold"/>
-                                    </Border>
-
-                                    <Grid Grid.Row="1"
-                                          Padding="6,0,6,6"
-                                          RowSpacing="4">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="*"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Grid.Row="0"
-                                                   HorizontalAlignment="Left"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   MaxLines="2"
-                                                   Text="{x:Bind Title}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   TextWrapping="Wrap"
-                                                   ToolTipService.ToolTip="{x:Bind Title}"/>
-                                        <TextBlock Grid.Row="1"
-                                                   FontSize="11"
-                                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                                   Text="{x:Bind Subtitle}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(Subtitle)}"/>
-                                    </Grid>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
             </ScrollViewer>
         </comp:RevealFocusPanel>

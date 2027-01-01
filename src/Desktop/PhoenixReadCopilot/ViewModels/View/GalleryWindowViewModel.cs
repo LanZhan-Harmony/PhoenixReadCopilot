@@ -5,6 +5,7 @@ using Microsoft.Windows.Storage.Pickers;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
+using PhoenixReadCopilot.Services;
 using PhoenixReadCopilot.Strings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -49,7 +50,7 @@ internal sealed partial class GalleryWindowViewModel : ViewModelBase
         IsMenuHide = false;
         _windowService = windowService;
         _notificationService = notificationService;
-        _httpClient = httpClientFactory.CreateClient("PhoenixReadCopilot");
+        _httpClient = httpClientFactory.CreateClient(ImageCacheService.HttpClientName);
     }
 
     public void ChangeImage(Uri? image)

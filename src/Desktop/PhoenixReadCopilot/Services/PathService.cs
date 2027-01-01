@@ -1,6 +1,9 @@
+using System.Runtime.InteropServices;
 using Microsoft.Windows.Storage;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Helpers;
+using Windows.Win32;
+using Windows.Win32.Foundation;
 
 namespace PhoenixReadCopilot.Services;
 
@@ -33,6 +36,9 @@ internal class PathService : IPathService
     /// <inheritdoc/>
     public string UsersFolderPath { get; }
 
+    /// <inheritdoc/>
+    public string SystemDownloadsFolder { get; }
+
     public PathService()
     {
         RootFolderPath = GetApplicationDataRoot();
@@ -44,6 +50,7 @@ internal class PathService : IPathService
         MediaFolderPath = Path.Combine(CacheFolderPath, "Media");
         ImageCacheFolderPath = Path.Combine(CacheFolderPath, "Image");
         UsersFolderPath = Path.Combine(RootFolderPath, "Users");
+        SystemDownloadsFolder = GetSystemDownloadsFolder();
 
         EnsureDirectoryExists();
     }
@@ -113,6 +120,32 @@ internal class PathService : IPathService
         Directory.CreateDirectory(MediaFolderPath);
         Directory.CreateDirectory(ImageCacheFolderPath);
         Directory.CreateDirectory(UsersFolderPath);
+    }
+
+    private static string GetSystemDownloadsFolder()
+    {
+        HRESULT hr = PInvoke.SHGetKnownFolderPath(
+            PInvoke.FOLDERID_Downloads,
+            0,
+            null,
+            out CoTaskMemFreePWSTRSafeHandle pszPath
+        );
+        using (pszPath)
+        {
+            if (hr.Succeeded && pszPath is not null && !pszPath.IsInvalid)
+            {
+                string? path = Marshal.PtrToStringUni(pszPath.DangerousGetHandle());
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    return path;
+                }
+            }
+        }
+
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads"
+        );
     }
 
     private static string GetApplicationDataRoot()

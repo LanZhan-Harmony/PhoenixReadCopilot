@@ -81,7 +81,6 @@
                                     </Grid.ColumnDefinitions>
                                     <comp:CoverImage Grid.Column="0"
                                                      Width="90"
-                                                     VerticalAlignment="Center"
                                                      CornerRadius="4"
                                                      DecodePixelWidth="90"
                                                      IconSize="20"

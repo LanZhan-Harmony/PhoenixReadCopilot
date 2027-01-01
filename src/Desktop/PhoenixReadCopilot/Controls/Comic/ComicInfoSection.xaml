@@ -30,7 +30,6 @@
                         CornerRadius="6"
                         ToolTipService.ToolTip="{x:Bind ViewModel.ComicTitle, Mode=OneWay}">
                     <comp:CoverImage Width="120"
-                                     Height="160"
                                      CornerRadius="6"
                                      DecodePixelWidth="120"
                                      Source="{x:Bind ViewModel.CoverUri, Mode=OneWay}"

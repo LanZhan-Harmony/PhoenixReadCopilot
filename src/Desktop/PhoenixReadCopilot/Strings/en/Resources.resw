@@ -574,10 +574,10 @@
     <value>Failed to follow user, please try again later</value>
   </data>
   <data name="DownloadSetting" xml:space="preserve">
-    <value>Download settings</value>
+    <value>Download</value>
   </data>
   <data name="DownloadSettingDescription" xml:space="preserve">
-    <value>Configure default video download behavior</value>
+    <value>Configure default download behavior</value>
   </data>
   <data name="DefaultDownloadFolder" xml:space="preserve">
     <value>Default download folder</value>
@@ -1005,7 +1005,7 @@
     <value>Clear saved guest or signed-in session credentials</value>
   </data>
   <data name="ClearCacheDescription" xml:space="preserve">
-    <value>Clear cached short dramas, videos, books, and playback URLs</value>
+    <value>Clear cached details, playback URLs, thumbnails, etc.</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Clear</value>
@@ -1509,7 +1509,7 @@
     <value>Minimize AI Content</value>
   </data>
   <data name="HideAiGeneratedContentDescription" xml:space="preserve">
-    <value>Filter out AI-generated dramas from home, drama search and calendar</value>
+    <value>When enabled, AI-generated short dramas, compilations, short videos, and other content will be filtered</value>
   </data>
   <data name="Trailer" xml:space="preserve">
     <value>Trailer</value>

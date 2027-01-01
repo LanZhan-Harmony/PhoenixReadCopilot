@@ -171,6 +171,7 @@ internal sealed partial class UserSpacePageViewModel
                 !string.IsNullOrWhiteSpace(me?.AvatarUrl) ? me.AvatarUrl
                 : !string.IsNullOrWhiteSpace(profile.User.AvatarUrl) ? profile.User.AvatarUrl
                 : fallbackAvatar;
+            LargeAvatarUrl = profile.LargeAvatarUrl;
             BackgroundCoverUrl = profile.BackgroundCoverUrl;
             Description = !string.IsNullOrWhiteSpace(me?.Description)
                 ? me.Description
@@ -215,6 +216,7 @@ internal sealed partial class UserSpacePageViewModel
                 AvatarUrl = _authService.IsAuthenticated
                     ? (_authService.CurrentUser?.AvatarUrl ?? string.Empty)
                     : string.Empty;
+                LargeAvatarUrl = string.Empty;
                 BackgroundCoverUrl = string.Empty;
                 Description = _authService.IsAuthenticated
                     ? string.Empty
@@ -225,6 +227,7 @@ internal sealed partial class UserSpacePageViewModel
                 UserName = !string.IsNullOrEmpty(fallbackName) ? fallbackName : Resources.User;
                 HongguoId = _userId;
                 AvatarUrl = fallbackAvatar;
+                LargeAvatarUrl = string.Empty;
                 BackgroundCoverUrl = string.Empty;
                 Description = string.Empty;
             }

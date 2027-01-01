@@ -20,6 +20,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
 {
     private readonly ILogger<VideoDownloadService> _logger;
     private readonly ISettingsService _settingsService;
+    private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
     private readonly IPlaybackMediaService _playbackMediaService;
     private readonly IDanmakuService _danmakuService;
@@ -30,6 +31,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
     public VideoDownloadService(
         ILogger<VideoDownloadService> logger,
         ISettingsService settingsService,
+        IPathService pathService,
         INotificationService notificationService,
         IPlaybackMediaService playbackMediaService,
         IDanmakuService danmakuService,
@@ -39,6 +41,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
     {
         _logger = logger;
         _settingsService = settingsService;
+        _pathService = pathService;
         _notificationService = notificationService;
         _playbackMediaService = playbackMediaService;
         _danmakuService = danmakuService;
@@ -55,10 +58,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             string folder = _settingsService.Settings.DownloadFolder;
             if (string.IsNullOrWhiteSpace(folder))
             {
-                folder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-                    "PhoenixRead Downloads"
-                );
+                folder = Path.Combine(_pathService.SystemDownloadsFolder, "PhoenixRead Downloads");
             }
 
             return folder;

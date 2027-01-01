@@ -95,6 +95,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
     private bool _isDirtyForSync;
     private bool _isCleaned;
     private (int ChapterIndex, int ImageIndex)? _pendingJumpTarget;
+    private float? _pendingCloudPageRate;
 
     public IComicService ComicService => _comicService;
     public ComicSettingsViewModel SettingsVm { get; }
@@ -484,6 +485,22 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         return target;
     }
 
+    /// <summary>
+    /// 消费云端回退进度中的页内比例并换算为当前章节的目标图片索引.
+    /// </summary>
+    public int ResolvePendingCloudImageIndex(int sliceCount, int fallbackImageIndex)
+    {
+        float? rate = _pendingCloudPageRate;
+        _pendingCloudPageRate = null;
+        if (rate is not > 0f || sliceCount <= 0)
+        {
+            return Math.Clamp(fallbackImageIndex, 0, Math.Max(0, sliceCount - 1));
+        }
+
+        int estimated = (int)Math.Round(Math.Clamp(rate.Value, 0f, 1f) * sliceCount) - 1;
+        return Math.Clamp(estimated, 0, sliceCount - 1);
+    }
+
     public void SelectSection(IComicSectionViewModel section)
     {
         SelectedSection = section;
@@ -780,70 +797,109 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
             return (0, 0, false);
         }
 
+        _pendingCloudPageRate = null;
+        if (!args.PreferSavedProgress)
+        {
+            int explicitIdx = FindInitialChapterIndex(details.Chapters, args);
+            if (explicitIdx >= 0)
+            {
+                return (explicitIdx, 0, false);
+            }
+        }
+
+        ComicReadingProgress? local = await _comicStoreService.GetProgressAsync(_comicId, ct);
+        ProgressRecord? cloud = !IsLocalMode
+            ? await _historyService.GetComicProgressAsync(_comicId, ct)
+            : null;
+
+        bool preferCloud =
+            cloud is not null
+            && !string.IsNullOrWhiteSpace(cloud.ChapterId)
+            && (local is null || cloud.UpdatedAtUnixMilliseconds > local.UpdatedAtUnixMilliseconds);
+
+        if (preferCloud)
+        {
+            int cloudIdx = FindChapterIndexById(details.Chapters, cloud!.ChapterId);
+            if (cloudIdx >= 0)
+            {
+                _pendingCloudPageRate =
+                    cloud.PageProgressRate > 0f ? Math.Clamp(cloud.PageProgressRate, 0f, 1f) : null;
+                return (cloudIdx, 0, cloudIdx > 0 || cloud.PageProgressRate > 0f);
+            }
+        }
+
+        if (local is not null && !string.IsNullOrWhiteSpace(local.ChapterId))
+        {
+            int localIdx = FindChapterIndexById(details.Chapters, local.ChapterId);
+            if (localIdx >= 0)
+            {
+                return (
+                    localIdx,
+                    Math.Max(0, local.ImageIndex),
+                    localIdx > 0 || local.ImageIndex > 0
+                );
+            }
+        }
+
+        if (cloud is not null && !string.IsNullOrWhiteSpace(cloud.ChapterId))
+        {
+            int cloudIdx = FindChapterIndexById(details.Chapters, cloud.ChapterId);
+            if (cloudIdx >= 0)
+            {
+                _pendingCloudPageRate =
+                    cloud.PageProgressRate > 0f ? Math.Clamp(cloud.PageProgressRate, 0f, 1f) : null;
+                return (cloudIdx, 0, cloudIdx > 0 || cloud.PageProgressRate > 0f);
+            }
+        }
+
+        int fallbackIdx = FindInitialChapterIndex(details.Chapters, args);
+        if (fallbackIdx >= 0)
+        {
+            return (fallbackIdx, 0, false);
+        }
+
+        return (0, 0, false);
+    }
+
+    private static int FindInitialChapterIndex(
+        IReadOnlyList<ComicChapter> chapters,
+        ComicNavigationArgs args
+    )
+    {
         if (!string.IsNullOrWhiteSpace(args.InitialChapterId))
         {
-            for (int i = 0; i < details.Chapters.Count; i++)
+            int byId = FindChapterIndexById(chapters, args.InitialChapterId);
+            if (byId >= 0)
             {
-                if (
-                    string.Equals(
-                        details.Chapters[i].Id,
-                        args.InitialChapterId,
-                        StringComparison.Ordinal
-                    )
-                )
-                {
-                    return (i, 0, false);
-                }
+                return byId;
             }
         }
 
         if (args.InitialChapterNumber is > 0)
         {
-            for (int i = 0; i < details.Chapters.Count; i++)
+            for (int i = 0; i < chapters.Count; i++)
             {
-                if (details.Chapters[i].ChapterNumber == args.InitialChapterNumber.Value)
+                if (chapters[i].ChapterNumber == args.InitialChapterNumber.Value)
                 {
-                    return (i, 0, false);
+                    return i;
                 }
             }
         }
 
-        ComicReadingProgress? local = await _comicStoreService.GetProgressAsync(_comicId, ct);
-        if (local is not null && !string.IsNullOrWhiteSpace(local.ChapterId))
+        return -1;
+    }
+
+    private static int FindChapterIndexById(IReadOnlyList<ComicChapter> chapters, string chapterId)
+    {
+        for (int i = 0; i < chapters.Count; i++)
         {
-            for (int i = 0; i < details.Chapters.Count; i++)
+            if (string.Equals(chapters[i].Id, chapterId, StringComparison.Ordinal))
             {
-                if (
-                    string.Equals(details.Chapters[i].Id, local.ChapterId, StringComparison.Ordinal)
-                )
-                {
-                    return (i, Math.Max(0, local.ImageIndex), i > 0 || local.ImageIndex > 0);
-                }
+                return i;
             }
         }
 
-        if (!IsLocalMode)
-        {
-            ProgressRecord? cloud = await _historyService.GetComicProgressAsync(_comicId, ct);
-            if (cloud is not null && !string.IsNullOrWhiteSpace(cloud.ChapterId))
-            {
-                for (int i = 0; i < details.Chapters.Count; i++)
-                {
-                    if (
-                        string.Equals(
-                            details.Chapters[i].Id,
-                            cloud.ChapterId,
-                            StringComparison.Ordinal
-                        )
-                    )
-                    {
-                        return (i, 0, i > 0);
-                    }
-                }
-            }
-        }
-
-        return (0, 0, false);
+        return -1;
     }
 
     private void UpdateCurrentChapterDisplay(int chapterIndex, int imageIndex, int imageCount)

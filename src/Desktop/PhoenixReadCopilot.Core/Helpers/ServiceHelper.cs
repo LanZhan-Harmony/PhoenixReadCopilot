@@ -20,6 +20,7 @@ public static class ServiceHelper
 #else
             logging.SetMinimumLevel(LogLevel.Information);
 #endif
+            logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
             logging.AddZLoggerRollingFile(
                 (options, sp) =>
                 {

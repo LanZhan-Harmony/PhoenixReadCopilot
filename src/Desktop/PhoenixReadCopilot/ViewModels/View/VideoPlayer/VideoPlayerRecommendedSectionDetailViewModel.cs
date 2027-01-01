@@ -12,9 +12,14 @@ using ZLogger;
 namespace PhoenixReadCopilot.ViewModels.View;
 
 /// <summary>
-/// 播放器侧栏推荐短剧列表基类（供"关联作品"与"猜你喜欢"共同复用）.
+/// 播放器侧栏推荐条目（带跨类型去重键）.
 /// </summary>
-internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
+internal readonly record struct PlayerRecommendedEntry(string Key, object Item);
+
+/// <summary>
+/// 播放器侧栏推荐列表基类（供"关联作品"与"猜你喜欢"共同复用，支持混排）.
+/// </summary>
+internal abstract partial class VideoPlayerRecommendedSectionViewModelBase(
     IContentService contentService,
     ILogger logger
 ) : ViewModelBase, IPlayerSectionDetailViewModel
@@ -22,12 +27,13 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
     protected readonly IContentService ContentService = contentService;
     protected readonly ILogger Logger = logger;
 
+    private readonly HashSet<string> _seenKeys = [with(StringComparer.OrdinalIgnoreCase)];
     private string _dramaId = string.Empty;
     private Task? _loadingTask;
     private CancellationTokenSource? _loadCts;
 
     [ObservableProperty]
-    public partial ObservableCollection<DramaItemViewModel> Items { get; set; } = [];
+    public partial ObservableCollection<object> Items { get; set; } = [];
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -54,10 +60,28 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
         IsLoading = false;
         IsEmpty = false;
         ResetPagination();
+        _seenKeys.Clear();
         Items.Clear();
     }
 
     protected virtual void ResetPagination() { }
+
+    /// <summary>
+    /// 在清空重建列表前供子类插入置顶条目.
+    /// </summary>
+    protected virtual void AddPinnedEntries(HashSet<string> seenKeys, Collection<object> items) { }
+
+    protected bool TryInsertPinnedItem(string key, object item)
+    {
+        if (!_seenKeys.Add(key))
+        {
+            return false;
+        }
+
+        Items.Insert(0, item);
+        IsEmpty = Items.Count == 0;
+        return true;
+    }
 
     /// <summary>
     /// 在后台启动初始加载（不阻塞首屏）.
@@ -107,7 +131,7 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
         await LoadPageAsync(_dramaId, clearExisting: false, cts.Token);
     }
 
-    protected abstract Task<IReadOnlyList<Drama>> FetchDramasAsync(
+    protected abstract Task<IReadOnlyList<PlayerRecommendedEntry>> FetchItemsAsync(
         string dramaId,
         CancellationToken cancellationToken
     );
@@ -121,7 +145,10 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
         IsLoading = true;
         try
         {
-            IReadOnlyList<Drama> dramas = await FetchDramasAsync(dramaId, cancellationToken);
+            IReadOnlyList<PlayerRecommendedEntry> entries = await FetchItemsAsync(
+                dramaId,
+                cancellationToken
+            );
             if (cancellationToken.IsCancellationRequested || dramaId != _dramaId)
             {
                 return;
@@ -129,27 +156,23 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
 
             if (clearExisting)
             {
+                _seenKeys.Clear();
                 Items.Clear();
+                AddPinnedEntries(_seenKeys, Items);
             }
 
-            HashSet<string> existingIds = [with(StringComparer.OrdinalIgnoreCase)];
-            foreach (DramaItemViewModel existing in Items)
+            foreach (PlayerRecommendedEntry entry in entries)
             {
-                existingIds.Add(existing.Drama.Id);
-            }
-
-            foreach (Drama drama in dramas)
-            {
-                if (existingIds.Add(drama.Id))
+                if (_seenKeys.Add(entry.Key))
                 {
-                    Items.Add(new DramaItemViewModel(drama, VideoCardStyle.PlayerRecommend));
+                    Items.Add(entry.Item);
                 }
             }
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            Logger.ZLogError(ex, $"加载推荐短剧列表失败 ({Title}).");
+            Logger.ZLogError(ex, $"加载推荐列表失败 ({Title}).");
         }
         finally
         {
@@ -163,35 +186,75 @@ internal abstract partial class VideoPlayerRecommendSectionViewModelBase(
 }
 
 /// <summary>
-/// 短剧侧栏：关联作品（仅筛选 Drama）.
+/// 短剧侧栏：关联作品（原著小说置顶 + 相关推荐短剧混排）.
 /// </summary>
 internal sealed partial class VideoPlayerRelatedWorksSectionViewModel(
     IContentService contentService,
     ILogger logger
-) : VideoPlayerRecommendSectionViewModelBase(contentService, logger)
+) : VideoPlayerRecommendedSectionViewModelBase(contentService, logger)
 {
+    private Novel? _sourceNovel;
+
     public override string Title => Resources.RelatedWorks;
 
-    protected override async Task<IReadOnlyList<Drama>> FetchDramasAsync(
+    /// <summary>
+    /// 设置原著小说并置顶展示（若存在且属于当前短剧）.
+    /// </summary>
+    public void SetSourceNovel(string dramaId, Novel? novel)
+    {
+        if (dramaId != DramaId || novel is null || string.IsNullOrEmpty(novel.Id))
+        {
+            return;
+        }
+
+        _sourceNovel = novel;
+        TryInsertPinnedItem("n:" + novel.Id, new PlayerRecommendedNovelItemViewModel(novel));
+    }
+
+    protected override void ResetPagination() => _sourceNovel = null;
+
+    protected override void AddPinnedEntries(HashSet<string> seenKeys, Collection<object> items)
+    {
+        if (_sourceNovel is { Id.Length: > 0 } novel && seenKeys.Add("n:" + novel.Id))
+        {
+            items.Add(new PlayerRecommendedNovelItemViewModel(novel));
+        }
+    }
+
+    protected override async Task<IReadOnlyList<PlayerRecommendedEntry>> FetchItemsAsync(
         string dramaId,
         CancellationToken cancellationToken
     )
     {
-        IReadOnlyList<RelatedWorkItem> works = await ContentService.GetDramaRelatedWorksAsync(
+        IReadOnlyList<Drama> dramas = await ContentService.GetDramaRelatedDramasAsync(
             dramaId,
             cancellationToken
         );
-        return [.. works.Select(w => w.Value).OfType<Drama>()];
+        List<PlayerRecommendedEntry> entries = new(dramas.Count);
+        foreach (Drama drama in dramas)
+        {
+            if (!string.IsNullOrEmpty(drama.Id))
+            {
+                entries.Add(
+                    new(
+                        "d:" + drama.Id,
+                        new DramaItemViewModel(drama, VideoCardStyle.PlayerRecommended)
+                    )
+                );
+            }
+        }
+
+        return entries;
     }
 }
 
 /// <summary>
-/// 短剧侧栏：猜你喜欢（仅筛选 Drama，支持滚动分页）.
+/// 短剧侧栏：猜你喜欢（支持短剧与图文帖子混排及滚动分页）.
 /// </summary>
 internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
     IContentService contentService,
     ILogger logger
-) : VideoPlayerRecommendSectionViewModelBase(contentService, logger)
+) : VideoPlayerRecommendedSectionViewModelBase(contentService, logger)
 {
     private int _offset;
     private string _cellId = string.Empty;
@@ -209,7 +272,7 @@ internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
         _hasMore = true;
     }
 
-    protected override async Task<IReadOnlyList<Drama>> FetchDramasAsync(
+    protected override async Task<IReadOnlyList<PlayerRecommendedEntry>> FetchItemsAsync(
         string dramaId,
         CancellationToken cancellationToken
     )
@@ -225,6 +288,26 @@ internal sealed partial class VideoPlayerGuessYouLikeSectionViewModel(
         _cellId = page.CellId;
         _sessionId = page.SessionId;
         _hasMore = page.HasMore;
-        return [.. page.Items.Select(item => item.Value).OfType<Drama>()];
+
+        List<PlayerRecommendedEntry> entries = new(page.Items.Count);
+        foreach (RecommendationFeedItem item in page.Items)
+        {
+            switch (item.Value)
+            {
+                case Drama drama when !string.IsNullOrEmpty(drama.Id):
+                    entries.Add(
+                        new(
+                            "d:" + drama.Id,
+                            new DramaItemViewModel(drama, VideoCardStyle.PlayerRecommended)
+                        )
+                    );
+                    break;
+                case Post post when !string.IsNullOrEmpty(post.Id):
+                    entries.Add(new("p:" + post.Id, new PlayerRecommendedPostItemViewModel(post)));
+                    break;
+            }
+        }
+
+        return entries;
     }
 }

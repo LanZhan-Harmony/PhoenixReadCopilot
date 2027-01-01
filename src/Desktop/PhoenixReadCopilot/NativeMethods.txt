@@ -34,6 +34,7 @@ SetClassLong
 SetWinEventHook
 SetWindowsHookEx
 SetWindowSubclass
+SHGetKnownFolderPath
 UnhookWinEvent
 UnhookWindowsHookEx
 UnregisterHotKey
@@ -78,6 +79,7 @@ WINDOW_STYLE
 // Constants
 CLSID_WICImagingFactory
 EVENT_OBJECT_CREATE
+FOLDERID_Downloads
 GUID_ContainerFormatJpeg
 GUID_WICPixelFormat24bppBGR
 IDC_ARROW

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<UserControl x:Class="PhoenixReadCopilot.Controls.Player.VideoRecommendSection"
+<UserControl x:Class="PhoenixReadCopilot.Controls.Player.VideoRecommendedSection"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="using:PhoenixReadCopilot.Controls.Player"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:selector="using:PhoenixReadCopilot.Helpers.Selectors"
              xmlns:strings="using:PhoenixReadCopilot.Strings"
              mc:Ignorable="d">
 
@@ -13,7 +14,13 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <local:PlayerRecommendedDramaItemTemplate/>
+                <local:PlayerRecommendedNovelItemTemplate/>
+                <local:PlayerRecommendedPostItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
+            <selector:PlayerRecommendedItemTemplateSelector x:Key="RecommendedItemSelector"
+                                                             DramaTemplate="{StaticResource PlayerRecommendedDramaItemTemplate}"
+                                                             NovelTemplate="{StaticResource PlayerRecommendedNovelItemTemplate}"
+                                                             PostTemplate="{StaticResource PlayerRecommendedPostItemTemplate}"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -26,7 +33,7 @@
                                Margin="12"
                                ElementClearing="VideoRepeater_ElementClearing"
                                ElementPrepared="VideoRepeater_ElementPrepared"
-                               ItemTemplate="{StaticResource PlayerRecommendedDramaItemTemplate}"
+                               ItemTemplate="{StaticResource RecommendedItemSelector}"
                                ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"

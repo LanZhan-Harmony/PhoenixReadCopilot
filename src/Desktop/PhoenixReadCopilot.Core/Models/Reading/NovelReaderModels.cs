@@ -183,7 +183,8 @@ public sealed record NovelNavigationArgs(
     string? InitialChapterId = null,
     int? InitialChapterNumber = null,
     bool IsIncognito = false,
-    PhoenixReadCopilot.Core.Models.Download.LocalLibraryEntry? LocalEntry = null
+    PhoenixReadCopilot.Core.Models.Download.LocalLibraryEntry? LocalEntry = null,
+    bool PreferSavedProgress = false
 )
 {
     public static NovelNavigationArgs FromNovel(
@@ -191,7 +192,8 @@ public sealed record NovelNavigationArgs(
         string? initialChapterId = null,
         int? initialChapterNumber = null,
         bool isIncognito = false,
-        PhoenixReadCopilot.Core.Models.Download.LocalLibraryEntry? localEntry = null
+        PhoenixReadCopilot.Core.Models.Download.LocalLibraryEntry? localEntry = null,
+        bool preferSavedProgress = false
     ) =>
         new(
             novel.Id,
@@ -201,6 +203,7 @@ public sealed record NovelNavigationArgs(
             initialChapterId,
             initialChapterNumber,
             isIncognito,
-            localEntry
+            localEntry,
+            preferSavedProgress
         );
 }

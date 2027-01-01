@@ -26,6 +26,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
     private readonly PhoenixReadApiClient _apiClient;
     private readonly IComicService _comicService;
     private readonly ISettingsService _settingsService;
+    private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<ComicDownloadService> _logger;
@@ -35,6 +36,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         PhoenixReadApiClient apiClient,
         IComicService comicService,
         ISettingsService settingsService,
+        IPathService pathService,
         INotificationService notificationService,
         IHttpClientFactory httpClientFactory,
         ILogger<ComicDownloadService> logger
@@ -43,6 +45,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         _apiClient = apiClient;
         _comicService = comicService;
         _settingsService = settingsService;
+        _pathService = pathService;
         _notificationService = notificationService;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -56,10 +59,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         {
             string folder = _settingsService.Settings.DownloadFolder;
             return string.IsNullOrWhiteSpace(folder)
-                ? Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-                    "PhoenixRead Downloads"
-                )
+                ? Path.Combine(_pathService.SystemDownloadsFolder, "PhoenixRead Downloads")
                 : folder;
         }
     }

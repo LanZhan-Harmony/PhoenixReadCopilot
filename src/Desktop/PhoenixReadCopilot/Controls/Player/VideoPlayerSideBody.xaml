@@ -27,15 +27,15 @@
         <DataTemplate x:Key="CommentTemplate" x:DataType="comp:CommentMainViewModel">
             <comment:CommentMainPanel ViewModel="{x:Bind}"/>
         </DataTemplate>
-        <DataTemplate x:Key="RecommendTemplate" x:DataType="view:VideoPlayerRecommendSectionViewModelBase">
-            <local:VideoRecommendSection ViewModel="{x:Bind}"/>
+        <DataTemplate x:Key="RecommendedTemplate" x:DataType="view:VideoPlayerRecommendedSectionViewModelBase">
+            <local:VideoRecommendedSection ViewModel="{x:Bind}"/>
         </DataTemplate>
         <selector:PlayerSectionTemplateSelector x:Key="Selector"
                                                 CommentTemplate="{StaticResource CommentTemplate}"
                                                 DramaReviewTemplate="{StaticResource DramaReviewTemplate}"
                                                 InfoTemplate="{StaticResource InfoTemplate}"
                                                 PartTemplate="{StaticResource PartTemplate}"
-                                                RecommendTemplate="{StaticResource RecommendTemplate}"
+                                                RecommendedTemplate="{StaticResource RecommendedTemplate}"
                                                 ShortVideoPlaylistTemplate="{StaticResource ShortVideoPlaylistTemplate}"/>
     </UserControl.Resources>
 

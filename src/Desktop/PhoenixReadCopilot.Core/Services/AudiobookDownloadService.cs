@@ -22,6 +22,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
     private readonly IAudiobookService _audiobookService;
     private readonly INovelService _novelService;
     private readonly ISettingsService _settingsService;
+    private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<AudiobookDownloadService> _logger;
@@ -31,6 +32,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         IAudiobookService audiobookService,
         INovelService novelService,
         ISettingsService settingsService,
+        IPathService pathService,
         INotificationService notificationService,
         IHttpClientFactory httpClientFactory,
         ILogger<AudiobookDownloadService> logger
@@ -39,6 +41,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         _audiobookService = audiobookService;
         _novelService = novelService;
         _settingsService = settingsService;
+        _pathService = pathService;
         _notificationService = notificationService;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -52,10 +55,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         {
             string folder = _settingsService.Settings.DownloadFolder;
             return string.IsNullOrWhiteSpace(folder)
-                ? Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-                    "PhoenixRead Downloads"
-                )
+                ? Path.Combine(_pathService.SystemDownloadsFolder, "PhoenixRead Downloads")
                 : folder;
         }
     }

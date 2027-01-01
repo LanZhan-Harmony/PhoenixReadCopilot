@@ -888,19 +888,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             SourceAudiobookId,
             ct
         );
-        int idx = FindChapterIndex(
-            Chapters,
-            args.InitialChapterId ?? saved?.ChapterId,
-            args.InitialChapterNumber ?? saved?.ChapterNumber
-        );
-        long startMs = args.InitialPositionMs
-            ?? (
-                idx >= 0
-                && saved is not null
-                && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.CurrentPositionMs
-                    : 0L
-            );
+        (int idx, long startMs) = ResolveLocalPlaybackTarget(args, saved);
         await PlayChapterCoreAsync(idx >= 0 ? idx : 0, startMs, args.AutoStartPlayback, gen, ct);
     }
 
@@ -934,14 +922,10 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             SourceAudiobookId,
             ct
         );
-        int idx = FindChapterIndex(
-            Chapters,
-            args.InitialChapterId ?? saved?.ChapterId,
-            args.InitialChapterNumber ?? saved?.ChapterNumber
-        );
-        if (idx < 0)
+        (int idx, long startMs) = await ResolveOnlinePlaybackTargetAsync(args, saved, ct);
+        if (gen != _loadGeneration)
         {
-            idx = 0;
+            return;
         }
 
         IReadOnlyList<AudiobookToneOption> tones = await LoadTonesForChapterAsync(
@@ -967,14 +951,6 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         CurrentTone = tones.FirstOrDefault(t => t.ToneId == targetToneId) ?? tones.FirstOrDefault();
         TonesChanged?.Invoke(this, EventArgs.Empty);
 
-        long startMs = args.InitialPositionMs
-            ?? (
-                saved is not null
-                && idx < Chapters.Count
-                && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.CurrentPositionMs
-                    : 0L
-            );
         await PlayChapterCoreAsync(idx, startMs, args.AutoStartPlayback, gen, ct);
     }
 
@@ -1071,25 +1047,173 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             Chapters = _aiChapters;
         }
 
-        int idx = FindChapterIndex(
-            Chapters,
-            args.InitialChapterId ?? saved?.ChapterId,
-            args.InitialChapterNumber ?? saved?.ChapterNumber
-        );
-        if (idx < 0)
+        (int idx, long startMs) = await ResolveOnlinePlaybackTargetAsync(args, saved, ct);
+        if (gen != _loadGeneration)
         {
-            idx = 0;
+            return;
         }
 
-        long startMs = args.InitialPositionMs
-            ?? (
-                saved is not null
-                && idx < Chapters.Count
-                && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.CurrentPositionMs
-                    : 0L
-            );
         await PlayChapterCoreAsync(idx, startMs, args.AutoStartPlayback, gen, ct);
+    }
+
+    private (int Index, long StartMs) ResolveLocalPlaybackTarget(
+        AudiobookNavigationArgs args,
+        AudiobookListeningProgress? saved
+    )
+    {
+        if (
+            !args.PreferSavedProgress
+            && (
+                !string.IsNullOrWhiteSpace(args.InitialChapterId)
+                || args.InitialChapterNumber is > 0
+            )
+        )
+        {
+            int explicitIdx = FindChapterIndex(
+                Chapters,
+                args.InitialChapterId,
+                args.InitialChapterNumber
+            );
+            if (explicitIdx >= 0)
+            {
+                long explicitMs = args.InitialPositionMs
+                    ?? (
+                        saved is not null
+                        && string.Equals(
+                            saved.ChapterId,
+                            Chapters[explicitIdx].Id,
+                            StringComparison.Ordinal
+                        )
+                            ? saved.CurrentPositionMs
+                            : 0L
+                    );
+                return (explicitIdx, explicitMs);
+            }
+        }
+
+        if (saved is not null)
+        {
+            int savedIdx = FindChapterIndex(Chapters, saved.ChapterId, saved.ChapterNumber);
+            if (savedIdx >= 0)
+            {
+                long ms = args.InitialPositionMs ?? Math.Max(0L, saved.CurrentPositionMs);
+                return (savedIdx, ms);
+            }
+        }
+
+        int fallbackIdx = FindChapterIndex(
+            Chapters,
+            args.InitialChapterId,
+            args.InitialChapterNumber
+        );
+        return (fallbackIdx >= 0 ? fallbackIdx : 0, args.InitialPositionMs ?? 0L);
+    }
+
+    private async Task<(int Index, long StartMs)> ResolveOnlinePlaybackTargetAsync(
+        AudiobookNavigationArgs args,
+        AudiobookListeningProgress? saved,
+        CancellationToken ct
+    )
+    {
+        if (
+            !args.PreferSavedProgress
+            && (
+                !string.IsNullOrWhiteSpace(args.InitialChapterId)
+                || args.InitialChapterNumber is > 0
+            )
+        )
+        {
+            int explicitIdx = FindChapterIndex(
+                Chapters,
+                args.InitialChapterId,
+                args.InitialChapterNumber
+            );
+            if (explicitIdx >= 0)
+            {
+                long explicitMs = args.InitialPositionMs
+                    ?? (
+                        saved is not null
+                        && string.Equals(
+                            saved.ChapterId,
+                            Chapters[explicitIdx].Id,
+                            StringComparison.Ordinal
+                        )
+                            ? saved.CurrentPositionMs
+                            : 0L
+                    );
+                return (explicitIdx, explicitMs);
+            }
+        }
+
+        string queryBookId = !string.IsNullOrWhiteSpace(PlaybackBookId)
+            ? PlaybackBookId
+            : SourceAudiobookId;
+        ProgressRecord? remote = await _historyService.GetAudiobookProgressAsync(queryBookId, ct);
+        if (
+            remote is null
+            && !string.IsNullOrWhiteSpace(SourceAudiobookId)
+            && !string.Equals(queryBookId, SourceAudiobookId, StringComparison.Ordinal)
+        )
+        {
+            remote = await _historyService.GetAudiobookProgressAsync(SourceAudiobookId, ct);
+        }
+
+        bool preferRemote =
+            remote is not null
+            && (!string.IsNullOrWhiteSpace(remote.ChapterId) || remote.ChapterNumber > 0)
+            && (
+                saved is null || remote.UpdatedAtUnixMilliseconds > saved.UpdatedAtUnixMilliseconds
+            );
+
+        if (preferRemote)
+        {
+            int remoteIdx = FindChapterIndex(Chapters, remote!.ChapterId, remote.ChapterNumber);
+            if (remoteIdx >= 0)
+            {
+                bool savedSameChapter =
+                    saved is not null
+                    && string.Equals(
+                        saved.ChapterId,
+                        Chapters[remoteIdx].Id,
+                        StringComparison.Ordinal
+                    );
+                long remoteMs = args.InitialPositionMs
+                    ?? (
+                        remote.CurrentPositionMs > 0
+                            ? remote.CurrentPositionMs
+                            : (savedSameChapter ? Math.Max(0L, saved!.CurrentPositionMs) : 0L)
+                    );
+                return (remoteIdx, remoteMs);
+            }
+        }
+
+        if (saved is not null)
+        {
+            int savedIdx = FindChapterIndex(Chapters, saved.ChapterId, saved.ChapterNumber);
+            if (savedIdx >= 0)
+            {
+                return (savedIdx, args.InitialPositionMs ?? Math.Max(0L, saved.CurrentPositionMs));
+            }
+        }
+
+        if (remote is not null)
+        {
+            int remoteIdx = FindChapterIndex(Chapters, remote.ChapterId, remote.ChapterNumber);
+            if (remoteIdx >= 0)
+            {
+                return (
+                    remoteIdx,
+                    args.InitialPositionMs ?? Math.Max(0L, remote.CurrentPositionMs)
+                );
+            }
+        }
+
+        int fallbackIdx = FindChapterIndex(
+            Chapters,
+            args.InitialChapterId,
+            args.InitialChapterNumber
+        );
+        return (fallbackIdx >= 0 ? fallbackIdx : 0, args.InitialPositionMs ?? 0L);
     }
 
     private async Task PlayChapterCoreAsync(

@@ -161,6 +161,12 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// 将短剧原著小说置顶写入相关作品分区.
+    /// </summary>
+    public void SetSourceNovel(string dramaId, Novel? novel) =>
+        _relatedWorksSection?.SetSourceNovel(dramaId, novel);
+
+    /// <summary>
     /// 初始化短剧评价分区.
     /// </summary>
     public void InitializeDramaReviews(string dramaId) => _dramaReviews.Initialize(dramaId);

@@ -574,10 +574,10 @@
     <value>关注用户时失败，请稍后再试</value>
   </data>
   <data name="DownloadSetting" xml:space="preserve">
-    <value>下载设置</value>
+    <value>下载</value>
   </data>
   <data name="DownloadSettingDescription" xml:space="preserve">
-    <value>控制视频下载的默认行为</value>
+    <value>控制下载的默认行为</value>
   </data>
   <data name="DefaultDownloadFolder" xml:space="preserve">
     <value>默认下载文件夹</value>
@@ -1005,7 +1005,7 @@
     <value>清除保存的认证凭证（匿名或登录账号的凭证）</value>
   </data>
   <data name="ClearCacheDescription" xml:space="preserve">
-    <value>清除缓存的短剧、视频、书籍和播放地址</value>
+    <value>清除缓存的详情、播放地址、缩略图等</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>清除</value>
@@ -1509,7 +1509,7 @@
     <value>尽量不展示AI内容</value>
   </data>
   <data name="HideAiGeneratedContentDescription" xml:space="preserve">
-    <value>开启后，将过滤首页、短剧搜索、上新日历中的 AI 生成短剧</value>
+    <value>开启后，将过滤 AI 生成的短剧、合集、短视频等内容</value>
   </data>
   <data name="Trailer" xml:space="preserve">
     <value>预告</value>

@@ -52,13 +52,6 @@ public static class AiContentFilterHelper
             _ => true,
         };
 
-    public static bool IsAllowed(RelatedWorkItem item) =>
-        item.Value switch
-        {
-            Drama d => !d.IsAiGenerated,
-            _ => true,
-        };
-
     public static bool IsAllowed(UserWork item) =>
         item.Value switch
         {

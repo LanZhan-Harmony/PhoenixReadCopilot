@@ -15,15 +15,18 @@ namespace PhoenixReadCopilot.Controls.Components;
 /// <summary>
 /// 视频封面图片控件.
 /// </summary>
-[TemplatePart(Name = ImagePartName, Type = typeof(Image))]
+[TemplatePart(Name = ImageHostPartName, Type = typeof(Border))]
 internal sealed partial class CoverImage : Control
 {
-    private const string ImagePartName = "PART_Image";
+    private const string ImageHostPartName = "PART_ImageHost";
 
-    private Image? _image;
+    private Border? _imageHost;
+    private ImageBrush? _imageBrush;
     private Uri? _pendingSource;
     private Uri? _loadedSource;
     private CancellationTokenSource? _loadCts;
+    private int _imagePixelWidth;
+    private int _imagePixelHeight;
 
     /// <summary>
     /// 封面图片地址.
@@ -119,7 +122,7 @@ internal sealed partial class CoverImage : Control
         nameof(Stretch),
         typeof(Stretch),
         typeof(CoverImage),
-        new PropertyMetadata(Stretch.UniformToFill)
+        new PropertyMetadata(Stretch.UniformToFill, OnStretchPropertyChanged)
     );
 
     public CoverImage()
@@ -134,21 +137,121 @@ internal sealed partial class CoverImage : Control
     {
         base.OnApplyTemplate();
 
-        if (_image is not null)
+        if (_imageBrush is not null)
         {
-            _image.ImageOpened -= OnImageOpened;
-            _image.ImageFailed -= OnImageFailed;
+            _imageBrush.ImageOpened -= OnImageOpened;
+            _imageBrush.ImageFailed -= OnImageFailed;
+            _imageBrush.ImageSource = null;
         }
 
-        _image = GetTemplateChild(ImagePartName) as Image;
-
-        if (_image is not null)
+        _imageHost = GetTemplateChild(ImageHostPartName) as Border;
+        if (_imageHost is not null)
         {
-            _image.ImageOpened += OnImageOpened;
-            _image.ImageFailed += OnImageFailed;
+            _imageBrush = _imageHost.Background as ImageBrush ?? new ImageBrush();
+            _imageBrush.AlignmentX = AlignmentX.Center;
+            _imageBrush.AlignmentY = AlignmentY.Center;
+            _imageBrush.Stretch = Stretch;
+            _imageBrush.ImageOpened += OnImageOpened;
+            _imageBrush.ImageFailed += OnImageFailed;
+            if (!ReferenceEquals(_imageHost.Background, _imageBrush))
+            {
+                _imageHost.Background = _imageBrush;
+            }
+        }
+        else
+        {
+            _imageBrush = null;
         }
 
         QueueLoadImage();
+    }
+
+    /// <inheritdoc/>
+    protected override global::Windows.Foundation.Size MeasureOverride(
+        global::Windows.Foundation.Size availableSize
+    )
+    {
+        global::Windows.Foundation.Size baseSize = base.MeasureOverride(availableSize);
+        if (
+            _imagePixelWidth <= 0
+            || _imagePixelHeight <= 0
+            || Stretch is not (Stretch.Uniform or Stretch.UniformToFill)
+        )
+        {
+            return baseSize;
+        }
+
+        // 仅在单轴固定尺寸（例如只设了 Width 未设 Height）时，补充 ImageBrush 缺失的固有宽高比测量
+        if (!double.IsNaN(Width) && double.IsNaN(Height))
+        {
+            double targetWidth = !double.IsInfinity(availableSize.Width)
+                ? Math.Min(availableSize.Width, Math.Max(0, Width))
+                : Math.Max(0, Width);
+            double targetHeight = targetWidth * _imagePixelHeight / _imagePixelWidth;
+            if (!double.IsInfinity(availableSize.Height))
+            {
+                targetHeight = Math.Min(targetHeight, availableSize.Height);
+            }
+
+            return new global::Windows.Foundation.Size(
+                targetWidth,
+                Math.Max(baseSize.Height, targetHeight)
+            );
+        }
+
+        if (double.IsNaN(Width) && !double.IsNaN(Height))
+        {
+            double targetHeight = !double.IsInfinity(availableSize.Height)
+                ? Math.Min(availableSize.Height, Math.Max(0, Height))
+                : Math.Max(0, Height);
+            double targetWidth = targetHeight * _imagePixelWidth / _imagePixelHeight;
+            if (!double.IsInfinity(availableSize.Width))
+            {
+                targetWidth = Math.Min(targetWidth, availableSize.Width);
+            }
+
+            return new global::Windows.Foundation.Size(
+                Math.Max(baseSize.Width, targetWidth),
+                targetHeight
+            );
+        }
+
+        return baseSize;
+    }
+
+    private bool IsSingleAxisSized() =>
+        (!double.IsNaN(Width) && double.IsNaN(Height))
+        || (double.IsNaN(Width) && !double.IsNaN(Height));
+
+    private void UpdateImagePixelSize(int width, int height)
+    {
+        if (_imagePixelWidth == width && _imagePixelHeight == height)
+        {
+            return;
+        }
+
+        _imagePixelWidth = width;
+        _imagePixelHeight = height;
+        if (IsSingleAxisSized())
+        {
+            InvalidateMeasure();
+        }
+    }
+
+    private static void OnStretchPropertyChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is CoverImage control && e.NewValue is Stretch stretch)
+        {
+            control._imageBrush?.Stretch = stretch;
+
+            if (control.IsSingleAxisSized())
+            {
+                control.InvalidateMeasure();
+            }
+        }
     }
 
     private static void OnSourcePropertyChanged(
@@ -192,13 +295,13 @@ internal sealed partial class CoverImage : Control
 
     private void QueueLoadImage()
     {
-        if (_image is null)
+        if (_imageHost is null || _imageBrush is null)
         {
             return;
         }
 
         Uri? targetSource = Source;
-        Visual? visual = _image.GetElementVisual();
+        Visual? visual = _imageHost.GetElementVisual();
 
         if (targetSource is null)
         {
@@ -213,7 +316,7 @@ internal sealed partial class CoverImage : Control
 
         if (
             _loadedSource == targetSource
-            && _image.Source is not null
+            && _imageBrush.ImageSource is not null
             && visual is not null
             && visual.Opacity >= 1f
         )
@@ -230,7 +333,7 @@ internal sealed partial class CoverImage : Control
         CancelPendingLoad();
         _pendingSource = targetSource;
         _loadedSource = null;
-        _image.Source = null;
+        _imageBrush.ImageSource = null;
         ResetOpacity(visual);
 
         CancellationTokenSource cts = new();
@@ -241,12 +344,13 @@ internal sealed partial class CoverImage : Control
             if (
                 cts.IsCancellationRequested
                 || !IsLoaded
-                || _image is null
+                || _imageHost is null
+                || _imageBrush is null
                 || _pendingSource != targetSource
             )
             {
                 CleanupCts(cts);
-                if (_image is not null && _pendingSource == targetSource && !IsLoaded)
+                if (_imageHost is not null && _pendingSource == targetSource && !IsLoaded)
                 {
                     _pendingSource = null;
                 }
@@ -289,7 +393,8 @@ internal sealed partial class CoverImage : Control
                 resolvedUri is null
                 || cts.IsCancellationRequested
                 || !IsLoaded
-                || _image is null
+                || _imageHost is null
+                || _imageBrush is null
                 || _pendingSource != source
             )
             {
@@ -297,7 +402,7 @@ internal sealed partial class CoverImage : Control
             }
 
             _loadedSource = source;
-            _image.Source = new BitmapImage(resolvedUri)
+            _imageBrush.ImageSource = new BitmapImage(resolvedUri)
             {
                 DecodePixelType = DecodePixelType.Physical,
                 DecodePixelWidth = targetPhysicalWidth,
@@ -316,12 +421,17 @@ internal sealed partial class CoverImage : Control
 
     private void OnImageOpened(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded || _image is null || _loadedSource is null)
+        if (!IsLoaded || _imageHost is null || _loadedSource is null)
         {
             return;
         }
 
-        Visual? visual = _image.GetElementVisual();
+        if (_imageBrush?.ImageSource is BitmapImage bitmap)
+        {
+            UpdateImagePixelSize(bitmap.PixelWidth, bitmap.PixelHeight);
+        }
+
+        Visual? visual = _imageHost.GetElementVisual();
         if (visual is null)
         {
             return;
@@ -339,12 +449,13 @@ internal sealed partial class CoverImage : Control
     private void OnImageFailed(object sender, ExceptionRoutedEventArgs e)
     {
         _loadedSource = null;
-        if (!IsLoaded || _image is null)
+        UpdateImagePixelSize(0, 0);
+        if (!IsLoaded || _imageHost is null)
         {
             return;
         }
 
-        ResetOpacity(_image.GetElementVisual());
+        ResetOpacity(_imageHost.GetElementVisual());
     }
 
     private void ResetImage()
@@ -352,18 +463,19 @@ internal sealed partial class CoverImage : Control
         CancelPendingLoad();
         _pendingSource = null;
         _loadedSource = null;
+        UpdateImagePixelSize(0, 0);
 
-        if (_image is null)
+        if (_imageHost is null || _imageBrush is null)
         {
             return;
         }
 
-        if (!IsLoaded || _image.IsLoaded)
+        if (!IsLoaded || _imageHost.IsLoaded)
         {
-            ResetOpacity(_image.GetElementVisual());
+            ResetOpacity(_imageHost.GetElementVisual());
         }
 
-        _image.Source = null;
+        _imageBrush.ImageSource = null;
     }
 
     private static void ResetOpacity(Visual? visual)

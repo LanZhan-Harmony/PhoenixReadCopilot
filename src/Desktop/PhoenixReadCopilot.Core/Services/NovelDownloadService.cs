@@ -26,6 +26,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
     private readonly PhoenixReadApiClient _apiClient;
     private readonly INovelService _novelService;
     private readonly ISettingsService _settingsService;
+    private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<NovelDownloadService> _logger;
@@ -35,6 +36,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         PhoenixReadApiClient apiClient,
         INovelService novelService,
         ISettingsService settingsService,
+        IPathService pathService,
         INotificationService notificationService,
         IHttpClientFactory httpClientFactory,
         ILogger<NovelDownloadService> logger
@@ -43,6 +45,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         _apiClient = apiClient;
         _novelService = novelService;
         _settingsService = settingsService;
+        _pathService = pathService;
         _notificationService = notificationService;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -56,10 +59,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         {
             string folder = _settingsService.Settings.DownloadFolder;
             return string.IsNullOrWhiteSpace(folder)
-                ? Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-                    "PhoenixRead Downloads"
-                )
+                ? Path.Combine(_pathService.SystemDownloadsFolder, "PhoenixRead Downloads")
                 : folder;
         }
     }

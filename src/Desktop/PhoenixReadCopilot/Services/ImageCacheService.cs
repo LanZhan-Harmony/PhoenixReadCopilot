@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using PhoenixReadCopilot.Contracts.Services;
 using PhoenixReadCopilot.Core.Contracts.Services;
@@ -15,14 +16,14 @@ namespace PhoenixReadCopilot.Services;
 /// 统一的图片缩略图磁盘缓存与并发解码限流服务.
 /// 用于规避 Windows HEIF/HEVC WIC 解码器忽略 DecodePixelWidth 以及高并发解码导致的原生内存尖峰.
 /// </summary>
-internal sealed class ImageCacheService : IImageCacheService
+internal sealed partial class ImageCacheService : IImageCacheService
 {
     public const string HttpClientName = "ImageCacheClient";
 
     private const int MaxConcurrentDownloads = 6;
     private const int MaxConcurrentDecodes = 1;
-    private const long MaxCacheBytes = 256L * 1024 * 1024;
-    private const long TrimTargetBytes = 192L * 1024 * 1024;
+    private const long MaxCacheBytes = 64L * 1024 * 1024;
+    private const long TrimTargetBytes = 32L * 1024 * 1024;
     private const int TrimWriteInterval = 40;
     private const int MaxMemoryIndexEntries = 512;
     private const long JpegFastPathMaxBytes = 150L * 1024;
@@ -81,8 +82,20 @@ internal sealed class ImageCacheService : IImageCacheService
         }
 
         int bucketWidth = BucketWidth(targetPhysicalWidth);
-        string cacheKey = BuildCacheKey(sourceUri, bucketWidth);
+        (string cacheKey, string? higherQualityKey) = BuildCacheKeys(sourceUri, bucketWidth);
         string finalPath = GetFinalFilePath(cacheKey);
+
+        if (
+            higherQualityKey is not null
+            && TryGetCachedPath(
+                higherQualityKey,
+                GetFinalFilePath(higherQualityKey),
+                out Uri? higherQualityUri
+            )
+        )
+        {
+            return higherQualityUri;
+        }
 
         if (TryGetCachedPath(cacheKey, finalPath, out Uri? cachedUri))
         {
@@ -742,14 +755,63 @@ internal sealed class ImageCacheService : IImageCacheService
         return WidthBuckets[^1];
     }
 
-    private static string BuildCacheKey(Uri uri, int bucketWidth)
+    private static (string CacheKey, string? HigherQualityCacheKey) BuildCacheKeys(
+        Uri uri,
+        int bucketWidth
+    )
     {
-        string normalized = $"{uri.Scheme}://{uri.Authority}{uri.AbsolutePath}";
+        string path = uri.AbsolutePath;
+        if (IsByteImageCdnHost(uri.Host))
+        {
+            Match match = PureResizeTemplateRegex().Match(path);
+            if (match.Success)
+            {
+                string basePath = path[..match.Index];
+                int templateWidth =
+                    match.Groups[1].Success
+                    && int.TryParse(match.Groups[1].ValueSpan, out int parsed)
+                        ? parsed
+                        : 0;
+
+                string fullQualityKey = HashKey($"cdn:{basePath}", bucketWidth);
+
+                // 模板宽度明确小于目标分桶时单独落键，避免小图写入高分桶槽位导致后续变糊
+                if (templateWidth > 0 && templateWidth < bucketWidth)
+                {
+                    return (
+                        HashKey($"cdn:{basePath}~w{templateWidth}", bucketWidth),
+                        fullQualityKey
+                    );
+                }
+
+                return (fullQualityKey, null);
+            }
+
+            return (HashKey($"cdn:{path}", bucketWidth), null);
+        }
+
+        return (HashKey($"{uri.Scheme}://{uri.Authority}{path}", bucketWidth), null);
+    }
+
+    private static string HashKey(string normalized, int bucketWidth)
+    {
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(Encoding.UTF8.GetBytes(normalized), hash);
         string hex = Convert.ToHexStringLower(hash[..16]);
         return $"{hex}_{bucketWidth}";
     }
+
+    private static bool IsByteImageCdnHost(string host) =>
+        host.EndsWith(".fqnovelpic.com", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(host, "fqnovelpic.com", StringComparison.OrdinalIgnoreCase)
+        || host.EndsWith(".byteimg.com", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(host, "byteimg.com", StringComparison.OrdinalIgnoreCase);
+
+    [GeneratedRegex(
+        @"~tplv-(?:[a-z0-9]+-superreso-aifit|shrink|[a-z0-9]+-superreso-double-rz|noop|[a-z0-9]+-jpeg)(?::(\d+):0)?\.[a-z0-9]+$",
+        RegexOptions.IgnoreCase
+    )]
+    private static partial Regex PureResizeTemplateRegex();
 
     private string GetFinalFilePath(string cacheKey) =>
         Path.Combine(_pathService.ImageCacheFolderPath, $"{cacheKey}.jpg");

@@ -282,10 +282,11 @@ internal sealed partial class NovelReaderBody : UserControl
             return (0, 0, ViewModel?.ChapterTitle ?? string.Empty);
         }
 
-        double ratio = 0d;
+        int paraIdx = 0;
+        int charOffset = 0;
         if (ViewModel?.SettingsVm.ActiveSettings.Mode == NovelReaderMode.Paged)
         {
-            ratio = _totalSpreads <= 1 ? 0d : (double)_currentSpreadIndex / _totalSpreads;
+            (paraIdx, charOffset) = ResolvePagedAnchor(_currentSpreadIndex);
         }
         else if (_scrollEntries.Count > 0)
         {
@@ -294,6 +295,7 @@ internal sealed partial class NovelReaderBody : UserControl
             );
             if (active.Container is not null)
             {
+                double fallbackRatio = 0d;
                 try
                 {
                     GeneralTransform t = active.Container.TransformToVisual(ScrollViewport);
@@ -302,25 +304,28 @@ internal sealed partial class NovelReaderBody : UserControl
                     );
                     if (bounds.Height > 0)
                     {
-                        ratio = Math.Clamp((80 - bounds.Top) / bounds.Height, 0d, 1d);
+                        fallbackRatio = Math.Clamp((80 - bounds.Top) / bounds.Height, 0d, 1d);
                     }
                 }
                 catch { }
+
+                (paraIdx, charOffset) = ResolveScrollAnchor(active, fallbackRatio);
             }
         }
 
-        int paraIdx = Math.Clamp(
-            (int)Math.Floor(ratio * _currentDoc.Paragraphs.Count),
-            0,
-            _currentDoc.Paragraphs.Count - 1
-        );
-        string preview = _currentDoc.Paragraphs[paraIdx].Text;
+        paraIdx = Math.Clamp(paraIdx, 0, _currentDoc.Paragraphs.Count - 1);
+        string rawText = _currentDoc.Paragraphs[paraIdx].Text;
+        int safeOffset = Math.Clamp(charOffset, 0, Math.Max(0, rawText.Length));
+        string preview =
+            safeOffset > 0 && safeOffset < rawText.Length
+                ? rawText[safeOffset..].TrimStart()
+                : rawText;
         if (preview.Length > 60)
         {
             preview = preview[..60] + "…";
         }
 
-        return (paraIdx, 0, preview);
+        return (paraIdx, safeOffset, preview);
     }
 
     private void ApplyTheme()

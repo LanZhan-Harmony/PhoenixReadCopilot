@@ -10,22 +10,22 @@ namespace PhoenixReadCopilot.Controls.Player;
 /// <summary>
 /// 视频推荐区域（关联作品与猜你喜欢共用）.
 /// </summary>
-internal sealed partial class VideoRecommendSection : UserControl
+internal sealed partial class VideoRecommendedSection : UserControl
 {
-    public VideoPlayerRecommendSectionViewModelBase? ViewModel
+    public VideoPlayerRecommendedSectionViewModelBase? ViewModel
     {
-        get => (VideoPlayerRecommendSectionViewModelBase?)GetValue(ViewModelProperty);
+        get => (VideoPlayerRecommendedSectionViewModelBase?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
 
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel),
-        typeof(VideoPlayerRecommendSectionViewModelBase),
-        typeof(VideoRecommendSection),
+        typeof(VideoPlayerRecommendedSectionViewModelBase),
+        typeof(VideoRecommendedSection),
         new PropertyMetadata(null)
     );
 
-    public VideoRecommendSection()
+    public VideoRecommendedSection()
     {
         InitializeComponent();
     }

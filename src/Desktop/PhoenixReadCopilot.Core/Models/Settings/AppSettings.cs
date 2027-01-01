@@ -160,11 +160,7 @@ public sealed partial class AppSettings : ObservableObject
 
     // ================= 库设置 =================
     [ObservableProperty]
-    public partial string DownloadFolder { get; set; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-            "PhoenixRead Downloads"
-        );
+    public partial string DownloadFolder { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial VideoQualityPreference DownloadPreferQuality { get; set; } =

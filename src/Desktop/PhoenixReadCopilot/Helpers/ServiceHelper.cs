@@ -78,6 +78,7 @@ internal static class ServiceHelper
 
         services
             .AddHttpClient(ImageCacheService.HttpClientName)
+            .RemoveAllLoggers()
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15))
             .UseSocketsHttpHandler(
                 (handler, _) =>

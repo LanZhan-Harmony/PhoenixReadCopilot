@@ -48,7 +48,7 @@ public enum VideoCardStyle
     /// <summary>
     /// 播放器推荐.
     /// </summary>
-    PlayerRecommend,
+    PlayerRecommended,
 
     /// <summary>
     /// 上新日历.

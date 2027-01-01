@@ -8,6 +8,7 @@ using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Reading;
+using PhoenixReadCopilot.Helpers;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Windows;
 using Resources = PhoenixReadCopilot.Strings.Resources;
@@ -128,78 +129,138 @@ internal sealed partial class NovelRelatedItemViewModel(Novel novel, Action<Nove
 }
 
 /// <summary>
-/// 小说改编作品（短剧/有声听书）卡片视图模型.
+/// 小说改编短剧卡片视图模型.
 /// </summary>
-internal sealed partial class NovelAdaptationItemViewModel : ViewModelBase
+internal sealed partial class NovelAdaptationDramaItemViewModel : ViewModelBase
 {
-    private readonly Action<NovelAdaptationItemViewModel> _onOpen;
+    private readonly Action<Drama> _onOpen;
 
-    public Drama? Drama { get; }
-    public Audiobook? Audiobook { get; }
-    public bool IsDrama => Drama is not null;
-    public string IncognitoMenuText =>
-        IsDrama ? Resources.PlayIncognito : Resources.ListenIncognito;
-    public string Title { get; }
-    public string Subtitle { get; }
+    public Drama Drama { get; }
+    public string Id => Drama.Id;
+    public string Title => Drama.Title;
     public Uri? CoverUri { get; }
-    public double Score { get; }
+    public string? Tag => Drama.Category;
+    public double Score => Drama.Score;
+    public int EpisodeCount => Drama.EpisodeCount;
     public string BadgeText { get; }
+    public long PlayCount => Drama.PlayCount;
+    public bool IsUpcoming => Drama.Status == ReleaseStatus.Upcoming;
+    public bool HasTrailers => Drama.TrailerVideoIds is { Count: > 0 };
 
-    public NovelAdaptationItemViewModel(
-        NovelAdaptationItem item,
-        Action<NovelAdaptationItemViewModel> onOpen
-    )
+    public NovelAdaptationDramaItemViewModel(Drama drama, Action<Drama> onOpen)
     {
+        Drama = drama;
         _onOpen = onOpen;
-        if (item.Value is Drama drama)
+        CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
+        BadgeText =
+            EpisodeCount > 0
+                ? FormatHelper.FormatPlural(
+                    EpisodeCount,
+                    Resources.EpisodeCountSingularFormat,
+                    Resources.EpisodeCountFormat
+                )
+                : Resources.NovelDramaAdaptation;
+    }
+
+    [RelayCommand]
+    private void Open() => _onOpen(Drama);
+
+    [RelayCommand]
+    private void PlayTrailers()
+    {
+        if (!HasTrailers)
         {
-            Drama = drama;
-            Title = drama.Title;
-            Subtitle = drama.Category;
-            Score = drama.Score;
-            CoverUri = UriHelper.TryCreateAbsolute(drama.CoverUrl);
-            BadgeText = Resources.NovelDramaAdaptation;
+            return;
         }
-        else if (item.Value is Audiobook audiobook)
+
+        PlayableMedia playable = PlayableMedia.FromTrailers(Drama);
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
         {
-            Audiobook = audiobook;
-            Title = audiobook.Title;
-            Subtitle = audiobook.Author.Name;
-            Score = audiobook.Score;
-            CoverUri = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
-            BadgeText = Resources.NovelAudiobookAdaptation;
+            new PlayerWindow().OpenPlayable(playable);
+            return;
         }
-        else
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
+    private void PlayIncognito()
+    {
+        if (string.IsNullOrEmpty(Drama.Id))
         {
-            Title = string.Empty;
-            Subtitle = string.Empty;
-            BadgeText = string.Empty;
+            return;
+        }
+
+        PlayableMedia playable = PlayableMedia.FromDrama(Drama) with { IsIncognito = true };
+        if (ItemServices.Settings.DefaultPlayerDisplayMode == PlayerDisplayMode.NewWindow)
+        {
+            new PlayerWindow().OpenPlayable(playable);
+            return;
+        }
+
+        ItemServices.Navigation.NavigateToOver(typeof(VideoPlayerPage), playable);
+    }
+
+    [RelayCommand]
+    private void OpenInNewWindow()
+    {
+        if (!string.IsNullOrEmpty(Drama.Id))
+        {
+            new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(Drama));
         }
     }
 
     [RelayCommand]
-    private void Open() => _onOpen(this);
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Drama,
+            ViewLaterType.Drama,
+            Ioc.Default.GetRequiredService<ILogger<NovelAdaptationDramaItemViewModel>>()
+        );
 
     [RelayCommand]
-    private void OpenIncognito()
-    {
-        if (Drama is { Id.Length: > 0 } drama)
-        {
-            ItemServices.Navigation.NavigateToOver(
-                typeof(VideoPlayerPage),
-                PlayableMedia.FromDrama(drama) with
-                {
-                    IsIncognito = true,
-                }
-            );
-            return;
-        }
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Drama);
+}
 
-        if (Audiobook is { Id.Length: > 0 } audiobook)
+/// <summary>
+/// 小说改编有声听书卡片视图模型.
+/// </summary>
+internal sealed partial class NovelAdaptationAudiobookItemViewModel : ViewModelBase
+{
+    private readonly Action<Audiobook> _onOpen;
+
+    public Audiobook Audiobook { get; }
+    public string Id => Audiobook.Id;
+    public string Title => Audiobook.Title;
+    public string AuthorName => Audiobook.Author.Name;
+    public double Score => Audiobook.Score;
+    public Uri? CoverUri { get; }
+    public string BadgeText { get; }
+
+    public NovelAdaptationAudiobookItemViewModel(Audiobook audiobook, Action<Audiobook> onOpen)
+    {
+        Audiobook = audiobook;
+        _onOpen = onOpen;
+        CoverUri = UriHelper.TryCreateAbsolute(audiobook.CoverUrl);
+        BadgeText = HistoryProgressFormatter.FormatBookCountBadge(
+            audiobook.ChapterCount,
+            audiobook.StatusText,
+            isComic: false,
+            fallback: Resources.Audiobook
+        );
+    }
+
+    [RelayCommand]
+    private void Open() => _onOpen(Audiobook);
+
+    [RelayCommand]
+    private void ListenIncognito()
+    {
+        if (!string.IsNullOrWhiteSpace(Audiobook.Id))
         {
             ItemServices.Navigation.NavigateToOver(
                 typeof(AudiobookPage),
-                AudiobookNavigationArgs.FromAudiobook(audiobook, isIncognito: true)
+                AudiobookNavigationArgs.FromAudiobook(Audiobook, isIncognito: true)
             );
         }
     }
@@ -207,15 +268,20 @@ internal sealed partial class NovelAdaptationItemViewModel : ViewModelBase
     [RelayCommand]
     private void OpenInNewWindow()
     {
-        if (Drama is { Id.Length: > 0 } drama)
+        if (!string.IsNullOrWhiteSpace(Audiobook.Id))
         {
-            new PlayerWindow().OpenPlayable(PlayableMedia.FromDrama(drama));
-            return;
-        }
-
-        if (Audiobook is { Id.Length: > 0 } audiobook)
-        {
-            StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(audiobook));
+            StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(Audiobook));
         }
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Audiobook,
+            ViewLaterType.Audiobook,
+            Ioc.Default.GetRequiredService<ILogger<NovelAdaptationAudiobookItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Id, Title, CoverUri, PinType.Audiobook);
 }

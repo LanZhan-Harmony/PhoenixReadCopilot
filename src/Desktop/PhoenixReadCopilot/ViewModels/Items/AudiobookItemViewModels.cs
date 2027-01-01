@@ -1,6 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Pages.Overlay;
@@ -131,4 +134,15 @@ internal sealed partial class AudiobookRelatedCardItemViewModel : ObservableObje
             StandaloneWindow.OpenAudiobook(AudiobookNavigationArgs.FromAudiobook(Audiobook));
         }
     }
+
+    [RelayCommand]
+    private Task AddToViewLaterAsync() =>
+        ItemServices.AddToViewLaterAsync(
+            Audiobook,
+            ViewLaterType.Audiobook,
+            Ioc.Default.GetRequiredService<ILogger<AudiobookRelatedCardItemViewModel>>()
+        );
+
+    [RelayCommand]
+    private void Pin() => ItemServices.PinItem(Audiobook.Id, Title, CoverUri, PinType.Audiobook);
 }

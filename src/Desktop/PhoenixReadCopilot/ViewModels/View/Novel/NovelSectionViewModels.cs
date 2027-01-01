@@ -493,11 +493,11 @@ internal sealed partial class NovelListSectionViewModel(
 }
 
 /// <summary>
-/// 小说改编作品分区视图模型（懒加载）.
+/// 小说改编作品分区视图模型（懒加载，支持短剧与有声听书混排）.
 /// </summary>
 internal sealed partial class NovelAdaptationSectionViewModel(
     INovelService novelService,
-    Action<NovelAdaptationItemViewModel> onOpenAdaptation,
+    Action<NovelAdaptationItem> onOpenAdaptation,
     DispatcherQueue dispatcherQueue,
     ILogger logger
 ) : ViewModelBase, INovelSectionViewModel
@@ -509,7 +509,7 @@ internal sealed partial class NovelAdaptationSectionViewModel(
     public NovelSectionType SectionType => NovelSectionType.Adaptation;
     public string Title => Resources.NovelAdaptation;
 
-    public ObservableCollection<NovelAdaptationItemViewModel> Items { get; } = [];
+    public ObservableCollection<object> Items { get; } = [];
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -564,9 +564,30 @@ internal sealed partial class NovelAdaptationSectionViewModel(
                 }
 
                 Items.Clear();
+                HashSet<string> seenKeys = [with(StringComparer.OrdinalIgnoreCase)];
                 foreach (NovelAdaptationItem item in list)
                 {
-                    Items.Add(new NovelAdaptationItemViewModel(item, onOpenAdaptation));
+                    switch (item.Value)
+                    {
+                        case Drama drama
+                            when !string.IsNullOrWhiteSpace(drama.Id)
+                                && seenKeys.Add("d:" + drama.Id):
+                            Items.Add(
+                                new NovelAdaptationDramaItemViewModel(drama, d =>
+                                    onOpenAdaptation(d)
+                                )
+                            );
+                            break;
+                        case Audiobook audiobook
+                            when !string.IsNullOrWhiteSpace(audiobook.Id)
+                                && seenKeys.Add("a:" + audiobook.Id):
+                            Items.Add(
+                                new NovelAdaptationAudiobookItemViewModel(audiobook, a =>
+                                    onOpenAdaptation(a)
+                                )
+                            );
+                            break;
+                    }
                 }
 
                 IsEmpty = Items.Count == 0;

@@ -132,7 +132,12 @@ internal sealed partial class NovelReaderBody
             }
             else if (_pendingParagraphIndex > 0 && doc.Paragraphs.Count > 0)
             {
-                targetSpread = EstimateSpreadForParagraph(doc, _pendingParagraphIndex, columnCount);
+                targetSpread = EstimateSpreadForParagraph(
+                    doc,
+                    _pendingParagraphIndex,
+                    _pendingCharOffset,
+                    columnCount
+                );
             }
 
             _hasPendingRestore = false;
@@ -257,12 +262,22 @@ internal sealed partial class NovelReaderBody
     private int EstimateSpreadForParagraph(
         NovelChapterDocument doc,
         int paragraphIndex,
+        int charOffset,
         int columnCount
     )
     {
+        if (_chapterParagraphElements.Count == 0)
+        {
+            return 0;
+        }
+
         int clampedPara = Math.Clamp(paragraphIndex, 0, _chapterParagraphElements.Count - 1);
         Paragraph targetPara = _chapterParagraphElements[clampedPara];
-        int colIdx = ResolveColumnForPointer(targetPara.ContentStart);
+        TextPointer ptr =
+            charOffset > 0
+                ? ResolveCharacterPointer(targetPara, charOffset)
+                : targetPara.ContentStart;
+        int colIdx = ResolveColumnForPointer(ptr);
         if (colIdx >= 0)
         {
             return Math.Clamp(colIdx / Math.Max(1, columnCount), 0, _totalSpreads - 1);
@@ -270,6 +285,122 @@ internal sealed partial class NovelReaderBody
 
         double ratio = (double)clampedPara / Math.Max(1, doc.Paragraphs.Count);
         return Math.Clamp((int)Math.Floor(ratio * _totalSpreads), 0, _totalSpreads - 1);
+    }
+
+    private (int ParagraphIndex, int CharOffset) ResolvePagedAnchor(int spreadIndex)
+    {
+        if (
+            _currentDoc is null
+            || _currentDoc.Paragraphs.Count == 0
+            || _chapterParagraphElements.Count == 0
+        )
+        {
+            return (0, 0);
+        }
+
+        int clampedSpread = Math.Clamp(spreadIndex, 0, Math.Max(0, _totalSpreads - 1));
+        if (clampedSpread == 0)
+        {
+            return (0, 0);
+        }
+
+        int firstCol = clampedSpread * Math.Max(1, _currentColumnCount);
+        int count = Math.Min(_chapterParagraphElements.Count, _currentDoc.Paragraphs.Count);
+
+        // 二分查找末尾字符所在列 >= firstCol 的首个段落
+        int lo = 0;
+        int hi = count - 1;
+        int candidate = -1;
+        bool invalidLayout = false;
+        while (lo <= hi)
+        {
+            int mid = lo + (hi - lo) / 2;
+            int endCol = ResolveParagraphEndColumn(mid);
+            if (endCol < 0)
+            {
+                invalidLayout = true;
+                break;
+            }
+
+            if (endCol >= firstCol)
+            {
+                candidate = mid;
+                hi = mid - 1;
+            }
+            else
+            {
+                lo = mid + 1;
+            }
+        }
+
+        if (invalidLayout)
+        {
+            // 若个别字符 rect 未就绪，退回线性扫描
+            candidate = -1;
+            for (int i = 0; i < count; i++)
+            {
+                int endCol = ResolveParagraphEndColumn(i);
+                if (endCol >= firstCol)
+                {
+                    candidate = i;
+                    break;
+                }
+            }
+        }
+
+        if (candidate < 0)
+        {
+            int lastIdx = count - 1;
+            int lastOffset = Math.Max(0, _currentDoc.Paragraphs[lastIdx].Text.Length - 1);
+            return (lastIdx, lastOffset);
+        }
+
+        Paragraph para = _chapterParagraphElements[candidate];
+        int startCol = ResolveColumnForPointer(para.ContentStart);
+        if (startCol >= firstCol || startCol < 0)
+        {
+            return (candidate, 0);
+        }
+
+        // 段落从上一页跨到当前页时，二分定位落在当前页的首个字符偏移
+        int textLen = _currentDoc.Paragraphs[candidate].Text.Length;
+        if (textLen <= 1)
+        {
+            return (candidate, 0);
+        }
+
+        int cLo = 0;
+        int cHi = textLen - 1;
+        int bestOffset = 0;
+        while (cLo <= cHi)
+        {
+            int cMid = cLo + (cHi - cLo) / 2;
+            int col = ResolveColumnForPointer(ResolveCharacterPointer(para, cMid));
+            if (col < 0)
+            {
+                break;
+            }
+
+            if (col >= firstCol)
+            {
+                bestOffset = cMid;
+                cHi = cMid - 1;
+            }
+            else
+            {
+                cLo = cMid + 1;
+            }
+        }
+
+        return (candidate, bestOffset);
+    }
+
+    private int ResolveParagraphEndColumn(int paragraphIndex)
+    {
+        Paragraph para = _chapterParagraphElements[paragraphIndex];
+        int len = _currentDoc!.Paragraphs[paragraphIndex].Text.Length;
+        TextPointer ptr = len > 0 ? ResolveCharacterPointer(para, len - 1) : para.ContentStart;
+        return ResolveColumnForPointer(ptr);
     }
 
     private void MoveSpread(int delta)
@@ -411,15 +542,7 @@ internal sealed partial class NovelReaderBody
             return;
         }
 
-        double ratio = _totalSpreads <= 1 ? 0d : (double)_currentSpreadIndex / _totalSpreads;
-        int paraIndex =
-            _currentDoc.Paragraphs.Count > 0
-                ? Math.Clamp(
-                    (int)Math.Floor(ratio * _currentDoc.Paragraphs.Count),
-                    0,
-                    _currentDoc.Paragraphs.Count - 1
-                )
-                : 0;
-        ViewModel.UpdatePagedPosition(_currentSpreadIndex, _totalSpreads, paraIndex, 0);
+        (int paraIndex, int charOffset) = ResolvePagedAnchor(_currentSpreadIndex);
+        ViewModel.UpdatePagedPosition(_currentSpreadIndex, _totalSpreads, paraIndex, charOffset);
     }
 }

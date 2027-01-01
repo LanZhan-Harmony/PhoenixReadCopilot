@@ -48,6 +48,11 @@ public interface IPathService
     string UsersFolderPath { get; }
 
     /// <summary>
+    /// 系统下载文件夹路径（不默认创建，使用时再创建）.
+    /// </summary>
+    string SystemDownloadsFolder { get; }
+
+    /// <summary>
     /// 获取指定用户与业务分类的存储目录路径 (Users/{userKey}/{category}).
     /// </summary>
     string GetUserFolderPath(string userKey, string category);

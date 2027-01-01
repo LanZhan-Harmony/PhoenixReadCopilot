@@ -354,7 +354,10 @@ internal sealed partial class ComicReaderBody : UserControl, INotifyPropertyChan
             RecalculateSliceDimensions();
             UpdateLayout();
 
-            int safeImageIndex = Math.Clamp(imageIndex, 0, payload.Slices.Count - 1);
+            int safeImageIndex = ViewModel.ResolvePendingCloudImageIndex(
+                payload.Slices.Count,
+                imageIndex
+            );
             double rate = (safeImageIndex + 1d) * 100d / payload.Slices.Count;
             ViewModel.OnVisibleSliceChanged(
                 chapterIndex,

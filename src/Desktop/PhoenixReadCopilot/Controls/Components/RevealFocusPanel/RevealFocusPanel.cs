@@ -807,12 +807,6 @@ public sealed partial class RevealFocusPanel : Grid
 
         private Vector2 _lastPosition = new(float.NaN, float.NaN);
         private Vector2 _lastSize = new(float.NaN, float.NaN);
-        private Vector2 _anchorPosition = new(float.NaN, float.NaN);
-        private Vector2 _anchorScrollOffset;
-        private Vector2 _lastAppliedScrollOffset;
-        private WeakReference<FrameworkElement>? _scrollHostRef;
-        private bool _scrollHostResolved;
-        private bool _hasScrollAnchor;
         private bool _isChildVisible;
         private bool _isBoundsDirty = true;
         private bool _isAttachedToContainer;
@@ -962,47 +956,13 @@ public sealed partial class RevealFocusPanel : Grid
         public void MarkBoundsDirty()
         {
             _isBoundsDirty = true;
-            _hasScrollAnchor = false;
         }
 
         public void EnsureBoundsUpToDate()
         {
-            if (_isDisposed || _isParked)
+            if (_isDisposed || _isParked || !_isBoundsDirty)
             {
                 return;
-            }
-
-            if (!_isBoundsDirty)
-            {
-                if (
-                    _hasScrollAnchor
-                    && _childRef.TryGetTarget(out FrameworkElement? child)
-                    && GetOrResolveScrollHost(child) is { } host
-                    && TryGetScrollState(host, out Vector2 currentOffset, out float zoomFactor)
-                )
-                {
-                    if (MathF.Abs(zoomFactor - 1f) > 0.001f)
-                    {
-                        _isBoundsDirty = true;
-                    }
-                    else if (currentOffset != _lastAppliedScrollOffset)
-                    {
-                        ApplyBounds(
-                            _lastSize,
-                            _anchorPosition - (currentOffset - _anchorScrollOffset)
-                        );
-                        _lastAppliedScrollOffset = currentOffset;
-                        return;
-                    }
-                    else
-                    {
-                        return;
-                    }
-                }
-                else
-                {
-                    return;
-                }
             }
 
             UpdateBounds();
@@ -1036,27 +996,6 @@ public sealed partial class RevealFocusPanel : Grid
             Point point = child.TransformToVisual(_panel).TransformPoint(new Point(0, 0));
             Vector2 position = new((float)point.X, (float)point.Y);
 
-            ApplyBounds(size, position);
-
-            if (
-                GetOrResolveScrollHost(child) is { } host
-                && TryGetScrollState(host, out Vector2 scrollOffset, out float zoomFactor)
-                && MathF.Abs(zoomFactor - 1f) <= 0.001f
-            )
-            {
-                _anchorPosition = position;
-                _anchorScrollOffset = scrollOffset;
-                _lastAppliedScrollOffset = scrollOffset;
-                _hasScrollAnchor = true;
-            }
-            else
-            {
-                _hasScrollAnchor = false;
-            }
-        }
-
-        private void ApplyBounds(Vector2 size, Vector2 position)
-        {
             if (size != _lastSize)
             {
                 _lastSize = size;
@@ -1077,81 +1016,6 @@ public sealed partial class RevealFocusPanel : Grid
                 _overlayVisual.Offset = offset;
                 _localProperty.InsertVector2("elementPosition", position);
             }
-        }
-
-        private FrameworkElement? GetOrResolveScrollHost(FrameworkElement child)
-        {
-            if (_scrollHostResolved)
-            {
-                if (_scrollHostRef is null)
-                {
-                    return null;
-                }
-
-                if (_scrollHostRef.TryGetTarget(out FrameworkElement? cached))
-                {
-                    return cached;
-                }
-
-                _scrollHostRef = null;
-                _scrollHostResolved = false;
-            }
-
-            _scrollHostResolved = true;
-            FrameworkElement? found = null;
-            DependencyObject? current = VisualTreeHelper.GetParent(child);
-            while (current is not null && !ReferenceEquals(current, _panel))
-            {
-                if (current is ScrollViewer or ScrollView)
-                {
-                    if (found is not null)
-                    {
-                        _scrollHostRef = null;
-                        return null;
-                    }
-
-                    found = (FrameworkElement)current;
-                }
-
-                current = VisualTreeHelper.GetParent(current);
-            }
-
-            if (current is null)
-            {
-                _scrollHostResolved = false;
-                return null;
-            }
-
-            _scrollHostRef = found is not null ? new WeakReference<FrameworkElement>(found) : null;
-            return found;
-        }
-
-        private static bool TryGetScrollState(
-            FrameworkElement host,
-            out Vector2 offset,
-            out float zoomFactor
-        )
-        {
-            if (host is ScrollViewer sv)
-            {
-                offset = new Vector2((float)sv.HorizontalOffset, (float)sv.VerticalOffset);
-                zoomFactor = sv.ZoomFactor;
-                return true;
-            }
-
-            if (host is ScrollView scrollView)
-            {
-                offset = new Vector2(
-                    (float)scrollView.HorizontalOffset,
-                    (float)scrollView.VerticalOffset
-                );
-                zoomFactor = scrollView.ZoomFactor;
-                return true;
-            }
-
-            offset = Vector2.Zero;
-            zoomFactor = 1f;
-            return false;
         }
 
         public void UpdateBorderVisibility(Vector2 mousePosition, bool isPointerInside)
@@ -1236,13 +1100,11 @@ public sealed partial class RevealFocusPanel : Grid
             _panel._foregroundContainer.Children.InsertAtTop(_borderVisual);
             _isAttachedToContainer = true;
             _isBoundsDirty = true;
-            _hasScrollAnchor = false;
             _panel._activeItems.Add(this);
 
             if (_panel._isPointerInside)
             {
-                EnsureBoundsUpToDate();
-                UpdateBorderVisibility(_panel._lastMousePosition, true);
+                _panel.ScheduleBoundsRefresh();
             }
         }
 
@@ -1260,12 +1122,8 @@ public sealed partial class RevealFocusPanel : Grid
             _fadeVersion++;
             _isPressed = false;
             _isBoundsDirty = true;
-            _hasScrollAnchor = false;
-            _scrollHostResolved = false;
-            _scrollHostRef = null;
             _lastPosition = new Vector2(float.NaN, float.NaN);
             _lastSize = new Vector2(float.NaN, float.NaN);
-            _anchorPosition = new Vector2(float.NaN, float.NaN);
             SetBorderVisible(false);
             SetOverlayVisible(false);
             _isAttachedToContainer = false;
@@ -1294,7 +1152,6 @@ public sealed partial class RevealFocusPanel : Grid
             }
 
             _isBoundsDirty = true;
-            _hasScrollAnchor = false;
             _panel.ScheduleBoundsRefresh();
         }
 
@@ -1308,43 +1165,11 @@ public sealed partial class RevealFocusPanel : Grid
                 return;
             }
 
-            if (!_panel._isPointerInside)
-            {
-                _isBoundsDirty = true;
-                _hasScrollAnchor = false;
-                return;
-            }
-
-            if (_isBoundsDirty)
+            _isBoundsDirty = true;
+            if (_panel._isPointerInside)
             {
                 _panel.ScheduleBoundsRefresh();
-                return;
             }
-
-            FrameworkElement? host = GetOrResolveScrollHost(sender);
-            if (host is null)
-            {
-                // 滚动容器在 RevealFocusPanel 外侧（如 GalleryWindow），滚动不影响相对坐标
-                return;
-            }
-
-            if (
-                _hasScrollAnchor
-                && TryGetScrollState(host, out Vector2 currentOffset, out float zoomFactor)
-                && MathF.Abs(zoomFactor - 1f) <= 0.001f
-            )
-            {
-                if (currentOffset != _lastAppliedScrollOffset)
-                {
-                    // 纯滚动位移：由偏移差值补偿坐标，避免逐项 TransformToVisual
-                    _panel.ScheduleBoundsRefresh();
-                    return;
-                }
-            }
-
-            _isBoundsDirty = true;
-            _hasScrollAnchor = false;
-            _panel.ScheduleBoundsRefresh();
         }
 
         private void OnVisibilityChanged(DependencyObject sender, DependencyProperty property)
@@ -1364,7 +1189,6 @@ public sealed partial class RevealFocusPanel : Grid
             else
             {
                 _isBoundsDirty = true;
-                _hasScrollAnchor = false;
                 _panel.ScheduleBoundsRefresh();
             }
         }

@@ -19,13 +19,12 @@
                                        Foreground="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
                                        IconVariant="{TemplateBinding IconVarient}"
                                        Symbol="{TemplateBinding Symbol}"/>
-                        <Image x:Name="PART_Image"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Canvas.ZIndex="1"
-                               Opacity="0"
-                               Stretch="{TemplateBinding Stretch}"
-                               UseLayoutRounding="False"/>
+                        <Border x:Name="PART_ImageHost"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Canvas.ZIndex="1"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Opacity="0"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

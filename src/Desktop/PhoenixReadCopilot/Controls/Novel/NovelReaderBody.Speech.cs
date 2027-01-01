@@ -376,6 +376,7 @@ internal sealed partial class NovelReaderBody
                     : EstimateSpreadForParagraph(
                         targetDoc,
                         Math.Max(0, matchedListIndex),
+                        localStart,
                         _currentColumnCount
                     );
         }

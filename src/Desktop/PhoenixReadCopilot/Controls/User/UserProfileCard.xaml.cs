@@ -44,10 +44,15 @@ internal sealed partial class UserProfileCard : UserControl
 
     private void OnAvatarClick(object sender, RoutedEventArgs e)
     {
-        if (
-            ViewModel?.AvatarUrl is not null
-            && Uri.TryCreate(ViewModel.AvatarUrl, UriKind.Absolute, out Uri? uri)
-        )
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        string avatarUrl = !string.IsNullOrWhiteSpace(ViewModel.LargeAvatarUrl)
+            ? ViewModel.LargeAvatarUrl
+            : ViewModel.AvatarUrl;
+        if (Uri.TryCreate(avatarUrl, UriKind.Absolute, out Uri? uri))
         {
             new GalleryWindow(uri, [uri]).Activate();
         }

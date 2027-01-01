@@ -129,6 +129,9 @@
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
+                <!--  库  -->
+                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Library}"/>
+
                 <community:SettingsExpander Description="{x:Bind strings:Resources.ScreenshotDescription}" Header="{x:Bind strings:Resources.Screenshot}">
                     <community:SettingsExpander.HeaderIcon>
                         <ic:SymbolIcon Symbol="Screenshot"/>
@@ -148,9 +151,6 @@
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
-
-                <!--  库  -->
-                <TextBlock Margin="0,16,0,5" Text="{x:Bind strings:Resources.Library}"/>
 
                 <community:SettingsExpander Description="{x:Bind strings:Resources.DownloadSettingDescription}" Header="{x:Bind strings:Resources.DownloadSetting}">
                     <community:SettingsExpander.HeaderIcon>

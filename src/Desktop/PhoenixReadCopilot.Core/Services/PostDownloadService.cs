@@ -16,6 +16,7 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class PostDownloadService(
     ILogger<PostDownloadService> logger,
     ISettingsService settingsService,
+    IPathService pathService,
     INotificationService notificationService,
     IStatisticsService statisticsService,
     IHttpClientFactory httpClientFactory
@@ -23,6 +24,7 @@ public sealed class PostDownloadService(
 {
     private readonly ILogger<PostDownloadService> _logger = logger;
     private readonly ISettingsService _settingsService = settingsService;
+    private readonly IPathService _pathService = pathService;
     private readonly INotificationService _notificationService = notificationService;
     private readonly IStatisticsService _statisticsService = statisticsService;
     private readonly HttpClient _httpClient = httpClientFactory.CreateClient("PhoenixReadClient");
@@ -35,10 +37,7 @@ public sealed class PostDownloadService(
             string folder = _settingsService.Settings.DownloadFolder;
             if (string.IsNullOrWhiteSpace(folder))
             {
-                folder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
-                    "PhoenixRead Downloads"
-                );
+                folder = Path.Combine(_pathService.SystemDownloadsFolder, "PhoenixRead Downloads");
             }
 
             return folder;

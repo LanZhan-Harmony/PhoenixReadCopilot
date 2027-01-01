@@ -40,9 +40,9 @@ public interface IContentService
     Task<Post> GetPostDetailsAsync(string postId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 获取指定短剧的“相关作品”列表.
+    /// 获取指定短剧的相关推荐短剧.
     /// </summary>
-    Task<IReadOnlyList<RelatedWorkItem>> GetDramaRelatedWorksAsync(
+    Task<IReadOnlyList<Drama>> GetDramaRelatedDramasAsync(
         string dramaId,
         CancellationToken cancellationToken = default
     );

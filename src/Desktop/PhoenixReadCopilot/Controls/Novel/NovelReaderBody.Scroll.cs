@@ -1,6 +1,7 @@
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using PhoenixReadApi;
@@ -21,7 +22,8 @@ internal sealed partial class NovelReaderBody
         int ChapterIndex,
         NovelChapterDocument Document,
         StackPanel Container,
-        RichTextBlock RichText
+        RichTextBlock RichText,
+        List<Paragraph> Paragraphs
     );
 
     private readonly List<ScrollChapterEntry> _scrollEntries = [];
@@ -71,16 +73,20 @@ internal sealed partial class NovelReaderBody
         ScrollChaptersPanel.Children.Add(entry.Container);
         UpdateScrollEndFooterVisibility();
 
-        double targetRatio = 0d;
+        int pendingParagraphIndex = _pendingParagraphIndex;
+        int pendingCharOffset = _pendingCharOffset;
+        bool openAtLastPage = false;
+        double fallbackRatio = 0d;
         if (_hasPendingRestore)
         {
             if (_pendingOpenAtLastPage)
             {
-                targetRatio = 1d;
+                openAtLastPage = true;
+                fallbackRatio = 1d;
             }
-            else if (_pendingParagraphIndex > 0 && doc.Paragraphs.Count > 0)
+            else if (pendingParagraphIndex > 0 && doc.Paragraphs.Count > 0)
             {
-                targetRatio = (double)_pendingParagraphIndex / doc.Paragraphs.Count;
+                fallbackRatio = (double)pendingParagraphIndex / doc.Paragraphs.Count;
             }
 
             _hasPendingRestore = false;
@@ -102,12 +108,34 @@ internal sealed partial class NovelReaderBody
             try
             {
                 ScrollViewport.UpdateLayout();
-                double offset = Math.Clamp(targetRatio, 0d, 1d) * ScrollViewport.ScrollableHeight;
+                double maxScroll = Math.Max(0d, ScrollViewport.ScrollableHeight);
+                double offset = Math.Clamp(fallbackRatio, 0d, 1d) * maxScroll;
+                if (openAtLastPage)
+                {
+                    offset = maxScroll;
+                }
+                else if (
+                    pendingParagraphIndex > 0
+                    && pendingParagraphIndex < entry.Paragraphs.Count
+                )
+                {
+                    double? anchorY = TryGetScrollAnchorOffset(
+                        entry,
+                        pendingParagraphIndex,
+                        pendingCharOffset
+                    );
+                    if (anchorY is { } y)
+                    {
+                        offset = Math.Clamp(y, 0d, maxScroll);
+                    }
+                }
+
+                double resolvedRatio = maxScroll > 0d ? Math.Clamp(offset / maxScroll, 0d, 1d) : 0d;
                 ScrollViewport.ChangeView(null, offset, null, disableAnimation: true);
                 ViewModel?.UpdateScrollPosition(
-                    targetRatio,
-                    _pendingParagraphIndex,
-                    _pendingCharOffset
+                    resolvedRatio,
+                    pendingParagraphIndex,
+                    pendingCharOffset
                 );
             }
             finally
@@ -139,10 +167,11 @@ internal sealed partial class NovelReaderBody
             container.Children.Add(CreateScrollDivider());
         }
 
+        List<Paragraph> paragraphs = [];
         RichTextBlock rtb = NovelRichTextBuilder.Build(
             doc,
             settings,
-            recordedParagraphs: null,
+            recordedParagraphs: paragraphs,
             includeAuthorNote: false
         );
         ApplyThemeToRichTextBlock(rtb);
@@ -201,7 +230,7 @@ internal sealed partial class NovelReaderBody
             container.Children.Add(noteBorder);
         }
 
-        return new ScrollChapterEntry(chapterIndex, doc, container, rtb);
+        return new ScrollChapterEntry(chapterIndex, doc, container, rtb, paragraphs);
     }
 
     private async Task TryAppendNextScrollChapterAsync(int generation)
@@ -549,22 +578,136 @@ internal sealed partial class NovelReaderBody
         }
 
         _currentDoc = active.Document;
-        int paraIdx =
-            active.Document.Paragraphs.Count > 0
-                ? Math.Clamp(
-                    (int)Math.Floor(activeRatio * active.Document.Paragraphs.Count),
-                    0,
-                    active.Document.Paragraphs.Count - 1
-                )
-                : 0;
+        (int paraIdx, int charOffset) = ResolveScrollAnchor(active, activeRatio);
         ViewModel.UpdateActiveScrollChapter(
             active.ChapterIndex,
             active.Document,
             activeRatio,
             paraIdx,
-            0
+            charOffset
         );
         ApplyBehaviorVisibility();
+    }
+
+    private double? TryGetScrollAnchorOffset(
+        ScrollChapterEntry entry,
+        int paragraphIndex,
+        int charOffset
+    )
+    {
+        try
+        {
+            int idx = Math.Clamp(paragraphIndex, 0, entry.Paragraphs.Count - 1);
+            TextPointer ptr =
+                charOffset > 0
+                    ? ResolveCharacterPointer(entry.Paragraphs[idx], charOffset)
+                    : entry.Paragraphs[idx].ContentStart;
+            Rect rect = ptr.GetCharacterRect(LogicalDirection.Forward);
+            if (rect.IsEmpty)
+            {
+                return null;
+            }
+
+            GeneralTransform transform = entry.RichText.TransformToVisual(ScrollViewport);
+            Rect rel = transform.TransformBounds(rect);
+            return ScrollViewport.VerticalOffset + rel.Top - 16d;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private (int ParagraphIndex, int CharOffset) ResolveScrollAnchor(
+        ScrollChapterEntry entry,
+        double fallbackRatio
+    )
+    {
+        int count = Math.Min(entry.Paragraphs.Count, entry.Document.Paragraphs.Count);
+        if (count == 0)
+        {
+            return (0, 0);
+        }
+
+        const double AnchorY = 24d;
+        try
+        {
+            GeneralTransform transform = entry.RichText.TransformToVisual(ScrollViewport);
+            int lo = 0;
+            int hi = count - 1;
+            int candidate = -1;
+            while (lo <= hi)
+            {
+                int mid = lo + (hi - lo) / 2;
+                int len = entry.Document.Paragraphs[mid].Text.Length;
+                TextPointer endPtr =
+                    len > 0
+                        ? ResolveCharacterPointer(entry.Paragraphs[mid], len - 1)
+                        : entry.Paragraphs[mid].ContentStart;
+                Rect endRect = endPtr.GetCharacterRect(LogicalDirection.Forward);
+                if (endRect.IsEmpty)
+                {
+                    candidate = -1;
+                    break;
+                }
+
+                Rect relEnd = transform.TransformBounds(endRect);
+                if (relEnd.Bottom >= AnchorY)
+                {
+                    candidate = mid;
+                    hi = mid - 1;
+                }
+                else
+                {
+                    lo = mid + 1;
+                }
+            }
+
+            if (candidate >= 0)
+            {
+                Paragraph para = entry.Paragraphs[candidate];
+                Rect startRect = para.ContentStart.GetCharacterRect(LogicalDirection.Forward);
+                if (!startRect.IsEmpty)
+                {
+                    Rect relStart = transform.TransformBounds(startRect);
+                    int textLen = entry.Document.Paragraphs[candidate].Text.Length;
+                    if (relStart.Top < AnchorY - 4d && textLen > 1)
+                    {
+                        int cLo = 0;
+                        int cHi = textLen - 1;
+                        int bestOffset = 0;
+                        while (cLo <= cHi)
+                        {
+                            int cMid = cLo + (cHi - cLo) / 2;
+                            Rect r = ResolveCharacterPointer(para, cMid)
+                                .GetCharacterRect(LogicalDirection.Forward);
+                            if (r.IsEmpty)
+                            {
+                                break;
+                            }
+
+                            if (transform.TransformBounds(r).Bottom >= AnchorY)
+                            {
+                                bestOffset = cMid;
+                                cHi = cMid - 1;
+                            }
+                            else
+                            {
+                                cLo = cMid + 1;
+                            }
+                        }
+
+                        return (candidate, bestOffset);
+                    }
+                }
+
+                return (candidate, 0);
+            }
+        }
+        catch { }
+
+        int fallbackIdx = Math.Clamp((int)Math.Floor(fallbackRatio * count), 0, count - 1);
+        return (fallbackIdx, 0);
     }
 
     private void OnScrollViewportPointerWheelChanged(object sender, PointerRoutedEventArgs e)

@@ -574,10 +574,10 @@
     <value>追蹤使用者失敗，請稍後再試</value>
   </data>
   <data name="DownloadSetting" xml:space="preserve">
-    <value>下載設定</value>
+    <value>下載</value>
   </data>
   <data name="DownloadSettingDescription" xml:space="preserve">
-    <value>控制影片下載的預設行為</value>
+    <value>控制下載的預設行為</value>
   </data>
   <data name="DefaultDownloadFolder" xml:space="preserve">
     <value>預設下載資料夾</value>
@@ -1005,7 +1005,7 @@
     <value>清除已儲存的認證憑證（匿名或登入帳號的憑證）</value>
   </data>
   <data name="ClearCacheDescription" xml:space="preserve">
-    <value>清除快取的短劇、影片、書籍和播放網址</value>
+    <value>清除快取的詳細資訊、播放網址、縮圖等</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>清除</value>
@@ -1509,7 +1509,7 @@
     <value>盡量不展示AI內容</value>
   </data>
   <data name="HideAiGeneratedContentDescription" xml:space="preserve">
-    <value>開啟後，將過濾首頁、短劇搜尋、上新日曆中的 AI 生成短劇</value>
+    <value>開啟後，將過濾 AI 生成的短劇、合輯、短影音等內容</value>
   </data>
   <data name="Trailer" xml:space="preserve">
     <value>預告</value>

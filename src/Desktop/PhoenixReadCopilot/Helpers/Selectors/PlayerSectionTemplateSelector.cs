@@ -11,7 +11,7 @@ internal sealed partial class PlayerSectionTemplateSelector : DataTemplateSelect
 
     public DataTemplate? DramaReviewTemplate { get; set; }
 
-    public DataTemplate? RecommendTemplate { get; set; }
+    public DataTemplate? RecommendedTemplate { get; set; }
 
     public DataTemplate? PartTemplate { get; set; }
 
@@ -25,7 +25,7 @@ internal sealed partial class PlayerSectionTemplateSelector : DataTemplateSelect
         {
             DramaReviewSectionDetailViewModel => DramaReviewTemplate,
             CommentMainViewModel => CommentTemplate,
-            VideoPlayerRecommendSectionViewModelBase => RecommendTemplate,
+            VideoPlayerRecommendedSectionViewModelBase => RecommendedTemplate,
             VideoPlayerPartSectionDetailViewModel => PartTemplate,
             VideoPlayerPlaylistSectionViewModel => ShortVideoPlaylistTemplate,
             VideoPlayerInfoSectionDetailViewModel => InfoTemplate,

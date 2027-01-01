@@ -96,6 +96,9 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial string AvatarUrl { get; set; }
 
     [ObservableProperty]
+    public partial string LargeAvatarUrl { get; set; }
+
+    [ObservableProperty]
     public partial string BackgroundCoverUrl { get; set; }
 
     [ObservableProperty]
@@ -261,6 +264,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         UserName = string.Empty;
         HongguoId = string.Empty;
         AvatarUrl = string.Empty;
+        LargeAvatarUrl = string.Empty;
         BackgroundCoverUrl = string.Empty;
         Description = string.Empty;
     }

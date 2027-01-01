@@ -13,7 +13,6 @@ using PhoenixReadCopilot.Core.Models.Media;
 using PhoenixReadCopilot.Core.Models.Reading;
 using PhoenixReadCopilot.Pages.Overlay;
 using PhoenixReadCopilot.Strings;
-using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.Windows;
 using Windows.ApplicationModel.DataTransfer;
 using ZLogger;
@@ -1175,9 +1174,9 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         _ = InitializePageAsync(NovelNavigationArgs.FromNovel(novel, isIncognito: IsIncognito));
     }
 
-    private void OpenAdaptation(NovelAdaptationItemViewModel item)
+    private void OpenAdaptation(NovelAdaptationItem item)
     {
-        if (item.Drama is { Id.Length: > 0 } drama)
+        if (item.Value is Drama { Id.Length: > 0 } drama)
         {
             if (IsFullScreen)
             {
@@ -1194,7 +1193,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        if (item.Audiobook is { Id.Length: > 0 } audiobook)
+        if (item.Value is Audiobook { Id.Length: > 0 } audiobook)
         {
             if (IsFullScreen)
             {
@@ -1288,19 +1287,22 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         ProgressRecord? remote
     )
     {
-        if (!string.IsNullOrWhiteSpace(args.InitialChapterId))
+        if (!args.PreferSavedProgress)
         {
-            int idx = FindChapterIndex(chapters, args.InitialChapterId);
-            if (idx >= 0)
+            if (!string.IsNullOrWhiteSpace(args.InitialChapterId))
             {
+                int idx = FindChapterIndex(chapters, args.InitialChapterId);
+                if (idx >= 0)
+                {
+                    return (idx, 0, 0, null);
+                }
+            }
+
+            if (args.InitialChapterNumber is > 0)
+            {
+                int idx = Math.Clamp(args.InitialChapterNumber.Value - 1, 0, chapters.Count - 1);
                 return (idx, 0, 0, null);
             }
-        }
-
-        if (args.InitialChapterNumber is > 0)
-        {
-            int idx = Math.Clamp(args.InitialChapterNumber.Value - 1, 0, chapters.Count - 1);
-            return (idx, 0, 0, null);
         }
 
         NovelReadingProgress? chosenLocal = local;
@@ -1342,6 +1344,21 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
                     title
                 );
             }
+        }
+
+        if (!string.IsNullOrWhiteSpace(args.InitialChapterId))
+        {
+            int idx = FindChapterIndex(chapters, args.InitialChapterId);
+            if (idx >= 0)
+            {
+                return (idx, 0, 0, null);
+            }
+        }
+
+        if (args.InitialChapterNumber is > 0)
+        {
+            int idx = Math.Clamp(args.InitialChapterNumber.Value - 1, 0, chapters.Count - 1);
+            return (idx, 0, 0, null);
         }
 
         return (0, 0, 0, null);

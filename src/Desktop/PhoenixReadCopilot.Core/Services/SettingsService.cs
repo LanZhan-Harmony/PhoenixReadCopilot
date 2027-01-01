@@ -14,6 +14,7 @@ namespace PhoenixReadCopilot.Core.Services;
 public sealed class SettingsService : ISettingsService, IDisposable
 {
     private readonly ILogger<SettingsService> _logger;
+    private readonly IPathService _pathService;
     private readonly string _filePath;
     private readonly Debouncer _writeSettingsDebouncer;
 
@@ -36,6 +37,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
     public SettingsService(ILogger<SettingsService> logger, IPathService pathService)
     {
         _logger = logger;
+        _pathService = pathService;
         _filePath = Path.Combine(pathService.SettingsFolderPath, "settings.json");
         _writeSettingsDebouncer = new Debouncer(TimeSpan.FromMilliseconds(500), ex =>
             _logger.ZLogError(ex, $"Failed to save settings to disk")
@@ -45,6 +47,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
 
     private AppSettings LoadFromDisk()
     {
+        AppSettings settings;
         try
         {
             if (!File.Exists(_filePath))
@@ -52,12 +55,13 @@ public sealed class SettingsService : ISettingsService, IDisposable
                 _logger.ZLogInformation(
                     $"[SettingsService] Settings file does not exist, using default values"
                 );
-                return new AppSettings();
+                settings = new AppSettings();
             }
-
-            string json = File.ReadAllText(_filePath);
-            AppSettings? loaded = JsonAotSerializer.Deserialize<AppSettings>(json);
-            return loaded ?? new AppSettings();
+            else
+            {
+                string json = File.ReadAllText(_filePath);
+                settings = JsonAotSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            }
         }
         catch (JsonException ex)
         {
@@ -66,7 +70,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
                 $"[SettingsService] JSON parsing failed, backup corrupted file and use default values"
             );
             BackupCorruptedFile();
-            return new AppSettings();
+            settings = new AppSettings();
         }
         catch (Exception ex)
         {
@@ -74,8 +78,18 @@ public sealed class SettingsService : ISettingsService, IDisposable
                 ex,
                 $"[SettingsService] Failed to load settings, using default values"
             );
-            return new AppSettings();
+            settings = new AppSettings();
         }
+
+        if (string.IsNullOrWhiteSpace(settings.DownloadFolder))
+        {
+            settings.DownloadFolder = Path.Combine(
+                _pathService.SystemDownloadsFolder,
+                "PhoenixRead Downloads"
+            );
+        }
+
+        return settings;
     }
 
     public async Task SaveToDiskAsync()

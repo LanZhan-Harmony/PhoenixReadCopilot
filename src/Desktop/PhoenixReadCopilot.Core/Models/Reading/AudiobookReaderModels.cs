@@ -146,7 +146,8 @@ public sealed record AudiobookNavigationArgs(
     bool IsIncognito = false,
     bool PreferAiMode = false,
     bool AutoStartPlayback = true,
-    LocalLibraryEntry? LocalEntry = null
+    LocalLibraryEntry? LocalEntry = null,
+    bool PreferSavedProgress = false
 )
 {
     public static AudiobookNavigationArgs FromAudiobook(
@@ -156,7 +157,8 @@ public sealed record AudiobookNavigationArgs(
         int? initialToneId = null,
         long? initialPositionMs = null,
         bool isIncognito = false,
-        LocalLibraryEntry? localEntry = null
+        LocalLibraryEntry? localEntry = null,
+        bool preferSavedProgress = false
     ) =>
         new(
             audiobook.Id,
@@ -171,7 +173,8 @@ public sealed record AudiobookNavigationArgs(
             isIncognito,
             PreferAiMode: false,
             AutoStartPlayback: true,
-            LocalEntry: localEntry
+            LocalEntry: localEntry,
+            PreferSavedProgress: preferSavedProgress
         );
 
     public static AudiobookNavigationArgs FromNovel(

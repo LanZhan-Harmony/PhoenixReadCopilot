@@ -170,6 +170,7 @@ internal sealed class VideoSourceLoadCoordinator(
         }
 
         _session.Metadata.DramaDetails = details;
+        _session.SectionsVm.SetSourceNovel(dramaId, details.SourceNovel);
         _session.StatisticsTracker.SyncDramaMetadata(details);
         _session.Playlist.SetParts([
             .. details.Episodes.Select(ep => new PlayerPartItem(
