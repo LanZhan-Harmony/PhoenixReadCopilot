@@ -110,7 +110,9 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <Grid Grid.Column="0" ColumnSpacing="6">
+                            <Grid Grid.Column="0"
+                                  ColumnSpacing="6"
+                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(AuthorName)}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>

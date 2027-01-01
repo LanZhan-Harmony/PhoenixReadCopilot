@@ -908,9 +908,6 @@
   <data name="DramaReviews" xml:space="preserve">
     <value>Reviews</value>
   </data>
-  <data name="UnsupportedContentTip" xml:space="preserve">
-    <value>Novels, comics, and audiobooks are not supported yet</value>
-  </data>
   <data name="Author" xml:space="preserve">
     <value>Author</value>
   </data>
@@ -1296,10 +1293,10 @@
     <value>Confirm batch delete</value>
   </data>
   <data name="ConfirmBatchDeleteLocalDownloadFormat" xml:space="preserve">
-    <value>Delete the {0} selected local downloads and all their video files? This cannot be undone.</value>
+    <value>Delete the {0} selected local downloads and all their files? This cannot be undone.</value>
   </data>
   <data name="ConfirmDeleteSingleLocalDownloadContent" xml:space="preserve">
-    <value>Delete this local download and all its video files? This cannot be undone.</value>
+    <value>Delete this local download and all its files? This cannot be undone.</value>
   </data>
   <data name="ConfirmBatchDeleteItemsFormat" xml:space="preserve">
     <value>Are you sure you want to delete the {0} selected items?</value>
@@ -1485,7 +1482,7 @@
     <value>Play Online</value>
   </data>
   <data name="SwitchToOnlinePlaybackDescription" xml:space="preserve">
-    <value>Switch to online source for comments &amp; danmaku</value>
+    <value>Switch to online source for comments &amp; interactions</value>
   </data>
   <data name="OnlinePlaybackUnavailable" xml:space="preserve">
     <value>Online playback is unavailable for this content</value>
@@ -1502,7 +1499,7 @@
   <data name="SwitchToOnlineReadingDescription" xml:space="preserve">
     <value>Switch to online source for comments &amp; interactions</value>
   </data>
-  <data name="OnlineReadingUnavailable" xml:space="preserve">
+  <data name="PostOnlineReadingUnavailable" xml:space="preserve">
     <value>Online reading is unavailable for this post</value>
   </data>
   <data name="HideAiGeneratedContent" xml:space="preserve">
@@ -1979,9 +1976,6 @@
   <data name="NovelDramaAdaptation" xml:space="preserve">
     <value>Drama adaptation</value>
   </data>
-  <data name="NovelAudiobookAdaptation" xml:space="preserve">
-    <value>Audiobook</value>
-  </data>
   <data name="NovelResetSettings" xml:space="preserve">
     <value>Reset to defaults</value>
   </data>
@@ -2029,14 +2023,8 @@
   <data name="NovelNoMatchingChapters" xml:space="preserve">
     <value>No matching chapters found</value>
   </data>
-  <data name="NovelSwitchToOnlineReading" xml:space="preserve">
-    <value>Switch to online reading</value>
-  </data>
-  <data name="NovelSwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>Load latest chapters, details, and recommendations</value>
-  </data>
   <data name="NovelOnlineReadingUnavailable" xml:space="preserve">
-    <value>Online content is currently unavailable</value>
+    <value>Online reading is unavailable for this novel</value>
   </data>
   <data name="NovelThemeTransparent" xml:space="preserve">
     <value>Transparent / Follow app</value>
@@ -2346,14 +2334,8 @@
   <data name="ComicNoMatchingChapters" xml:space="preserve">
     <value>No matching chapters found</value>
   </data>
-  <data name="ComicSwitchToOnlineReading" xml:space="preserve">
-    <value>Switch to online reading</value>
-  </data>
-  <data name="ComicSwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>Load all online chapters and recommendations</value>
-  </data>
   <data name="ComicOnlineReadingUnavailable" xml:space="preserve">
-    <value>Online reading is currently unavailable for this comic</value>
+    <value>Online reading is unavailable for this comic</value>
   </data>
   <data name="ComicDownloadedChapterCountFormat" xml:space="preserve">
     <value>{0} chapters downloaded</value>
@@ -2639,6 +2621,9 @@
   </data>
   <data name="AudiobookCoverDownloaded" xml:space="preserve">
     <value>Cover image saved</value>
+  </data>
+  <data name="AudiobookOnlinePlaybackUnavailable" xml:space="preserve">
+    <value>Online playback is unavailable for this audiobook</value>
   </data>
   <data name="NovelReadAloud" xml:space="preserve">
     <value>Read aloud</value>

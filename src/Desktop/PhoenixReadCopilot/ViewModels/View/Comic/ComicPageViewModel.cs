@@ -262,6 +262,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
             IsLocalMode && !string.IsNullOrWhiteSpace(_comicId);
         RecommendedSection.Clear();
         RelatedNovelSection.Clear();
+        UpdateSectionTabs(IsLocalMode);
         SelectedSection = CatalogSection;
 
         _pageCts = new CancellationTokenSource();
@@ -1036,6 +1037,39 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
             _details?.Comic
         );
         DetailSection.IsFavorited = next;
+    }
+
+    private void UpdateSectionTabs(bool isLocalMode)
+    {
+        List<IComicSectionViewModel> desired =
+        [
+            CatalogSection,
+            DetailSection,
+            BookmarkSection,
+        ];
+        if (!isLocalMode)
+        {
+            desired.Add(RecommendedSection);
+            desired.Add(RelatedNovelSection);
+        }
+
+        if (Sections.SequenceEqual(desired))
+        {
+            return;
+        }
+
+        if (SelectedSection is null || !desired.Contains(SelectedSection))
+        {
+            SelectedSection = CatalogSection;
+        }
+
+        Sections.Clear();
+        foreach (IComicSectionViewModel section in desired)
+        {
+            Sections.Add(section);
+        }
+
+        SectionInitialized?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task SwitchToOnlineReadingAsync()

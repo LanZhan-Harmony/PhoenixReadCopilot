@@ -135,13 +135,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
                 typeof(ComicPage),
                 ComicNavigationArgs.FromComic(comic)
             );
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]
@@ -162,13 +156,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
                 typeof(ComicPage),
                 ComicNavigationArgs.FromComic(comic, isIncognito: true)
             );
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]
@@ -183,13 +171,7 @@ internal sealed partial class SearchBookItemViewModel : ViewModelBase
         if (Data.Value is Comic comic && !string.IsNullOrWhiteSpace(comic.Id))
         {
             StandaloneWindow.OpenComic(ComicNavigationArgs.FromComic(comic));
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]

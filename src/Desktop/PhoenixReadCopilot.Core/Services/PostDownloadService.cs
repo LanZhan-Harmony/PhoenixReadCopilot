@@ -27,7 +27,7 @@ public sealed class PostDownloadService(
     private readonly IPathService _pathService = pathService;
     private readonly INotificationService _notificationService = notificationService;
     private readonly IStatisticsService _statisticsService = statisticsService;
-    private readonly HttpClient _httpClient = httpClientFactory.CreateClient("PhoenixReadClient");
+    private readonly HttpClient _httpClient = httpClientFactory.CreateClient("MediaDownloadClient");
 
     /// <inheritdoc/>
     public string DownloadFolderPath
@@ -92,8 +92,14 @@ public sealed class PostDownloadService(
                 string fileName = $"{i + 1:D3}{ext}";
                 string savePath = Path.Combine(targetDir, fileName);
 
-                byte[] bytes = await _httpClient.GetByteArrayAsync(img.Url, cancellationToken);
-                await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
+                await LocalDownloadStore.ExecuteWithRetryAsync(
+                    async token =>
+                    {
+                        byte[] bytes = await _httpClient.GetByteArrayAsync(img.Url, token);
+                        await File.WriteAllBytesAsync(savePath, bytes, token);
+                    },
+                    cancellationToken
+                );
 
                 imageMetas.Add(
                     new LocalItemMetadata

@@ -24,7 +24,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
     private readonly ISettingsService _settingsService;
     private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly HttpClient _httpClient;
     private readonly ILogger<AudiobookDownloadService> _logger;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _activeTasks = new();
 
@@ -43,7 +43,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         _settingsService = settingsService;
         _pathService = pathService;
         _notificationService = notificationService;
-        _httpClientFactory = httpClientFactory;
+        _httpClient = httpClientFactory.CreateClient("MediaDownloadClient");
         _logger = logger;
         _notificationService.CancelDownloadRequested += OnCancelDownloadRequested;
     }
@@ -108,28 +108,34 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         try
         {
             string? coverFile = await EnsureCoverSavedAsync(details.Audiobook, folderPath, ct);
-            string relPath = await DownloadAndDecryptChapterCoreAsync(
-                details,
-                chapter,
-                playbackBookId,
-                toneId,
-                toneTitle,
-                folderPath,
-                coverFile,
-                onByteProgress: p =>
-                {
-                    _notificationService.UpdateProgressNotification(
-                        tag: tag,
-                        headerTitle: "DownloadingItemFormat".GetLocalized(details.Audiobook.Title),
-                        progressBarTitle: displayTitle,
-                        status: "AudiobookDownloadingSingleProgressFormat".GetLocalized(
-                            $"{(int)Math.Clamp(p * 100d, 0d, 100d)}%"
-                        ),
-                        progress: Math.Clamp(p, 0d, 1d),
-                        isCompleted: false,
-                        showCancelButton: true
-                    );
-                },
+            string relPath = await LocalDownloadStore.ExecuteWithRetryAsync(
+                token =>
+                    DownloadAndDecryptChapterCoreAsync(
+                        details,
+                        chapter,
+                        playbackBookId,
+                        toneId,
+                        toneTitle,
+                        folderPath,
+                        coverFile,
+                        onByteProgress: p =>
+                        {
+                            _notificationService.UpdateProgressNotification(
+                                tag: tag,
+                                headerTitle: "DownloadingItemFormat".GetLocalized(
+                                    details.Audiobook.Title
+                                ),
+                                progressBarTitle: displayTitle,
+                                status: "AudiobookDownloadingSingleProgressFormat".GetLocalized(
+                                    $"{(int)Math.Clamp(p * 100d, 0d, 100d)}%"
+                                ),
+                                progress: Math.Clamp(p, 0d, 1d),
+                                isCompleted: false,
+                                showCancelButton: true
+                            );
+                        },
+                        token
+                    ),
                 ct
             );
 
@@ -499,8 +505,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
 
         try
         {
-            using HttpClient http = _httpClientFactory.CreateClient("PhoenixReadClient");
-            using HttpResponseMessage response = await http.GetAsync(
+            using HttpResponseMessage response = await _httpClient.GetAsync(
                 url,
                 HttpCompletionOption.ResponseHeadersRead,
                 ct
@@ -533,7 +538,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
 
                     await fs.WriteAsync(buffer.AsMemory(0, read), ct);
                     written += read;
-                    if (onByteProgress is not null && totalBytes > 0)
+                    if (onByteProgress is not null && totalBytes > 0 && !ct.IsCancellationRequested)
                     {
                         int pct = (int)(written * 100L / totalBytes);
                         if (pct != lastReportedPercent)
@@ -670,8 +675,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
 
         try
         {
-            using HttpClient http = _httpClientFactory.CreateClient("PhoenixReadClient");
-            byte[] bytes = await http.GetByteArrayAsync(audiobook.CoverUrl, ct);
+            byte[] bytes = await _httpClient.GetByteArrayAsync(audiobook.CoverUrl, ct);
             if (bytes.Length == 0)
             {
                 return null;
@@ -719,6 +723,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
                 cts.Cancel();
             }
             catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
     }
 

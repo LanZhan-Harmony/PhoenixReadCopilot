@@ -63,6 +63,21 @@ public static class ServiceHelper
             )
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
+        services
+            .AddHttpClient("MediaDownloadClient")
+            .UseSocketsHttpHandler(
+                (handler, _) =>
+                {
+                    handler.AutomaticDecompression = DecompressionMethods.All;
+                    handler.AllowAutoRedirect = true;
+                    handler.PooledConnectionLifetime = TimeSpan.FromMinutes(15);
+                    handler.PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2);
+                    handler.EnableMultipleHttp2Connections = true;
+                    handler.UseCookies = false;
+                }
+            )
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
         services.AddSingleton<IMediaMetadataCacheService, MediaMetadataCacheService>();
         services.AddSingleton<INovelService, NovelService>();
         services.AddSingleton<INovelStoreService, NovelStoreService>();

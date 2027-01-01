@@ -107,7 +107,7 @@
             <Button Padding="14,10"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
-                    AutomationProperties.Name="{x:Bind strings:Resources.NovelSwitchToOnlineReading}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SwitchToOnlineReading}"
                     Command="{x:Bind ViewModel.SwitchToOnlineReadingCommand, Mode=OneWay}"
                     CornerRadius="6"
                     Visibility="{x:Bind ViewModel.CanSwitchToOnlineReading, Mode=OneWay}">
@@ -121,15 +121,10 @@
                                    FontSize="18"
                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                    Symbol="Globe"/>
-                    <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock FontSize="14"
-                                   FontWeight="SemiBold"
-                                   Text="{x:Bind strings:Resources.NovelSwitchToOnlineReading}"/>
-                        <TextBlock FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="{x:Bind strings:Resources.NovelSwitchToOnlineReadingDescription}"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Text="{x:Bind strings:Resources.SwitchToOnlineReading}"/>
                     <ProgressRing Grid.Column="2"
                                   Width="16"
                                   Height="16"

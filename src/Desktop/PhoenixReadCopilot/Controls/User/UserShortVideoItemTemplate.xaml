@@ -12,10 +12,10 @@
     <!--  独立短视频卡片模板  -->
     <DataTemplate x:Key="UserShortVideoItemTemplate" x:DataType="items:UserShortVideoItemViewModel">
         <Button helper:HoverSelectionHelper.Enable="True"
+                AutomationProperties.Name="{x:Bind Title}"
                 Command="{x:Bind PlayCommand}"
                 DataContext="{x:Bind}"
-                Style="{StaticResource GridRepeaterItemStyle}"
-                AutomationProperties.Name="{x:Bind Title}">
+                Style="{StaticResource GridRepeaterItemStyle}">
             <Button.ContextFlyout>
                 <MenuFlyout ShouldConstrainToRootBounds="False">
                     <MenuFlyoutItem Command="{x:Bind PlayIncognitoCommand}" Text="{x:Bind strings:Resources.PlayIncognito}">
@@ -56,10 +56,10 @@
                     <RowDefinition Height="70"/>
                 </Grid.RowDefinitions>
                 <comp:CoverImage x:Name="CoverImage"
-                                       Grid.Row="0"
-                                       Margin="6"
-                                       CornerRadius="5"
-                                       Source="{x:Bind CoverUri}"/>
+                                 Grid.Row="0"
+                                 Margin="6"
+                                 CornerRadius="5"
+                                 Source="{x:Bind CoverUri}"/>
                 <CheckBox Grid.Row="0"
                           Margin="14,9,0,0"
                           HorizontalAlignment="Left"
@@ -111,7 +111,9 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <Grid Grid.Column="0" ColumnSpacing="6">
+                            <Grid Grid.Column="0"
+                                  ColumnSpacing="6"
+                                  Visibility="{x:Bind cvt:Converter.StringToVisibility(AuthorName)}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
@@ -130,18 +132,18 @@
                                            ToolTipService.ToolTip="{x:Bind AuthorName}"/>
                             </Grid>
                             <comp:IconTextBlock Grid.Column="1"
-                                                      IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                      Symbol="Heart"
-                                                      Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
-                                                      ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"
-                                                      Visibility="{x:Bind cvt:Converter.LongCountToVisibility(LikeCount)}"/>
+                                                IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                Symbol="Heart"
+                                                Text="{x:Bind cvt:Converter.LongCountToText(LikeCount)}"
+                                                ToolTipService.ToolTip="{x:Bind strings:Resources.LikeCount}"
+                                                Visibility="{x:Bind cvt:Converter.LongCountToVisibility(LikeCount)}"/>
                         </Grid>
                         <comp:IconTextBlock IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  Symbol="History"
-                                                  Text="{x:Bind LastWatchedText}"
-                                                  TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                                  ToolTipService.ToolTip="{x:Bind LastWatchedText}"
-                                                  Visibility="{x:Bind IsHistoryItem}"/>
+                                            Symbol="History"
+                                            Text="{x:Bind LastWatchedText}"
+                                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
+                                            ToolTipService.ToolTip="{x:Bind LastWatchedText}"
+                                            Visibility="{x:Bind IsHistoryItem}"/>
                     </Grid>
                 </Grid>
             </Grid>

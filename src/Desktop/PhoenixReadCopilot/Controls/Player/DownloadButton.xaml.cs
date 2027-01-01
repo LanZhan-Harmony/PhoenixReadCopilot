@@ -67,7 +67,10 @@ internal sealed partial class DownloadButton : UserControl
         downloadDanmakuItem.Click += async (_, _) => await DownloadCurrentDanmakuAsync();
         DownloadFlyout.Items.Add(downloadDanmakuItem);
 
-        if (ViewModel.Parts is { Count: > 1 })
+        if (
+            ViewModel.CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum
+            && ViewModel.Parts is { Count: > 1 }
+        )
         {
             DownloadFlyout.Items.Add(new MenuFlyoutSeparator());
 

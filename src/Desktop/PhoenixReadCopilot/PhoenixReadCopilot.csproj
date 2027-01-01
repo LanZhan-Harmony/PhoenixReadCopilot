@@ -112,8 +112,8 @@
 
   <!-- Publish Properties -->
   <PropertyGroup>
-    <!--<PublishAot>true</PublishAot>-->
-    <!--<OptimizationPreference>Speed</OptimizationPreference>-->
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
     <GenerateAppInstallerFile>False</GenerateAppInstallerFile>

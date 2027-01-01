@@ -46,7 +46,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
         _playbackMediaService = playbackMediaService;
         _danmakuService = danmakuService;
         _statisticsService = statisticsService;
-        _httpClient = httpClientFactory.CreateClient("PhoenixReadClient");
+        _httpClient = httpClientFactory.CreateClient("MediaDownloadClient");
         _notificationService.CancelDownloadRequested += OnCancelDownloadRequested;
     }
 
@@ -101,19 +101,55 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
         try
         {
             CancellationToken ct = linkedCts.Token;
-            IReadOnlyList<PlaybackMedia> mediaList = await ResolveMediaAsync(
-                work.MediaType,
-                work.MediaId,
-                episode.VideoId,
-                ct
-            );
+            string stem = LocalDownloadStore.FormatItemStem(episode.Number);
+            string fileName = $"{stem}.mp4";
+            (bool found, string? outputPath, PlaybackMedia? targetMedia) =
+                await LocalDownloadStore.ExecuteWithRetryAsync(
+                    async token =>
+                    {
+                        IReadOnlyList<PlaybackMedia> mediaList = await ResolveMediaAsync(
+                            work.MediaType,
+                            work.MediaId,
+                            episode.VideoId,
+                            token
+                        );
 
-            PlaybackMedia? targetMedia = MediaQualityHelper.SelectBestMedia(
-                mediaList,
-                _settingsService.Settings.DownloadPreferQuality
-            );
+                        PlaybackMedia? media = MediaQualityHelper.SelectBestMedia(
+                            mediaList,
+                            _settingsService.Settings.DownloadPreferQuality
+                        );
 
-            if (targetMedia is null)
+                        if (media is null)
+                        {
+                            return (
+                                Found: false,
+                                OutputPath: (string?)null,
+                                Media: (PlaybackMedia?)null
+                            );
+                        }
+
+                        string? path = await DownloadMediaToFileAsync(
+                            media,
+                            targetDir,
+                            fileName,
+                            progress =>
+                                _notificationService.UpdateProgressNotification(
+                                    tag: tag,
+                                    headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
+                                    progressBarTitle: itemLabel,
+                                    status: "DownloadingVideo".GetLocalized(),
+                                    progress: progress,
+                                    isCompleted: false,
+                                    showCancelButton: true
+                                ),
+                            token
+                        );
+                        return (Found: true, OutputPath: path, Media: media);
+                    },
+                    ct
+                );
+
+            if (!found || targetMedia is null)
             {
                 await _notificationService.RemoveNotificationAsync(tag);
                 _notificationService.ShowSystemNotification(
@@ -122,26 +158,6 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                 );
                 return null;
             }
-
-            string stem = LocalDownloadStore.FormatItemStem(episode.Number);
-            string fileName = $"{stem}.mp4";
-
-            string? outputPath = await DownloadMediaToFileAsync(
-                targetMedia,
-                targetDir,
-                fileName,
-                progress =>
-                    _notificationService.UpdateProgressNotification(
-                        tag: tag,
-                        headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
-                        progressBarTitle: itemLabel,
-                        status: "DownloadingVideo".GetLocalized(),
-                        progress: progress,
-                        isCompleted: false,
-                        showCancelButton: true
-                    ),
-                ct
-            );
 
             if (outputPath is not null)
             {
@@ -304,20 +320,23 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                     if (ok)
                     {
                         int done = Interlocked.Increment(ref completedCount);
-                        _notificationService.UpdateProgressNotification(
-                            tag: tag,
-                            headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
-                            progressBarTitle: work.Title,
-                            status: "DownloadedEpisodesProgressFormat".GetLocalizedPlural(
-                                total,
-                                "DownloadedEpisodesProgressSingularFormat",
-                                done,
-                                total
-                            ),
-                            progress: (double)done / total,
-                            isCompleted: false,
-                            showCancelButton: true
-                        );
+                        if (!batchCt.IsCancellationRequested)
+                        {
+                            _notificationService.UpdateProgressNotification(
+                                tag: tag,
+                                headerTitle: "DownloadingItemFormat".GetLocalized(work.Title),
+                                progressBarTitle: work.Title,
+                                status: "DownloadedEpisodesProgressFormat".GetLocalizedPlural(
+                                    total,
+                                    "DownloadedEpisodesProgressSingularFormat",
+                                    done,
+                                    total
+                                ),
+                                progress: (double)done / total,
+                                isCompleted: false,
+                                showCancelButton: true
+                            );
+                        }
                     }
                     else
                     {
@@ -531,10 +550,8 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
 
         try
         {
-            (string? path, bool empty) = await DownloadDanmakuFileCoreAsync(
-                work,
-                episode,
-                targetDir,
+            (string? path, bool empty) = await LocalDownloadStore.ExecuteWithRetryAsync(
+                token => DownloadDanmakuFileCoreAsync(work, episode, targetDir, token),
                 cancellationToken
             );
 
@@ -758,7 +775,8 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             {
                 cts.Cancel();
             }
-            catch { }
+            catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
     }
 
@@ -835,7 +853,11 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                     await fs.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                     totalRead += read;
 
-                    if (onProgress is not null && totalBytes is > 0)
+                    if (
+                        onProgress is not null
+                        && totalBytes is > 0
+                        && !cancellationToken.IsCancellationRequested
+                    )
                     {
                         double ratio = Math.Clamp((double)totalRead / totalBytes.Value, 0.0, 0.99);
                         int percent = (int)(ratio * 100);

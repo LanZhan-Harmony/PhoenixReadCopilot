@@ -344,7 +344,8 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         if (args.Novel is not null)
         {
             DetailSection.ApplyNovel(args.Novel);
-            UpdateSameCopyrightOwnerTabVisibility(
+            UpdateSectionTabs(
+                IsLocalMode,
                 !string.IsNullOrWhiteSpace(args.Novel.CopyrightOwner)
             );
         }
@@ -352,7 +353,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         {
             DetailSection.BookTitle = args.Title;
             DetailSection.CoverUri = args.CoverUri;
-            UpdateSameCopyrightOwnerTabVisibility(false);
+            UpdateSectionTabs(IsLocalMode, hasCopyrightOwner: false);
         }
 
         SameAuthorSection.Reset(_novelId);
@@ -407,7 +408,8 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             DetailSection.ApplyNovel(details.Novel);
             DetailSection.DownloadDetails = details;
             DetailSection.IsFavorited = await favTask;
-            UpdateSameCopyrightOwnerTabVisibility(
+            UpdateSectionTabs(
+                IsLocalMode,
                 !string.IsNullOrWhiteSpace(details.Novel.CopyrightOwner)
             );
             OnPropertyChanged(nameof(TotalChapterCount));
@@ -415,13 +417,16 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             _bookmarks = [.. await bookmarksTask];
             BookmarkSection.SetBookmarks(_bookmarks);
 
-            if (SelectedSection is NovelListSectionViewModel listSection)
+            if (!IsLocalMode)
             {
-                _ = listSection.EnsureLoadedAsync();
-            }
-            else if (SelectedSection is NovelAdaptationSectionViewModel adaptationSection)
-            {
-                _ = adaptationSection.EnsureLoadedAsync();
+                if (SelectedSection is NovelListSectionViewModel listSection)
+                {
+                    _ = listSection.EnsureLoadedAsync();
+                }
+                else if (SelectedSection is NovelAdaptationSectionViewModel adaptationSection)
+                {
+                    _ = adaptationSection.EnsureLoadedAsync();
+                }
             }
 
             if (details.Chapters.Count == 0)
@@ -1029,33 +1034,43 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         ExitCurrentWindowMode();
     }
 
-    private void UpdateSameCopyrightOwnerTabVisibility(bool visible)
+    private void UpdateSectionTabs(bool isLocalMode, bool hasCopyrightOwner)
     {
-        bool exists = Sections.Contains(SameCopyrightOwnerSection);
-        if (visible && !exists)
+        List<INovelSectionViewModel> desired =
+        [
+            CatalogSection,
+            DetailSection,
+            BookmarkSection,
+        ];
+        if (!isLocalMode)
         {
-            int insertIdx = Sections.IndexOf(SameAuthorSection);
-            if (insertIdx >= 0)
+            desired.Add(SameAuthorSection);
+            if (hasCopyrightOwner)
             {
-                Sections.Insert(insertIdx + 1, SameCopyrightOwnerSection);
-            }
-            else
-            {
-                Sections.Add(SameCopyrightOwnerSection);
+                desired.Add(SameCopyrightOwnerSection);
             }
 
-            SectionInitialized?.Invoke(this, EventArgs.Empty);
+            desired.Add(RelatedSection);
+            desired.Add(AdaptationSection);
         }
-        else if (!visible && exists)
-        {
-            if (SelectedSection == SameCopyrightOwnerSection)
-            {
-                SelectedSection = CatalogSection;
-            }
 
-            Sections.Remove(SameCopyrightOwnerSection);
-            SectionInitialized?.Invoke(this, EventArgs.Empty);
+        if (Sections.SequenceEqual(desired))
+        {
+            return;
         }
+
+        if (SelectedSection is null || !desired.Contains(SelectedSection))
+        {
+            SelectedSection = CatalogSection;
+        }
+
+        Sections.Clear();
+        foreach (INovelSectionViewModel section in desired)
+        {
+            Sections.Add(section);
+        }
+
+        SectionInitialized?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task SwitchToOnlineReadingAsync()

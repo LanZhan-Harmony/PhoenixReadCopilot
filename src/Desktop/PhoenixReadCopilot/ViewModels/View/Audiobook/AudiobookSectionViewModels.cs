@@ -176,6 +176,12 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
     public partial bool IsLocalMode { get; set; }
 
     [ObservableProperty]
+    public partial bool CanSwitchToOnlinePlayback { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCheckingOnlinePlayback { get; set; }
+
+    [ObservableProperty]
     public partial bool CanReadAlong { get; set; }
 
     [ObservableProperty]
@@ -239,6 +245,25 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
 
     [RelayCommand]
     private Task ToggleFavoriteAsync() => Owner.ToggleFavoriteAsync();
+
+    [RelayCommand]
+    private async Task SwitchToOnlinePlaybackAsync()
+    {
+        if (!IsLocalMode || IsCheckingOnlinePlayback)
+        {
+            return;
+        }
+
+        IsCheckingOnlinePlayback = true;
+        try
+        {
+            await Owner.SwitchToOnlinePlaybackAsync();
+        }
+        finally
+        {
+            IsCheckingOnlinePlayback = false;
+        }
+    }
 
     [RelayCommand]
     private void OpenReadAlong() => Owner.OpenReadAlong();

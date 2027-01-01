@@ -28,7 +28,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
     private readonly ISettingsService _settingsService;
     private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly HttpClient _httpClient;
     private readonly ILogger<NovelDownloadService> _logger;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _activeTasks = new();
 
@@ -47,7 +47,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         _settingsService = settingsService;
         _pathService = pathService;
         _notificationService = notificationService;
-        _httpClientFactory = httpClientFactory;
+        _httpClient = httpClientFactory.CreateClient("MediaDownloadClient");
         _logger = logger;
         _notificationService.CancelDownloadRequested += OnCancelDownloadRequested;
     }
@@ -106,18 +106,24 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 folderPath,
                 linked.Token
             );
-            NovelChapterContent content = await _novelService.GetChapterContentAsync(
-                details.Novel.Id,
-                chapter.Id,
-                linked.Token
-            );
+            string relFile = await LocalDownloadStore.ExecuteWithRetryAsync(
+                async token =>
+                {
+                    NovelChapterContent content = await _novelService.GetChapterContentAsync(
+                        details.Novel.Id,
+                        chapter.Id,
+                        token
+                    );
 
-            string relFile = await SaveChapterJsonAsync(
-                folderPath,
-                details,
-                chapter,
-                content,
-                coverFile,
+                    return await SaveChapterJsonAsync(
+                        folderPath,
+                        details,
+                        chapter,
+                        content,
+                        coverFile,
+                        token
+                    );
+                },
                 linked.Token
             );
             string fullPath = Path.Combine(folderPath, relFile);
@@ -1032,8 +1038,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         try
         {
             Directory.CreateDirectory(folderPath);
-            HttpClient client = _httpClientFactory.CreateClient("PhoenixReadClient");
-            byte[] bytes = await client.GetByteArrayAsync(uri, ct);
+            byte[] bytes = await _httpClient.GetByteArrayAsync(uri, ct);
             if (bytes.Length == 0)
             {
                 return null;
@@ -1306,7 +1311,12 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
     {
         if (_activeTasks.TryRemove(tag, out CancellationTokenSource? cts))
         {
-            cts.Cancel();
+            try
+            {
+                cts.Cancel();
+            }
+            catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
     }
 
@@ -1315,7 +1325,12 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         _notificationService.CancelDownloadRequested -= OnCancelDownloadRequested;
         foreach (CancellationTokenSource cts in _activeTasks.Values)
         {
-            cts.Cancel();
+            try
+            {
+                cts.Cancel();
+            }
+            catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
 
         _activeTasks.Clear();

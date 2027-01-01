@@ -873,7 +873,7 @@ internal sealed partial class PostPageViewModel(
             if (string.IsNullOrEmpty(onlinePost.Id))
             {
                 _notificationService.ShowInAppNotification(
-                    Resources.OnlineReadingUnavailable,
+                    Resources.PostOnlineReadingUnavailable,
                     NotificationType.Warning
                 );
                 return;
@@ -891,7 +891,7 @@ internal sealed partial class PostPageViewModel(
         {
             _logger.ZLogWarning(ex, $"切换图文在线阅读失败: {_postId}");
             _notificationService.ShowInAppNotification(
-                Resources.OnlineReadingUnavailable,
+                Resources.PostOnlineReadingUnavailable,
                 NotificationType.Warning
             );
         }

@@ -40,13 +40,21 @@ internal sealed partial class UserVideoAlbumItemViewModel(
                 Data.Status
             )!
             : (
-                Data.VideoCount > 0
+                LocalEntry is not null
                     ? FormatHelper.FormatPlural(
-                        Data.VideoCount,
-                        Resources.EpisodeCountCompactSingularFormat,
-                        Resources.EpisodeCountCompactFormat
+                        LocalEntry.AvailableItems.Count,
+                        Resources.DownloadedEpisodeCountSingularFormat,
+                        Resources.DownloadedEpisodeCountFormat
                     )
-                    : Resources.VideoAlbum
+                    : (
+                        Data.VideoCount > 0
+                            ? FormatHelper.FormatPlural(
+                                Data.VideoCount,
+                                Resources.EpisodeCountCompactSingularFormat,
+                                Resources.EpisodeCountCompactFormat
+                            )
+                            : Resources.VideoAlbum
+                    )
             );
     public string AuthorName => Data.Author.Name;
     public string AuthorAvatarUrl => Data.Author.AvatarUrl;
@@ -135,7 +143,8 @@ internal sealed partial class UserShortVideoItemViewModel(
     ShortVideo video,
     long? resumePositionMs = null,
     LocalLibraryEntry? localEntry = null,
-    Func<UserShortVideoItemViewModel, IReadOnlyList<ShortVideo>>? getPlaylistVideos = null
+    Func<UserShortVideoItemViewModel, IReadOnlyList<ShortVideo>>? getPlaylistVideos = null,
+    string? badgeText = null
 ) : UserSpaceManageableItemViewModel
 {
     public ShortVideo Data { get; } = video;
@@ -145,7 +154,8 @@ internal sealed partial class UserShortVideoItemViewModel(
     public string Title => Data.Title;
     public Uri? CoverUri { get; } = UriHelper.TryCreateAbsolute(video.CoverUrl);
     public string BadgeText { get; } =
-        HistoryProgressFormatter.FormatShortVideoDuration(resumePositionMs, video.Duration);
+        badgeText
+        ?? HistoryProgressFormatter.FormatShortVideoDuration(resumePositionMs, video.Duration);
     public string AuthorName => Data.Author.Name;
     public string AuthorAvatarUrl => Data.Author.AvatarUrl;
     public long LikeCount => Data.LikeCount;
@@ -461,13 +471,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                     preferSavedProgress: true
                 )
             );
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]
@@ -500,13 +504,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                     preferSavedProgress: true
                 )
             );
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]
@@ -535,13 +533,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                     preferSavedProgress: true
                 )
             );
-            return;
         }
-
-        ItemServices.Notification.ShowInAppNotification(
-            Resources.UnsupportedContentTip,
-            NotificationType.Information
-        );
     }
 
     [RelayCommand]
@@ -586,11 +578,19 @@ internal sealed partial class UserAudiobookItemViewModel(
                 audiobook.Status,
                 isComic: false
             )!
-            : HistoryProgressFormatter.FormatBookStatusBadge(
-                audiobook.ChapterCount,
-                audiobook.StatusText,
-                isComic: false,
-                fallback: Resources.Audiobook
+            : (
+                localEntry is not null
+                    ? FormatHelper.FormatPlural(
+                        localEntry.AvailableItems.Count,
+                        Resources.NovelDownloadedChapterCountSingularFormat,
+                        Resources.NovelDownloadedChapterCountFormat
+                    )
+                    : HistoryProgressFormatter.FormatBookStatusBadge(
+                        audiobook.ChapterCount,
+                        audiobook.StatusText,
+                        isComic: false,
+                        fallback: Resources.Audiobook
+                    )
             );
 
     [RelayCommand]

@@ -20,6 +20,55 @@ internal static class LocalDownloadStore
     );
 
     /// <summary>
+    /// 通用异步重试辅助（最多重试 <paramref name="maxRetries"/> 次，线性退避，不吞取消异常）.
+    /// </summary>
+    public static async Task<T> ExecuteWithRetryAsync<T>(
+        Func<CancellationToken, Task<T>> action,
+        CancellationToken cancellationToken,
+        int maxRetries = 2
+    )
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return await action(cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch when (attempt < maxRetries)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt + 1), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 通用异步重试辅助（无返回值版本）.
+    /// </summary>
+    public static async Task ExecuteWithRetryAsync(
+        Func<CancellationToken, Task> action,
+        CancellationToken cancellationToken,
+        int maxRetries = 2
+    )
+    {
+        await ExecuteWithRetryAsync<object?>(
+                async token =>
+                {
+                    await action(token).ConfigureAwait(false);
+                    return null;
+                },
+                cancellationToken,
+                maxRetries
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// 获取媒体类型对应的英文分类目录名.
     /// </summary>
     public static string GetCategoryFolderName(MediaType mediaType) =>
@@ -209,6 +258,16 @@ internal static class LocalDownloadStore
                 await WriteM3u8PlaylistCoreAsync(folderPath, metadata, cancellationToken)
                     .ConfigureAwait(false);
             }
+            else if (work.MediaType == MediaType.Audiobook)
+            {
+                await WriteAudiobookTonePlaylistsCoreAsync(
+                        folderPath,
+                        metadata,
+                        episode?.ToneId,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
         }
         finally
         {
@@ -371,6 +430,64 @@ internal static class LocalDownloadStore
         string m3u8Path = Path.Combine(folderPath, PlaylistFileName);
         await WriteAtomicTextAsync(m3u8Path, sb.ToString(), cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private static async Task WriteAudiobookTonePlaylistsCoreAsync(
+        string folderPath,
+        LocalMediaMetadata metadata,
+        int? targetToneId,
+        CancellationToken cancellationToken
+    )
+    {
+        IEnumerable<IGrouping<int, LocalItemMetadata>> groups = metadata
+            .Items.Where(ep =>
+                !string.IsNullOrWhiteSpace(ep.FileName)
+                && (!targetToneId.HasValue || ep.ToneId == targetToneId.Value)
+                && File.Exists(Path.Combine(folderPath, ep.FileName))
+            )
+            .GroupBy(ep => ep.ToneId);
+
+        foreach (IGrouping<int, LocalItemMetadata> group in groups)
+        {
+            List<LocalItemMetadata> validItems = [.. group.OrderBy(ep => ep.ItemNumber)];
+            if (validItems.Count == 0)
+            {
+                continue;
+            }
+
+            string? relDir = Path.GetDirectoryName(validItems[0].FileName);
+            string targetDir = string.IsNullOrWhiteSpace(relDir)
+                ? Path.Combine(folderPath, "chapters", group.Key.ToString())
+                : Path.Combine(folderPath, relDir);
+            Directory.CreateDirectory(targetDir);
+
+            string? toneTitle = validItems
+                .Select(ep => ep.ToneTitle)
+                .FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
+            string playlistTitle = string.IsNullOrWhiteSpace(toneTitle)
+                ? metadata.Title
+                : $"{metadata.Title} - {toneTitle}";
+            playlistTitle = playlistTitle.Replace('\r', ' ').Replace('\n', ' ');
+
+            StringBuilder sb = new();
+            sb.AppendLine("#EXTM3U");
+            sb.AppendLine($"#PLAYLIST:{playlistTitle}");
+
+            foreach (LocalItemMetadata ep in validItems)
+            {
+                int durationSec =
+                    ep.DurationMs > 0 ? (int)Math.Ceiling(ep.DurationMs / 1000.0) : -1;
+                string epTitle = string.IsNullOrWhiteSpace(ep.Title)
+                    ? "EpisodeNumberFormat".GetLocalized(ep.ItemNumber)
+                    : ep.Title.Replace('\r', ' ').Replace('\n', ' ');
+                sb.AppendLine($"#EXTINF:{durationSec},{epTitle}");
+                sb.AppendLine(Path.GetFileName(ep.FileName));
+            }
+
+            string m3u8Path = Path.Combine(targetDir, PlaylistFileName);
+            await WriteAtomicTextAsync(m3u8Path, sb.ToString(), cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
 
     private static async Task<LocalMediaMetadata?> ReadMetadataCoreAsync(

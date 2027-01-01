@@ -50,8 +50,7 @@
             </Grid>
 
             <!--  标签  -->
-            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}"
-                           Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.Tags.Count), Mode=OneWay}">
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.Tags.Count), Mode=OneWay}">
                 <ItemsRepeater.Layout>
                     <community:WrapLayout HorizontalSpacing="8" VerticalSpacing="8"/>
                 </ItemsRepeater.Layout>
@@ -102,8 +101,44 @@
             </StackPanel>
 
             <!--  下载按钮  -->
-            <local:AudiobookDownloadButton ViewModel="{x:Bind ViewModel, Mode=OneWay}"
-                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsLocalMode), Mode=OneWay}"/>
+            <local:AudiobookDownloadButton ViewModel="{x:Bind ViewModel, Mode=OneWay}" Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsLocalMode), Mode=OneWay}"/>
+
+            <!--  离线模式下切换在线播放  -->
+            <Button Padding="14,10"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SwitchToOnlinePlayback}"
+                    Command="{x:Bind ViewModel.SwitchToOnlinePlaybackCommand, Mode=OneWay}"
+                    CornerRadius="6"
+                    Visibility="{x:Bind ViewModel.CanSwitchToOnlinePlayback, Mode=OneWay}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ic:SymbolIcon VerticalAlignment="Center"
+                                   FontSize="18"
+                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                   Symbol="Globe"/>
+                    <TextBlock Grid.Column="1"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Text="{x:Bind strings:Resources.SwitchToOnlinePlayback}"/>
+                    <ProgressRing Grid.Column="2"
+                                  Width="16"
+                                  Height="16"
+                                  VerticalAlignment="Center"
+                                  IsActive="{x:Bind ViewModel.IsCheckingOnlinePlayback, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsCheckingOnlinePlayback, Mode=OneWay}"/>
+                    <ic:SymbolIcon Grid.Column="2"
+                                   VerticalAlignment="Center"
+                                   FontSize="14"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   Symbol="ChevronRight"
+                                   Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsCheckingOnlinePlayback), Mode=OneWay}"/>
+                </Grid>
+            </Button>
 
             <!--  边听边读（仅在有时间轴且有关联原著时显示）  -->
             <Button Padding="14,10"

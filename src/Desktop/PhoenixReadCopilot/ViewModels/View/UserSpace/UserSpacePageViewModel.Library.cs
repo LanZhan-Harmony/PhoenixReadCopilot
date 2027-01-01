@@ -1071,17 +1071,14 @@ internal sealed partial class UserSpacePageViewModel
                         Title = entry.Metadata.Title,
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Description = entry.Metadata.Description,
+                        Author = new User { Name = entry.Metadata.Author },
                         VideoCount =
                             entry.Metadata.TotalItemCount > 0
                                 ? entry.Metadata.TotalItemCount
                                 : entry.AvailableItems.Count,
                     };
                     VideoAlbums.Add(
-                        new UserVideoAlbumItemViewModel(
-                            album,
-                            episodeNumber: entry.AvailableItems.Count,
-                            localEntry: entry
-                        )
+                        new UserVideoAlbumItemViewModel(album, localEntry: entry)
                     );
                 }
                 HasMore = false;
@@ -1109,7 +1106,13 @@ internal sealed partial class UserSpacePageViewModel
                             : TimeSpan.Zero,
                         Author = new User { Name = entry.Metadata.Author },
                     };
-                    ShortVideos.Add(new UserShortVideoItemViewModel(sv, localEntry: entry));
+                    ShortVideos.Add(
+                        new UserShortVideoItemViewModel(
+                            sv,
+                            localEntry: entry,
+                            badgeText: Resources.Downloaded
+                        )
+                    );
                 }
                 HasMore = false;
                 break;

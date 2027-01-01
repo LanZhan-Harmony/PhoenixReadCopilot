@@ -315,6 +315,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
                 args.AudiobookId,
                 StringComparison.Ordinal
             )
+            && _playback.IsLocalMode == (args.LocalEntry is not null)
             && string.IsNullOrWhiteSpace(args.InitialChapterId)
             && args.InitialChapterNumber is null
             && args.InitialToneId is null;
@@ -324,6 +325,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
             IsPageLoading = true;
         }
 
+        UpdateOnlineSectionTabs(args.LocalEntry is not null);
         BookTitle = !string.IsNullOrWhiteSpace(args.Title) ? args.Title : _playback.BookTitle;
         CoverUri = args.CoverUri ?? _playback.CoverUri;
         _loadedBookId = args.AudiobookId;
@@ -336,6 +338,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
                 return;
             }
 
+            UpdateOnlineSectionTabs(_playback.IsLocalMode);
             SyncAllFromPlayback();
             if (!_playback.HasActiveSession && !string.IsNullOrWhiteSpace(_playback.ErrorMessage))
             {
@@ -754,6 +757,88 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
         _ = InitializePageAsync(args);
     }
 
+    public async Task SwitchToOnlinePlaybackAsync()
+    {
+        string audiobookId = _playback.SourceAudiobookId;
+        if (!_playback.IsLocalMode || string.IsNullOrWhiteSpace(audiobookId))
+        {
+            return;
+        }
+
+        try
+        {
+            AudiobookDetails online = await _audiobookService.GetAudiobookDetailsAsync(
+                audiobookId,
+                forceRefresh: true
+            );
+            if (online.Chapters.Count == 0)
+            {
+                _notificationService.ShowInAppNotification(
+                    Resources.AudiobookOnlinePlaybackUnavailable,
+                    NotificationType.Warning
+                );
+                return;
+            }
+
+            AudiobookNavigationArgs args = new(
+                online.Audiobook.Id,
+                !string.IsNullOrWhiteSpace(online.Audiobook.Title)
+                    ? online.Audiobook.Title
+                    : _playback.BookTitle,
+                Uri.TryCreate(online.Audiobook.CoverUrl, UriKind.Absolute, out Uri? coverUri)
+                    ? coverUri
+                    : _playback.CoverUri,
+                Audiobook: online.Audiobook,
+                SourceNovelId: !string.IsNullOrWhiteSpace(online.Audiobook.SourceNovelId)
+                    ? online.Audiobook.SourceNovelId
+                    : _playback.SourceNovelId,
+                InitialChapterId: !string.IsNullOrWhiteSpace(_playback.CurrentChapterId)
+                    ? _playback.CurrentChapterId
+                    : null,
+                InitialChapterNumber: _playback.CurrentChapterNumber > 0
+                    ? _playback.CurrentChapterNumber
+                    : null,
+                InitialToneId: _playback.CurrentToneId >= 0 ? _playback.CurrentToneId : null,
+                InitialPositionMs: _playback.Position > TimeSpan.Zero
+                    ? (long)_playback.Position.TotalMilliseconds
+                    : null,
+                IsIncognito: IsIncognito,
+                PreferAiMode: false,
+                AutoStartPlayback: true,
+                LocalEntry: null
+            );
+            await InitializePageAsync(args);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogWarning(ex, $"切换在线听书播放失败: id={audiobookId}");
+            _notificationService.ShowInAppNotification(
+                Resources.AudiobookOnlinePlaybackUnavailable,
+                NotificationType.Error
+            );
+        }
+    }
+
+    private void UpdateOnlineSectionTabs(bool isLocalMode)
+    {
+        if (isLocalMode)
+        {
+            if (SelectedSection == NarratorOthersSection || SelectedSection == RecommendedSection)
+            {
+                SelectedSection = CatalogSection;
+            }
+
+            Sections.Remove(NarratorOthersSection);
+            Sections.Remove(RecommendedSection);
+            return;
+        }
+
+        if (!Sections.Contains(RecommendedSection))
+        {
+            Sections.Add(RecommendedSection);
+        }
+    }
+
     private async Task LoadFavoriteStateAsync(string audiobookId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(audiobookId))
@@ -939,6 +1024,10 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
                 _playback.IsLocalMode
             );
         }
+
+        InfoSection.IsLocalMode = _playback.IsLocalMode;
+        InfoSection.CanSwitchToOnlinePlayback =
+            _playback.IsLocalMode && !string.IsNullOrWhiteSpace(_playback.SourceAudiobookId);
 
         if (CatalogSection.TotalCount != _playback.Chapters.Count)
         {

@@ -28,7 +28,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
     private readonly ISettingsService _settingsService;
     private readonly IPathService _pathService;
     private readonly INotificationService _notificationService;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly HttpClient _httpClient;
     private readonly ILogger<ComicDownloadService> _logger;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _activeTasks = new();
 
@@ -47,7 +47,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         _settingsService = settingsService;
         _pathService = pathService;
         _notificationService = notificationService;
-        _httpClientFactory = httpClientFactory;
+        _httpClient = httpClientFactory.CreateClient("MediaDownloadClient");
         _logger = logger;
         _notificationService.CancelDownloadRequested += OnCancelDownloadRequested;
     }
@@ -104,35 +104,43 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         try
         {
             string? coverFile = await EnsureCoverSavedAsync(details.Comic, folderPath, ct);
-            ComicChapterContent content = await _comicService.GetChapterContentAsync(
-                details.Comic.Id,
-                chapter.Id,
-                ct
-            );
-
-            string relManifest = await SaveChapterImagesAsync(
-                details,
-                chapter,
-                content,
-                folderPath,
-                coverFile,
-                onImageProgress: (imgDone, imgTotal) =>
+            string relManifest = await LocalDownloadStore.ExecuteWithRetryAsync(
+                async token =>
                 {
-                    if (imgTotal > 0)
-                    {
-                        _notificationService.UpdateProgressNotification(
-                            tag: tag,
-                            headerTitle: "DownloadingItemFormat".GetLocalized(details.Comic.Title),
-                            progressBarTitle: displayTitle,
-                            status: "ComicDownloadingImagesProgressFormat".GetLocalized(
-                                imgDone,
-                                imgTotal
-                            ),
-                            progress: Math.Clamp((double)imgDone / imgTotal, 0d, 1d),
-                            isCompleted: false,
-                            showCancelButton: true
-                        );
-                    }
+                    ComicChapterContent content = await _comicService.GetChapterContentAsync(
+                        details.Comic.Id,
+                        chapter.Id,
+                        token
+                    );
+
+                    return await SaveChapterImagesAsync(
+                        details,
+                        chapter,
+                        content,
+                        folderPath,
+                        coverFile,
+                        onImageProgress: (imgDone, imgTotal) =>
+                        {
+                            if (imgTotal > 0)
+                            {
+                                _notificationService.UpdateProgressNotification(
+                                    tag: tag,
+                                    headerTitle: "DownloadingItemFormat".GetLocalized(
+                                        details.Comic.Title
+                                    ),
+                                    progressBarTitle: displayTitle,
+                                    status: "ComicDownloadingImagesProgressFormat".GetLocalized(
+                                        imgDone,
+                                        imgTotal
+                                    ),
+                                    progress: Math.Clamp((double)imgDone / imgTotal, 0d, 1d),
+                                    isCompleted: false,
+                                    showCancelButton: true
+                                );
+                            }
+                        },
+                        token
+                    );
                 },
                 ct
             );
@@ -1043,8 +1051,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
 
         try
         {
-            using HttpClient client = _httpClientFactory.CreateClient("PhoenixReadClient");
-            byte[] bytes = await client.GetByteArrayAsync(comic.CoverUrl, ct);
+            byte[] bytes = await _httpClient.GetByteArrayAsync(comic.CoverUrl, ct);
             if (bytes.Length == 0)
             {
                 return null;
@@ -1171,7 +1178,12 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
     {
         if (_activeTasks.TryGetValue(tag, out CancellationTokenSource? cts))
         {
-            cts.Cancel();
+            try
+            {
+                cts.Cancel();
+            }
+            catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
     }
 
@@ -1194,8 +1206,12 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         _notificationService.CancelDownloadRequested -= OnCancelDownloadRequested;
         foreach (CancellationTokenSource cts in _activeTasks.Values)
         {
-            cts.Cancel();
-            cts.Dispose();
+            try
+            {
+                cts.Cancel();
+            }
+            catch (ObjectDisposedException) { }
+            catch (AggregateException) { }
         }
         _activeTasks.Clear();
     }

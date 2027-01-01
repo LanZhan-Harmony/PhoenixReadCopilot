@@ -96,23 +96,11 @@
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="Wrap"
                                ToolTipService.ToolTip="{x:Bind Title}"/>
-                    <Grid Grid.Row="1" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0"
-                                   FontSize="11"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind AuthorName}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <comp:IconTextBlock Grid.Column="1"
-                                            IconBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                            Symbol="Tag"
-                                            Text="{x:Bind Tag}"
-                                            TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                                            Visibility="{x:Bind cvt:Converter.StringToVisibility(Tag)}"/>
-                    </Grid>
+                    <TextBlock Grid.Row="1"
+                               FontSize="11"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               Text="{x:Bind AuthorName}"
+                               TextTrimming="CharacterEllipsis"/>
                 </Grid>
             </Grid>
         </Button>

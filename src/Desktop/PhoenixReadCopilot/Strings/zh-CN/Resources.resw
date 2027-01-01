@@ -908,9 +908,6 @@
   <data name="DramaReviews" xml:space="preserve">
     <value>剧评</value>
   </data>
-  <data name="UnsupportedContentTip" xml:space="preserve">
-    <value>暂不支持打开小说、漫画或听书内容</value>
-  </data>
   <data name="Author" xml:space="preserve">
     <value>作者</value>
   </data>
@@ -1296,10 +1293,10 @@
     <value>确认批量删除</value>
   </data>
   <data name="ConfirmBatchDeleteLocalDownloadFormat" xml:space="preserve">
-    <value>确定要删除选中的 {0} 个本地下载作品及其全部视频文件吗？此操作不可恢复。</value>
+    <value>确定要删除选中的 {0} 个本地下载作品及其全部文件吗？此操作不可恢复。</value>
   </data>
   <data name="ConfirmDeleteSingleLocalDownloadContent" xml:space="preserve">
-    <value>确定要删除该本地下载作品及其全部视频文件吗？此操作不可恢复。</value>
+    <value>确定要删除该本地下载作品及其全部文件吗？此操作不可恢复。</value>
   </data>
   <data name="ConfirmBatchDeleteItemsFormat" xml:space="preserve">
     <value>确定要删除选中的 {0} 个项目吗？</value>
@@ -1485,7 +1482,7 @@
     <value>在线播放</value>
   </data>
   <data name="SwitchToOnlinePlaybackDescription" xml:space="preserve">
-    <value>切换在线源以查看评论与弹幕</value>
+    <value>切换在线源以查看评论与互动</value>
   </data>
   <data name="OnlinePlaybackUnavailable" xml:space="preserve">
     <value>当前内容暂不支持在线播放</value>
@@ -1502,7 +1499,7 @@
   <data name="SwitchToOnlineReadingDescription" xml:space="preserve">
     <value>切换在线源以查看评论与互动</value>
   </data>
-  <data name="OnlineReadingUnavailable" xml:space="preserve">
+  <data name="PostOnlineReadingUnavailable" xml:space="preserve">
     <value>当前图文暂不支持在线阅读</value>
   </data>
   <data name="HideAiGeneratedContent" xml:space="preserve">
@@ -1979,9 +1976,6 @@
   <data name="NovelDramaAdaptation" xml:space="preserve">
     <value>改编短剧</value>
   </data>
-  <data name="NovelAudiobookAdaptation" xml:space="preserve">
-    <value>有声听书</value>
-  </data>
   <data name="NovelResetSettings" xml:space="preserve">
     <value>恢复默认设置</value>
   </data>
@@ -2029,14 +2023,8 @@
   <data name="NovelNoMatchingChapters" xml:space="preserve">
     <value>未找到匹配的章节</value>
   </data>
-  <data name="NovelSwitchToOnlineReading" xml:space="preserve">
-    <value>切换到在线阅读</value>
-  </data>
-  <data name="NovelSwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>联网获取最新章节目录、详情与相关推荐</value>
-  </data>
   <data name="NovelOnlineReadingUnavailable" xml:space="preserve">
-    <value>当前无法连接到在线内容</value>
+    <value>当前小说暂不支持在线阅读</value>
   </data>
   <data name="NovelThemeTransparent" xml:space="preserve">
     <value>透明 / 跟随应用</value>
@@ -2346,14 +2334,8 @@
   <data name="ComicNoMatchingChapters" xml:space="preserve">
     <value>未匹配到任何话次</value>
   </data>
-  <data name="ComicSwitchToOnlineReading" xml:space="preserve">
-    <value>切换至在线阅读</value>
-  </data>
-  <data name="ComicSwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>加载全部在线话次与推荐内容</value>
-  </data>
   <data name="ComicOnlineReadingUnavailable" xml:space="preserve">
-    <value>当前无法在线阅读该漫画</value>
+    <value>当前漫画暂不支持在线阅读</value>
   </data>
   <data name="ComicDownloadedChapterCountFormat" xml:space="preserve">
     <value>已下载 {0} 话</value>
@@ -2530,7 +2512,7 @@
     <value>累计收听量</value>
   </data>
   <data name="AudiobookLoadFailed" xml:space="preserve">
-    <value>加载有声书失败</value>
+    <value>加载听书失败</value>
   </data>
   <data name="AudiobookLocateCurrent" xml:space="preserve">
     <value>定位当前章节</value>
@@ -2551,7 +2533,7 @@
     <value>暂无主播其他作品</value>
   </data>
   <data name="AudiobookNoRecommendations" xml:space="preserve">
-    <value>暂无推荐有声书</value>
+    <value>暂无推荐听书</value>
   </data>
   <data name="AudiobookNoSubtitleTip" xml:space="preserve">
     <value>当前音色暂不支持同步字幕</value>
@@ -2639,6 +2621,9 @@
   </data>
   <data name="AudiobookCoverDownloaded" xml:space="preserve">
     <value>封面图已保存</value>
+  </data>
+  <data name="AudiobookOnlinePlaybackUnavailable" xml:space="preserve">
+    <value>当前听书暂不支持在线播放</value>
   </data>
   <data name="NovelReadAloud" xml:space="preserve">
     <value>听书朗读</value>
