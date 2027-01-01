@@ -124,9 +124,9 @@
                    Margin="16,0,16,10"
                    FontSize="12"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                   Text="{x:Bind ViewModel.Introduce, Mode=OneWay}"
+                   Text="{x:Bind ViewModel.Description, Mode=OneWay}"
                    TextWrapping="Wrap"
-                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Introduce), Mode=OneWay}"/>
+                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Description), Mode=OneWay}"/>
 
         <!--  分割线  -->
         <Border Grid.Row="4"
@@ -219,12 +219,12 @@
                     HorizontalAlignment="Stretch"
                     Command="{x:Bind ViewModel.ToggleFollowCommand}"
                     CornerRadius="16"
-                    Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowed), Mode=OneWay}">
+                    Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowing), Mode=OneWay}">
                 <comp:IconTextBlock IconSize="13"
                                     IconTextSpacing="6"
-                                    IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowed), Mode=OneWay}"
+                                    IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowing), Mode=OneWay}"
                                     Symbol="Heart"
-                                    Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowed), Mode=OneWay}"/>
+                                    Text="{x:Bind cvt:Converter.BoolToFollowText(ViewModel.IsFollowing), Mode=OneWay}"/>
             </Button>
 
             <Button Grid.Column="1"

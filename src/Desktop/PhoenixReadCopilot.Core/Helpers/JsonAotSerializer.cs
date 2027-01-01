@@ -149,8 +149,8 @@ namespace PhoenixReadCopilot.Core.Helpers;
 [JsonSerializable(typeof(UserRelationPage))]
 // 本地下载元数据
 [JsonSerializable(typeof(LocalMediaMetadata))]
-[JsonSerializable(typeof(LocalEpisodeMetadata))]
-[JsonSerializable(typeof(List<LocalEpisodeMetadata>))]
+[JsonSerializable(typeof(LocalItemMetadata))]
+[JsonSerializable(typeof(List<LocalItemMetadata>))]
 // 持久化存储模型
 [JsonSerializable(typeof(StoredAudiobook))]
 [JsonSerializable(typeof(List<StoredAudiobook>))]

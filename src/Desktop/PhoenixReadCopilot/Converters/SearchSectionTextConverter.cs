@@ -13,7 +13,7 @@ internal static partial class Converter
         {
             SearchSectionType.Drama => Resources.Drama,
             SearchSectionType.Video => Resources.VideoAndAlbum,
-            SearchSectionType.Discussion => Resources.Discussion,
+            SearchSectionType.Post => Resources.Discussion,
             SearchSectionType.User => Resources.User,
             SearchSectionType.Book => Resources.Book,
             SearchSectionType.Audiobook => Resources.Audiobook,

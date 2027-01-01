@@ -440,7 +440,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             );
             if (coverFile is not null)
             {
-                await LocalDownloadStore.UpsertEpisodeAsync(
+                await LocalDownloadStore.UpsertItemAsync(
                     folderPath,
                     BuildWorkInfo(details),
                     episode: null,
@@ -700,8 +700,8 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
     )
     {
         ArgumentNullException.ThrowIfNull(entry);
-        LocalEpisodeMetadata? ep = entry.AvailableEpisodes.FirstOrDefault(e =>
-            string.Equals(e.VideoId, chapterId, StringComparison.Ordinal)
+        LocalItemMetadata? ep = entry.AvailableItems.FirstOrDefault(e =>
+            string.Equals(e.ItemId, chapterId, StringComparison.Ordinal)
         );
         if (ep is null || string.IsNullOrWhiteSpace(ep.FileName))
         {
@@ -739,7 +739,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         Path.Combine(
             entry.FolderPath,
             "chapters",
-            LocalDownloadStore.FormatEpisodeStem(chapterNumber),
+            LocalDownloadStore.FormatItemStem(chapterNumber),
             fileName
         );
 
@@ -755,19 +755,19 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
             ChapterCount =
-                entry.Metadata.TotalEpisodeCount > 0
-                    ? entry.Metadata.TotalEpisodeCount
-                    : entry.AvailableEpisodes.Count,
+                entry.Metadata.TotalItemCount > 0
+                    ? entry.Metadata.TotalItemCount
+                    : entry.AvailableItems.Count,
         };
 
         List<ComicChapter> chapters =
         [
-            .. entry.AvailableEpisodes.Select(ep => new ComicChapter
+            .. entry.AvailableItems.Select(ep => new ComicChapter
             {
-                Id = ep.VideoId,
+                Id = ep.ItemId,
                 Title = ep.Title,
                 VolumeName = ResolveLocalChapterVolumeName(entry, ep),
-                ChapterNumber = ep.Index,
+                ChapterNumber = ep.ItemNumber,
             }),
         ];
 
@@ -776,7 +776,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
 
     private static string ResolveLocalChapterVolumeName(
         LocalLibraryEntry entry,
-        LocalEpisodeMetadata ep
+        LocalItemMetadata ep
     )
     {
         if (!string.IsNullOrWhiteSpace(ep.VolumeName))
@@ -819,7 +819,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         CancellationToken ct
     )
     {
-        string stem = LocalDownloadStore.FormatEpisodeStem(chapter.ChapterNumber);
+        string stem = LocalDownloadStore.FormatItemStem(chapter.ChapterNumber);
         string chapterDir = Path.Combine(folderPath, "chapters", stem);
         Directory.CreateDirectory(chapterDir);
 
@@ -893,13 +893,13 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             TryDeleteFile(tmpManifest);
         }
 
-        await LocalDownloadStore.UpsertEpisodeAsync(
+        await LocalDownloadStore.UpsertItemAsync(
             folderPath,
             BuildWorkInfo(details),
-            new LocalEpisodeMetadata
+            new LocalItemMetadata
             {
-                Index = chapter.ChapterNumber,
-                VideoId = chapter.Id,
+                ItemNumber = chapter.ChapterNumber,
+                ItemId = chapter.Id,
                 Title = chapter.Title,
                 VolumeName = chapter.VolumeName,
                 FileName = relManifest,
@@ -920,7 +920,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
         CancellationToken ct
     )
     {
-        string stem = LocalDownloadStore.FormatEpisodeStem(chapter.ChapterNumber);
+        string stem = LocalDownloadStore.FormatItemStem(chapter.ChapterNumber);
         string safeChTitle = LocalDownloadStore.SanitizeFileName(
             NovelContentParser.FormatChapterDisplayTitle(chapter.ChapterNumber, chapter.Title),
             stem
@@ -1094,7 +1094,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
 
     private static bool IsChapterCompleteOnDisk(string folderPath, int chapterNumber)
     {
-        string stem = LocalDownloadStore.FormatEpisodeStem(chapterNumber);
+        string stem = LocalDownloadStore.FormatItemStem(chapterNumber);
         string manifestPath = Path.Combine(folderPath, "chapters", stem, "chapter.json");
         if (!File.Exists(manifestPath))
         {

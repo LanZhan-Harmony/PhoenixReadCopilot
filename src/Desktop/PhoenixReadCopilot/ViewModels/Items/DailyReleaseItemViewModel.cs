@@ -73,7 +73,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
     /// <summary>
     /// 上线说明或副标题备注.
     /// </summary>
-    public string? ReleaseNote => DailyRelease.Note;
+    public string? Note => DailyRelease.Note;
 
     /// <summary>
     /// 是否包含预告短视频.
@@ -89,7 +89,7 @@ internal sealed partial class DailyReleaseItemViewModel : UserSpaceManageableIte
             : (
                 IsOnline
                     ? Resources.Online
-                    : (!string.IsNullOrWhiteSpace(ReleaseNote) ? ReleaseNote : Resources.Upcoming)
+                    : (!string.IsNullOrWhiteSpace(Note) ? Note : Resources.Upcoming)
             );
 
     /// <summary>

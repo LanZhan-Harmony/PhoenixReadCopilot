@@ -159,9 +159,9 @@
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            IsTextSelectionEnabled="True"
                            LineHeight="20"
-                           Text="{x:Bind ViewModel.AuthorIntroduction, Mode=OneWay}"
+                           Text="{x:Bind ViewModel.AuthorDescription, Mode=OneWay}"
                            TextWrapping="Wrap"
-                           Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.AuthorIntroduction), Mode=OneWay}"/>
+                           Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.AuthorDescription), Mode=OneWay}"/>
             </StackPanel>
 
             <!--  出品方  -->

@@ -122,8 +122,8 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         // 切换不同媒体时，先快照旧进度并在后台异步上报
         if (
-            !string.IsNullOrEmpty(Metadata.DramaId)
-            && (Metadata.DramaId != playable.MediaId || Metadata.CurrentMediaType != playable.Type)
+            !string.IsNullOrEmpty(Metadata.MediaId)
+            && (Metadata.MediaId != playable.MediaId || Metadata.CurrentMediaType != playable.Type)
             && !string.IsNullOrEmpty(Metadata.CurrentVideoId)
             && Player is { Position: > 0, IsPlayerDataLoading: false }
         )
@@ -153,7 +153,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Metadata.ApplyInitialPlayableData(playable);
         _session.StatisticsTracker.SyncPlayableMetadata(playable);
         _logger.ZLogInformation(
-            $"打开媒体 type={playable.Type} id={playable.MediaId} title={playable.Title} local={playable.LocalEntry is not null} initialEp={playable.InitialEpisodeId ?? "<none>"}"
+            $"打开媒体 type={playable.Type} id={playable.MediaId} title={playable.Title} local={playable.LocalEntry is not null} initialEp={playable.InitialVideoId ?? "<none>"}"
         );
         SyncPlayerTitleAndHeight();
         Media.InitialProgress = playable.InitialPositionMs is > 0
@@ -166,24 +166,24 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
             Download,
             SwitchToOnlinePlaybackAsync
         );
-        SectionsVm.InitializeBaseSections(infoSection, playable.InitialEpisodeId);
+        SectionsVm.InitializeBaseSections(infoSection, playable.InitialVideoId);
         _playbackCoordinator.InitializeLoops();
 
-        string? initialEpisodeId = playable.InitialEpisodeId;
+        string? initialVideoId = playable.InitialVideoId;
         if (
             Metadata.CurrentMediaType == MediaType.ShortVideo
-            && string.IsNullOrEmpty(initialEpisodeId)
+            && string.IsNullOrEmpty(initialVideoId)
         )
         {
-            initialEpisodeId = playable.MediaId;
+            initialVideoId = playable.MediaId;
         }
 
         if (!Metadata.IsLocalMode)
         {
             _ = Interaction.RefreshFavoriteStateAsync(
                 Metadata.CurrentMediaType == MediaType.ShortVideo
-                    ? initialEpisodeId!
-                    : Metadata.DramaId,
+                    ? initialVideoId!
+                    : Metadata.MediaId,
                 Interaction.GetFavoriteContentType(),
                 pageToken
             );
@@ -191,7 +191,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
 
         try
         {
-            await _sourceLoader.LoadAsync(playable, initialEpisodeId, pageToken);
+            await _sourceLoader.LoadAsync(playable, initialVideoId, pageToken);
         }
         catch (Exception ex)
             when (ex is not TaskCanceledException and not OperationCanceledException)
@@ -229,7 +229,7 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
         Media.CancelPreload();
 
         if (
-            !string.IsNullOrEmpty(Metadata.DramaId)
+            !string.IsNullOrEmpty(Metadata.MediaId)
             && !string.IsNullOrEmpty(Metadata.CurrentVideoId)
             && Player is { Position: > 0, IsPlayerDataLoading: false }
         )
@@ -336,11 +336,11 @@ internal sealed partial class VideoPlayerPageViewModel : PlayerPageViewModelBase
     /// </summary>
     public PlayableMedia BuildPlayableSnapshot() =>
         new(
-            Metadata.DramaId,
-            Metadata.DramaTitle,
+            Metadata.MediaId,
+            Metadata.MediaTitle,
             Metadata.CoverUri,
             Type: Metadata.CurrentMediaType,
-            InitialEpisodeId: Metadata.CurrentVideoId,
+            InitialVideoId: Metadata.CurrentVideoId,
             InitialPositionMs: Player.Position > 0 ? Player.Position * 1000L : null,
             Drama: Metadata.DramaDetails?.Drama,
             VideoAlbum: Metadata.AlbumDetails?.Album,

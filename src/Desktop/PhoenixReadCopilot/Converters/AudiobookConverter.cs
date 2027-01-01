@@ -71,7 +71,7 @@ internal static partial class Converter
         return AudiobookDurationText(TimeSpan.FromMilliseconds(durationMs));
     }
 
-    public static string AudiobookListenStatText(long count) =>
+    public static string ActiveListenerCountText(long count) =>
         string.Format(Resources.AudiobookListenStatFormat, LongCountToText(count));
 
     public static string AudiobookTotalListenStatText(long count) =>

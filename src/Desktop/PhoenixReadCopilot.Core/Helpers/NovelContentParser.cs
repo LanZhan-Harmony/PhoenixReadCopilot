@@ -71,7 +71,7 @@ public static class NovelContentParser
             Title = displayTitle,
             ChapterNumber = chapterNumber,
             Paragraphs = normalized,
-            AuthorSpeak = content.AuthorNote?.Trim() ?? string.Empty,
+            AuthorNote = content.AuthorNote?.Trim() ?? string.Empty,
             WordCount = chapterMeta is { WordCount: > 0 } ? chapterMeta.WordCount : wordCount,
         };
     }

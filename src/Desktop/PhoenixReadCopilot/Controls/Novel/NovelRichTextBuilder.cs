@@ -18,7 +18,7 @@ internal static class NovelRichTextBuilder
         NovelChapterDocument doc,
         NovelReaderSettings settings,
         List<Paragraph>? recordedParagraphs,
-        bool includeAuthorSpeak
+        bool includeAuthorNote
     )
     {
         RichTextBlock rtb = new()
@@ -28,7 +28,7 @@ internal static class NovelRichTextBuilder
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
         };
-        Populate(rtb, doc, settings, recordedParagraphs, includeAuthorSpeak);
+        Populate(rtb, doc, settings, recordedParagraphs, includeAuthorNote);
         return rtb;
     }
 
@@ -37,7 +37,7 @@ internal static class NovelRichTextBuilder
         NovelChapterDocument doc,
         NovelReaderSettings settings,
         List<Paragraph>? recordedParagraphs,
-        bool includeAuthorSpeak
+        bool includeAuthorNote
     )
     {
         rtb.Blocks.Clear();
@@ -96,7 +96,7 @@ internal static class NovelRichTextBuilder
             recordedParagraphs?.Add(para);
         }
 
-        if (includeAuthorSpeak && !string.IsNullOrWhiteSpace(doc.AuthorSpeak))
+        if (includeAuthorNote && !string.IsNullOrWhiteSpace(doc.AuthorNote))
         {
             Paragraph noteHeader = new()
             {
@@ -105,7 +105,7 @@ internal static class NovelRichTextBuilder
                 Margin = new Thickness(0, fontSize * 1.1, 0, 4),
                 TextAlignment = TextAlignment.Left,
             };
-            noteHeader.Inlines.Add(new Run { Text = Strings.Resources.NovelAuthorSpeak });
+            noteHeader.Inlines.Add(new Run { Text = Strings.Resources.NovelAuthorNote });
             rtb.Blocks.Add(noteHeader);
 
             Paragraph noteBody = new()
@@ -115,7 +115,7 @@ internal static class NovelRichTextBuilder
                 Margin = new Thickness(0, 0, 0, settings.ParagraphSpacing),
                 TextAlignment = TextAlignment.Left,
             };
-            noteBody.Inlines.Add(new Run { Text = doc.AuthorSpeak });
+            noteBody.Inlines.Add(new Run { Text = doc.AuthorNote });
             rtb.Blocks.Add(noteBody);
         }
     }

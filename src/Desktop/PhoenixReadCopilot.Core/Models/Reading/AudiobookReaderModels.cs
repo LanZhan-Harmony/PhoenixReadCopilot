@@ -50,16 +50,16 @@ public sealed partial class AudiobookReaderSettings : ObservableObject
 public sealed class AudiobookListeningProgress
 {
     public string AudiobookId { get; init; } = string.Empty;
-    public string RelatedNovelId { get; init; } = string.Empty;
+    public string SourceNovelId { get; init; } = string.Empty;
     public string PlaybackBookId { get; init; } = string.Empty;
     public string ChapterId { get; init; } = string.Empty;
     public int ChapterNumber { get; init; }
     public string ChapterTitle { get; init; } = string.Empty;
     public int ToneId { get; init; }
-    public long PositionMs { get; init; }
+    public long CurrentPositionMs { get; init; }
     public long DurationMs { get; init; }
-    public double ChapterProgressRate { get; init; }
-    public double BookProgressRate { get; init; }
+    public double ChapterProgressPercent { get; init; }
+    public double OverallProgressRate { get; init; }
     public long UpdatedAtUnixMilliseconds { get; init; }
 }
 
@@ -78,7 +78,7 @@ public sealed class AudiobookBookSettingsEntry
 public sealed class AudiobookChapterLocalManifest
 {
     public string AudiobookId { get; init; } = string.Empty;
-    public string RelatedNovelId { get; init; } = string.Empty;
+    public string SourceNovelId { get; init; } = string.Empty;
     public string PlaybackBookId { get; init; } = string.Empty;
     public string ChapterId { get; init; } = string.Empty;
     public int ChapterNumber { get; init; }
@@ -115,7 +115,7 @@ public sealed class AudiobookToneOption
 public sealed record AudiobookHighlightState(
     string SourceAudiobookId,
     string PlaybackBookId,
-    string RelatedNovelId,
+    string SourceNovelId,
     string ChapterId,
     int ChapterNumber,
     int ToneId,
@@ -126,7 +126,7 @@ public sealed record AudiobookHighlightState(
     int StartParagraphOffset,
     int EndParagraphIndex,
     int EndParagraphOffset,
-    long PositionMs,
+    long CurrentPositionMs,
     bool UseZeroBasedBodyIndex = false
 );
 
@@ -138,7 +138,7 @@ public sealed record AudiobookNavigationArgs(
     string Title = "",
     Uri? CoverUri = null,
     Audiobook? Audiobook = null,
-    string? RelatedNovelId = null,
+    string? SourceNovelId = null,
     string? InitialChapterId = null,
     int? InitialChapterNumber = null,
     int? InitialToneId = null,
@@ -186,7 +186,7 @@ public sealed record AudiobookNavigationArgs(
             !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle,
             Uri.TryCreate(novel.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null,
             Audiobook: null,
-            RelatedNovelId: novel.Id,
+            SourceNovelId: novel.Id,
             initialChapterId,
             initialChapterNumber,
             initialToneId,

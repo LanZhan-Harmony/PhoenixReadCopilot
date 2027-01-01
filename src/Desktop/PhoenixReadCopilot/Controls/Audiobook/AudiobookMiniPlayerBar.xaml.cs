@@ -633,12 +633,12 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
             _playback.BookTitle,
             _playback.CoverUri,
             _playback.Details?.Audiobook,
-            _playback.RelatedNovelId,
+            _playback.SourceNovelId,
             IsIncognito: _playback.IsIncognito,
             PreferAiMode: _playback.IsAiMode
                 && string.Equals(
                     _playback.SourceAudiobookId,
-                    _playback.RelatedNovelId,
+                    _playback.SourceNovelId,
                     StringComparison.Ordinal
                 ),
             AutoStartPlayback: true,

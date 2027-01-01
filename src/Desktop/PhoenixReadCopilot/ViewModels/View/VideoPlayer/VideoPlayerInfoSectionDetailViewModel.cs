@@ -36,7 +36,7 @@ internal sealed partial class VideoPlayerInfoSectionDetailViewModel(
     /// 是否可从本地模式切换至在线播放.
     /// </summary>
     public bool CanSwitchToOnlinePlayback =>
-        Metadata.IsLocalMode && !string.IsNullOrWhiteSpace(Metadata.DramaId);
+        Metadata.IsLocalMode && !string.IsNullOrWhiteSpace(Metadata.MediaId);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SwitchToOnlinePlaybackCommand))]

@@ -39,7 +39,7 @@ internal sealed partial class AppSearchBox : UserControl
 
     private void OnQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        if (args.ChosenSuggestion is SearchSuggestItemViewModel item)
+        if (args.ChosenSuggestion is SearchSuggestionItemViewModel item)
         {
             ViewModel.Search(item);
         }

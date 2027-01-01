@@ -10,7 +10,7 @@ public sealed class LocalMediaMetadata
     /// <summary>
     /// 元数据版本号.
     /// </summary>
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
 
     /// <summary>
     /// 媒体类型（Drama / VideoAlbum / Video）.
@@ -43,9 +43,9 @@ public sealed class LocalMediaMetadata
     public string CoverFileName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 作品总集数.
+    /// 作品总条目数（集数 / 章节数 / 图片数）.
     /// </summary>
-    public int TotalEpisodeCount { get; set; }
+    public int TotalItemCount { get; set; }
 
     /// <summary>
     /// 最近更新时间.
@@ -53,25 +53,25 @@ public sealed class LocalMediaMetadata
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     /// <summary>
-    /// 已记录的分集信息列表.
+    /// 已记录的条目信息列表（分集 / 章节 / 图片）.
     /// </summary>
-    public List<LocalEpisodeMetadata> Episodes { get; set; } = [];
+    public List<LocalItemMetadata> Items { get; set; } = [];
 }
 
 /// <summary>
 /// 本地已下载分集元数据.
 /// </summary>
-public sealed class LocalEpisodeMetadata
+public sealed class LocalItemMetadata
 {
     /// <summary>
-    /// 分集序号（从 1 开始）.
+    /// 条目序号（从 1 开始）.
     /// </summary>
-    public int Index { get; set; }
+    public int ItemNumber { get; set; }
 
     /// <summary>
-    /// 分集视频 ID.
+    /// 条目唯一标识（视频 ID / 章节 ID / 图片文件名）.
     /// </summary>
-    public string VideoId { get; set; } = string.Empty;
+    public string ItemId { get; set; } = string.Empty;
 
     /// <summary>
     /// 分集标题.
@@ -121,5 +121,5 @@ public sealed record LocalLibraryEntry(
     string FolderPath,
     string? CoverPath,
     LocalMediaMetadata Metadata,
-    IReadOnlyList<LocalEpisodeMetadata> AvailableEpisodes
+    IReadOnlyList<LocalItemMetadata> AvailableItems
 );

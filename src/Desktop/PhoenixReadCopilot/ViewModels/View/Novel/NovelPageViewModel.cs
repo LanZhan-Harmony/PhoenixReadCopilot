@@ -54,7 +54,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
     private int _totalPages = DefaultPageCapacity;
     private int _currentParagraphIndex;
     private int _currentCharOffset;
-    private double _currentChapterProgressRate;
+    private double _currentChapterProgressPercent;
     private bool _isDirtyForSync;
 
     public NovelSettingsViewModel SettingsVm { get; }
@@ -549,7 +549,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             _currentCharOffset = Math.Max(0, initialCharOffset);
             _currentPageIndex = 0;
             _totalPages = 1;
-            _currentChapterProgressRate = openAtLastPage ? 100d : 0d;
+            _currentChapterProgressPercent = openAtLastPage ? 100d : 0d;
             UpdateIndicatorAndProgress();
 
             ChapterLoaded?.Invoke(
@@ -596,7 +596,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         _totalPages = Math.Max(1, totalPages);
         _currentParagraphIndex = Math.Max(0, anchorParagraph);
         _currentCharOffset = Math.Max(0, anchorOffset);
-        _currentChapterProgressRate =
+        _currentChapterProgressPercent =
             _totalPages <= 1 ? 100d : (_currentPageIndex + 1d) / _totalPages * 100d;
 
         UpdateIndicatorAndProgress();
@@ -667,7 +667,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             SchedulePrefetchNeighbors(chapterIndex);
         }
 
-        _currentChapterProgressRate = Math.Clamp(chapterRatio * 100d, 0d, 100d);
+        _currentChapterProgressPercent = Math.Clamp(chapterRatio * 100d, 0d, 100d);
         _currentParagraphIndex = Math.Max(0, anchorParagraph);
         _currentCharOffset = Math.Max(0, anchorOffset);
         UpdateIndicatorAndProgress();
@@ -677,7 +677,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
 
     public void UpdateScrollPosition(double chapterRatio, int anchorParagraph, int anchorOffset)
     {
-        _currentChapterProgressRate = Math.Clamp(chapterRatio * 100d, 0d, 100d);
+        _currentChapterProgressPercent = Math.Clamp(chapterRatio * 100d, 0d, 100d);
         _currentParagraphIndex = Math.Max(0, anchorParagraph);
         _currentCharOffset = Math.Max(0, anchorOffset);
 
@@ -1270,9 +1270,9 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             IndicatorText = string.Format(
                 Resources.NovelScrollProgressFormat,
                 CurrentChapterIndex + 1,
-                (int)Math.Round(_currentChapterProgressRate)
+                (int)Math.Round(_currentChapterProgressPercent)
             );
-            ProgressValue = _currentChapterProgressRate;
+            ProgressValue = _currentChapterProgressPercent;
         }
         else
         {
@@ -1410,8 +1410,8 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
                 novelId: progress.NovelId,
                 chapterId: progress.ChapterId,
                 chapterIndex: Math.Max(0, progress.ChapterNumber - 1),
-                chapterProgressRate: progress.ChapterProgressRate,
-                bookProgressRate: progress.BookProgressRate,
+                chapterProgressPercent: progress.ChapterProgressPercent,
+                overallProgressRate: progress.OverallProgressRate,
                 paragraphIndex: progress.ParagraphIndex,
                 paragraphOffset: progress.CharOffset,
                 novel: _details.Novel,
@@ -1429,9 +1429,9 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         IReadOnlyList<NovelChapter> chapters = _details!.Chapters;
         int safeIdx = Math.Clamp(CurrentChapterIndex, 0, Math.Max(0, chapters.Count - 1));
         NovelChapter ch = chapters[safeIdx];
-        double bookRate =
+        double overallProgressRate =
             chapters.Count > 0
-                ? (safeIdx + (_currentChapterProgressRate / 100d)) / chapters.Count
+                ? (safeIdx + (_currentChapterProgressPercent / 100d)) / chapters.Count
                 : 0d;
 
         return new NovelReadingProgress
@@ -1442,8 +1442,8 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
             ChapterTitle = ChapterTitle,
             ParagraphIndex = _currentParagraphIndex,
             CharOffset = _currentCharOffset,
-            ChapterProgressRate = _currentChapterProgressRate,
-            BookProgressRate = Math.Clamp(bookRate, 0d, 1d),
+            ChapterProgressPercent = _currentChapterProgressPercent,
+            OverallProgressRate = Math.Clamp(overallProgressRate, 0d, 1d),
             UpdatedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
         };
     }

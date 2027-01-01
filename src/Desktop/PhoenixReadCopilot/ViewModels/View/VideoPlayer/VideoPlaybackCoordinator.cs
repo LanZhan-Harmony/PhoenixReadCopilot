@@ -26,7 +26,7 @@ internal sealed class VideoPlaybackCoordinator(
     Func<CancellationToken> getPageToken,
     Func<PlayableMedia, Task> initializePageAsync,
     Func<string, CancellationToken, Task> refreshShortVideoDetailsAsync,
-    Func<LocalLibraryEntry, LocalEpisodeMetadata, Task> loadLocalEpisodeAsync
+    Func<LocalLibraryEntry, LocalItemMetadata, Task> loadLocalEpisodeAsync
 )
 {
     private readonly VideoPlayerSession _session = session;
@@ -39,7 +39,7 @@ internal sealed class VideoPlaybackCoordinator(
     private readonly Func<PlayableMedia, Task> _initializePageAsync = initializePageAsync;
     private readonly Func<string, CancellationToken, Task> _refreshShortVideoDetailsAsync =
         refreshShortVideoDetailsAsync;
-    private readonly Func<LocalLibraryEntry, LocalEpisodeMetadata, Task> _loadLocalEpisodeAsync =
+    private readonly Func<LocalLibraryEntry, LocalItemMetadata, Task> _loadLocalEpisodeAsync =
         loadLocalEpisodeAsync;
 
     private static readonly TimeSpan OpeningTimeout = TimeSpan.FromSeconds(8);
@@ -95,7 +95,7 @@ internal sealed class VideoPlaybackCoordinator(
 
         PlayerPartItem? previousPart = _session.Playlist.CurrentPart;
         _logger.ZLogInformation(
-            $"切换分集 reason={reason} type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} title={_session.Metadata.DramaTitle} from=#{previousPart?.Number ?? 0}/{previousPart?.VideoId ?? "<none>"} to=#{part.Number}/{part.VideoId} initialPos={_session.Media.InitialProgress}"
+            $"切换分集 reason={reason} type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} title={_session.Metadata.MediaTitle} from=#{previousPart?.Number ?? 0}/{previousPart?.VideoId ?? "<none>"} to=#{part.Number}/{part.VideoId} initialPos={_session.Media.InitialProgress}"
         );
 
         _session.StatisticsTracker.OnPartChanging();
@@ -113,9 +113,9 @@ internal sealed class VideoPlaybackCoordinator(
 
         if (_session.Metadata is { IsLocalMode: true, LocalEntry: { } localEntry })
         {
-            LocalEpisodeMetadata? localEp = localEntry.AvailableEpisodes.FirstOrDefault(e =>
-                e.Index == part.Number
-                || (!string.IsNullOrEmpty(part.VideoId) && e.VideoId == part.VideoId)
+            LocalItemMetadata? localEp = localEntry.AvailableItems.FirstOrDefault(e =>
+                e.ItemNumber == part.Number
+                || (!string.IsNullOrEmpty(part.VideoId) && e.ItemId == part.VideoId)
             );
             if (localEp is not null)
             {
@@ -133,10 +133,10 @@ internal sealed class VideoPlaybackCoordinator(
             _session.Interaction.SyncLikeState(ep.VideoId);
             _session.Metadata.ApplyDramaEpisodeStats(ep);
             _session.Metadata.UpdateDisplayTitle(part.Title, part.Number);
-            _session.Danmaku?.ResetData(_session.Metadata.DramaId, ep.VideoId);
-            _session.Subtitle?.ResetData(_session.Metadata.DramaId, ep.VideoId);
+            _session.Danmaku?.ResetData(_session.Metadata.MediaId, ep.VideoId);
+            _session.Subtitle?.ResetData(_session.Metadata.MediaId, ep.VideoId);
             _session.SectionsVm.UpdateComments(
-                CommentTarget.FromEpisode(_session.Metadata.DramaId, ep.VideoId),
+                CommentTarget.FromEpisode(_session.Metadata.MediaId, ep.VideoId),
                 Strings.Resources.EpisodeComments
             );
             _ = _session.Subtitle?.InitializeAsync();
@@ -172,7 +172,7 @@ internal sealed class VideoPlaybackCoordinator(
         int partDuration = (int)part.Duration.TotalSeconds;
         _ = _session.Danmaku?.LoadDanmakusAsync(partDuration);
         _ = _session.Media.InitializeMediaByVideoIdAsync(
-            _session.Metadata.DramaId,
+            _session.Metadata.MediaId,
             part.VideoId,
             _getPageToken()
         );
@@ -290,7 +290,7 @@ internal sealed class VideoPlaybackCoordinator(
     public Task ReportProgressIfValidAsync(int progress)
     {
         if (
-            string.IsNullOrEmpty(_session.Metadata.DramaId)
+            string.IsNullOrEmpty(_session.Metadata.MediaId)
             || string.IsNullOrEmpty(_session.Metadata.CurrentVideoId)
             || progress == 0
             || _player.IsPlayerDataLoading
@@ -407,7 +407,7 @@ internal sealed class VideoPlaybackCoordinator(
     private void OnStateChanged(PlayerState state)
     {
         if (
-            string.IsNullOrEmpty(_session.Metadata.DramaId)
+            string.IsNullOrEmpty(_session.Metadata.MediaId)
             && string.IsNullOrEmpty(_session.Metadata.CurrentVideoId)
         )
         {
@@ -484,7 +484,7 @@ internal sealed class VideoPlaybackCoordinator(
                 if (_session.Playlist.CurrentLoop == VideoLoopType.Single)
                 {
                     _logger.ZLogInformation(
-                        $"播完决策 action=SingleLoop type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                        $"播完决策 action=SingleLoop type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
                     );
                     _session.Danmaku?.UpdatePosition(0);
                     _player.Restart();
@@ -503,14 +503,14 @@ internal sealed class VideoPlaybackCoordinator(
                     )
                     {
                         _logger.ZLogInformation(
-                            $"播完决策 action=AutoNextShortVideo id={_session.Metadata.DramaId} from={endedVideoId} to={nextShortVideo.VideoId} loop={_session.Playlist.CurrentLoop}"
+                            $"播完决策 action=AutoNextShortVideo id={_session.Metadata.MediaId} from={endedVideoId} to={nextShortVideo.VideoId} loop={_session.Playlist.CurrentLoop}"
                         );
                         await PlayNextVideoAsync("AutoNext");
                         return;
                     }
 
                     _logger.ZLogInformation(
-                        $"播完决策 action=StopShortVideo id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                        $"播完决策 action=StopShortVideo id={_session.Metadata.MediaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
                     );
                     if (!_session.Media.IsFormatChanging)
                     {
@@ -525,7 +525,7 @@ internal sealed class VideoPlaybackCoordinator(
                     if (!_settingsService.Settings.AutoPlayNextEpisode)
                     {
                         _logger.ZLogInformation(
-                            $"播完决策 action=StopAtEpisodeEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} autoPlayNext=false"
+                            $"播完决策 action=StopAtEpisodeEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} videoId={endedVideoId} autoPlayNext=false"
                         );
                         if (!_session.Media.IsFormatChanging)
                         {
@@ -535,7 +535,7 @@ internal sealed class VideoPlaybackCoordinator(
                     }
 
                     _logger.ZLogInformation(
-                        $"播完决策 action=AutoNextEpisode type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} from={endedVideoId} to=#{nextEpisode.Number}/{nextEpisode.VideoId} loop={_session.Playlist.CurrentLoop}"
+                        $"播完决策 action=AutoNextEpisode type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} from={endedVideoId} to=#{nextEpisode.Number}/{nextEpisode.VideoId} loop={_session.Playlist.CurrentLoop}"
                     );
                     await PlayNextVideoAsync("AutoNext");
                     return;
@@ -552,7 +552,7 @@ internal sealed class VideoPlaybackCoordinator(
                     if (rec is not null)
                     {
                         _logger.ZLogInformation(
-                            $"播完决策 action=PlayEndRecommend type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} from={endedVideoId} recommendDramaId={rec.Id} recommendTitle={rec.Title}"
+                            $"播完决策 action=PlayEndRecommend type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} from={endedVideoId} recommendDramaId={rec.Id} recommendTitle={rec.Title}"
                         );
                         _ = _initializePageAsync(
                             new PlayableMedia(
@@ -569,7 +569,7 @@ internal sealed class VideoPlaybackCoordinator(
                 }
 
                 _logger.ZLogInformation(
-                    $"播完决策 action=StopAtSeriesEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
+                    $"播完决策 action=StopAtSeriesEnd type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} videoId={endedVideoId} loop={_session.Playlist.CurrentLoop}"
                 );
                 if (!_session.Media.IsFormatChanging)
                 {
@@ -580,7 +580,7 @@ internal sealed class VideoPlaybackCoordinator(
             {
                 _logger.ZLogError(
                     ex,
-                    $"处理播放结束回调失败 type={_session.Metadata.CurrentMediaType} id={_session.Metadata.DramaId} videoId={endedVideoId}"
+                    $"处理播放结束回调失败 type={_session.Metadata.CurrentMediaType} id={_session.Metadata.MediaId} videoId={endedVideoId}"
                 );
             }
         });
@@ -599,7 +599,7 @@ internal sealed class VideoPlaybackCoordinator(
         }
 
         _ = _session.Media.InitializeMediaByVideoIdAsync(
-            _session.Metadata.DramaId,
+            _session.Metadata.MediaId,
             _session.Metadata.CurrentVideoId,
             _getPageToken(),
             forceRefresh: true

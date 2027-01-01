@@ -99,7 +99,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial string BackgroundCoverUrl { get; set; }
 
     [ObservableProperty]
-    public partial string Introduce { get; set; }
+    public partial string Description { get; set; }
 
     [ObservableProperty]
     public partial bool IsVerified { get; set; }
@@ -136,7 +136,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial bool CanFollow { get; set; }
 
     [ObservableProperty]
-    public partial bool IsFollowed { get; set; }
+    public partial bool IsFollowing { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanOpenFans))]
@@ -162,7 +162,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     public partial IUserSpaceContentItem? CurrentContent { get; set; }
 
     [ObservableProperty]
-    public partial ObservableCollection<DramaItemViewModel> Videos { get; set; }
+    public partial ObservableCollection<DramaItemViewModel> Dramas { get; set; }
 
     [ObservableProperty]
     public partial ObservableCollection<UserVideoAlbumItemViewModel> VideoAlbums { get; set; }
@@ -236,7 +236,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         _fansSection = new("Fans", Resources.Fans, Symbol.PeopleCommunity, pageViewModel: this);
 
         Sections = [];
-        Videos = [];
+        Dramas = [];
         VideoAlbums = [];
         ShortVideos = [];
         Posts = [];
@@ -262,7 +262,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         HongguoId = string.Empty;
         AvatarUrl = string.Empty;
         BackgroundCoverUrl = string.Empty;
-        Introduce = string.Empty;
+        Description = string.Empty;
     }
 
     protected override string GetPageKey() => "UserSpacePage";
@@ -713,7 +713,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
     private void ClearAllItemCollections()
     {
-        Videos.Clear();
+        Dramas.Clear();
         VideoAlbums.Clear();
         ShortVideos.Clear();
         Posts.Clear();
@@ -726,7 +726,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
     private void SetupCollectionWatchers()
     {
-        Videos.CollectionChanged += (_, _) => OnAnyCollectionChanged();
+        Dramas.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         VideoAlbums.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         ShortVideos.CollectionChanged += (_, _) => OnAnyCollectionChanged();
         Posts.CollectionChanged += (_, _) => OnAnyCollectionChanged();
@@ -740,13 +740,13 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
     private bool HasActiveSectionContent(UserSpaceSectionItemViewModel section) =>
         section.Id switch
         {
-            "History" or "Favorite" or "ViewLater" or "Likes" or "Downloads" => Videos.Count > 0
+            "History" or "Favorite" or "ViewLater" or "Likes" or "Downloads" => Dramas.Count > 0
                 || VideoAlbums.Count > 0
                 || ShortVideos.Count > 0
                 || Posts.Count > 0
                 || Books.Count > 0
                 || Audiobooks.Count > 0,
-            "Works" => Videos.Count > 0
+            "Works" => Dramas.Count > 0
                 || VideoAlbums.Count > 0
                 || Reservations.Count > 0
                 || Reviews.Count > 0,
@@ -756,7 +756,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
                 : Posts.Count > 0,
             "Reviews" => Reviews.Count > 0,
             "Follows" or "Fans" => Relations.Count > 0,
-            _ => Videos.Count > 0,
+            _ => Dramas.Count > 0,
         };
 
     private void OnAnyCollectionChanged()
@@ -852,7 +852,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
 
     private IEnumerable<string?> GetActiveCandidateTitles()
     {
-        IEnumerable<DramaItemViewModel> videos = IsSearchActive ? _snapshotVideos : Videos;
+        IEnumerable<DramaItemViewModel> videos = IsSearchActive ? _snapshotVideos : Dramas;
         IEnumerable<UserVideoAlbumItemViewModel> albums = IsSearchActive
             ? _snapshotVideoAlbums
             : VideoAlbums;
@@ -909,7 +909,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
         CaptureSearchSnapshotIfNeeded();
         IsSearchActive = true;
 
-        ApplyFilter(Videos, _snapshotVideos, item =>
+        ApplyFilter(Dramas, _snapshotVideos, item =>
             Matches(trimmed, item.Title, item.Tag, item.Drama.Remark)
         );
         ApplyFilter(VideoAlbums, _snapshotVideoAlbums, item =>
@@ -927,7 +927,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             Matches(trimmed, item.Title, item.Tag)
         );
         ApplyFilter(Reviews, _snapshotReviews, item =>
-            Matches(trimmed, item.DramaTitle, item.Content)
+            Matches(trimmed, item.DramaTitle, item.Text)
         );
         ApplyFilter(Relations, _snapshotRelations, item =>
             Matches(trimmed, item.Name, item.Description)
@@ -950,7 +950,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        RestoreCollection(Videos, _snapshotVideos);
+        RestoreCollection(Dramas, _snapshotVideos);
         RestoreCollection(VideoAlbums, _snapshotVideoAlbums);
         RestoreCollection(ShortVideos, _snapshotShortVideos);
         RestoreCollection(Posts, _snapshotPosts);
@@ -999,7 +999,7 @@ internal sealed partial class UserSpacePageViewModel : LayoutPageViewModelBase
             return;
         }
 
-        SnapshotCollection(Videos, _snapshotVideos);
+        SnapshotCollection(Dramas, _snapshotVideos);
         SnapshotCollection(VideoAlbums, _snapshotVideoAlbums);
         SnapshotCollection(ShortVideos, _snapshotShortVideos);
         SnapshotCollection(Posts, _snapshotPosts);

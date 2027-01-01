@@ -66,7 +66,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
             RoleText = Resources.CastRoleActed;
         }
 
-        IsFollowed =
+        IsFollowing =
             User is not null
             && !string.IsNullOrEmpty(User.Id)
             && ItemServices.Follow.IsFollowing(User.Id);
@@ -82,9 +82,9 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FollowButtonText))]
-    public partial bool IsFollowed { get; set; }
+    public partial bool IsFollowing { get; set; }
 
-    public string FollowButtonText => IsFollowed ? Resources.Following : Resources.Follow;
+    public string FollowButtonText => IsFollowing ? Resources.Following : Resources.Follow;
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -113,7 +113,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
         IsLoading = true;
         try
         {
-            bool next = !IsFollowed;
+            bool next = !IsFollowing;
             PhoenixOperationResult res = await ItemServices.Follow.SetFollowAsync(
                 User.Id,
                 next,
@@ -121,7 +121,7 @@ internal sealed partial class DramaCreditItemViewModel : ViewModelBase
             );
             if (res.Succeeded)
             {
-                IsFollowed = next;
+                IsFollowing = next;
                 _notificationService.ShowInAppNotification(
                     next ? Resources.FollowSucceed : Resources.Unfollowed,
                     NotificationType.Success

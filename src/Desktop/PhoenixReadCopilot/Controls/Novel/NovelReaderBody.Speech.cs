@@ -95,7 +95,7 @@ internal sealed partial class NovelReaderBody
         if (
             string.IsNullOrWhiteSpace(novelId)
             || (
-                !string.Equals(state.RelatedNovelId, novelId, StringComparison.Ordinal)
+                !string.Equals(state.SourceNovelId, novelId, StringComparison.Ordinal)
                 && !string.Equals(state.PlaybackBookId, novelId, StringComparison.Ordinal)
                 && !string.Equals(state.SourceAudiobookId, novelId, StringComparison.Ordinal)
             )

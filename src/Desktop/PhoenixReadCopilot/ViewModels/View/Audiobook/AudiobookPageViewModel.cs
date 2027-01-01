@@ -560,7 +560,7 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
             _playback.BookTitle,
             _playback.CoverUri,
             _playback.Details?.Audiobook,
-            _playback.RelatedNovelId,
+            _playback.SourceNovelId,
             _playback.CurrentChapterId,
             _playback.CurrentChapterNumber,
             _playback.CurrentToneId,
@@ -985,11 +985,11 @@ internal sealed partial class AudiobookPageViewModel : LayoutPageViewModelBase
         [
             with(StringComparer.Ordinal),
             .. entry
-                .AvailableEpisodes.Where(e =>
+                .AvailableItems.Where(e =>
                     (e.ToneId >= 0 ? e.ToneId : 0) == _playback.CurrentToneId
-                    && !string.IsNullOrWhiteSpace(e.VideoId)
+                    && !string.IsNullOrWhiteSpace(e.ItemId)
                 )
-                .Select(e => e.VideoId),
+                .Select(e => e.ItemId),
         ];
     }
 

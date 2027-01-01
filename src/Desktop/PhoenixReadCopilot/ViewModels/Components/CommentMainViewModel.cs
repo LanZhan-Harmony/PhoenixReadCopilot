@@ -50,7 +50,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    public partial bool IsLoggedIn { get; set; }
+    public partial bool IsAuthenticated { get; set; }
 
     [ObservableProperty]
     public partial List<SortOrder> Sorts { get; set; } = [SortOrder.Hot, SortOrder.Latest];
@@ -206,7 +206,7 @@ internal sealed partial class CommentMainViewModel : ViewModelBase, IPlayerSecti
     /// </summary>
     public void UpdateLoginState()
     {
-        IsLoggedIn = _authService.IsAuthenticated;
+        IsAuthenticated = _authService.IsAuthenticated;
     }
 
     public async Task TryFirstLoadAsync()

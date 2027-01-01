@@ -26,7 +26,7 @@ internal interface IAudiobookPlaybackService : IAsyncDisposable
     bool IsIncognito { get; }
 
     string SourceAudiobookId { get; }
-    string RelatedNovelId { get; }
+    string SourceNovelId { get; }
     string PlaybackBookId { get; }
     string ReadAlongNovelId { get; }
     string BookTitle { get; }

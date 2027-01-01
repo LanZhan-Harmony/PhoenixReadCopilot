@@ -408,7 +408,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             return null;
         }
 
-        await LocalDownloadStore.UpsertEpisodeAsync(
+        await LocalDownloadStore.UpsertItemAsync(
             folderPath,
             CreateWorkInfo(details),
             episode: null,
@@ -575,10 +575,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                     sb.AppendLine(p.Text);
                 }
 
-                if (!string.IsNullOrWhiteSpace(doc.AuthorSpeak))
+                if (!string.IsNullOrWhiteSpace(doc.AuthorNote))
                 {
                     sb.AppendLine();
-                    sb.AppendLine($"【作者说】{doc.AuthorSpeak}");
+                    sb.AppendLine($"【作者说】{doc.AuthorNote}");
                 }
             }
 
@@ -631,8 +631,8 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
     )
     {
         ArgumentNullException.ThrowIfNull(entry);
-        LocalEpisodeMetadata? ep = entry.AvailableEpisodes.FirstOrDefault(e =>
-            string.Equals(e.VideoId, chapterId, StringComparison.Ordinal)
+        LocalItemMetadata? ep = entry.AvailableItems.FirstOrDefault(e =>
+            string.Equals(e.ItemId, chapterId, StringComparison.Ordinal)
         );
         if (ep is null || string.IsNullOrWhiteSpace(ep.FileName))
         {
@@ -669,19 +669,19 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
             ChapterCount =
-                entry.Metadata.TotalEpisodeCount > 0
-                    ? entry.Metadata.TotalEpisodeCount
-                    : entry.AvailableEpisodes.Count,
+                entry.Metadata.TotalItemCount > 0
+                    ? entry.Metadata.TotalItemCount
+                    : entry.AvailableItems.Count,
         };
 
         List<NovelChapter> chapters =
         [
             .. entry
-                .AvailableEpisodes.OrderBy(e => e.Index)
+                .AvailableItems.OrderBy(e => e.ItemNumber)
                 .Select(e => new NovelChapter
                 {
-                    Id = e.VideoId,
-                    ChapterNumber = e.Index,
+                    Id = e.ItemId,
+                    ChapterNumber = e.ItemNumber,
                     Title = e.Title,
                     VolumeName = e.VolumeName,
                 }),
@@ -994,13 +994,13 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         await File.WriteAllTextAsync(tmp, json, new UTF8Encoding(false), ct);
         File.Move(tmp, fullPath, overwrite: true);
 
-        await LocalDownloadStore.UpsertEpisodeAsync(
+        await LocalDownloadStore.UpsertItemAsync(
             folderPath,
             CreateWorkInfo(details),
-            new LocalEpisodeMetadata
+            new LocalItemMetadata
             {
-                Index = chapter.ChapterNumber,
-                VideoId = chapter.Id,
+                ItemNumber = chapter.ChapterNumber,
+                ItemId = chapter.Id,
                 Title = chapter.Title,
                 VolumeName = chapter.VolumeName,
                 FileName = relPath,
@@ -1153,10 +1153,10 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
                 body.AppendLine($"<{tag}>{EscapeXml(p.Text)}</{tag}>");
             }
 
-            if (!string.IsNullOrWhiteSpace(doc.AuthorSpeak))
+            if (!string.IsNullOrWhiteSpace(doc.AuthorNote))
             {
                 body.AppendLine(
-                    $"<div class=\"author-speak\"><strong>作者说</strong><p>{EscapeXml(doc.AuthorSpeak)}</p></div>"
+                    $"<div class=\"author-speak\"><strong>作者说</strong><p>{EscapeXml(doc.AuthorNote)}</p></div>"
                 );
             }
 
@@ -1259,7 +1259,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         SecurityElement.Escape(value ?? string.Empty) ?? string.Empty;
 
     private static string GetChapterRelativePath(int chapterNumber) =>
-        $"chapters/{LocalDownloadStore.FormatEpisodeStem(chapterNumber)}.json";
+        $"chapters/{LocalDownloadStore.FormatItemStem(chapterNumber)}.json";
 
     private static DownloadWorkInfo CreateWorkInfo(NovelDetails details) =>
         new(
@@ -1271,7 +1271,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             CoverUri: Uri.TryCreate(details.Novel.CoverUrl, UriKind.Absolute, out Uri? uri)
                 ? uri
                 : null,
-            TotalEpisodeCount: details.Chapters.Count > 0
+            TotalItemCount: details.Chapters.Count > 0
                 ? details.Chapters.Count
                 : details.Novel.ChapterCount
         );

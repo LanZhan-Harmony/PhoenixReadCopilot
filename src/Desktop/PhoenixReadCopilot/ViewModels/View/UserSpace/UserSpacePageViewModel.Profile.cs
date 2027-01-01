@@ -172,7 +172,7 @@ internal sealed partial class UserSpacePageViewModel
                 : !string.IsNullOrWhiteSpace(profile.User.AvatarUrl) ? profile.User.AvatarUrl
                 : fallbackAvatar;
             BackgroundCoverUrl = profile.BackgroundCoverUrl;
-            Introduce = !string.IsNullOrWhiteSpace(me?.Description)
+            Description = !string.IsNullOrWhiteSpace(me?.Description)
                 ? me.Description
                 : profile.User.Description;
             IsVerified = profile.IsVerified;
@@ -181,7 +181,7 @@ internal sealed partial class UserSpacePageViewModel
             FollowingCount = profile.FollowingCount;
             LikeCount = profile.LikeCount;
             CanFollow = !IsMe && profile.CanFollow;
-            IsFollowed = !IsMe && (profile.IsFollowing || _followService.IsFollowing(_userId));
+            IsFollowing = !IsMe && (profile.IsFollowing || _followService.IsFollowing(_userId));
 
             IsFansAccessible = IsMe && profile.FollowerCount > 0;
             IsFollowsAccessible = IsMe && profile.FollowingCount > 0;
@@ -216,7 +216,7 @@ internal sealed partial class UserSpacePageViewModel
                     ? (_authService.CurrentUser?.AvatarUrl ?? string.Empty)
                     : string.Empty;
                 BackgroundCoverUrl = string.Empty;
-                Introduce = _authService.IsAuthenticated
+                Description = _authService.IsAuthenticated
                     ? string.Empty
                     : Resources.LoginSyncBenefitsTip;
             }
@@ -226,7 +226,7 @@ internal sealed partial class UserSpacePageViewModel
                 HongguoId = _userId;
                 AvatarUrl = fallbackAvatar;
                 BackgroundCoverUrl = string.Empty;
-                Introduce = string.Empty;
+                Description = string.Empty;
             }
 
             IsVerified = false;
@@ -235,7 +235,7 @@ internal sealed partial class UserSpacePageViewModel
             FollowingCount = 0;
             LikeCount = 0;
             CanFollow = false;
-            IsFollowed = false;
+            IsFollowing = false;
             IsFansAccessible = false;
             IsFollowsAccessible = false;
             Badges.Clear();
@@ -612,11 +612,7 @@ internal sealed partial class UserSpacePageViewModel
                             Symbol.DesignIdeas
                         );
                         circleSection.SubTabs.Add(
-                            new UserSpaceSubTabItemViewModel(
-                                "Post",
-                                Resources.Article,
-                                "CirclePost"
-                            )
+                            new UserSpaceSubTabItemViewModel("Post", Resources.Posts, "CirclePost")
                         );
                         circleSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(
@@ -710,7 +706,7 @@ internal sealed partial class UserSpacePageViewModel
             }
             else if (!IsMe && !string.IsNullOrEmpty(_userId))
             {
-                IsFollowed = _followService.IsFollowing(_userId);
+                IsFollowing = _followService.IsFollowing(_userId);
             }
 
             if (SelectedSection?.Id == "Follows")
@@ -746,12 +742,12 @@ internal sealed partial class UserSpacePageViewModel
 
         try
         {
-            bool next = !IsFollowed;
+            bool next = !IsFollowing;
             PhoenixReadApi.User? user = _phoenixProfile?.User;
             PhoenixOperationResult res = await _followService.SetFollowAsync(_userId, next, user);
             if (res.Succeeded)
             {
-                IsFollowed = next;
+                IsFollowing = next;
                 _notificationService.ShowInAppNotification(
                     next ? Resources.Following : Resources.Unfollowed,
                     NotificationType.Success
@@ -839,7 +835,7 @@ internal sealed partial class UserSpacePageViewModel
                     Name = name,
                     AvatarUri = avatar,
                 },
-                Introduce = profile.User.Description,
+                Description = profile.User.Description,
             },
             Community = new UserCommunity
             {

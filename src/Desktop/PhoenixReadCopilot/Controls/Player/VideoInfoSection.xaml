@@ -226,7 +226,7 @@
                         <PersonPicture Width="40"
                                        Height="40"
                                        DisplayName="{x:Bind ViewModel.Metadata.AuthorName, Mode=OneWay}"
-                                       ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Metadata.AuthorAvatar, 40), Mode=OneWay}"/>
+                                       ProfilePicture="{x:Bind cvt:Converter.UriToBitmap(ViewModel.Metadata.AuthorAvatarUri, 40), Mode=OneWay}"/>
                         <StackPanel Grid.Column="1"
                                     VerticalAlignment="Center"
                                     Spacing="2">

@@ -40,7 +40,7 @@ internal sealed class PlaybackStatisticsTracker(
 
     private MediaType _activeMediaType = MediaType.Drama;
     private string _activeMediaId = string.Empty;
-    private string _activeEpisodeId = string.Empty;
+    private string _activeVideoId = string.Empty;
     private bool _activeIsLocal;
     private double _activeSpeed = 1.0;
     private int _activeQuality;
@@ -86,12 +86,12 @@ internal sealed class PlaybackStatisticsTracker(
             bool shouldRecordPlay = false;
             MediaType mediaType;
             string mediaId;
-            string episodeId;
+            string videoId;
             bool isLocal;
 
             lock (_gate)
             {
-                if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(_metadata.DramaId))
+                if (_metadata.IsIncognito || string.IsNullOrWhiteSpace(_metadata.MediaId))
                 {
                     return;
                 }
@@ -105,10 +105,10 @@ internal sealed class PlaybackStatisticsTracker(
                 CaptureActiveContextLocked();
                 mediaType = _activeMediaType;
                 mediaId = _activeMediaId;
-                episodeId = _activeEpisodeId;
+                videoId = _activeVideoId;
                 isLocal = _activeIsLocal;
 
-                string playKey = $"{mediaType}:{mediaId}:{episodeId}";
+                string playKey = $"{mediaType}:{mediaId}:{videoId}";
                 if (!string.Equals(_recordedPlayKey, playKey, StringComparison.OrdinalIgnoreCase))
                 {
                     _recordedPlayKey = playKey;
@@ -121,7 +121,7 @@ internal sealed class PlaybackStatisticsTracker(
                 _ = _statisticsService.RecordMediaPlayAsync(
                     mediaType,
                     mediaId,
-                    episodeId,
+                    videoId,
                     isLocal,
                     BuildCurrentMediaInfo()
                 );
@@ -268,7 +268,7 @@ internal sealed class PlaybackStatisticsTracker(
         }
 
         MediaType targetType = _metadata.CurrentMediaType;
-        string targetId = targetType == MediaType.ShortVideo ? video.Id : _metadata.DramaId;
+        string targetId = targetType == MediaType.ShortVideo ? video.Id : _metadata.MediaId;
         if (string.IsNullOrWhiteSpace(targetId))
         {
             return;
@@ -279,7 +279,7 @@ internal sealed class PlaybackStatisticsTracker(
             Key = StatisticsMediaInfo.BuildKey(targetType, targetId),
             MediaType = targetType,
             MediaId = targetId,
-            Title = targetType == MediaType.ShortVideo ? video.Title : _metadata.DramaTitle,
+            Title = targetType == MediaType.ShortVideo ? video.Title : _metadata.MediaTitle,
             CoverUrl = _metadata.IsLocalMode
                 ? (_metadata.CoverUri?.ToString() ?? string.Empty)
                 : string.Empty,
@@ -368,7 +368,7 @@ internal sealed class PlaybackStatisticsTracker(
         long elapsedMs;
         MediaType mediaType;
         string mediaId;
-        string episodeId;
+        string videoId;
         bool isLocal;
         double speed;
         int quality;
@@ -386,7 +386,7 @@ internal sealed class PlaybackStatisticsTracker(
             elapsedMs = _isPlaying ? Math.Max(0, nowTick - _segmentStartTickMs) : 0;
             mediaType = _activeMediaType;
             mediaId = _activeMediaId;
-            episodeId = _activeEpisodeId;
+            videoId = _activeVideoId;
             isLocal = _activeIsLocal;
             speed = _activeSpeed;
             quality = _activeQuality;
@@ -423,7 +423,7 @@ internal sealed class PlaybackStatisticsTracker(
                     endTime,
                     mediaType,
                     mediaId,
-                    episodeId,
+                    videoId,
                     isLocal,
                     isCompleted,
                     speed,
@@ -439,8 +439,8 @@ internal sealed class PlaybackStatisticsTracker(
     private void CaptureActiveContextLocked()
     {
         _activeMediaType = _metadata.CurrentMediaType;
-        _activeMediaId = _metadata.DramaId;
-        _activeEpisodeId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
+        _activeMediaId = _metadata.MediaId;
+        _activeVideoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
             ? _metadata.CurrentVideoId
             : (_playlist.CurrentPart?.VideoId ?? string.Empty);
         _activeIsLocal = _metadata.IsLocalMode;
@@ -478,7 +478,7 @@ internal sealed class PlaybackStatisticsTracker(
     )
     {
         MediaType mediaType = overrideType ?? _metadata.CurrentMediaType;
-        string mediaId = overrideMediaId ?? _metadata.DramaId;
+        string mediaId = overrideMediaId ?? _metadata.MediaId;
         if (string.IsNullOrWhiteSpace(mediaId))
         {
             return null;
@@ -488,8 +488,8 @@ internal sealed class PlaybackStatisticsTracker(
         VideoAlbum? album = _metadata.AlbumDetails?.Album;
         ShortVideo? sv = _metadata.CurrentShortVideo;
 
-        string title = !string.IsNullOrWhiteSpace(_metadata.DramaTitle)
-            ? _metadata.DramaTitle
+        string title = !string.IsNullOrWhiteSpace(_metadata.MediaTitle)
+            ? _metadata.MediaTitle
             : _metadata.Title;
 
         return new StatisticsMediaInfo

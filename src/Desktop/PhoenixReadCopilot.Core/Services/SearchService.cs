@@ -133,7 +133,7 @@ public sealed class SearchService : ISearchService
     }
 
     /// <inheritdoc/>
-    public Task<SearchPage<Post>> SearchDiscussionsAsync(
+    public Task<SearchPage<Post>> SearchPostsAsync(
         string keyword,
         int offset = 0,
         int count = 20,

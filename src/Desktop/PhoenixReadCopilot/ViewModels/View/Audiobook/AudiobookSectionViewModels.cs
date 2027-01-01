@@ -143,7 +143,7 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
     public partial double Score { get; set; }
 
     [ObservableProperty]
-    public partial long ListenCount { get; set; }
+    public partial long ActiveListenerCount { get; set; }
 
     [ObservableProperty]
     public partial long TotalListenCount { get; set; }
@@ -158,7 +158,7 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
     public partial int DurationSeconds { get; set; }
 
     [ObservableProperty]
-    public partial int SerialCount { get; set; }
+    public partial int ChapterCount { get; set; }
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = string.Empty;
@@ -182,7 +182,7 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
     public partial string AuthorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string AuthorIntroduction { get; set; } = string.Empty;
+    public partial string AuthorDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CopyrightOwner { get; set; } = string.Empty;
@@ -214,12 +214,12 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
                 ? uri
                 : coverFallback;
         Score = ab.Score;
-        ListenCount = ab.ActiveListenerCount;
+        ActiveListenerCount = ab.ActiveListenerCount;
         TotalListenCount = ab.TotalListenCount;
         FavoriteCount = ab.FavoriteCount;
         WordCount = ab.WordCount;
         DurationSeconds = (int)ab.Duration.TotalSeconds;
-        SerialCount = ab.ChapterCount;
+        ChapterCount = ab.ChapterCount;
         StatusText = ab.StatusText;
         IsLocalMode = isLocalMode;
         Tags =
@@ -229,7 +229,7 @@ internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewMod
             ),
         ];
         AuthorName = ab.Author.Name;
-        AuthorIntroduction = ab.Author.Description;
+        AuthorDescription = ab.Author.Description;
         CopyrightOwner = ab.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
         CreatedAtUnixSeconds = ab.CreatedAtUnixSeconds;

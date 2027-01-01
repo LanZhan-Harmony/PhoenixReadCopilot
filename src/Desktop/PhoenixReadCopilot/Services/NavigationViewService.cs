@@ -118,8 +118,8 @@ internal sealed class NavigationViewService : INavigationViewService
         {
             nameof(AppSettings.IsHomePageVisible) => () =>
                 SetNavItemVisibility(typeof(HomePage), _settings.IsHomePageVisible),
-            nameof(AppSettings.IsRankPageVisible) => () =>
-                SetNavItemVisibility(typeof(RankPage), _settings.IsRankPageVisible),
+            nameof(AppSettings.IsLeaderboardPageVisible) => () =>
+                SetNavItemVisibility(typeof(LeaderboardPage), _settings.IsLeaderboardPageVisible),
             nameof(AppSettings.IsCalendarPageVisible) => () =>
                 SetNavItemVisibility(typeof(CalendarPage), _settings.IsCalendarPageVisible),
             nameof(AppSettings.IsFilterPageVisible) => () =>
@@ -244,7 +244,7 @@ internal sealed class NavigationViewService : INavigationViewService
         return
         [
             GetItem<HomePage>(Resources.Home, Symbol.Home, accessKey: "NH"),
-            GetItem<RankPage>(Resources.Rank, Symbol.RibbonStar, accessKey: "NR"),
+            GetItem<LeaderboardPage>(Resources.Rank, Symbol.RibbonStar, accessKey: "NR"),
             GetItem<CalendarPage>(Resources.Calendar, Symbol.Calendar, accessKey: "NC"),
             GetItem<FilterPage>(Resources.Filter, Symbol.SlideSearch, accessKey: "NF"),
             GetItem<CommunityPage>(Resources.Community, Symbol.DesignIdeas, accessKey: "NM"),

@@ -45,7 +45,7 @@ public interface IStatisticsService
     Task RecordMediaPlayAsync(
         MediaType mediaType,
         string mediaId,
-        string? episodeId = null,
+        string? videoId = null,
         bool isLocal = false,
         StatisticsMediaInfo? mediaInfo = null,
         CancellationToken cancellationToken = default

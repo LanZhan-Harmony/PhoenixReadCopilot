@@ -58,7 +58,7 @@ internal sealed partial class NovelReaderBody
             doc,
             settings,
             _chapterParagraphElements,
-            includeAuthorSpeak: true
+            includeAuthorNote: true
         );
         master.Width = columnWidth;
         master.Height = pageHeight;

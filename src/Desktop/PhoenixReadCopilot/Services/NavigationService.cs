@@ -424,8 +424,8 @@ internal sealed class NavigationService : INavigationService
         {
             nameof(AppSettings.IsHomePageVisible) when !_settings.IsHomePageVisible =>
                 typeof(HomePage),
-            nameof(AppSettings.IsRankPageVisible) when !_settings.IsRankPageVisible =>
-                typeof(RankPage),
+            nameof(AppSettings.IsLeaderboardPageVisible) when !_settings.IsLeaderboardPageVisible =>
+                typeof(LeaderboardPage),
             nameof(AppSettings.IsCalendarPageVisible) when !_settings.IsCalendarPageVisible =>
                 typeof(CalendarPage),
             nameof(AppSettings.IsFilterPageVisible) when !_settings.IsFilterPageVisible =>

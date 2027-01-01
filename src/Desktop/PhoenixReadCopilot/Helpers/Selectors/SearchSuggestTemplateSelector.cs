@@ -16,7 +16,7 @@ internal sealed partial class SearchSuggestTemplateSelector : DataTemplateSelect
     protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
     {
         DataTemplate? template =
-            item is SearchSuggestItemViewModel data && !string.IsNullOrEmpty(data.RegionId)
+            item is SearchSuggestionItemViewModel data && !string.IsNullOrEmpty(data.RegionId)
                 ? RegionTemplate
                 : BasicTemplate;
         return template ?? base.SelectTemplateCore(item, container);

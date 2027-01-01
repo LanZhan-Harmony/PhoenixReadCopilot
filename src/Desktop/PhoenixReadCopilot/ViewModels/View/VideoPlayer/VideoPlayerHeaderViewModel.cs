@@ -80,7 +80,7 @@ internal sealed partial class VideoPlayerHeaderViewModel : ViewModelBase
             _ => PinType.Drama,
         };
         PinItem pinItem = new(
-            Metadata.DramaId,
+            Metadata.MediaId,
             Metadata.Title,
             Metadata.CoverUri?.AbsoluteUri ?? string.Empty,
             pinType

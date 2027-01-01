@@ -23,11 +23,11 @@ internal enum StandaloneWindowKind
     Novel,
     Comic,
     Audiobook,
-    Article,
+    Post,
 }
 
 /// <summary>
-/// 统一独立浮层内容窗口（承载 NovelPage / ComicPage / AudiobookPage / ArticlePage）.
+/// 统一独立浮层内容窗口（承载 NovelPage / ComicPage / AudiobookPage / PostPage）.
 /// </summary>
 internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, ITipWindow
 {
@@ -89,12 +89,8 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
     /// <summary>
     /// 在独立窗口中打开图文详情页.
     /// </summary>
-    public static void OpenArticle(ArticleNavigationArgs args) =>
-        new StandaloneWindow(StandaloneWindowKind.Article).Open(
-            typeof(ArticlePage),
-            args,
-            args.Title
-        );
+    public static void OpenPost(PostNavigationArgs args) =>
+        new StandaloneWindow(StandaloneWindowKind.Post).Open(typeof(PostPage), args, args.Title);
 
     /// <summary>
     /// 导航并激活当前独立窗口.
@@ -328,9 +324,9 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
                 Settings.AudiobookWindowPositionLeft,
                 Settings.AudiobookWindowPositionTop
             ),
-            StandaloneWindowKind.Article => new(
-                Settings.ArticleWindowPositionLeft,
-                Settings.ArticleWindowPositionTop
+            StandaloneWindowKind.Post => new(
+                Settings.PostWindowPositionLeft,
+                Settings.PostWindowPositionTop
             ),
             _ => new(0, 0),
         };
@@ -354,13 +350,9 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
                     ? Settings.AudiobookWindowHeight
                     : 740
             ),
-            StandaloneWindowKind.Article => (
-                Settings.ArticleWindowWidth > _profile.MinWidth
-                    ? Settings.ArticleWindowWidth
-                    : 1120,
-                Settings.ArticleWindowHeight > _profile.MinHeight
-                    ? Settings.ArticleWindowHeight
-                    : 760
+            StandaloneWindowKind.Post => (
+                Settings.PostWindowWidth > _profile.MinWidth ? Settings.PostWindowWidth : 1120,
+                Settings.PostWindowHeight > _profile.MinHeight ? Settings.PostWindowHeight : 760
             ),
             _ => (1120, 740),
         };
@@ -371,7 +363,7 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
             StandaloneWindowKind.Novel => Settings.IsNovelWindowMaximized,
             StandaloneWindowKind.Comic => Settings.IsComicWindowMaximized,
             StandaloneWindowKind.Audiobook => Settings.IsAudiobookWindowMaximized,
-            StandaloneWindowKind.Article => Settings.IsArticleWindowMaximized,
+            StandaloneWindowKind.Post => Settings.IsPostWindowMaximized,
             _ => false,
         };
 
@@ -388,8 +380,8 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
             case StandaloneWindowKind.Audiobook:
                 Settings.IsAudiobookWindowMaximized = isMaximized;
                 break;
-            case StandaloneWindowKind.Article:
-                Settings.IsArticleWindowMaximized = isMaximized;
+            case StandaloneWindowKind.Post:
+                Settings.IsPostWindowMaximized = isMaximized;
                 break;
         }
     }
@@ -416,11 +408,11 @@ internal sealed partial class StandaloneWindow : WindowEx, IPlayerHostWindow, IT
                 Settings.AudiobookWindowWidth = width;
                 Settings.AudiobookWindowHeight = height;
                 break;
-            case StandaloneWindowKind.Article:
-                Settings.ArticleWindowPositionLeft = left;
-                Settings.ArticleWindowPositionTop = top;
-                Settings.ArticleWindowWidth = width;
-                Settings.ArticleWindowHeight = height;
+            case StandaloneWindowKind.Post:
+                Settings.PostWindowPositionLeft = left;
+                Settings.PostWindowPositionTop = top;
+                Settings.PostWindowWidth = width;
+                Settings.PostWindowHeight = height;
                 break;
         }
     }

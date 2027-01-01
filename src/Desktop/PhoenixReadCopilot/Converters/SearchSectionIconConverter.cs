@@ -13,7 +13,7 @@ internal static partial class Converter
         {
             SearchSectionType.Drama => Symbol.VideoClip,
             SearchSectionType.Video => Symbol.MoviesAndTv,
-            SearchSectionType.Discussion => Symbol.DocumentText,
+            SearchSectionType.Post => Symbol.DocumentText,
             SearchSectionType.User => Symbol.People,
             SearchSectionType.Book => Symbol.BookOpen,
             SearchSectionType.Audiobook => Symbol.Headphones,

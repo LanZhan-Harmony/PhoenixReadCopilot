@@ -79,7 +79,7 @@ public sealed class PostDownloadService(
         {
             Directory.CreateDirectory(targetDir);
 
-            List<LocalEpisodeMetadata> imageMetas = [];
+            List<LocalItemMetadata> imageMetas = [];
             for (int i = 0; i < post.Images.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -97,10 +97,10 @@ public sealed class PostDownloadService(
                 await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
 
                 imageMetas.Add(
-                    new LocalEpisodeMetadata
+                    new LocalItemMetadata
                     {
-                        Index = i + 1,
-                        VideoId = fileName,
+                        ItemNumber = i + 1,
+                        ItemId = fileName,
                         Title = fileName,
                         FileName = fileName,
                     }
@@ -130,13 +130,13 @@ public sealed class PostDownloadService(
                 md.AppendLine();
             }
 
-            foreach (LocalEpisodeMetadata ep in imageMetas)
+            foreach (LocalItemMetadata ep in imageMetas)
             {
                 md.AppendLine($"![]({ep.FileName})");
                 md.AppendLine();
             }
 
-            string mdPath = Path.Combine(targetDir, "article.md");
+            string mdPath = Path.Combine(targetDir, "post.md");
             await File.WriteAllTextAsync(mdPath, md.ToString(), Encoding.UTF8, cancellationToken);
 
             string? coverFileName = imageMetas.FirstOrDefault()?.FileName;
@@ -147,7 +147,7 @@ public sealed class PostDownloadService(
                 post.Author.Name,
                 post.Text,
                 CoverUri: null,
-                TotalEpisodeCount: imageMetas.Count
+                TotalItemCount: imageMetas.Count
             );
             await LocalDownloadStore.SavePostMetadataAsync(
                 targetDir,

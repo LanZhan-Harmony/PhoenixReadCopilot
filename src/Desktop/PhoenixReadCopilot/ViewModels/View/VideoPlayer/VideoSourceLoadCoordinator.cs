@@ -38,26 +38,26 @@ internal sealed class VideoSourceLoadCoordinator(
     /// </summary>
     public async Task LoadAsync(
         PlayableMedia playable,
-        string? initialEpisodeId,
+        string? initialVideoId,
         CancellationToken pageToken
     )
     {
         if (playable.LocalEntry is { } localEntry)
         {
-            await InitializeLocalPageAsync(localEntry, initialEpisodeId);
+            await InitializeLocalPageAsync(localEntry, initialVideoId);
             return;
         }
 
         switch (_session.Metadata.CurrentMediaType)
         {
             case MediaType.Drama:
-                await InitializeDramaPageAsync(playable.MediaId, initialEpisodeId, pageToken);
+                await InitializeDramaPageAsync(playable.MediaId, initialVideoId, pageToken);
                 break;
             case MediaType.VideoAlbum:
-                await InitializeVideoAlbumPageAsync(playable.MediaId, initialEpisodeId, pageToken);
+                await InitializeVideoAlbumPageAsync(playable.MediaId, initialVideoId, pageToken);
                 break;
             case MediaType.ShortVideo:
-                await InitializeShortVideoPageAsync(initialEpisodeId!, playable, pageToken);
+                await InitializeShortVideoPageAsync(initialVideoId!, playable, pageToken);
                 break;
         }
     }
@@ -112,14 +112,14 @@ internal sealed class VideoSourceLoadCoordinator(
     /// <summary>
     /// 加载本地单集媒体与弹幕.
     /// </summary>
-    public async Task LoadLocalEpisodeAsync(LocalLibraryEntry entry, LocalEpisodeMetadata ep)
+    public async Task LoadLocalEpisodeAsync(LocalLibraryEntry entry, LocalItemMetadata ep)
     {
         _session.Media.LoadLocalEpisodeMedia(entry, ep);
 
         if (_session.Metadata.CurrentMediaType == MediaType.Drama)
         {
             _session.Danmaku?.ResetData(
-                _session.Metadata.DramaId,
+                _session.Metadata.MediaId,
                 _session.Metadata.CurrentVideoId
             );
         }
@@ -130,7 +130,7 @@ internal sealed class VideoSourceLoadCoordinator(
 
         string? xmlFileName = !string.IsNullOrWhiteSpace(ep.DanmakuFileName)
             ? ep.DanmakuFileName
-            : $"{ep.Index:D3}.xml";
+            : $"{ep.ItemNumber:D3}.xml";
         string xmlPath = Path.Combine(entry.FolderPath, xmlFileName);
         if (File.Exists(xmlPath) && _session.Danmaku is not null)
         {
@@ -142,20 +142,20 @@ internal sealed class VideoSourceLoadCoordinator(
 
     private async Task InitializeDramaPageAsync(
         string dramaId,
-        string? initialEpisodeId,
+        string? initialVideoId,
         CancellationToken pageToken
     )
     {
         bool hasPrelaunched = false;
-        if (!string.IsNullOrEmpty(initialEpisodeId))
+        if (!string.IsNullOrEmpty(initialVideoId))
         {
             hasPrelaunched = true;
-            _session.Metadata.CurrentVideoId = initialEpisodeId;
-            _session.Interaction.SyncLikeState(initialEpisodeId);
-            _session.Danmaku?.ResetData(dramaId, initialEpisodeId);
-            _session.Subtitle?.ResetData(dramaId, initialEpisodeId);
+            _session.Metadata.CurrentVideoId = initialVideoId;
+            _session.Interaction.SyncLikeState(initialVideoId);
+            _session.Danmaku?.ResetData(dramaId, initialVideoId);
+            _session.Subtitle?.ResetData(dramaId, initialVideoId);
             _ = _session.Subtitle?.InitializeAsync();
-            _ = _session.Media.InitializeMediaByVideoIdAsync(dramaId, initialEpisodeId, pageToken);
+            _ = _session.Media.InitializeMediaByVideoIdAsync(dramaId, initialVideoId, pageToken);
         }
 
         _session.SectionsVm.StartBackgroundRecommendations(pageToken);
@@ -164,7 +164,7 @@ internal sealed class VideoSourceLoadCoordinator(
             dramaId,
             cancellationToken: pageToken
         );
-        if (pageToken.IsCancellationRequested || _session.Metadata.DramaId != dramaId)
+        if (pageToken.IsCancellationRequested || _session.Metadata.MediaId != dramaId)
         {
             return;
         }
@@ -190,7 +190,7 @@ internal sealed class VideoSourceLoadCoordinator(
         );
         _syncPlayerTitleAndHeight();
 
-        PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialEpisodeId)
+        PlayerPartItem initialPart = _session.Playlist.FindInitialPart(initialVideoId)
             ?? throw new InvalidOperationException("无法找到短剧的分集信息.");
         _session.Playlist.SetCurrentPart(initialPart);
         _session.Metadata.UpdateDisplayTitle(initialPart.Title, initialPart.Number);
@@ -199,7 +199,7 @@ internal sealed class VideoSourceLoadCoordinator(
         _session.SectionsVm.InsertPartSectionIfNeeded(_changePart);
         _initializeLoops();
 
-        if (hasPrelaunched && initialPart.VideoId == initialEpisodeId)
+        if (hasPrelaunched && initialPart.VideoId == initialVideoId)
         {
             _session.Metadata.ApplyDramaEpisodeStats(initialPart.Episode!);
             FinishPrelaunchedPart(initialPart, pageToken);
@@ -232,7 +232,7 @@ internal sealed class VideoSourceLoadCoordinator(
             albumId,
             cancellationToken: pageToken
         );
-        if (pageToken.IsCancellationRequested || _session.Metadata.DramaId != albumId)
+        if (pageToken.IsCancellationRequested || _session.Metadata.MediaId != albumId)
         {
             return;
         }
@@ -424,7 +424,7 @@ internal sealed class VideoSourceLoadCoordinator(
         _notifyViewInitialized();
     }
 
-    private async Task InitializeLocalPageAsync(LocalLibraryEntry entry, string? initialEpisodeId)
+    private async Task InitializeLocalPageAsync(LocalLibraryEntry entry, string? initialVideoId)
     {
         _session.Metadata.ApplyLocalMetadata(entry.Metadata);
         _session.StatisticsTracker.SyncLocalMetadata(entry);
@@ -432,11 +432,11 @@ internal sealed class VideoSourceLoadCoordinator(
 
         List<PlayerPartItem> parts =
         [
-            .. entry.AvailableEpisodes.Select(ep => new PlayerPartItem(
-                VideoId: !string.IsNullOrEmpty(ep.VideoId) ? ep.VideoId : ep.Index.ToString(),
-                Number: ep.Index,
+            .. entry.AvailableItems.Select(ep => new PlayerPartItem(
+                VideoId: !string.IsNullOrEmpty(ep.ItemId) ? ep.ItemId : ep.ItemNumber.ToString(),
+                Number: ep.ItemNumber,
                 Title: string.IsNullOrWhiteSpace(ep.Title)
-                    ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.Index)
+                    ? string.Format(Strings.Resources.EpisodeNumberFormat, ep.ItemNumber)
                     : ep.Title,
                 Duration: TimeSpan.FromMilliseconds(Math.Max(0, ep.DurationMs)),
                 IsVertical: true
@@ -444,7 +444,7 @@ internal sealed class VideoSourceLoadCoordinator(
         ];
 
         _session.Playlist.SetParts(parts);
-        PlayerPartItem? targetPart = _session.Playlist.FindInitialPart(initialEpisodeId);
+        PlayerPartItem? targetPart = _session.Playlist.FindInitialPart(initialVideoId);
         _session.Playlist.SetCurrentPart(targetPart);
         if (targetPart is not null)
         {
@@ -456,8 +456,8 @@ internal sealed class VideoSourceLoadCoordinator(
 
         if (targetPart is not null)
         {
-            LocalEpisodeMetadata? ep = entry.AvailableEpisodes.FirstOrDefault(e =>
-                e.Index == targetPart.Number
+            LocalItemMetadata? ep = entry.AvailableItems.FirstOrDefault(e =>
+                e.ItemNumber == targetPart.Number
             );
             if (ep is not null)
             {

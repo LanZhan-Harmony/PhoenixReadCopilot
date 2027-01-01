@@ -148,7 +148,7 @@ internal sealed partial class HomePage : Page
         UpdateCarouselPlaybackState();
 
         if (
-            ViewModel is { IsVideoLoading: false, HasMoreCurrentVideos: true }
+            ViewModel is { IsDramaLoading: false, HasMoreCurrentDramas: true }
             && VideoScrollView.ExtentHeight
                 - VideoScrollView.ViewportHeight
                 - VideoScrollView.VerticalOffset
@@ -174,7 +174,7 @@ internal sealed partial class HomePage : Page
             if (
                 VideoScrollView.ScrollableHeight <= 240
                 && ViewModel
-                    is { IsVideoLoading: false, HasMoreCurrentVideos: true, HasCurrentVideos: true }
+                    is { IsDramaLoading: false, HasMoreCurrentDramas: true, HasCurrentDramas: true }
             )
             {
                 _ = ViewModel.LoadVideosAsync();

@@ -34,11 +34,11 @@
             <TextBlock x:Name="IntroduceBlock"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Style="{StaticResource CaptionTextBlockStyle}"
-                       Text="{x:Bind ViewModel.Introduce, Mode=OneWay}"
+                       Text="{x:Bind ViewModel.Description, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"
                        TextWrapping="NoWrap">
                 <ToolTipService.ToolTip>
-                    <ToolTip Content="{x:Bind ViewModel.Introduce, Mode=OneWay}" IsEnabled="{x:Bind IntroduceBlock.IsTextTrimmed, Mode=OneWay}"/>
+                    <ToolTip Content="{x:Bind ViewModel.Description, Mode=OneWay}" IsEnabled="{x:Bind IntroduceBlock.IsTextTrimmed, Mode=OneWay}"/>
                 </ToolTipService.ToolTip>
             </TextBlock>
             <HyperlinkButton Margin="-4,-2,0,0"

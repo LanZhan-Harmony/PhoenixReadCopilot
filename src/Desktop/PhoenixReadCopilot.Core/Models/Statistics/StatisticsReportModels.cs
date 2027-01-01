@@ -10,7 +10,7 @@ public sealed record PlaybackSegmentRecord(
     DateTimeOffset EndTime,
     MediaType MediaType,
     string MediaId,
-    string EpisodeId,
+    string VideoId,
     bool IsLocal,
     bool IsCompleted,
     double Speed,

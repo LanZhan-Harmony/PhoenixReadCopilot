@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using PhoenixReadCopilot.Core.Models.Filter;
+using PhoenixReadApi;
 using PhoenixReadCopilot.ViewModels.Items;
 using PhoenixReadCopilot.ViewModels.View;
 
@@ -34,12 +34,12 @@ internal sealed partial class FilterIndexSideControl : UserControl
         if (
             sender is ComboBox
             {
-                SelectedItem: Condition condition,
-                Tag: IndexFilterViewModel viewModel
+                SelectedItem: ShortDramaFilterItem item,
+                Tag: ShortDramaFilterGroupViewModel viewModel
             }
         )
         {
-            viewModel.ChangeCondition(condition);
+            viewModel.SelectItem(item);
         }
     }
 }

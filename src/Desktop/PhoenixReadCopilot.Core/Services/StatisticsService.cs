@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using PhoenixReadCopilot.Core.Compatibility;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
@@ -129,7 +130,7 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
     public async Task RecordMediaPlayAsync(
         MediaType mediaType,
         string mediaId,
-        string? episodeId = null,
+        string? videoId = null,
         bool isLocal = false,
         StatisticsMediaInfo? mediaInfo = null,
         CancellationToken cancellationToken = default
@@ -159,9 +160,9 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                 .ConfigureAwait(false);
             DailyMediaStats mediaStats = GetOrCreateDailyMedia(daily, mediaKey, mediaType, mediaId);
             mediaStats.PlayCount++;
-            if (!string.IsNullOrWhiteSpace(episodeId))
+            if (!string.IsNullOrWhiteSpace(videoId))
             {
-                mediaStats.WatchedEpisodeIds.Add(episodeId);
+                mediaStats.WatchedVideoIds.Add(videoId);
             }
 
             MarkMonthDirtyLocked(today);
@@ -252,9 +253,9 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                     segment.MediaType,
                     segment.MediaId
                 );
-                if (!string.IsNullOrWhiteSpace(segment.EpisodeId))
+                if (!string.IsNullOrWhiteSpace(segment.VideoId))
                 {
-                    endMedia.WatchedEpisodeIds.Add(segment.EpisodeId);
+                    endMedia.WatchedVideoIds.Add(segment.VideoId);
                 }
                 if (segment.IsCompleted)
                 {
@@ -338,9 +339,9 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                     {
                         mediaStats.LocalWatchSeconds += sliceSeconds;
                     }
-                    if (!string.IsNullOrWhiteSpace(segment.EpisodeId))
+                    if (!string.IsNullOrWhiteSpace(segment.VideoId))
                     {
-                        mediaStats.WatchedEpisodeIds.Add(segment.EpisodeId);
+                        mediaStats.WatchedVideoIds.Add(segment.VideoId);
                     }
                     if (isLastSlice && segment.IsCompleted)
                     {
@@ -1312,6 +1313,16 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                 return null;
             }
 
+            (string migratedJson, bool migrated) = LegacyJsonMigrator.MigrateStatisticsJson(json);
+            if (migrated)
+            {
+                json = migratedJson;
+                string tmpPath = filePath + ".tmp";
+                await File.WriteAllTextAsync(tmpPath, migratedJson, cancellationToken)
+                    .ConfigureAwait(false);
+                File.Move(tmpPath, filePath, overwrite: true);
+            }
+
             return JsonAotSerializer.Deserialize<T>(json);
         }
         catch (OperationCanceledException)
@@ -1495,9 +1506,9 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                 acc.ContentEquivalentSeconds += m.ContentEquivalentSeconds;
                 acc.PlayCount += m.PlayCount;
                 acc.CompletedCount += m.CompletedCount;
-                foreach (string epId in m.WatchedEpisodeIds)
+                foreach (string videoId in m.WatchedVideoIds)
                 {
-                    acc.WatchedEpisodeIds.Add(epId);
+                    acc.WatchedVideoIds.Add(videoId);
                 }
 
                 if (m.MediaType != MediaType.Post)
@@ -1612,7 +1623,7 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
                         acc.ContentEquivalentSeconds,
                         acc.PlayCount,
                         acc.CompletedCount,
-                        acc.WatchedEpisodeIds.Count
+                        acc.WatchedVideoIds.Count
                     )
                 );
             }
@@ -1812,8 +1823,7 @@ public sealed class StatisticsService : IStatisticsService, IDisposable
         public long ContentEquivalentSeconds { get; set; }
         public int PlayCount { get; set; }
         public int CompletedCount { get; set; }
-        public HashSet<string> WatchedEpisodeIds { get; } =
-        [with(StringComparer.OrdinalIgnoreCase)];
+        public HashSet<string> WatchedVideoIds { get; } = [with(StringComparer.OrdinalIgnoreCase)];
     }
 
     private sealed class FlusherRegistration(StatisticsService owner, Func<Task> flusher)

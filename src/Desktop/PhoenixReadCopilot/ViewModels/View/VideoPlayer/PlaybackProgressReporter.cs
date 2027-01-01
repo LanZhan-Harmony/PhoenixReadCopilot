@@ -33,7 +33,7 @@ internal sealed class PlaybackProgressReporter(
         if (
             metadata.IsIncognito
             || !_settingsService.Settings.ShouldReportProgress
-            || string.IsNullOrEmpty(metadata.DramaId)
+            || string.IsNullOrEmpty(metadata.MediaId)
             || string.IsNullOrEmpty(metadata.CurrentVideoId)
             || progress <= 0
         )
@@ -42,7 +42,7 @@ internal sealed class PlaybackProgressReporter(
         }
 
         MediaType mediaType = metadata.CurrentMediaType;
-        string mediaId = metadata.DramaId;
+        string mediaId = metadata.MediaId;
         string videoId = metadata.CurrentVideoId;
         int epNumber = currentPart?.Number ?? 1;
         long posMs = progress * 1000L;
@@ -59,9 +59,9 @@ internal sealed class PlaybackProgressReporter(
                     Title = localEntry.Metadata.Title,
                     CoverUrl = localEntry.CoverPath ?? string.Empty,
                     EpisodeCount =
-                        localEntry.Metadata.TotalEpisodeCount > 0
-                            ? localEntry.Metadata.TotalEpisodeCount
-                            : localEntry.AvailableEpisodes.Count,
+                        localEntry.Metadata.TotalItemCount > 0
+                            ? localEntry.Metadata.TotalItemCount
+                            : localEntry.AvailableItems.Count,
                     Remark = localEntry.Metadata.Description,
                 }
                 : metadata.DramaDetails?.Drama;
@@ -75,9 +75,9 @@ internal sealed class PlaybackProgressReporter(
                     CoverUrl = localEntry.CoverPath ?? string.Empty,
                     Description = localEntry.Metadata.Description,
                     VideoCount =
-                        localEntry.Metadata.TotalEpisodeCount > 0
-                            ? localEntry.Metadata.TotalEpisodeCount
-                            : localEntry.AvailableEpisodes.Count,
+                        localEntry.Metadata.TotalItemCount > 0
+                            ? localEntry.Metadata.TotalItemCount
+                            : localEntry.AvailableItems.Count,
                 }
                 : metadata.AlbumDetails?.Album;
 

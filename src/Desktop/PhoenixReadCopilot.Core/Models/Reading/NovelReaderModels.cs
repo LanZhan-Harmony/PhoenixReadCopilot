@@ -149,8 +149,8 @@ public sealed class NovelReadingProgress
     public string ChapterTitle { get; init; } = string.Empty;
     public int ParagraphIndex { get; init; }
     public int CharOffset { get; init; }
-    public double ChapterProgressRate { get; init; }
-    public double BookProgressRate { get; init; }
+    public double ChapterProgressPercent { get; init; }
+    public double OverallProgressRate { get; init; }
     public long UpdatedAtUnixMilliseconds { get; init; }
 }
 

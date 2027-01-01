@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using PhoenixReadApi;
+using PhoenixReadCopilot.Core.Compatibility;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Storage;
@@ -59,7 +60,16 @@ public sealed class HistoryService : IHistoryService
         IPathService pathService,
         ILogger logger,
         string fileName
-    ) => new(authService, pathService, logger, "History", fileName, x => x.Id);
+    ) =>
+        new(
+            authService,
+            pathService,
+            logger,
+            "History",
+            fileName,
+            x => x.Id,
+            LegacyJsonMigrator.MigrateHistoryIndexJson
+        );
 
     private void OnAuthStateChanged(object? sender, bool isAuthenticated)
     {
@@ -138,7 +148,7 @@ public sealed class HistoryService : IHistoryService
                 Id = dramaId,
                 IsLocal = !reportOnline,
                 VideoId = videoId,
-                EpisodeNumber = epNum,
+                ItemNumber = epNum,
                 CurrentPositionMs = posMs,
                 DurationMs = durMs,
                 UpdatedAtUnixMilliseconds = nowMs,
@@ -200,7 +210,7 @@ public sealed class HistoryService : IHistoryService
                 Id = albumId,
                 IsLocal = !reportOnline,
                 VideoId = videoId,
-                EpisodeNumber = epNum,
+                ItemNumber = epNum,
                 CurrentPositionMs = posMs,
                 DurationMs = durMs,
                 UpdatedAtUnixMilliseconds = nowMs,
@@ -256,7 +266,7 @@ public sealed class HistoryService : IHistoryService
                 Id = videoId,
                 IsLocal = !reportOnline,
                 VideoId = videoId,
-                EpisodeNumber = 1,
+                ItemNumber = 1,
                 CurrentPositionMs = posMs,
                 DurationMs = durMs,
                 UpdatedAtUnixMilliseconds = nowMs,
@@ -308,8 +318,8 @@ public sealed class HistoryService : IHistoryService
         string novelId,
         string chapterId,
         int chapterIndex,
-        double chapterProgressRate,
-        double bookProgressRate,
+        double chapterProgressPercent,
+        double overallProgressRate,
         int paragraphIndex = 0,
         int paragraphOffset = 0,
         Novel? novel = null,
@@ -329,12 +339,12 @@ public sealed class HistoryService : IHistoryService
                 novelId: novelId,
                 chapterId: chapterId,
                 pageIndex: 0,
-                pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
-                chapterProgressPercent: chapterProgressRate.ToString(
+                pageProgressRate: (float)Math.Clamp(chapterProgressPercent / 100d, 0d, 1d),
+                chapterProgressPercent: chapterProgressPercent.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                overallProgressRate: bookProgressRate.ToString(
+                overallProgressRate: overallProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -371,7 +381,7 @@ public sealed class HistoryService : IHistoryService
                 Id = novelId,
                 IsLocal = !reportOnline,
                 VideoId = chapterId,
-                EpisodeNumber = safeChapterIndex + 1,
+                ItemNumber = safeChapterIndex + 1,
                 UpdatedAtUnixMilliseconds = nowMs,
             },
             cancellationToken
@@ -413,8 +423,8 @@ public sealed class HistoryService : IHistoryService
         string chapterId,
         int chapterIndex,
         int imageIndex,
-        double chapterProgressRate,
-        double bookProgressRate,
+        double chapterProgressPercent,
+        double overallProgressRate,
         Comic? comic = null,
         bool reportOnline = true,
         CancellationToken cancellationToken = default
@@ -431,12 +441,12 @@ public sealed class HistoryService : IHistoryService
                 comicId: comicId,
                 chapterId: chapterId,
                 pageIndex: safeImageIndex,
-                pageProgressRate: (float)Math.Clamp(chapterProgressRate / 100d, 0d, 1d),
-                chapterProgressPercent: chapterProgressRate.ToString(
+                pageProgressRate: (float)Math.Clamp(chapterProgressPercent / 100d, 0d, 1d),
+                chapterProgressPercent: chapterProgressPercent.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                overallProgressRate: bookProgressRate.ToString(
+                overallProgressRate: overallProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -463,7 +473,7 @@ public sealed class HistoryService : IHistoryService
                 Id = comicId,
                 IsLocal = !reportOnline,
                 VideoId = chapterId,
-                EpisodeNumber = safeChapterIndex + 1,
+                ItemNumber = safeChapterIndex + 1,
                 UpdatedAtUnixMilliseconds = nowMs,
             },
             cancellationToken
@@ -506,8 +516,8 @@ public sealed class HistoryService : IHistoryService
         string chapterId,
         int chapterIndex,
         long currentPositionMs,
-        double chapterProgressRate,
-        double bookProgressRate,
+        double chapterProgressPercent,
+        double overallProgressRate,
         int toneId = 0,
         Audiobook? audiobook = null,
         bool reportOnline = true,
@@ -527,11 +537,11 @@ public sealed class HistoryService : IHistoryService
                 audiobookId: safeListenBookId,
                 chapterId: chapterId,
                 currentPositionMs: Math.Max(0, currentPositionMs),
-                chapterProgressPercent: chapterProgressRate.ToString(
+                chapterProgressPercent: chapterProgressPercent.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
-                overallProgressRate: bookProgressRate.ToString(
+                overallProgressRate: overallProgressRate.ToString(
                     "F4",
                     System.Globalization.CultureInfo.InvariantCulture
                 ),
@@ -565,7 +575,7 @@ public sealed class HistoryService : IHistoryService
                 Id = audiobookId.Trim(),
                 IsLocal = !reportOnline,
                 VideoId = chapterId,
-                EpisodeNumber = safeChapterIndex + 1,
+                ItemNumber = safeChapterIndex + 1,
                 CurrentPositionMs = Math.Max(0, currentPositionMs),
                 UpdatedAtUnixMilliseconds = nowMs,
             },
@@ -1339,7 +1349,7 @@ public sealed class HistoryService : IHistoryService
                         Id = id,
                         IsLocal = false,
                         VideoId = remote.VideoId,
-                        EpisodeNumber = isChapterBased
+                        ItemNumber = isChapterBased
                             ? Math.Max(0, remote.ChapterIndex) + 1
                             : remote.EpisodeNumber,
                         CurrentPositionMs = remote.CurrentPositionMs,
@@ -1476,8 +1486,8 @@ public sealed class HistoryService : IHistoryService
             Id = idx.Id,
             Target = target,
             VideoId = idx.VideoId,
-            EpisodeNumber = isChapterBased ? 0 : idx.EpisodeNumber,
-            ChapterIndex = isChapterBased ? Math.Max(0, idx.EpisodeNumber - 1) : 0,
+            EpisodeNumber = isChapterBased ? 0 : idx.ItemNumber,
+            ChapterIndex = isChapterBased ? Math.Max(0, idx.ItemNumber - 1) : 0,
             CurrentPositionMs = idx.CurrentPositionMs,
             AccumulatedPlayTimeMs = idx.CurrentPositionMs,
             DurationMs = idx.DurationMs,

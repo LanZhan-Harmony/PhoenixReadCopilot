@@ -9,7 +9,7 @@ internal sealed partial class SearchSectionTemplateSelector : DataTemplateSelect
 {
     public DataTemplate? DramaTemplate { get; set; }
     public DataTemplate? VideoTemplate { get; set; }
-    public DataTemplate? DiscussionTemplate { get; set; }
+    public DataTemplate? PostTemplate { get; set; }
     public DataTemplate? UserTemplate { get; set; }
     public DataTemplate? BookTemplate { get; set; }
     public DataTemplate? AudiobookTemplate { get; set; }
@@ -22,7 +22,7 @@ internal sealed partial class SearchSectionTemplateSelector : DataTemplateSelect
             {
                 SearchSectionType.Drama => DramaTemplate,
                 SearchSectionType.Video => VideoTemplate,
-                SearchSectionType.Discussion => DiscussionTemplate,
+                SearchSectionType.Post => PostTemplate,
                 SearchSectionType.User => UserTemplate,
                 SearchSectionType.Book => BookTemplate,
                 SearchSectionType.Audiobook => AudiobookTemplate,

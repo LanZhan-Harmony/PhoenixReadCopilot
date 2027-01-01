@@ -59,7 +59,7 @@ internal sealed partial class UserSpacePageViewModel
     {
         INotifyCollectionChanged[] collections =
         [
-            Videos,
+            Dramas,
             VideoAlbums,
             ShortVideos,
             Posts,
@@ -153,7 +153,7 @@ internal sealed partial class UserSpacePageViewModel
     {
         IList[] lists =
         [
-            Videos,
+            Dramas,
             VideoAlbums,
             ShortVideos,
             Posts,
@@ -284,7 +284,7 @@ internal sealed partial class UserSpacePageViewModel
             switch (item)
             {
                 case DramaItemViewModel d:
-                    Videos.Remove(d);
+                    Dramas.Remove(d);
                     _snapshotVideos.Remove(d);
                     break;
                 case UserVideoAlbumItemViewModel a:

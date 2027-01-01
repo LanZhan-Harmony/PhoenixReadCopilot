@@ -28,7 +28,7 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
     }
 
     private readonly IDiscoverService _discoverService;
-    private readonly IRankService _rankService;
+    private readonly ILeaderboardService _leaderboardService;
     private readonly ILogger<ComicDiscoverPageViewModel> _logger;
     private readonly DispatcherQueue _dispatcherQueue;
 
@@ -120,7 +120,7 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
 
     public ComicDiscoverPageViewModel(
         IDiscoverService discoverService,
-        IRankService rankService,
+        ILeaderboardService leaderboardService,
         ILogger<ComicDiscoverPageViewModel> logger,
         DispatcherQueue dispatcherQueue,
         ISettingsService settingsService
@@ -128,7 +128,7 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
         : base(settingsService)
     {
         _discoverService = discoverService;
-        _rankService = rankService;
+        _leaderboardService = leaderboardService;
         _logger = logger;
         _dispatcherQueue = dispatcherQueue;
 
@@ -376,7 +376,7 @@ internal sealed partial class ComicDiscoverPageViewModel : LayoutPageViewModelBa
 
         try
         {
-            IReadOnlyList<Comic> items = await _rankService.GetComicLeaderboardAsync(
+            IReadOnlyList<Comic> items = await _leaderboardService.GetComicLeaderboardAsync(
                 type,
                 cancellationToken: ct
             );

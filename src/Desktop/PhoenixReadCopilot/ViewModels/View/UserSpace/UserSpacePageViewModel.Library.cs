@@ -86,12 +86,12 @@ internal sealed partial class UserSpacePageViewModel
                         displayDrama.Status
                     );
 
-                    Videos.Add(
+                    Dramas.Add(
                         new DramaItemViewModel(displayDrama)
                         {
                             LocalEntry = localEntry,
                             IsLocalOverride = isLocal,
-                            InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                            InitialVideoId = string.IsNullOrEmpty(item.VideoId)
                                 ? null
                                 : item.VideoId,
                             InitialPositionMs =
@@ -569,7 +569,7 @@ internal sealed partial class UserSpacePageViewModel
 
             foreach (Drama item in page.Items)
             {
-                Videos.Add(new DramaItemViewModel(item));
+                Dramas.Add(new DramaItemViewModel(item));
             }
 
             _offset = page.NextOffset;
@@ -596,7 +596,7 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (Drama item in items)
                 {
-                    Videos.Add(new DramaItemViewModel(item));
+                    Dramas.Add(new DramaItemViewModel(item));
                 }
 
                 HasMore = false;
@@ -734,7 +734,7 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (Drama item in items)
                 {
-                    Videos.Add(new DramaItemViewModel(item));
+                    Dramas.Add(new DramaItemViewModel(item));
                 }
                 break;
             }
@@ -869,10 +869,10 @@ internal sealed partial class UserSpacePageViewModel
                 switch (type)
                 {
                     case LikeType.Drama when item.Target.Value is Drama drama:
-                        Videos.Add(
+                        Dramas.Add(
                             new DramaItemViewModel(drama)
                             {
-                                InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                InitialVideoId = string.IsNullOrEmpty(item.VideoId)
                                     ? null
                                     : item.VideoId,
                             }
@@ -925,10 +925,10 @@ internal sealed partial class UserSpacePageViewModel
                 {
                     if (item.Target.Value is Drama drama)
                     {
-                        Videos.Add(
+                        Dramas.Add(
                             new DramaItemViewModel(drama)
                             {
-                                InitialEpisodeId = string.IsNullOrEmpty(item.VideoId)
+                                InitialVideoId = string.IsNullOrEmpty(item.VideoId)
                                     ? null
                                     : item.VideoId,
                             }
@@ -1034,17 +1034,17 @@ internal sealed partial class UserSpacePageViewModel
                         Title = entry.Metadata.Title,
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         EpisodeCount =
-                            entry.Metadata.TotalEpisodeCount > 0
-                                ? entry.Metadata.TotalEpisodeCount
-                                : entry.AvailableEpisodes.Count,
+                            entry.Metadata.TotalItemCount > 0
+                                ? entry.Metadata.TotalItemCount
+                                : entry.AvailableItems.Count,
                         Remark = entry.Metadata.Description,
                     };
-                    Videos.Add(
+                    Dramas.Add(
                         new DramaItemViewModel(drama)
                         {
                             LocalEntry = entry,
                             ProgressText = FormatHelper.FormatPlural(
-                                entry.AvailableEpisodes.Count,
+                                entry.AvailableItems.Count,
                                 Resources.DownloadedEpisodeCountSingularFormat,
                                 Resources.DownloadedEpisodeCountFormat
                             ),
@@ -1072,14 +1072,14 @@ internal sealed partial class UserSpacePageViewModel
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Description = entry.Metadata.Description,
                         VideoCount =
-                            entry.Metadata.TotalEpisodeCount > 0
-                                ? entry.Metadata.TotalEpisodeCount
-                                : entry.AvailableEpisodes.Count,
+                            entry.Metadata.TotalItemCount > 0
+                                ? entry.Metadata.TotalItemCount
+                                : entry.AvailableItems.Count,
                     };
                     VideoAlbums.Add(
                         new UserVideoAlbumItemViewModel(
                             album,
-                            episodeNumber: entry.AvailableEpisodes.Count,
+                            episodeNumber: entry.AvailableItems.Count,
                             localEntry: entry
                         )
                     );
@@ -1098,10 +1098,10 @@ internal sealed partial class UserSpacePageViewModel
 
                 foreach (LocalLibraryEntry entry in entries)
                 {
-                    LocalEpisodeMetadata? firstEp = entry.AvailableEpisodes.FirstOrDefault();
+                    LocalItemMetadata? firstEp = entry.AvailableItems.FirstOrDefault();
                     ShortVideo sv = new()
                     {
-                        Id = firstEp?.VideoId ?? entry.Metadata.MediaId,
+                        Id = firstEp?.ItemId ?? entry.Metadata.MediaId,
                         Title = entry.Metadata.Title,
                         CoverUrl = entry.CoverPath ?? string.Empty,
                         Duration = firstEp is not null
@@ -1159,9 +1159,9 @@ internal sealed partial class UserSpacePageViewModel
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
                         ChapterCount =
-                            entry.Metadata.TotalEpisodeCount > 0
-                                ? entry.Metadata.TotalEpisodeCount
-                                : entry.AvailableEpisodes.Count,
+                            entry.Metadata.TotalItemCount > 0
+                                ? entry.Metadata.TotalItemCount
+                                : entry.AvailableItems.Count,
                     };
                     Books.Add(new UserBookItemViewModel(novel, hideScore: true, localEntry: entry));
                 }
@@ -1187,9 +1187,9 @@ internal sealed partial class UserSpacePageViewModel
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
                         ChapterCount =
-                            entry.Metadata.TotalEpisodeCount > 0
-                                ? entry.Metadata.TotalEpisodeCount
-                                : entry.AvailableEpisodes.Count,
+                            entry.Metadata.TotalItemCount > 0
+                                ? entry.Metadata.TotalItemCount
+                                : entry.AvailableItems.Count,
                     };
                     Books.Add(new UserBookItemViewModel(comic, hideScore: true, localEntry: entry));
                 }
@@ -1215,9 +1215,9 @@ internal sealed partial class UserSpacePageViewModel
                         Description = entry.Metadata.Description,
                         Author = new User { Name = entry.Metadata.Author },
                         ChapterCount =
-                            entry.Metadata.TotalEpisodeCount > 0
-                                ? entry.Metadata.TotalEpisodeCount
-                                : entry.AvailableEpisodes.Count,
+                            entry.Metadata.TotalItemCount > 0
+                                ? entry.Metadata.TotalItemCount
+                                : entry.AvailableItems.Count,
                     };
                     Audiobooks.Add(
                         new UserAudiobookItemViewModel(ab, hideScore: true, localEntry: entry)
@@ -1258,9 +1258,9 @@ internal sealed partial class UserSpacePageViewModel
                 target.ChapterCount > 0
                     ? target.ChapterCount
                     : (
-                        localEntry.Metadata.TotalEpisodeCount > 0
-                            ? localEntry.Metadata.TotalEpisodeCount
-                            : localEntry.AvailableEpisodes.Count
+                        localEntry.Metadata.TotalItemCount > 0
+                            ? localEntry.Metadata.TotalItemCount
+                            : localEntry.AvailableItems.Count
                     ),
         };
     }
@@ -1300,9 +1300,9 @@ internal sealed partial class UserSpacePageViewModel
                 target.ChapterCount > 0
                     ? target.ChapterCount
                     : (
-                        localEntry.Metadata.TotalEpisodeCount > 0
-                            ? localEntry.Metadata.TotalEpisodeCount
-                            : localEntry.AvailableEpisodes.Count
+                        localEntry.Metadata.TotalItemCount > 0
+                            ? localEntry.Metadata.TotalItemCount
+                            : localEntry.AvailableItems.Count
                     ),
             Tags = target.Tags,
         };
@@ -1341,9 +1341,9 @@ internal sealed partial class UserSpacePageViewModel
                 target.ChapterCount > 0
                     ? target.ChapterCount
                     : (
-                        localEntry.Metadata.TotalEpisodeCount > 0
-                            ? localEntry.Metadata.TotalEpisodeCount
-                            : localEntry.AvailableEpisodes.Count
+                        localEntry.Metadata.TotalItemCount > 0
+                            ? localEntry.Metadata.TotalItemCount
+                            : localEntry.AvailableItems.Count
                     ),
             Tags = target.Tags,
         };
@@ -1357,9 +1357,9 @@ internal sealed partial class UserSpacePageViewModel
         }
 
         int fallbackEpisodeCount =
-            localEntry.Metadata.TotalEpisodeCount > 0
-                ? localEntry.Metadata.TotalEpisodeCount
-                : localEntry.AvailableEpisodes.Count;
+            localEntry.Metadata.TotalItemCount > 0
+                ? localEntry.Metadata.TotalItemCount
+                : localEntry.AvailableItems.Count;
 
         return new Drama
         {

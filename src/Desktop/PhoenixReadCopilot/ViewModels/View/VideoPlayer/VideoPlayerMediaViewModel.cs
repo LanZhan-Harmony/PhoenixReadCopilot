@@ -165,7 +165,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
             if (
                 token.IsCancellationRequested
-                || _metadata.DramaId != mediaId
+                || _metadata.MediaId != mediaId
                 || _metadata.CurrentVideoId != videoId
             )
             {
@@ -205,7 +205,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
     /// <summary>
     /// 加载本地剧集文件.
     /// </summary>
-    public void LoadLocalEpisodeMedia(LocalLibraryEntry entry, LocalEpisodeMetadata ep)
+    public void LoadLocalEpisodeMedia(LocalLibraryEntry entry, LocalItemMetadata ep)
     {
         if (Player is null)
         {
@@ -257,7 +257,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             return;
         }
 
-        string targetMediaId = _metadata.DramaId;
+        string targetMediaId = _metadata.MediaId;
         string targetVideoId = _metadata.CurrentVideoId;
 
         IsFormatChanging = true;
@@ -272,7 +272,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
         if (
             loadToken.IsCancellationRequested
-            || _metadata.DramaId != targetMediaId
+            || _metadata.MediaId != targetMediaId
             || _metadata.CurrentVideoId != targetVideoId
         )
         {
@@ -339,7 +339,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
         {
             if (
                 _metadata.CurrentMediaType is MediaType.Drama or MediaType.VideoAlbum
-                && !string.IsNullOrEmpty(_metadata.DramaId)
+                && !string.IsNullOrEmpty(_metadata.MediaId)
                 && _settingsService.Settings.AutoPlayNextRecommend
             )
             {
@@ -350,7 +350,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
         if (
             _metadata.CurrentMediaType == MediaType.Drama
-            && string.IsNullOrEmpty(_metadata.DramaId)
+            && string.IsNullOrEmpty(_metadata.MediaId)
         )
         {
             return;
@@ -371,7 +371,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
         _preloadCancellationTokenSource = new CancellationTokenSource();
         CancellationToken token = _preloadCancellationTokenSource.Token;
         MediaType mediaType = _metadata.CurrentMediaType;
-        string mediaId = _metadata.DramaId;
+        string mediaId = _metadata.MediaId;
         string nextVideoId = nextEpisode.VideoId;
 
         _ = Task.Run(
@@ -426,14 +426,14 @@ internal sealed partial class VideoPlayerMediaViewModel(
         CancellationToken cancellationToken
     )
     {
-        if (!_metadata.IsLocalMode || string.IsNullOrWhiteSpace(_metadata.DramaId))
+        if (!_metadata.IsLocalMode || string.IsNullOrWhiteSpace(_metadata.MediaId))
         {
             return null;
         }
 
         try
         {
-            string mediaId = _metadata.DramaId;
+            string mediaId = _metadata.MediaId;
             PlayerPartItem? currentPart = _playlist.CurrentPart;
 
             switch (_metadata.CurrentMediaType)
@@ -478,7 +478,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         details.Drama.Title,
                         UriHelper.TryCreateAbsolute(details.Drama.CoverUrl),
                         MediaType.Drama,
-                        InitialEpisodeId: targetEp.VideoId,
+                        InitialVideoId: targetEp.VideoId,
                         InitialPositionMs: currentPositionMs,
                         Drama: details.Drama
                     );
@@ -535,7 +535,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         details.Album.Title,
                         UriHelper.TryCreateAbsolute(details.Album.CoverUrl),
                         MediaType.VideoAlbum,
-                        InitialEpisodeId: targetVid,
+                        InitialVideoId: targetVid,
                         InitialPositionMs: currentPositionMs,
                         VideoAlbum: details.Album
                     );
@@ -567,7 +567,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
                         details.Title,
                         UriHelper.TryCreateAbsolute(details.CoverUrl) ?? _metadata.CoverUri,
                         MediaType.ShortVideo,
-                        InitialEpisodeId: targetVid,
+                        InitialVideoId: targetVid,
                         InitialPositionMs: currentPositionMs,
                         ShortVideo: details
                     );
@@ -583,7 +583,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
         }
         catch (Exception ex)
         {
-            _logger.ZLogWarning(ex, $"探测在线播放源失败: {_metadata.DramaId}");
+            _logger.ZLogWarning(ex, $"探测在线播放源失败: {_metadata.MediaId}");
             return null;
         }
     }
@@ -640,7 +640,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             && !string.IsNullOrEmpty(_metadata.CurrentVideoId)
             && (
                 _metadata.CurrentMediaType != MediaType.Drama
-                || !string.IsNullOrEmpty(_metadata.DramaId)
+                || !string.IsNullOrEmpty(_metadata.MediaId)
             )
         )
         {
@@ -656,7 +656,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
             );
 
             await InitializeMediaByVideoIdAsync(
-                _metadata.DramaId,
+                _metadata.MediaId,
                 _metadata.CurrentVideoId,
                 pageToken,
                 forceRefresh: true,
@@ -708,7 +708,7 @@ internal sealed partial class VideoPlayerMediaViewModel(
 
         return _metadata.CurrentMediaType == MediaType.Drama
             ? _playbackMediaService.InvalidateDramaCacheAsync(
-                _metadata.DramaId,
+                _metadata.MediaId,
                 _metadata.CurrentVideoId
             )
             : _playbackMediaService.InvalidateShortVideoCacheAsync(_metadata.CurrentVideoId);

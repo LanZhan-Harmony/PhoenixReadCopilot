@@ -20,21 +20,21 @@
             <ResourceDictionary.MergedDictionaries>
                 <search:SearchDramaItemTemplate/>
                 <search:SearchVideoItemTemplate/>
-                <search:SearchDiscussionItemTemplate/>
+                <search:SearchPostItemTemplate/>
                 <search:SearchBookItemTemplate/>
                 <search:SearchAudiobookItemTemplate/>
             </ResourceDictionary.MergedDictionaries>
 
-            <DataTemplate x:Key="DramaSectionTemplate" x:DataType="components1:VideoSearchSectionDetailViewModel">
+            <DataTemplate x:Key="DramaSectionTemplate" x:DataType="components1:DramaSearchSectionDetailViewModel">
                 <search:SearchResultGridControl ItemTemplate="{StaticResource SearchDramaItemTemplate}" ViewModel="{x:Bind}"/>
             </DataTemplate>
 
-            <DataTemplate x:Key="VideoSectionTemplate" x:DataType="components1:ShortVideoSearchSectionDetailViewModel">
+            <DataTemplate x:Key="VideoSectionTemplate" x:DataType="components1:VideoSearchSectionDetailViewModel">
                 <search:SearchResultGridControl ItemTemplate="{StaticResource SearchVideoItemTemplate}" ViewModel="{x:Bind}"/>
             </DataTemplate>
 
-            <DataTemplate x:Key="DiscussionSectionTemplate" x:DataType="components1:DiscussionSearchSectionDetailViewModel">
-                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchDiscussionItemTemplate}" ViewModel="{x:Bind}"/>
+            <DataTemplate x:Key="PostSectionTemplate" x:DataType="components1:PostSearchSectionDetailViewModel">
+                <search:SearchResultGridControl ItemTemplate="{StaticResource SearchPostItemTemplate}" ViewModel="{x:Bind}"/>
             </DataTemplate>
 
             <DataTemplate x:Key="UserSectionTemplate" x:DataType="components1:UserSearchSectionDetailViewModel">
@@ -54,7 +54,7 @@
             <selector:SearchSectionTemplateSelector x:Key="SectionSelector"
                                                     AudiobookTemplate="{StaticResource AudiobookSectionTemplate}"
                                                     BookTemplate="{StaticResource BookSectionTemplate}"
-                                                    DiscussionTemplate="{StaticResource DiscussionSectionTemplate}"
+                                                    PostTemplate="{StaticResource PostSectionTemplate}"
                                                     DramaTemplate="{StaticResource DramaSectionTemplate}"
                                                     UserTemplate="{StaticResource UserSectionTemplate}"
                                                     VideoTemplate="{StaticResource VideoSectionTemplate}"/>

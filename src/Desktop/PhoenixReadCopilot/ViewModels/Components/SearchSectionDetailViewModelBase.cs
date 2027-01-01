@@ -164,10 +164,10 @@ internal abstract partial class SearchSectionDetailViewModelBase<TItem>(
 /// <summary>
 /// 视频（VideoAlbum 合集 + ShortVideo 短视频）搜索分区视图模型.
 /// </summary>
-internal sealed partial class ShortVideoSearchSectionDetailViewModel(
+internal sealed partial class VideoSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
-    ILogger<ShortVideoSearchSectionDetailViewModel> logger
+    ILogger<VideoSearchSectionDetailViewModel> logger
 )
     : SearchSectionDetailViewModelBase<SearchVideoItemViewModel>(
         searchService,
@@ -233,30 +233,30 @@ internal sealed partial class ShortVideoSearchSectionDetailViewModel(
 /// <summary>
 /// 图文讨论搜索分区视图模型.
 /// </summary>
-internal sealed partial class DiscussionSearchSectionDetailViewModel(
+internal sealed partial class PostSearchSectionDetailViewModel(
     ISearchService searchService,
     DispatcherQueue dispatcherQueue,
-    ILogger<DiscussionSearchSectionDetailViewModel> logger
+    ILogger<PostSearchSectionDetailViewModel> logger
 )
-    : SearchSectionDetailViewModelBase<SearchDiscussionItemViewModel>(
+    : SearchSectionDetailViewModelBase<SearchPostItemViewModel>(
         searchService,
         dispatcherQueue,
         logger
     )
 {
-    public override SearchSectionType SectionType => SearchSectionType.Discussion;
+    public override SearchSectionType SectionType => SearchSectionType.Post;
 
-    protected override string GetItemKey(SearchDiscussionItemViewModel item) => item.Id;
+    protected override string GetItemKey(SearchPostItemViewModel item) => item.Id;
 
     protected override async Task<(
-        IReadOnlyList<SearchDiscussionItemViewModel> Items,
+        IReadOnlyList<SearchPostItemViewModel> Items,
         int NextOffset,
         bool HasMore,
         string SearchId,
         string Passback
     )> FetchPageAsync(string keyword, int offset, string? searchId, string? passback)
     {
-        SearchPage<Post> page = await SearchService.SearchDiscussionsAsync(
+        SearchPage<Post> page = await SearchService.SearchPostsAsync(
             keyword,
             offset,
             20,
@@ -264,7 +264,7 @@ internal sealed partial class DiscussionSearchSectionDetailViewModel(
             passback
         );
         return (
-            [.. page.Items.Select(x => new SearchDiscussionItemViewModel(x))],
+            [.. page.Items.Select(x => new SearchPostItemViewModel(x))],
             page.NextOffset,
             page.HasMore,
             page.SearchId,

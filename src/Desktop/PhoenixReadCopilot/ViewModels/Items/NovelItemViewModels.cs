@@ -24,7 +24,7 @@ internal sealed partial class NovelChapterItemViewModel(
 ) : ViewModelBase
 {
     public NovelChapter Chapter { get; } = chapter;
-    public int Index { get; } = index;
+    public int ChapterIndex { get; } = index;
     public string Id => Chapter.Id;
     public string DisplayTitle { get; } =
         NovelContentParser.FormatChapterDisplayTitle(chapter.ChapterNumber, chapter.Title);

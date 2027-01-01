@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page x:Class="PhoenixReadCopilot.Pages.Overlay.PostPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:api="using:PhoenixReadApi"
+      xmlns:comment="using:PhoenixReadCopilot.Controls.Comment"
+      xmlns:comp="using:PhoenixReadCopilot.Controls.Components"
+      xmlns:cvt="using:PhoenixReadCopilot.Converters"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ic="using:FluentIcons.WinUI"
+      xmlns:items="using:PhoenixReadCopilot.ViewModels.Items"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:strings="using:PhoenixReadCopilot.Strings"
+      Loaded="OnLoaded"
+      Unloaded="OnUnloaded"
+      mc:Ignorable="d">
+
+    <Page.Resources>
+        <DataTemplate x:Key="RelatedDramaTemplate" x:DataType="items:PostRelatedDramaItemViewModel">
+            <Border Margin="0,4"
+                    Padding="10"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="36"
+                            Height="48"
+                            CornerRadius="4">
+                        <comp:CoverImage CornerRadius="4"
+                                         DecodePixelWidth="36"
+                                         IconSize="18"
+                                         Source="{x:Bind CoverUri}"/>
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               FontWeight="SemiBold"
+                               MaxLines="2"
+                               Text="{x:Bind Title}"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="2"
+                            Padding="12,5"
+                            VerticalAlignment="Center"
+                            Click="OnReserveDramaButtonClick"
+                            IsEnabled="{x:Bind cvt:Converter.InvertBool(IsReserving), Mode=OneWay}"
+                            Style="{x:Bind cvt:Converter.ReservationActionStyle(IsReserved), Mode=OneWay}"
+                            Tag="{x:Bind}"
+                            Visibility="{x:Bind CanReserve}">
+                        <TextBlock FontSize="12" Text="{x:Bind cvt:Converter.ReservationActionText(IsReserved), Mode=OneWay}"/>
+                    </Button>
+                    <Button Grid.Column="2"
+                            Padding="12,5"
+                            VerticalAlignment="Center"
+                            Click="OnPlayDramaButtonClick"
+                            Tag="{x:Bind}"
+                            Visibility="{x:Bind CanPlay}">
+                        <comp:IconTextBlock IconSize="13"
+                                            IconTextSpacing="6"
+                                            IconVarient="Filled"
+                                            Symbol="Play"
+                                            Text="{x:Bind strings:Resources.PlayNow}"/>
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="2*"
+                              MinWidth="360"
+                              MaxWidth="520"/>
+        </Grid.ColumnDefinitions>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="DefaultState"/>
+                <VisualState x:Name="HostModeState">
+                    <VisualState.Setters>
+                        <Setter Target="GalleryGrid.(Grid.ColumnSpan)" Value="3"/>
+                        <Setter Target="ColumnDivider.Visibility" Value="Collapsed"/>
+                        <Setter Target="SidePanelGrid.Visibility" Value="Collapsed"/>
+                        <Setter Target="ExitHostModeButton.Visibility" Value="Visible"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <!--  左侧：沉浸式多图大画廊 (小红书风格)  -->
+        <Grid x:Name="GalleryGrid">
+            <FlipView x:Name="ImageFlipView"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      AutomationProperties.Name="{x:Bind strings:Resources.ImageCarousel}"
+                      ItemsSource="{x:Bind ViewModel.Images, Mode=OneWay}"
+                      SelectedIndex="{x:Bind ViewModel.SelectedImageIndex, Mode=OneWay}"
+                      SelectionChanged="OnImageFlipViewSelectionChanged">
+                <FlipView.Resources>
+                    <SolidColorBrush x:Key="FlipViewBackground" Color="Transparent"/>
+                </FlipView.Resources>
+                <FlipView.ItemContainerStyle>
+                    <Style TargetType="FlipViewItem">
+                        <Setter Property="AutomationProperties.Name" Value="{x:Bind strings:Resources.ViewImage}"/>
+                    </Style>
+                </FlipView.ItemContainerStyle>
+                <FlipView.ItemTemplate>
+                    <DataTemplate x:DataType="api:PostImage">
+                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <Button Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    AutomationProperties.Name="{x:Bind strings:Resources.ViewImage}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="OnCircleImageClick"
+                                    DataContext="{x:Bind Url}">
+                                <Image HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Stretch="Uniform">
+                                    <Image.Source>
+                                        <BitmapImage UriSource="{x:Bind cvt:Converter.StringToUri(Url)}"/>
+                                    </Image.Source>
+                                </Image>
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </FlipView.ItemTemplate>
+            </FlipView>
+
+            <!--  底部轮播页码指示器 (图片大于1张时显示)  -->
+            <PipsPager Margin="0,0,0,16"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Bottom"
+                       AutomationProperties.Name="{x:Bind strings:Resources.ImagePageIndicator}"
+                       NextButtonVisibility="VisibleOnPointerOver"
+                       NumberOfPages="{x:Bind ViewModel.PipsPageCount, Mode=OneWay}"
+                       PreviousButtonVisibility="VisibleOnPointerOver"
+                       SelectedPageIndex="{x:Bind ViewModel.SelectedImageIndex, Mode=TwoWay}"
+                       Visibility="{x:Bind ViewModel.ShowPipsPager, Mode=OneWay}"/>
+        </Grid>
+
+        <!--  分割竖线  -->
+        <Border x:Name="ColumnDivider"
+                Grid.Column="1"
+                Width="1"
+                Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+
+        <!--  右侧：作者卡片、正文内容与完整评论互动区  -->
+        <Grid x:Name="SidePanelGrid" Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!--  1. 顶部作者信息  -->
+            <Grid Padding="16,12"
+                  BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                  BorderThickness="0,0,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <PersonPicture Width="40"
+                               Height="40"
+                               DisplayName="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                               ProfilePicture="{x:Bind cvt:Converter.StringToBitmap(ViewModel.AuthorAvatarUrl, 40), Mode=OneWay}"/>
+
+                <StackPanel Grid.Column="1"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                    <TextBlock FontWeight="SemiBold"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               Text="{x:Bind ViewModel.AuthorName, Mode=OneWay}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock FontSize="11"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               Text="{x:Bind ViewModel.CreatedAtText, Mode=OneWay}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                    <Button Height="32"
+                            Padding="12,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind ViewModel.FollowText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ToggleFollowCommand}"
+                            CornerRadius="16"
+                            Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFollowing), Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                        <comp:IconTextBlock IconSize="12"
+                                            IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFollowing), Mode=OneWay}"
+                                            Symbol="Heart"
+                                            Text="{x:Bind ViewModel.FollowText, Mode=OneWay}"/>
+                    </Button>
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.MoreOptions}"
+                            Style="{StaticResource IconButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.MoreOptions}">
+                        <ic:SymbolIcon FontSize="14" Symbol="MoreHorizontal"/>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleCompactOverlayCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.CompactOverlayTooltip(ViewModel.IsCompactOverlay), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.CompactOverlaySymbol(ViewModel.IsCompactOverlay), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullWindowTooltip(ViewModel.IsFullWindow), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullWindowSymbol(ViewModel.IsFullWindow), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.ToggleFullScreenCommand, Mode=OneWay}"
+                                                Text="{x:Bind cvt:Converter.FullScreenTooltip(ViewModel.IsFullScreen), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="{x:Bind cvt:Converter.FullScreenSymbol(ViewModel.IsFullScreen), Mode=OneWay}"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSeparator Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}"/>
+                                <MenuFlyoutItem MinWidth="180"
+                                                Command="{x:Bind ViewModel.OpenInNewWindowCommand, Mode=OneWay}"
+                                                Text="{x:Bind strings:Resources.OpenInNewWindow}"
+                                                Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsSeparateWindow), Mode=OneWay}">
+                                    <MenuFlyoutItem.Icon>
+                                        <ic:SymbolIcon Symbol="Open"/>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!--  2. 正文与关联短剧  -->
+            <ScrollViewer x:Name="ContentScrollViewer"
+                          Grid.Row="1"
+                          Padding="16,12"
+                          SizeChanged="OnContentScrollViewSizeChanged"
+                          Style="{StaticResource PageScrollViewerStyle}"
+                          ViewChanged="OnContentScrollViewChanged"
+                          Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.CommentMainViewModel.HasSelectedItem), Mode=OneWay}">
+                <StackPanel Spacing="12">
+                    <!--  标题与无痕查看指示  -->
+                    <Grid Visibility="{x:Bind ViewModel.ShowTitleRow, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Margin="0,2,8,0"
+                                Padding="6"
+                                VerticalAlignment="Top"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.PostIncognitoTooltip}"
+                                Visibility="{x:Bind ViewModel.IsIncognito, Mode=OneWay}">
+                            <ic:SymbolIcon FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Symbol="EyeOff"/>
+                        </Border>
+                        <TextBlock Grid.Column="1"
+                                   FontWeight="Bold"
+                                   IsTextSelectionEnabled="True"
+                                   Style="{StaticResource SubtitleTextBlockStyle}"
+                                   Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.Title), Mode=OneWay}"/>
+                    </Grid>
+
+                    <!--  正文纯文本  -->
+                    <TextBlock FontSize="14"
+                               IsTextSelectionEnabled="True"
+                               LineHeight="22"
+                               Text="{x:Bind ViewModel.Text, Mode=OneWay}"
+                               TextWrapping="Wrap"/>
+
+                    <!--  点赞 / 收藏 / 下载操作栏  -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="4"
+                                Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}">
+                        <Button x:Name="LikeButton"
+                                Height="30"
+                                Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Like}"
+                                Command="{x:Bind ViewModel.ToggleLikeCommand}"
+                                CornerRadius="15"
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsLiked), Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Like}">
+                            <comp:IconTextBlock IconSize="13"
+                                                IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsLiked), Mode=OneWay}"
+                                                Symbol="ThumbLike"
+                                                Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.LikeCount), Mode=OneWay}"/>
+                        </Button>
+                        <Button x:Name="FavoriteButton"
+                                Height="30"
+                                Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Favorite}"
+                                Command="{x:Bind ViewModel.ToggleFavoriteCommand}"
+                                CornerRadius="15"
+                                Style="{x:Bind cvt:Converter.ActiveButtonStyle(ViewModel.IsFavorited), Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Favorite}">
+                            <comp:IconTextBlock IconSize="13"
+                                                IconVarient="{x:Bind cvt:Converter.BoolToIconVariant(ViewModel.IsFavorited), Mode=OneWay}"
+                                                Symbol="Star"
+                                                Text="{x:Bind cvt:Converter.LongCountToText(ViewModel.FavoriteCount), Mode=OneWay}"/>
+                        </Button>
+                        <Button Height="30"
+                                Padding="10,0"
+                                AutomationProperties.Name="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.DownloadPostCommand, Mode=OneWay}"
+                                CornerRadius="15"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ProgressRing Width="13"
+                                              Height="13"
+                                              IsActive="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay}"/>
+                                <comp:IconTextBlock IconSize="13"
+                                                    Symbol="ArrowDownload"
+                                                    Text="{x:Bind ViewModel.DownloadButtonText, Mode=OneWay}"
+                                                    Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsDownloading), Mode=OneWay}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Height="30"
+                                Padding="10,0"
+                                AutomationProperties.Name="{x:Bind strings:Resources.Share}"
+                                Command="{x:Bind ViewModel.ShareCommand}"
+                                CornerRadius="15"
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.Share}">
+                            <comp:IconTextBlock IconSize="13"
+                                                Symbol="Share"
+                                                Text="{x:Bind strings:Resources.Share}"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!--  离线模式下切换在线阅读  -->
+                    <Button Padding="14,10"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            AutomationProperties.Name="{x:Bind strings:Resources.SwitchToOnlineReading}"
+                            Command="{x:Bind ViewModel.SwitchToOnlineReadingCommand, Mode=OneWay}"
+                            CornerRadius="6"
+                            Visibility="{x:Bind ViewModel.CanSwitchToOnlineReading, Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ic:SymbolIcon VerticalAlignment="Center"
+                                           FontSize="18"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                           Symbol="Globe"/>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Text="{x:Bind strings:Resources.SwitchToOnlineReading}"/>
+                                <TextBlock FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="{x:Bind strings:Resources.SwitchToOnlineReadingDescription}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <ProgressRing Grid.Column="2"
+                                          Width="16"
+                                          Height="16"
+                                          VerticalAlignment="Center"
+                                          IsActive="{x:Bind ViewModel.IsCheckingOnlineReading, Mode=OneWay}"
+                                          Visibility="{x:Bind ViewModel.IsCheckingOnlineReading, Mode=OneWay}"/>
+                            <ic:SymbolIcon Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           FontSize="14"
+                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                           Symbol="ChevronRight"
+                                           Visibility="{x:Bind cvt:Converter.InvertVisibility(ViewModel.IsCheckingOnlineReading), Mode=OneWay}"/>
+                        </Grid>
+                    </Button>
+
+                    <!--  关联短剧胶囊卡片  -->
+                    <ItemsRepeater ItemTemplate="{StaticResource RelatedDramaTemplate}"
+                                   ItemsSource="{x:Bind ViewModel.RelatedDramas, Mode=OneWay}"
+                                   Visibility="{x:Bind cvt:Converter.IntCountToVisibility(ViewModel.RelatedDramas.Count), Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout/>
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+
+                    <!--  3. 评论区：复用完整能力的 CommentMainPanel（支持最热/最新排序、点赞、楼中楼回复浮层与输入回复）  -->
+                    <comment:CommentMainPanel x:Name="CommentMainPanel"
+                                              Margin="-12,0"
+                                              IsExternalScrollHosted="True"
+                                              ShowInputBox="False"
+                                              SizeChanged="OnCommentMainPanelSizeChanged"
+                                              ViewModel="{x:Bind ViewModel.CommentMainViewModel, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.IsOnlineMode, Mode=OneWay}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!--  固定在视口底部的评论输入框（独立底栏，配合滞回阈值避免布局循环）  -->
+            <Border x:Name="CommentInputBar"
+                    Grid.Row="2"
+                    Margin="16,0,16,12"
+                    Visibility="Collapsed">
+                <comment:CommentTextBox InputMode="Comment"
+                                        IsEnabled="{x:Bind cvt:Converter.InvertBool(ViewModel.CommentMainViewModel.IsReplying), Mode=OneWay}"
+                                        ReplyTip="{x:Bind ViewModel.CommentMainViewModel.ReplyTarget, Mode=OneWay}"
+                                        ResetSelectedCommand="{x:Bind ViewModel.CommentMainViewModel.ResetReplyTargetCommand, Mode=OneWay}"
+                                        SendCommand="{x:Bind ViewModel.CommentMainViewModel.SendReplyCommand, Mode=OneWay}"/>
+            </Border>
+
+            <!--  楼中楼回复详情（独立占据右侧视口，支持虚拟化与固定底部回复框）  -->
+            <Grid Grid.Row="1"
+                  Grid.RowSpan="2"
+                  Padding="4,12"
+                  RowSpacing="12"
+                  Visibility="{x:Bind ViewModel.CommentMainViewModel.HasSelectedItem, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <HyperlinkButton Margin="12,0"
+                                 HorizontalAlignment="Left"
+                                 Command="{x:Bind ViewModel.CommentMainViewModel.BackToMainCommand, Mode=OneWay}"
+                                 Content="{x:Bind strings:Resources.BackToPrevious}"/>
+                <comment:CommentReplyPanel Grid.Row="1" ViewModel="{x:Bind ViewModel.CommentMainViewModel.SelectedItem, Mode=OneWay}"/>
+            </Grid>
+        </Grid>
+
+        <!--  全屏/全窗口/小窗态保留的右上角退出按钮  -->
+        <Button x:Name="ExitHostModeButton"
+                Grid.Column="0"
+                Grid.ColumnSpan="3"
+                Margin="0,12,12,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="{x:Bind cvt:Converter.NovelExitHostModeTooltip(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"
+                Click="OnExitHostModeButtonClick"
+                Opacity="0.65"
+                Style="{StaticResource IconButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind cvt:Converter.NovelExitHostModeTooltip(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"
+                Visibility="Collapsed">
+            <ic:SymbolIcon FontSize="15" Symbol="{x:Bind cvt:Converter.NovelExitHostModeSymbol(ViewModel.IsCompactOverlay, ViewModel.IsFullWindow), Mode=OneWay}"/>
+        </Button>
+
+        <!--  加载动画  -->
+        <comp:LoadingWidget Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Text="{x:Bind strings:Resources.LoadingAndWait}"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"/>
+    </Grid>
+</Page>

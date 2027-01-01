@@ -123,7 +123,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                 return null;
             }
 
-            string stem = LocalDownloadStore.FormatEpisodeStem(episode.Index);
+            string stem = LocalDownloadStore.FormatItemStem(episode.Number);
             string fileName = $"{stem}.mp4";
 
             string? outputPath = await DownloadMediaToFileAsync(
@@ -146,13 +146,13 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             if (outputPath is not null)
             {
                 string? coverName = await EnsureCoverSavedAsync(work, targetDir, ct);
-                await LocalDownloadStore.UpsertEpisodeAsync(
+                await LocalDownloadStore.UpsertItemAsync(
                     targetDir,
                     work,
-                    new LocalEpisodeMetadata
+                    new LocalItemMetadata
                     {
-                        Index = episode.Index > 0 ? episode.Index : 1,
-                        VideoId = episode.VideoId,
+                        ItemNumber = episode.Number > 0 ? episode.Number : 1,
+                        ItemId = episode.VideoId,
                         Title = episode.Title,
                         FileName = fileName,
                         Quality = MediaQualityHelper.GetQualityScore(targetMedia),
@@ -345,7 +345,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             {
                 string failedNums = string.Join(
                     "、",
-                    failedItems.Select(f => f.Episode.Index).Distinct().OrderBy(n => n)
+                    failedItems.Select(f => f.Episode.Number).Distinct().OrderBy(n => n)
                 );
                 _notificationService.ShowSystemNotification(
                     title: "DownloadItemCompletedFormat".GetLocalized(work.Title),
@@ -411,7 +411,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                 return (false, "FetchPlaybackSourceFailed".GetLocalized());
             }
 
-            string stem = LocalDownloadStore.FormatEpisodeStem(ep.Index);
+            string stem = LocalDownloadStore.FormatItemStem(ep.Number);
             string fileName = $"{stem}.mp4";
             string? result = await DownloadMediaToFileAsync(
                 targetMedia,
@@ -426,13 +426,13 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                 return (false, "WriteVideoFileFailed".GetLocalized());
             }
 
-            await LocalDownloadStore.UpsertEpisodeAsync(
+            await LocalDownloadStore.UpsertItemAsync(
                 targetDir,
                 work,
-                new LocalEpisodeMetadata
+                new LocalItemMetadata
                 {
-                    Index = ep.Index > 0 ? ep.Index : 1,
-                    VideoId = ep.VideoId,
+                    ItemNumber = ep.Number > 0 ? ep.Number : 1,
+                    ItemId = ep.VideoId,
                     Title = ep.Title,
                     FileName = fileName,
                     Quality = MediaQualityHelper.GetQualityScore(targetMedia),
@@ -454,7 +454,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
         }
         catch (Exception ex)
         {
-            _logger.ZLogError(ex, $"第 {ep.Index} 集下载异常: {ex.Message}");
+            _logger.ZLogError(ex, $"第 {ep.Number} 集下载异常: {ex.Message}");
             return (false, ex.Message);
         }
     }
@@ -482,7 +482,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             byte[] bytes = await _httpClient.GetByteArrayAsync(work.CoverUri, cancellationToken);
             await File.WriteAllBytesAsync(savePath, bytes, cancellationToken);
 
-            await LocalDownloadStore.UpsertEpisodeAsync(
+            await LocalDownloadStore.UpsertItemAsync(
                 targetDir,
                 work,
                 episode: null,
@@ -648,7 +648,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                 }
                 catch (Exception ex)
                 {
-                    _logger.ZLogWarning(ex, $"第 {ep.Index} 集弹幕下载失败: {ex.Message}");
+                    _logger.ZLogWarning(ex, $"第 {ep.Number} 集弹幕下载失败: {ex.Message}");
                 }
                 finally
                 {
@@ -916,7 +916,7 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
         }
 
         Directory.CreateDirectory(targetDir);
-        string stem = LocalDownloadStore.FormatEpisodeStem(episode.Index);
+        string stem = LocalDownloadStore.FormatItemStem(episode.Number);
         string fileName = $"{stem}.xml";
         string savePath = Path.Combine(targetDir, fileName);
         string tempPath = Path.Combine(targetDir, $".temp_{stem}_{Guid.NewGuid():N}.xml");
@@ -946,13 +946,13 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(tempPath, savePath, overwrite: true);
 
-            await LocalDownloadStore.UpsertEpisodeAsync(
+            await LocalDownloadStore.UpsertItemAsync(
                 targetDir,
                 work,
-                new LocalEpisodeMetadata
+                new LocalItemMetadata
                 {
-                    Index = episode.Index > 0 ? episode.Index : 1,
-                    VideoId = episode.VideoId,
+                    ItemNumber = episode.Number > 0 ? episode.Number : 1,
+                    ItemId = episode.VideoId,
                     Title = episode.Title,
                     DanmakuFileName = fileName,
                     DurationMs = episode.DurationMs,
@@ -1038,5 +1038,5 @@ public sealed class VideoDownloadService : IVideoDownloadService, IDisposable
                     ? "CurrentVideo".GetLocalized()
                     : episode.Title
             )
-            : "EpisodeNumberFormat".GetLocalized(episode.Index);
+            : "EpisodeNumberFormat".GetLocalized(episode.Number);
 }

@@ -91,7 +91,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
     private List<ComicBookmark> _bookmarks = [];
     private int _currentImageIndex;
     private int _currentImageCount;
-    private double _currentChapterProgressRate;
+    private double _currentChapterProgressPercent;
     private bool _isDirtyForSync;
     private bool _isCleaned;
     private (int ChapterIndex, int ImageIndex)? _pendingJumpTarget;
@@ -248,7 +248,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         CurrentChapterIndex = 0;
         _currentImageIndex = 0;
         _currentImageCount = 0;
-        _currentChapterProgressRate = 0;
+        _currentChapterProgressPercent = 0;
         _isDirtyForSync = false;
         _details = null;
         _bookmarks = [];
@@ -446,7 +446,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         int chapterIndex,
         int imageIndex,
         int imageCount,
-        double chapterProgressRate
+        double chapterProgressPercent
     )
     {
         if (_details is null || chapterIndex < 0 || chapterIndex >= _details.Chapters.Count)
@@ -458,7 +458,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         CurrentChapterIndex = chapterIndex;
         _currentImageIndex = Math.Max(0, imageIndex);
         _currentImageCount = Math.Max(0, imageCount);
-        _currentChapterProgressRate = Math.Clamp(chapterProgressRate, 0d, 100d);
+        _currentChapterProgressPercent = Math.Clamp(chapterProgressPercent, 0d, 100d);
 
         UpdateCurrentChapterDisplay(chapterIndex, _currentImageIndex, _currentImageCount);
 
@@ -1110,10 +1110,9 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         }
 
         ComicChapter ch = _details.Chapters[CurrentChapterIndex];
-        double bookRate =
+        double overallProgressRate =
             _details.Chapters.Count > 0
-                ? (CurrentChapterIndex + _currentChapterProgressRate / 100d)
-                    * 100d
+                ? (CurrentChapterIndex + _currentChapterProgressPercent / 100d)
                     / _details.Chapters.Count
                 : 0d;
 
@@ -1129,8 +1128,8 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
                 ),
                 ImageIndex = _currentImageIndex,
                 ImageCount = _currentImageCount,
-                ChapterProgressRate = _currentChapterProgressRate,
-                BookProgressRate = Math.Clamp(bookRate, 0d, 100d),
+                ChapterProgressPercent = _currentChapterProgressPercent,
+                OverallProgressRate = Math.Clamp(overallProgressRate, 0d, 1d),
                 UpdatedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             }
         );
@@ -1161,10 +1160,9 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         }
 
         ComicChapter ch = _details.Chapters[CurrentChapterIndex];
-        double bookRate =
+        double overallProgressRate =
             _details.Chapters.Count > 0
-                ? (CurrentChapterIndex + _currentChapterProgressRate / 100d)
-                    * 100d
+                ? (CurrentChapterIndex + _currentChapterProgressPercent / 100d)
                     / _details.Chapters.Count
                 : 0d;
         _isDirtyForSync = false;
@@ -1176,8 +1174,8 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
                 chapterId: ch.Id,
                 chapterIndex: CurrentChapterIndex,
                 imageIndex: _currentImageIndex,
-                chapterProgressRate: _currentChapterProgressRate,
-                bookProgressRate: Math.Clamp(bookRate, 0d, 100d),
+                chapterProgressPercent: _currentChapterProgressPercent,
+                overallProgressRate: Math.Clamp(overallProgressRate, 0d, 1d),
                 comic: _details.Comic,
                 reportOnline: !IsLocalMode
             );

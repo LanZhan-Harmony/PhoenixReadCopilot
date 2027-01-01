@@ -27,7 +27,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
     public UserCard Data { get; }
 
     [ObservableProperty]
-    public partial bool IsFollowed { get; set; }
+    public partial bool IsFollowing { get; set; }
 
     /// <summary>
     /// 用户名.
@@ -60,10 +60,10 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
         Id = data.Profile.User.Id;
         Name = data.Profile.User.Name;
         AvatarUri = data.Profile.User.AvatarUri;
-        Description = string.IsNullOrEmpty(data.Profile.Introduce)
+        Description = string.IsNullOrEmpty(data.Profile.Description)
             ? Resources.NoSelfIntroduce
-            : data.Profile.Introduce;
-        IsFollowed = ItemServices.Follow.IsFollowing(Id);
+            : data.Profile.Description;
+        IsFollowing = ItemServices.Follow.IsFollowing(Id);
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
         Description = string.IsNullOrEmpty(user.Description)
             ? Resources.NoSelfIntroduce
             : user.Description;
-        IsFollowed = ItemServices.Follow.IsFollowing(Id);
+        IsFollowing = ItemServices.Follow.IsFollowing(Id);
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
     public UserItemViewModel(UserRelationItem item)
         : this(item.User)
     {
-        IsFollowed = item.IsFollowing || ItemServices.Follow.IsFollowing(Id);
+        IsFollowing = item.IsFollowing || ItemServices.Follow.IsFollowing(Id);
     }
 
     private static UserCard CreateUserCard(PhoenixReadApi.User user)
@@ -111,7 +111,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
                     Name = user.Name,
                     AvatarUri = avatar,
                 },
-                Introduce = user.Description,
+                Description = user.Description,
             },
             Community = new UserCommunity(),
         };
@@ -141,7 +141,7 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
     {
         try
         {
-            bool next = !IsFollowed;
+            bool next = !IsFollowing;
             PhoenixOperationResult res = await ItemServices.Follow.SetFollowAsync(
                 Id,
                 next,
@@ -149,9 +149,9 @@ internal sealed partial class UserItemViewModel : UserSpaceManageableItemViewMod
             );
             if (res.Succeeded)
             {
-                IsFollowed = next;
+                IsFollowing = next;
                 ItemServices.Notification.ShowInAppNotification(
-                    IsFollowed ? Resources.Following : Resources.Unfollowed,
+                    IsFollowing ? Resources.Following : Resources.Unfollowed,
                     NotificationType.Success
                 );
             }

@@ -73,26 +73,26 @@ internal sealed partial class SearchPageViewModel(
         {
             IsSearching = true;
 
-            VideoSearchSectionDetailViewModel dramaSection = new(
+            DramaSearchSectionDetailViewModel dramaSection = new(
+                _searchService,
+                _dispatcherQueue,
+                _loggerFactory.CreateLogger<DramaSearchSectionDetailViewModel>()
+            );
+            dramaSection.Initialize(keyword, new SearchPartition(0, Resources.Drama));
+
+            VideoSearchSectionDetailViewModel videoSection = new(
                 _searchService,
                 _dispatcherQueue,
                 _loggerFactory.CreateLogger<VideoSearchSectionDetailViewModel>()
             );
-            dramaSection.Initialize(keyword, new SearchPartition(0, Resources.Drama));
-
-            ShortVideoSearchSectionDetailViewModel videoSection = new(
-                _searchService,
-                _dispatcherQueue,
-                _loggerFactory.CreateLogger<ShortVideoSearchSectionDetailViewModel>()
-            );
             videoSection.Initialize(keyword, new SearchPartition(1, Resources.VideoAndAlbum));
 
-            DiscussionSearchSectionDetailViewModel discussionSection = new(
+            PostSearchSectionDetailViewModel postSection = new(
                 _searchService,
                 _dispatcherQueue,
-                _loggerFactory.CreateLogger<DiscussionSearchSectionDetailViewModel>()
+                _loggerFactory.CreateLogger<PostSearchSectionDetailViewModel>()
             );
-            discussionSection.Initialize(keyword, new SearchPartition(2, Resources.Discussion));
+            postSection.Initialize(keyword, new SearchPartition(2, Resources.Discussion));
 
             UserSearchSectionDetailViewModel userSection = new(
                 _searchService,
@@ -119,7 +119,7 @@ internal sealed partial class SearchPageViewModel(
             [
                 dramaSection,
                 videoSection,
-                discussionSection,
+                postSection,
                 userSection,
                 bookSection,
                 audiobookSection,

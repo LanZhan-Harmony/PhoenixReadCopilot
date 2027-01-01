@@ -263,13 +263,13 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
 
         if (LocalEntry is not null)
         {
-            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), LocalEntry);
+            ItemServices.Navigation.NavigateToOver(typeof(PostPage), LocalEntry);
             return;
         }
 
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
+            ItemServices.Navigation.NavigateToOver(typeof(PostPage), Data);
         }
     }
 
@@ -279,8 +279,8 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
         if (LocalEntry is not null)
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(ArticlePage),
-                new ArticleNavigationArgs(
+                typeof(PostPage),
+                new PostNavigationArgs(
                     LocalEntry.Metadata.MediaId,
                     Title,
                     LocalEntry: LocalEntry,
@@ -293,8 +293,8 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(ArticlePage),
-                ArticleNavigationArgs.FromPost(Data, isIncognito: true)
+                typeof(PostPage),
+                PostNavigationArgs.FromPost(Data, isIncognito: true)
             );
         }
     }
@@ -304,19 +304,15 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
     {
         if (LocalEntry is not null)
         {
-            StandaloneWindow.OpenArticle(
-                new ArticleNavigationArgs(
-                    LocalEntry.Metadata.MediaId,
-                    Title,
-                    LocalEntry: LocalEntry
-                )
+            StandaloneWindow.OpenPost(
+                new PostNavigationArgs(LocalEntry.Metadata.MediaId, Title, LocalEntry: LocalEntry)
             );
             return;
         }
 
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            StandaloneWindow.OpenArticle(ArticleNavigationArgs.FromPost(Data));
+            StandaloneWindow.OpenPost(PostNavigationArgs.FromPost(Data));
         }
     }
 
@@ -337,7 +333,7 @@ internal sealed partial class UserPostItemViewModel(Post post, LocalLibraryEntry
 /// </summary>
 internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemViewModel
 {
-    private readonly int? _episodeNumber;
+    private readonly int? _chapterNumber;
     private readonly LocalLibraryEntry? _localEntry;
 
     public BookHistoryItem Data { get; }
@@ -354,12 +350,12 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
 
     public UserBookItemViewModel(
         Novel novel,
-        int? episodeNumber = null,
+        int? chapterNumber = null,
         bool hideScore = false,
         LocalLibraryEntry? localEntry = null
     )
     {
-        _episodeNumber = episodeNumber;
+        _chapterNumber = chapterNumber;
         _localEntry = localEntry;
         Data = new BookHistoryItem(novel);
         Id = novel.Id;
@@ -371,14 +367,14 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Tag = novel.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
         BadgeText = localEntry is not null
             ? FormatHelper.FormatPlural(
-                localEntry.AvailableEpisodes.Count,
+                localEntry.AvailableItems.Count,
                 Resources.NovelDownloadedChapterCountSingularFormat,
                 Resources.NovelDownloadedChapterCountFormat
             )
             : (
-                episodeNumber is > 0
+                chapterNumber is > 0
                     ? HistoryProgressFormatter.FormatChapter(
-                        episodeNumber.Value,
+                        chapterNumber.Value,
                         novel.ChapterCount,
                         novel.Status,
                         isComic: false
@@ -394,12 +390,12 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
 
     public UserBookItemViewModel(
         Comic comic,
-        int? episodeNumber = null,
+        int? chapterNumber = null,
         bool hideScore = false,
         LocalLibraryEntry? localEntry = null
     )
     {
-        _episodeNumber = episodeNumber;
+        _chapterNumber = chapterNumber;
         _localEntry = localEntry;
         Data = new BookHistoryItem(comic);
         Id = comic.Id;
@@ -411,14 +407,14 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         Tag = comic.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty;
         BadgeText = localEntry is not null
             ? FormatHelper.FormatPlural(
-                localEntry.AvailableEpisodes.Count,
+                localEntry.AvailableItems.Count,
                 Resources.ComicDownloadedChapterCountSingularFormat,
                 Resources.ComicDownloadedChapterCountFormat
             )
             : (
-                episodeNumber is > 0
+                chapterNumber is > 0
                     ? HistoryProgressFormatter.FormatChapter(
-                        episodeNumber.Value,
+                        chapterNumber.Value,
                         comic.ChapterCount,
                         comic.Status,
                         isComic: true
@@ -446,7 +442,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 typeof(Pages.Overlay.NovelPage),
                 NovelNavigationArgs.FromNovel(
                     novel,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     localEntry: _localEntry
                 )
             );
@@ -459,7 +455,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 typeof(ComicPage),
                 ComicNavigationArgs.FromComic(
                     comic,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     localEntry: _localEntry
                 )
             );
@@ -481,7 +477,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 typeof(Pages.Overlay.NovelPage),
                 NovelNavigationArgs.FromNovel(
                     novel,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     isIncognito: true,
                     localEntry: _localEntry
                 )
@@ -495,7 +491,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
                 typeof(ComicPage),
                 ComicNavigationArgs.FromComic(
                     comic,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     isIncognito: true,
                     localEntry: _localEntry
                 )
@@ -517,7 +513,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
             StandaloneWindow.OpenNovel(
                 NovelNavigationArgs.FromNovel(
                     novel,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     localEntry: _localEntry
                 )
             );
@@ -529,7 +525,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
             StandaloneWindow.OpenComic(
                 ComicNavigationArgs.FromComic(
                     comic,
-                    initialChapterNumber: _episodeNumber,
+                    initialChapterNumber: _chapterNumber,
                     localEntry: _localEntry
                 )
             );
@@ -559,7 +555,7 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
 /// </summary>
 internal sealed partial class UserAudiobookItemViewModel(
     Audiobook audiobook,
-    int? episodeNumber = null,
+    int? chapterNumber = null,
     bool hideScore = false,
     LocalLibraryEntry? localEntry = null
 ) : UserSpaceManageableItemViewModel
@@ -577,9 +573,9 @@ internal sealed partial class UserAudiobookItemViewModel(
             ? Data.Category
             : (Data.Tags.FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)) ?? string.Empty);
     public string BadgeText { get; } =
-        episodeNumber is > 0
+        chapterNumber is > 0
             ? HistoryProgressFormatter.FormatChapter(
-                episodeNumber.Value,
+                chapterNumber.Value,
                 audiobook.ChapterCount,
                 audiobook.Status,
                 isComic: false
@@ -608,7 +604,7 @@ internal sealed partial class UserAudiobookItemViewModel(
             typeof(AudiobookPage),
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
-                initialChapterNumber: episodeNumber,
+                initialChapterNumber: chapterNumber,
                 localEntry: LocalEntry
             )
         );
@@ -626,7 +622,7 @@ internal sealed partial class UserAudiobookItemViewModel(
             typeof(AudiobookPage),
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
-                initialChapterNumber: episodeNumber,
+                initialChapterNumber: chapterNumber,
                 isIncognito: true,
                 localEntry: LocalEntry
             )
@@ -644,7 +640,7 @@ internal sealed partial class UserAudiobookItemViewModel(
         StandaloneWindow.OpenAudiobook(
             AudiobookNavigationArgs.FromAudiobook(
                 Data,
-                initialChapterNumber: episodeNumber,
+                initialChapterNumber: chapterNumber,
                 localEntry: LocalEntry
             )
         );
@@ -744,20 +740,22 @@ internal static class HistoryProgressFormatter
     }
 
     public static string FormatBookStatusBadge(
-        int serialCount,
+        int chapterCount,
         string? statusText,
         bool isComic,
         string fallback
     )
     {
         string? countText =
-            serialCount > 0
+            chapterCount > 0
                 ? FormatHelper.FormatPlural(
-                    serialCount,
+                    chapterCount,
                     isComic
-                        ? Resources.ComicEpisodeCountSingularFormat
+                        ? Resources.ComicChapterCountCompactSingularFormat
                         : Resources.ChapterCountSingularFormat,
-                    isComic ? Resources.ComicEpisodeCountFormat : Resources.ChapterCountFormat
+                    isComic
+                        ? Resources.ComicChapterCountCompactFormat
+                        : Resources.ChapterCountFormat
                 )
                 : null;
         bool hasStatus = !string.IsNullOrWhiteSpace(statusText);
@@ -776,20 +774,20 @@ internal static class HistoryProgressFormatter
     }
 
     public static string FormatBookCountBadge(
-        int serialCount,
+        int chapterCount,
         string? statusText,
         bool isComic,
         string fallback
     )
     {
-        if (serialCount > 0)
+        if (chapterCount > 0)
         {
             return FormatHelper.FormatPlural(
-                serialCount,
+                chapterCount,
                 isComic
-                    ? Resources.ComicEpisodeCountSingularFormat
+                    ? Resources.ComicChapterCountCompactSingularFormat
                     : Resources.ChapterCountSingularFormat,
-                isComic ? Resources.ComicEpisodeCountFormat : Resources.ChapterCountFormat
+                isComic ? Resources.ComicChapterCountCompactFormat : Resources.ChapterCountFormat
             );
         }
 

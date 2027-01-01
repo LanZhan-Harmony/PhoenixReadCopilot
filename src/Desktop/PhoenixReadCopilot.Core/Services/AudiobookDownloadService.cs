@@ -361,9 +361,9 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
     )
     {
         ArgumentNullException.ThrowIfNull(entry);
-        LocalEpisodeMetadata? ep = entry.AvailableEpisodes.FirstOrDefault(e =>
+        LocalItemMetadata? ep = entry.AvailableItems.FirstOrDefault(e =>
             (e.ToneId == toneId || toneId < 0)
-            && string.Equals(e.VideoId, chapterId, StringComparison.Ordinal)
+            && string.Equals(e.ItemId, chapterId, StringComparison.Ordinal)
         );
         if (ep is null || string.IsNullOrWhiteSpace(ep.FileName))
         {
@@ -407,7 +407,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         ArgumentNullException.ThrowIfNull(entry);
         return
         [
-            .. entry.AvailableEpisodes.Select(e => e.ToneId >= 0 ? e.ToneId : 0).Distinct().Order(),
+            .. entry.AvailableItems.Select(e => e.ToneId >= 0 ? e.ToneId : 0).Distinct().Order(),
         ];
     }
 
@@ -415,13 +415,13 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
     public AudiobookDetails BuildLocalDetails(LocalLibraryEntry entry, int? toneId = null)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        List<LocalEpisodeMetadata> filtered = toneId is { } tid
-            ? [.. entry.AvailableEpisodes.Where(e => (e.ToneId >= 0 ? e.ToneId : 0) == tid)]
-            : [.. entry.AvailableEpisodes];
+        List<LocalItemMetadata> filtered = toneId is { } tid
+            ? [.. entry.AvailableItems.Where(e => (e.ToneId >= 0 ? e.ToneId : 0) == tid)]
+            : [.. entry.AvailableItems];
 
         if (filtered.Count == 0)
         {
-            filtered = [.. entry.AvailableEpisodes];
+            filtered = [.. entry.AvailableItems];
         }
 
         // 若未指定 toneId 且包含多个音色，默认取首个音色对应的章节去重列表
@@ -432,15 +432,15 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
         }
 
         List<AudiobookChapter> chapters = [with(filtered.Count)];
-        foreach (LocalEpisodeMetadata ep in filtered.OrderBy(e => e.Index))
+        foreach (LocalItemMetadata ep in filtered.OrderBy(e => e.ItemNumber))
         {
             chapters.Add(
                 new AudiobookChapter
                 {
-                    Id = ep.VideoId,
+                    Id = ep.ItemId,
                     Title = ep.Title,
                     VolumeName = ep.VolumeName,
-                    ChapterNumber = ep.Index,
+                    ChapterNumber = ep.ItemNumber,
                 }
             );
         }
@@ -453,9 +453,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             CoverUrl = entry.CoverPath ?? string.Empty,
             Author = new User { Name = entry.Metadata.Author },
             ChapterCount =
-                entry.Metadata.TotalEpisodeCount > 0
-                    ? entry.Metadata.TotalEpisodeCount
-                    : chapters.Count,
+                entry.Metadata.TotalItemCount > 0 ? entry.Metadata.TotalItemCount : chapters.Count,
         };
 
         return new AudiobookDetails { Audiobook = audiobook, Chapters = chapters };
@@ -585,7 +583,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             AudiobookChapterLocalManifest manifest = new()
             {
                 AudiobookId = details.Audiobook.Id,
-                RelatedNovelId = details.Audiobook.SourceNovelId,
+                SourceNovelId = details.Audiobook.SourceNovelId,
                 PlaybackBookId = playbackBookId,
                 ChapterId = chapter.Id,
                 ChapterNumber = chapter.ChapterNumber,
@@ -615,10 +613,10 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
                     ? details.Audiobook.ChapterCount
                     : details.Chapters.Count
             );
-            LocalEpisodeMetadata epMeta = new()
+            LocalItemMetadata epMeta = new()
             {
-                Index = chapter.ChapterNumber,
-                VideoId = chapter.Id,
+                ItemNumber = chapter.ChapterNumber,
+                ItemId = chapter.Id,
                 Title = chapter.Title,
                 VolumeName = chapter.VolumeName,
                 ToneId = toneId,
@@ -627,13 +625,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
                 Quality = media.Quality,
                 DurationMs = (long)media.Duration.TotalMilliseconds,
             };
-            await LocalDownloadStore.UpsertEpisodeAsync(
-                folderPath,
-                workInfo,
-                epMeta,
-                coverFile,
-                ct
-            );
+            await LocalDownloadStore.UpsertItemAsync(folderPath, workInfo, epMeta, coverFile, ct);
             return relAudio;
         }
         catch

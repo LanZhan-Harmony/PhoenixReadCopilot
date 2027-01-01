@@ -66,7 +66,7 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
     /// </summary>
     public void InitializeBaseSections(
         VideoPlayerInfoSectionDetailViewModel infoSection,
-        string? initialEpisodeId
+        string? initialVideoId
     )
     {
         _hasManualSectionSelection = false;
@@ -80,14 +80,14 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
             return;
         }
 
-        string mediaId = _metadata.DramaId;
+        string mediaId = _metadata.MediaId;
         if (_metadata.CurrentMediaType == MediaType.Drama)
         {
             _dramaReviews.Initialize(mediaId);
-            if (!string.IsNullOrEmpty(initialEpisodeId))
+            if (!string.IsNullOrEmpty(initialVideoId))
             {
                 _comments.Initialize(
-                    CommentTarget.FromEpisode(mediaId, initialEpisodeId),
+                    CommentTarget.FromEpisode(mediaId, initialVideoId),
                     SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
@@ -117,10 +117,10 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
         }
         else if (_metadata.CurrentMediaType == MediaType.VideoAlbum)
         {
-            if (!string.IsNullOrEmpty(initialEpisodeId))
+            if (!string.IsNullOrEmpty(initialVideoId))
             {
                 _comments.Initialize(
-                    CommentTarget.FromShortVideo(initialEpisodeId),
+                    CommentTarget.FromShortVideo(initialVideoId),
                     SortOrder.Hot,
                     Strings.Resources.EpisodeComments
                 );
@@ -135,7 +135,7 @@ internal sealed partial class VideoPlayerSectionsViewModel : ViewModelBase
         }
         else
         {
-            string vid = !string.IsNullOrEmpty(initialEpisodeId) ? initialEpisodeId : mediaId;
+            string vid = !string.IsNullOrEmpty(initialVideoId) ? initialVideoId : mediaId;
             _comments.Initialize(
                 CommentTarget.FromShortVideo(vid),
                 SortOrder.Hot,

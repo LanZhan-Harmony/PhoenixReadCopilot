@@ -12,14 +12,14 @@ public sealed record DownloadWorkInfo(
     string Author = "",
     string Description = "",
     Uri? CoverUri = null,
-    int TotalEpisodeCount = 0
+    int TotalItemCount = 0
 );
 
 /// <summary>
 /// 待下载分集或单条视频项信息.
 /// </summary>
 public sealed record DownloadEpisodeItem(
-    int Index,
+    int Number,
     string VideoId,
     string Title,
     long DurationMs = 0

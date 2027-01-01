@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Aborted" xml:space="preserve">
-    <value>Operation aborted</value>
-  </data>
   <data name="About" xml:space="preserve">
     <value>About</value>
   </data>
@@ -240,9 +237,6 @@
   <data name="DarkTheme" xml:space="preserve">
     <value>Dark</value>
   </data>
-  <data name="DecodingError" xml:space="preserve">
-    <value>Decoding failed or switching source</value>
-  </data>
   <data name="Default" xml:space="preserve">
     <value>Default</value>
   </data>
@@ -356,9 +350,6 @@
   </data>
   <data name="MyFollow" xml:space="preserve">
     <value>Following</value>
-  </data>
-  <data name="NetworkError" xml:space="preserve">
-    <value>Network error, please try again later</value>
   </data>
   <data name="NoFans" xml:space="preserve">
     <value>No followers yet</value>
@@ -528,9 +519,6 @@
   <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
     <value>Jump duration in seconds when pressing the Left or Right arrow key</value>
   </data>
-  <data name="SourceNotSupported" xml:space="preserve">
-    <value>Unsupported source</value>
-  </data>
   <data name="Subtitle" xml:space="preserve">
     <value>Subtitles</value>
   </data>
@@ -545,24 +533,6 @@
   </data>
   <data name="BoardRecommend" xml:space="preserve">
     <value>Recommended</value>
-  </data>
-  <data name="BoardHotPlay" xml:space="preserve">
-    <value>Trending</value>
-  </data>
-  <data name="BoardNewRelease" xml:space="preserve">
-    <value>New Releases</value>
-  </data>
-  <data name="BoardHotSearch" xml:space="preserve">
-    <value>Hot Searches</value>
-  </data>
-  <data name="ChannelAll" xml:space="preserve">
-    <value>All</value>
-  </data>
-  <data name="ChannelFemale" xml:space="preserve">
-    <value>Female</value>
-  </data>
-  <data name="ChannelMale" xml:space="preserve">
-    <value>Male</value>
   </data>
   <data name="TimelineHasNoVideo" xml:space="preserve">
     <value>No new releases on this day</value>
@@ -667,9 +637,6 @@
   </data>
   <data name="TopNavVisibilityDescription" xml:space="preserve">
     <value>Show top navigation shortcuts (Favorites, Watch Later, History)</value>
-  </data>
-  <data name="CanNotSeek" xml:space="preserve">
-    <value>Seeking is not available right now</value>
   </data>
   <data name="MTCBehavior" xml:space="preserve">
     <value>Media controls display</value>
@@ -848,7 +815,7 @@
   <data name="CircleFeed" xml:space="preserve">
     <value>PhoenixRead Circle</value>
   </data>
-  <data name="Article" xml:space="preserve">
+  <data name="Posts" xml:space="preserve">
     <value>Posts</value>
   </data>
   <data name="ShortVideo" xml:space="preserve">
@@ -1280,7 +1247,7 @@
   <data name="Comic" xml:space="preserve">
     <value>Comics</value>
   </data>
-  <data name="ComicEpisodeCountFormat" xml:space="preserve">
+  <data name="ComicChapterCountCompactFormat" xml:space="preserve">
     <value>{0} ch.</value>
   </data>
   <data name="EpisodeCountCompactFormat" xml:space="preserve">
@@ -1484,7 +1451,7 @@
   <data name="ChapterCountSingularFormat" xml:space="preserve">
     <value>{0} chapter</value>
   </data>
-  <data name="ComicEpisodeCountSingularFormat" xml:space="preserve">
+  <data name="ComicChapterCountCompactSingularFormat" xml:space="preserve">
     <value>{0} ch.</value>
   </data>
   <data name="EpisodeCountCompactSingularFormat" xml:space="preserve">
@@ -1652,12 +1619,6 @@
   <data name="Pause" xml:space="preserve">
     <value>Pause</value>
   </data>
-  <data name="Back" xml:space="preserve">
-    <value>Back</value>
-  </data>
-  <data name="Navigation" xml:space="preserve">
-    <value>Navigation</value>
-  </data>
   <data name="CancelReply" xml:space="preserve">
     <value>Cancel reply</value>
   </data>
@@ -1727,12 +1688,6 @@
   <data name="BaseShortcutInfoTitle" xml:space="preserve">
     <value>Only shortcuts that start with Windows key, Ctrl, Alt or Shift are valid.</value>
   </data>
-  <data name="BaseShortcutWarningTitle" xml:space="preserve">
-    <value>Possible conflict with international keyboard character input</value>
-  </data>
-  <data name="BaseShortcutWarningToolTip" xml:space="preserve">
-    <value>On some international keyboards, Right Alt (Alt Gr) is used to type special characters, and Windows treats Ctrl + Alt as that key, which may affect typing.</value>
-  </data>
   <data name="ShortcutContentDialogTitle" xml:space="preserve">
     <value>Activation shortcut</value>
   </data>
@@ -1765,39 +1720,6 @@
   </data>
   <data name="IncognitoPlaybackTooltip" xml:space="preserve">
     <value>Incognito playback</value>
-  </data>
-  <data name="RankCategoryAll" xml:space="preserve">
-    <value>All</value>
-  </data>
-  <data name="RankCategoryLiveDrama" xml:space="preserve">
-    <value>Live Drama</value>
-  </data>
-  <data name="RankCategoryMotionComic" xml:space="preserve">
-    <value>Motion Comic</value>
-  </data>
-  <data name="RankCategoryAiDrama" xml:space="preserve">
-    <value>AI Drama</value>
-  </data>
-  <data name="RankCategorySeriesAlbum" xml:space="preserve">
-    <value>Series</value>
-  </data>
-  <data name="BoardPrestige" xml:space="preserve">
-    <value>Prestige</value>
-  </data>
-  <data name="BoardReservation" xml:space="preserve">
-    <value>Upcoming</value>
-  </data>
-  <data name="BoardChaseUpdate" xml:space="preserve">
-    <value>Following</value>
-  </data>
-  <data name="BoardMustWatch" xml:space="preserve">
-    <value>Must Watch</value>
-  </data>
-  <data name="BoardMostFavorited" xml:space="preserve">
-    <value>Most Favorited</value>
-  </data>
-  <data name="BoardNewSeason" xml:space="preserve">
-    <value>New Season</value>
   </data>
   <data name="NovelCatalog" xml:space="preserve">
     <value>Catalog</value>
@@ -1874,13 +1796,10 @@
   <data name="NovelPageIndicatorFormat" xml:space="preserve">
     <value>Page {0} of {1}</value>
   </data>
-  <data name="NovelChapterIndicatorFormat" xml:space="preserve">
-    <value>Chapter {0} of {1}</value>
-  </data>
   <data name="NovelScrollProgressFormat" xml:space="preserve">
     <value>Ch.{0} · {1}%</value>
   </data>
-  <data name="NovelAuthorSpeak" xml:space="preserve">
+  <data name="NovelAuthorNote" xml:space="preserve">
     <value>Author's note</value>
   </data>
   <data name="NovelCopyChapterTitle" xml:space="preserve">
@@ -1987,12 +1906,6 @@
   </data>
   <data name="NovelUseCustomTheme" xml:space="preserve">
     <value>Use custom reading theme</value>
-  </data>
-  <data name="NovelThemePreset" xml:space="preserve">
-    <value>Theme preset</value>
-  </data>
-  <data name="NovelThemeSystem" xml:space="preserve">
-    <value>Follow app</value>
   </data>
   <data name="NovelThemeParchment" xml:space="preserve">
     <value>Parchment</value>
@@ -2158,14 +2071,8 @@
   <data name="NovelWordStatLabel" xml:space="preserve">
     <value>Word count</value>
   </data>
-  <data name="NovelSerialStatLabel" xml:space="preserve">
-    <value>Chapters</value>
-  </data>
   <data name="NovelStatusStatLabel" xml:space="preserve">
     <value>Status</value>
-  </data>
-  <data name="Completed" xml:space="preserve">
-    <value>Completed</value>
   </data>
   <data name="NovelFetchingChapterContent" xml:space="preserve">
     <value>Fetching chapter content...</value>
@@ -2293,12 +2200,6 @@
   <data name="ComicLastChapterTip" xml:space="preserve">
     <value>Already at the last chapter</value>
   </data>
-  <data name="ComicLoadingNextChapter" xml:space="preserve">
-    <value>Loading next chapter...</value>
-  </data>
-  <data name="ComicNoMoreChapters" xml:space="preserve">
-    <value>You have finished all chapters</value>
-  </data>
   <data name="ComicPageIndexFormat" xml:space="preserve">
     <value>{0} / {1}</value>
   </data>
@@ -2341,9 +2242,6 @@
   <data name="ComicTotalReadStatLabel" xml:space="preserve">
     <value>Total reads</value>
   </data>
-  <data name="ComicFavoriteStatLabel" xml:space="preserve">
-    <value>Favorites</value>
-  </data>
   <data name="ComicUseGlobalSettings" xml:space="preserve">
     <value>Use global settings</value>
   </data>
@@ -2373,9 +2271,6 @@
   </data>
   <data name="ComicMaxPixelWidthValue" xml:space="preserve">
     <value>Max display width</value>
-  </data>
-  <data name="ComicCanvasTheme" xml:space="preserve">
-    <value>Canvas background</value>
   </data>
   <data name="ComicCanvasSystem" xml:space="preserve">
     <value>Transparent</value>
@@ -2682,9 +2577,6 @@
   <data name="AudiobookReadAlongDescription" xml:space="preserve">
     <value>Open the novel with synced narration highlight</value>
   </data>
-  <data name="AudiobookSerialStatLabel" xml:space="preserve">
-    <value>Chapters</value>
-  </data>
   <data name="AudiobookStatusStatLabel" xml:space="preserve">
     <value>Status</value>
   </data>
@@ -2805,7 +2697,7 @@
   <data name="ViewIncognito" xml:space="preserve">
     <value>View in incognito</value>
   </data>
-  <data name="ArticleIncognitoTooltip" xml:space="preserve">
+  <data name="PostIncognitoTooltip" xml:space="preserve">
     <value>Viewing in incognito (history and stats are not recorded)</value>
   </data>
   <data name="Community" xml:space="preserve">

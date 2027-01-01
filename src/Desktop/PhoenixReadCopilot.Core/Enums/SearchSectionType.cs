@@ -16,9 +16,9 @@ public enum SearchSectionType
     Video = 1,
 
     /// <summary>
-    /// 讨论（图文帖子）.
+    /// 图文帖子.
     /// </summary>
-    Discussion = 2,
+    Post = 2,
 
     /// <summary>
     /// 用户.

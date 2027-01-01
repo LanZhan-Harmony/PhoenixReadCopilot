@@ -47,7 +47,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// 是否正在加载短剧列表.
     /// </summary>
     [ObservableProperty]
-    public partial bool IsVideoLoading { get; set; }
+    public partial bool IsDramaLoading { get; set; }
 
     /// <summary>
     /// 当前选中的首页分区.
@@ -74,7 +74,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// <summary>
     /// 当前分区是否仍有更多数据可加载.
     /// </summary>
-    public bool HasMoreCurrentVideos =>
+    public bool HasMoreCurrentDramas =>
         SelectedSection?.SectionType == HomeSectionType.NewArrival
             ? _hasMoreNewArrivals
             : _hasMoreDiscover;
@@ -82,7 +82,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// <summary>
     /// 当前分区是否已有数据.
     /// </summary>
-    public bool HasCurrentVideos => CurrentVideos.Count > 0;
+    public bool HasCurrentDramas => CurrentDramas.Count > 0;
 
     /// <summary>
     /// 短剧列表已更新事件.
@@ -92,17 +92,17 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// <summary>
     /// 推荐短剧列表.
     /// </summary>
-    public ObservableCollection<DramaItemViewModel> RecommendVideos { get; } = [];
+    public ObservableCollection<DramaItemViewModel> RecommendedDramas { get; } = [];
 
     /// <summary>
     /// 上新短剧列表.
     /// </summary>
-    public ObservableCollection<DramaItemViewModel> NewArrivalVideos { get; } = [];
+    public ObservableCollection<DramaItemViewModel> NewArrivalDramas { get; } = [];
 
-    private ObservableCollection<DramaItemViewModel> CurrentVideos =>
+    private ObservableCollection<DramaItemViewModel> CurrentDramas =>
         SelectedSection?.SectionType == HomeSectionType.NewArrival
-            ? NewArrivalVideos
-            : RecommendVideos;
+            ? NewArrivalDramas
+            : RecommendedDramas;
 
     public HomePageViewModel(
         IRecommendService recommendService,
@@ -140,7 +140,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     {
         List<Task> tasks = [];
 
-        if (CurrentVideos.Count == 0 && HasMoreCurrentVideos)
+        if (CurrentDramas.Count == 0 && HasMoreCurrentDramas)
         {
             tasks.Add(LoadVideosAsync());
         }
@@ -174,13 +174,13 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         _videosCts?.Dispose();
         _videosCts = null;
         ++_currentRequestId;
-        IsVideoLoading = false;
+        IsDramaLoading = false;
 
         SelectedSection =
             sectionType == HomeSectionType.NewArrival ? _newArrivalSection : _recommendSection;
 
         List<Task> tasks = [];
-        if (CurrentVideos.Count == 0 && HasMoreCurrentVideos)
+        if (CurrentDramas.Count == 0 && HasMoreCurrentDramas)
         {
             tasks.Add(LoadVideosAsync());
         }
@@ -191,7 +191,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
         if (
             !_hasLoadedCarousel
-            && (sectionType != HomeSectionType.Recommend || CurrentVideos.Count > 0)
+            && (sectionType != HomeSectionType.Recommend || CurrentDramas.Count > 0)
         )
         {
             tasks.Add(LoadCarouselAsync());
@@ -210,11 +210,11 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         _videosCts?.Dispose();
         _videosCts = null;
         ++_currentRequestId;
-        IsVideoLoading = false;
+        IsDramaLoading = false;
 
         if (SelectedSection?.SectionType == HomeSectionType.NewArrival)
         {
-            NewArrivalVideos.Clear();
+            NewArrivalDramas.Clear();
             _newArrivalOffset = 0;
             _newArrivalSessionId = null;
             _seenNewArrivalIds.Clear();
@@ -222,7 +222,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         }
         else
         {
-            RecommendVideos.Clear();
+            RecommendedDramas.Clear();
             _discoverCursor = null;
             _carouselSkippedCount = 0;
             _seenRecommendIds.Clear();
@@ -244,12 +244,12 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
     /// </summary>
     public async Task LoadVideosAsync()
     {
-        if (IsVideoLoading || !HasMoreCurrentVideos)
+        if (IsDramaLoading || !HasMoreCurrentDramas)
         {
             return;
         }
 
-        IsVideoLoading = true;
+        IsDramaLoading = true;
         long requestId = ++_currentRequestId;
         _videosCts?.Cancel();
         _videosCts?.Dispose();
@@ -261,7 +261,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         {
             if (targetSection == HomeSectionType.NewArrival)
             {
-                await LoadNewArrivalVideosAsync(requestId, ct);
+                await LoadNewArrivalDramasAsync(requestId, ct);
             }
             else
             {
@@ -276,7 +276,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 {
                     if (requestId == _currentRequestId)
                     {
-                        IsVideoLoading = false;
+                        IsDramaLoading = false;
                     }
                 });
             }
@@ -366,7 +366,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 _hasLoadedCarousel = true;
 
                 // 若推荐列表尚未加载，则复用发现页已拉取数据（跳过前 10 条轮播短剧）
-                if (RecommendVideos.Count == 0 && _discoverCursor is null)
+                if (RecommendedDramas.Count == 0 && _discoverCursor is null)
                 {
                     _carouselSkippedCount = 0;
                     _discoverCursor = cursor;
@@ -517,9 +517,9 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 continue;
             }
 
-            if (_seenRecommendIds.Add(item.Id) && RecommendVideos.All(v => v.Drama.Id != item.Id))
+            if (_seenRecommendIds.Add(item.Id) && RecommendedDramas.All(v => v.Drama.Id != item.Id))
             {
-                RecommendVideos.Add(new DramaItemViewModel(item, VideoCardStyle.Recommend));
+                RecommendedDramas.Add(new DramaItemViewModel(item, VideoCardStyle.Recommend));
                 addedCount++;
             }
         }
@@ -527,7 +527,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
         return addedCount;
     }
 
-    private async Task LoadNewArrivalVideosAsync(long requestId, CancellationToken ct)
+    private async Task LoadNewArrivalDramasAsync(long requestId, CancellationToken ct)
     {
         if (!_hasMoreNewArrivals)
         {
@@ -588,9 +588,9 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
                 continue;
             }
 
-            if (_seenNewArrivalIds.Add(item.Id) && NewArrivalVideos.All(v => v.Drama.Id != item.Id))
+            if (_seenNewArrivalIds.Add(item.Id) && NewArrivalDramas.All(v => v.Drama.Id != item.Id))
             {
-                NewArrivalVideos.Add(new DramaItemViewModel(item, VideoCardStyle.NewArrival));
+                NewArrivalDramas.Add(new DramaItemViewModel(item, VideoCardStyle.NewArrival));
                 addedCount++;
             }
         }

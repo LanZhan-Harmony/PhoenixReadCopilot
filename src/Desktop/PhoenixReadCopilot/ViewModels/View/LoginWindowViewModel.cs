@@ -84,7 +84,7 @@ internal sealed partial class LoginWindowViewModel(
     /// 二维码图片字节数据.
     /// </summary>
     [ObservableProperty]
-    public partial byte[]? QrCodeBytes { get; set; }
+    public partial byte[]? QrCodeImageBytes { get; set; }
 
     /// <summary>
     /// 请求关闭视图或弹窗.
@@ -126,11 +126,11 @@ internal sealed partial class LoginWindowViewModel(
             QrCodeLoginSession session = await _authService.CreateQrCodeLoginAsync(ct);
             if (session.QrCodeImageBytes is { Length: > 0 })
             {
-                QrCodeBytes = session.QrCodeImageBytes;
+                QrCodeImageBytes = session.QrCodeImageBytes;
             }
             else
             {
-                QrCodeBytes = null;
+                QrCodeImageBytes = null;
                 IsQRCodeLoading = false;
             }
 

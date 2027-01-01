@@ -47,7 +47,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
     public partial long FollowerCount { get; set; }
 
     [ObservableProperty]
-    public partial string Introduce { get; set; } = string.Empty;
+    public partial string Description { get; set; } = string.Empty;
 
     public AccountViewModel(
         IAuthenticationService authService,
@@ -133,7 +133,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
         AvatarUrl = string.Empty;
         FollowingCount = 0;
         FollowerCount = 0;
-        Introduce = string.Empty;
+        Description = string.Empty;
     }
 
     private void ApplyAuthenticatedUser(AuthenticatedUser info)
@@ -163,7 +163,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
                 Name = string.IsNullOrEmpty(info.Name) ? Resources.DefaultUserNickname : info.Name,
                 AvatarUri = avatar,
             },
-            Introduce = !string.IsNullOrEmpty(info.Description)
+            Description = !string.IsNullOrEmpty(info.Description)
                 ? info.Description
                 : (info.IsVip ? Resources.VipMemberBadge : Resources.DefaultUserNickname),
             IsVip = info.IsVip,
@@ -171,7 +171,7 @@ internal sealed partial class AccountViewModel : ViewModelBase
         IsAuthenticated = true;
         DisplayName = MyProfile.User.Name;
         AvatarUrl = info.AvatarUrl ?? string.Empty;
-        Introduce = MyProfile.Introduce;
+        Description = MyProfile.Description;
     }
 
     public async Task UpdateCommunityInformationAsync()

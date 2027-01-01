@@ -72,11 +72,11 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
     public bool IsIncognito { get; private set; }
 
     public string SourceAudiobookId { get; private set; } = string.Empty;
-    public string RelatedNovelId { get; private set; } = string.Empty;
+    public string SourceNovelId { get; private set; } = string.Empty;
     public string PlaybackBookId { get; private set; } = string.Empty;
     public string ReadAlongNovelId =>
-        !string.IsNullOrWhiteSpace(RelatedNovelId)
-            ? RelatedNovelId
+        !string.IsNullOrWhiteSpace(SourceNovelId)
+            ? SourceNovelId
             : (IsAiMode ? PlaybackBookId : string.Empty);
     public string BookTitle { get; private set; } = string.Empty;
     public string AuthorName { get; private set; } = string.Empty;
@@ -220,7 +220,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             LocalEntry = localEntry;
             IsIncognito = args.IsIncognito;
             SourceAudiobookId = targetId;
-            RelatedNovelId = args.RelatedNovelId?.Trim() ?? string.Empty;
+            SourceNovelId = args.SourceNovelId?.Trim() ?? string.Empty;
             _cachedNovelDetails = null;
             _humanChapters = [];
             _aiChapters = [];
@@ -229,7 +229,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             {
                 await InitializeLocalSessionAsync(args, localEntry, gen, ct);
             }
-            else if (args.PreferAiMode && !string.IsNullOrWhiteSpace(RelatedNovelId))
+            else if (args.PreferAiMode && !string.IsNullOrWhiteSpace(SourceNovelId))
             {
                 await InitializeAiOnlySessionAsync(args, gen, ct);
             }
@@ -278,7 +278,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         LocalEntry = null;
         IsIncognito = isIncognito;
         SourceAudiobookId = novelDetails.Novel.Id;
-        RelatedNovelId = novelDetails.Novel.Id;
+        SourceNovelId = novelDetails.Novel.Id;
         PlaybackBookId = novelDetails.Novel.Id;
         BookTitle = !string.IsNullOrWhiteSpace(novelDetails.Novel.Title)
             ? novelDetails.Novel.Title
@@ -527,8 +527,8 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             bool switchingToAi = !tone.IsHuman && tone.ToneId > 0;
             if (switchingToAi)
             {
-                string novelId = !string.IsNullOrWhiteSpace(RelatedNovelId)
-                    ? RelatedNovelId
+                string novelId = !string.IsNullOrWhiteSpace(SourceNovelId)
+                    ? SourceNovelId
                     : SourceAudiobookId;
                 if (_aiChapters.Count == 0 && !string.IsNullOrWhiteSpace(novelId))
                 {
@@ -801,7 +801,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         IsBuffering = false;
         IsLoadingChapter = false;
         SourceAudiobookId = string.Empty;
-        RelatedNovelId = string.Empty;
+        SourceNovelId = string.Empty;
         PlaybackBookId = string.Empty;
         BookTitle = string.Empty;
         AuthorName = string.Empty;
@@ -862,7 +862,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         foreach (int tid in downloadedTones)
         {
             string? title = localEntry
-                .AvailableEpisodes.FirstOrDefault(e =>
+                .AvailableItems.FirstOrDefault(e =>
                     (e.ToneId >= 0 ? e.ToneId : 0) == tid && !string.IsNullOrWhiteSpace(e.ToneTitle)
                 )
                 ?.ToneTitle;
@@ -898,7 +898,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 idx >= 0
                 && saved is not null
                 && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.PositionMs
+                    ? saved.CurrentPositionMs
                     : 0L
             );
         await PlayChapterCoreAsync(idx >= 0 ? idx : 0, startMs, args.AutoStartPlayback, gen, ct);
@@ -911,7 +911,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
     )
     {
         NovelDetails novelDetails = await _novelService.GetNovelDetailsAsync(
-            RelatedNovelId,
+            SourceNovelId,
             forceRefresh: false,
             ct
         );
@@ -972,7 +972,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 saved is not null
                 && idx < Chapters.Count
                 && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.PositionMs
+                    ? saved.CurrentPositionMs
                     : 0L
             );
         await PlayChapterCoreAsync(idx, startMs, args.AutoStartPlayback, gen, ct);
@@ -1001,7 +1001,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         CoverUri = UriHelper.TryCreateAbsolute(ab.CoverUrl) ?? args.CoverUri;
         if (!string.IsNullOrWhiteSpace(ab.SourceNovelId))
         {
-            RelatedNovelId = ab.SourceNovelId;
+            SourceNovelId = ab.SourceNovelId;
         }
 
         _humanChapters = details.Chapters;
@@ -1016,12 +1016,12 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
 
         // 若有关联原著，优先通过原著章节拉取完整的 AI 音色元数据
         string toneSeedChapterId = Chapters.Count > 0 ? Chapters[0].Id : string.Empty;
-        if (!string.IsNullOrWhiteSpace(RelatedNovelId))
+        if (!string.IsNullOrWhiteSpace(SourceNovelId))
         {
             try
             {
                 _cachedNovelDetails = await _novelService.GetNovelDetailsAsync(
-                    RelatedNovelId,
+                    SourceNovelId,
                     forceRefresh: false,
                     ct
                 );
@@ -1033,7 +1033,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.ZLogWarning(ex, $"加载关联原著章节失败: novelId={RelatedNovelId}");
+                _logger.ZLogWarning(ex, $"加载关联原著章节失败: novelId={SourceNovelId}");
             }
         }
 
@@ -1062,12 +1062,12 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
         CurrentTone = tones.FirstOrDefault(t => t.ToneId == targetToneId) ?? tones.FirstOrDefault();
         TonesChanged?.Invoke(this, EventArgs.Empty);
         _logger.ZLogInformation(
-            $"有声书音色解析 id={SourceAudiobookId} related={RelatedNovelId} tts={ab.SupportsTextToSpeech} rawTones={string.Join(",", ab.ToneIds)} resolved={tones.Count} chosen={targetToneId}"
+            $"有声书音色解析 id={SourceAudiobookId} related={SourceNovelId} tts={ab.SupportsTextToSpeech} rawTones={string.Join(",", ab.ToneIds)} resolved={tones.Count} chosen={targetToneId}"
         );
 
-        if (targetToneId > 0 && !string.IsNullOrWhiteSpace(RelatedNovelId) && _aiChapters.Count > 0)
+        if (targetToneId > 0 && !string.IsNullOrWhiteSpace(SourceNovelId) && _aiChapters.Count > 0)
         {
-            PlaybackBookId = RelatedNovelId;
+            PlaybackBookId = SourceNovelId;
             Chapters = _aiChapters;
         }
 
@@ -1086,7 +1086,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 saved is not null
                 && idx < Chapters.Count
                 && string.Equals(saved.ChapterId, Chapters[idx].Id, StringComparison.Ordinal)
-                    ? saved.PositionMs
+                    ? saved.CurrentPositionMs
                     : 0L
             );
         await PlayChapterCoreAsync(idx, startMs, args.AutoStartPlayback, gen, ct);
@@ -1129,9 +1129,9 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
 
         if (IsLocalMode && LocalEntry is not null)
         {
-            LocalEpisodeMetadata? ep = LocalEntry.AvailableEpisodes.FirstOrDefault(e =>
+            LocalItemMetadata? ep = LocalEntry.AvailableItems.FirstOrDefault(e =>
                 (e.ToneId == CurrentToneId || e.ToneId < 0)
-                && string.Equals(e.VideoId, chapter.Id, StringComparison.Ordinal)
+                && string.Equals(e.ItemId, chapter.Id, StringComparison.Ordinal)
             );
             if (ep is null)
             {
@@ -1274,12 +1274,12 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 CurrentTone = fallback;
                 if (
                     fallback.ToneId > 0
-                    && !string.IsNullOrWhiteSpace(RelatedNovelId)
+                    && !string.IsNullOrWhiteSpace(SourceNovelId)
                     && _aiChapters.Count > 0
                 )
                 {
-                    PlaybackBookId = RelatedNovelId;
-                    bookId = RelatedNovelId;
+                    PlaybackBookId = SourceNovelId;
+                    bookId = SourceNovelId;
                     Chapters = _aiChapters;
                     int mappedIdx = FindChapterIndex(Chapters, null, chapter.ChapterNumber);
                     if (mappedIdx >= 0)
@@ -1634,7 +1634,7 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
             return;
         }
 
-        double chapterRate =
+        double chapterProgressPercent =
             Duration.TotalMilliseconds > 0
                 ? Math.Clamp(
                     Position.TotalMilliseconds * 100d / Duration.TotalMilliseconds,
@@ -1642,9 +1642,13 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                     100d
                 )
                 : 0d;
-        double bookRate =
+        double overallProgressRate =
             Chapters.Count > 0
-                ? Math.Clamp((CurrentChapterIndex + chapterRate / 100d) / Chapters.Count, 0d, 1d)
+                ? Math.Clamp(
+                    (CurrentChapterIndex + chapterProgressPercent / 100d) / Chapters.Count,
+                    0d,
+                    1d
+                )
                 : 0d;
 
         try
@@ -1653,16 +1657,16 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 new AudiobookListeningProgress
                 {
                     AudiobookId = SourceAudiobookId,
-                    RelatedNovelId = RelatedNovelId,
+                    SourceNovelId = SourceNovelId,
                     PlaybackBookId = PlaybackBookId,
                     ChapterId = CurrentChapterId,
                     ChapterNumber = CurrentChapterNumber,
                     ChapterTitle = CurrentChapterTitle,
                     ToneId = CurrentToneId,
-                    PositionMs = (long)Position.TotalMilliseconds,
+                    CurrentPositionMs = (long)Position.TotalMilliseconds,
                     DurationMs = (long)Duration.TotalMilliseconds,
-                    ChapterProgressRate = chapterRate,
-                    BookProgressRate = bookRate,
+                    ChapterProgressPercent = chapterProgressPercent,
+                    OverallProgressRate = overallProgressRate,
                     UpdatedAtUnixMilliseconds = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 }
             );
@@ -1675,8 +1679,8 @@ internal sealed class AudiobookPlaybackService : IAudiobookPlaybackService
                 chapterId: CurrentChapterId,
                 chapterIndex: CurrentChapterIndex,
                 currentPositionMs: (long)Position.TotalMilliseconds,
-                chapterProgressRate: chapterRate,
-                bookProgressRate: bookRate,
+                chapterProgressPercent: chapterProgressPercent,
+                overallProgressRate: overallProgressRate,
                 toneId: CurrentToneId,
                 audiobook: Details?.Audiobook,
                 reportOnline: !IsLocalMode

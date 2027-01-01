@@ -52,9 +52,9 @@ internal sealed partial class LoginWindow : WindowEx
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(LoginWindowViewModel.QrCodeBytes))
+        if (e.PropertyName == nameof(LoginWindowViewModel.QrCodeImageBytes))
         {
-            _ = RenderQrCodeAsync(ViewModel.QrCodeBytes);
+            _ = RenderQrCodeAsync(ViewModel.QrCodeImageBytes);
         }
     }
 

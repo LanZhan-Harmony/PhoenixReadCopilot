@@ -20,14 +20,14 @@
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Symbol="BookOpen"
-                            Text="{x:Bind cvt:Converter.NovelReadStatText(ViewModel.ReadCount), Mode=OneWay}"
+                            Text="{x:Bind cvt:Converter.ActiveReaderCountText(ViewModel.ActiveReaderCount), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.NovelReadStatLabel}"
-                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ReadCount), Mode=OneWay}"/>
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ActiveReaderCount), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                             Symbol="Eye"
-                            Text="{x:Bind cvt:Converter.ComicTotalReadStatText(ViewModel.TotalReadCount), Mode=OneWay}"
+                            Text="{x:Bind cvt:Converter.TotalReadCountText(ViewModel.TotalReadCount), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.ComicTotalReadStatLabel}"
                             Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.TotalReadCount), Mode=OneWay}"/>

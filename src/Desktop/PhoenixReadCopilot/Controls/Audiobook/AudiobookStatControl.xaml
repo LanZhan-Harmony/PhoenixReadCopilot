@@ -20,10 +20,10 @@
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Symbol="Headphones"
-                            Text="{x:Bind cvt:Converter.AudiobookListenStatText(ViewModel.ListenCount), Mode=OneWay}"
+                            Text="{x:Bind cvt:Converter.ActiveListenerCountText(ViewModel.ActiveListenerCount), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
                             ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookListenStatLabel}"
-                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ListenCount), Mode=OneWay}"/>
+                            Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.ActiveListenerCount), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
                             Symbol="Eye"

@@ -54,7 +54,7 @@
                                    VerticalAlignment="Center"
                                    FontSize="12"
                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   Text="{x:Bind PublishTime}"/>
+                                   Text="{x:Bind CreatedAtText}"/>
                     </Grid>
 
                     <StackPanel Grid.Row="1"
@@ -85,7 +85,7 @@
                     <TextBlock Grid.Row="2"
                                FontSize="13"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="{x:Bind Content}"
+                               Text="{x:Bind Text}"
                                TextWrapping="Wrap"/>
 
                     <!--  底部数据: 获赞与回复  -->

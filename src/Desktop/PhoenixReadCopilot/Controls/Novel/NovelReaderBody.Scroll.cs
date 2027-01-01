@@ -143,12 +143,12 @@ internal sealed partial class NovelReaderBody
             doc,
             settings,
             recordedParagraphs: null,
-            includeAuthorSpeak: false
+            includeAuthorNote: false
         );
         ApplyThemeToRichTextBlock(rtb);
         container.Children.Add(rtb);
 
-        if (!string.IsNullOrWhiteSpace(doc.AuthorSpeak))
+        if (!string.IsNullOrWhiteSpace(doc.AuthorNote))
         {
             Border noteBorder = new()
             {
@@ -172,7 +172,7 @@ internal sealed partial class NovelReaderBody
             noteStack.Children.Add(
                 new TextBlock
                 {
-                    Text = Strings.Resources.NovelAuthorSpeak,
+                    Text = Strings.Resources.NovelAuthorNote,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = Application.Current.Resources.TryGetValue(
                         "TextFillColorSecondaryBrush",
@@ -185,7 +185,7 @@ internal sealed partial class NovelReaderBody
             noteStack.Children.Add(
                 new TextBlock
                 {
-                    Text = doc.AuthorSpeak,
+                    Text = doc.AuthorNote,
                     IsTextSelectionEnabled = true,
                     TextWrapping = TextWrapping.Wrap,
                     LineHeight = 22,

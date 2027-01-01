@@ -70,7 +70,9 @@ internal sealed partial class NovelCatalogSectionViewModel(Action<int> onSelectC
         {
             NovelChapter ch = chapters[i];
             _allItems.Add(
-                new NovelChapterItemViewModel(ch, i, item => onSelectChapterIndex(item.Index))
+                new NovelChapterItemViewModel(ch, i, item =>
+                    onSelectChapterIndex(item.ChapterIndex)
+                )
                 {
                     IsCurrent = string.Equals(ch.Id, currentChapterId, StringComparison.Ordinal),
                 }
@@ -139,7 +141,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     public partial string AuthorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string AuthorIntroduction { get; set; } = string.Empty;
+    public partial string AuthorDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CopyrightOwner { get; set; } = string.Empty;
@@ -163,7 +165,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     public partial double Score { get; set; }
 
     [ObservableProperty]
-    public partial long ReadCount { get; set; }
+    public partial long ActiveReaderCount { get; set; }
 
     [ObservableProperty]
     public partial long TotalReadCount { get; set; }
@@ -175,7 +177,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     public partial long WordCount { get; set; }
 
     [ObservableProperty]
-    public partial int SerialCount { get; set; }
+    public partial int ChapterCount { get; set; }
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = string.Empty;
@@ -205,7 +207,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     {
         BookTitle = !string.IsNullOrWhiteSpace(novel.Title) ? novel.Title : novel.ShortTitle;
         AuthorName = novel.Author.Name;
-        AuthorIntroduction = novel.Author.Description;
+        AuthorDescription = novel.Author.Description;
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
         CopyrightOwner = novel.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
@@ -216,11 +218,11 @@ internal sealed partial class NovelInfoSectionViewModel(
             : Resources.NovelNoDescription;
         CoverUri = Uri.TryCreate(novel.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
         Score = novel.Score;
-        ReadCount = novel.ActiveReaderCount;
+        ActiveReaderCount = novel.ActiveReaderCount;
         TotalReadCount = novel.TotalReadCount;
         FavoriteCount = novel.FavoriteCount;
         WordCount = novel.WordCount;
-        SerialCount = novel.ChapterCount;
+        ChapterCount = novel.ChapterCount;
         StatusText = novel.StatusText;
 
         Tags.Clear();
@@ -244,7 +246,7 @@ internal sealed partial class NovelInfoSectionViewModel(
     {
         BookTitle = string.Empty;
         AuthorName = string.Empty;
-        AuthorIntroduction = string.Empty;
+        AuthorDescription = string.Empty;
         HasAuthor = false;
         CopyrightOwner = string.Empty;
         HasCopyrightOwner = false;
@@ -253,11 +255,11 @@ internal sealed partial class NovelInfoSectionViewModel(
         Description = string.Empty;
         CoverUri = null;
         Score = 0;
-        ReadCount = 0;
+        ActiveReaderCount = 0;
         TotalReadCount = 0;
         FavoriteCount = 0;
         WordCount = 0;
-        SerialCount = 0;
+        ChapterCount = 0;
         StatusText = string.Empty;
         Tags.Clear();
         IsFavorited = false;

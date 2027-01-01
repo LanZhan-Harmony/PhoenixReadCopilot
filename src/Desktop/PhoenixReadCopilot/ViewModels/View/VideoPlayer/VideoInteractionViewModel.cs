@@ -91,7 +91,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
         if (_metadata.CurrentMediaType == MediaType.Drama)
         {
-            IsLiked = _likeService.IsLiked(_metadata.DramaId, videoId);
+            IsLiked = _likeService.IsLiked(_metadata.MediaId, videoId);
             return;
         }
 
@@ -189,7 +189,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     {
         try
         {
-            string mediaId = _metadata.DramaId;
+            string mediaId = _metadata.MediaId;
             string targetVideoId = _metadata.CurrentVideoId;
             if (string.IsNullOrEmpty(mediaId) || string.IsNullOrEmpty(targetVideoId))
             {
@@ -294,7 +294,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
         try
         {
-            bool next = !_metadata.IsAuthorFollowed;
+            bool next = !_metadata.IsFollowingAuthor;
             PhoenixOperationResult res = await _followService.SetFollowAsync(
                 author.Id,
                 next,
@@ -302,7 +302,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             );
             if (res.Succeeded)
             {
-                _metadata.IsAuthorFollowed = next;
+                _metadata.IsFollowingAuthor = next;
                 _notificationService.ShowInAppNotification(
                     next ? Strings.Resources.FollowSucceed : Strings.Resources.Unfollowed,
                     NotificationType.Success
@@ -385,15 +385,15 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         switch (_metadata.CurrentMediaType)
         {
             case MediaType.Drama:
-                if (string.IsNullOrWhiteSpace(_metadata.DramaId))
+                if (string.IsNullOrWhiteSpace(_metadata.MediaId))
                 {
                     return null;
                 }
 
                 return ShareTarget.FromDrama(
-                    _metadata.DramaId,
+                    _metadata.MediaId,
                     videoId: _metadata.CurrentVideoId,
-                    title: _metadata.DramaTitle,
+                    title: _metadata.MediaTitle,
                     description: _metadata.Description,
                     coverUrl: _metadata.CoverUri?.ToString()
                 );
@@ -422,7 +422,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             {
                 string videoId = !string.IsNullOrWhiteSpace(_metadata.CurrentVideoId)
                     ? _metadata.CurrentVideoId
-                    : (_metadata.CurrentShortVideo?.Id ?? _metadata.DramaId);
+                    : (_metadata.CurrentShortVideo?.Id ?? _metadata.MediaId);
                 if (string.IsNullOrWhiteSpace(videoId))
                 {
                     return null;
@@ -453,7 +453,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             {
                 case MediaType.Drama:
                 {
-                    if (string.IsNullOrEmpty(_metadata.DramaId))
+                    if (string.IsNullOrEmpty(_metadata.MediaId))
                     {
                         return;
                     }
@@ -461,7 +461,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                     Drama drama = _metadata.DramaDetails?.Drama
                         ?? new Drama
                         {
-                            Id = _metadata.DramaId,
+                            Id = _metadata.MediaId,
                             Title = _metadata.Title,
                             CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
                         };
@@ -471,7 +471,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
                 case MediaType.VideoAlbum:
                 {
-                    if (string.IsNullOrEmpty(_metadata.DramaId))
+                    if (string.IsNullOrEmpty(_metadata.MediaId))
                     {
                         return;
                     }
@@ -479,7 +479,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
                     VideoAlbum album = _metadata.AlbumDetails?.Album
                         ?? new VideoAlbum
                         {
-                            Id = _metadata.DramaId,
+                            Id = _metadata.MediaId,
                             Title = _metadata.Title,
                             CoverUrl = _metadata.CoverUri?.AbsoluteUri ?? string.Empty,
                         };
@@ -530,27 +530,27 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         {
             case MediaType.Drama:
                 string dramaVid = _metadata.CurrentVideoId;
-                if (string.IsNullOrEmpty(_metadata.DramaId) || string.IsNullOrEmpty(dramaVid))
+                if (string.IsNullOrEmpty(_metadata.MediaId) || string.IsNullOrEmpty(dramaVid))
                 {
                     metadata = null;
                     return null;
                 }
                 metadata = _metadata.DramaDetails?.Drama;
-                return FavoriteTarget.FromDrama(_metadata.DramaId, dramaVid);
+                return FavoriteTarget.FromDrama(_metadata.MediaId, dramaVid);
 
             case MediaType.VideoAlbum:
-                if (string.IsNullOrEmpty(_metadata.DramaId))
+                if (string.IsNullOrEmpty(_metadata.MediaId))
                 {
                     metadata = null;
                     return null;
                 }
                 metadata = _metadata.AlbumDetails?.Album;
-                return FavoriteTarget.FromVideoAlbum(_metadata.DramaId);
+                return FavoriteTarget.FromVideoAlbum(_metadata.MediaId);
 
             case MediaType.ShortVideo:
                 string shortVid = !string.IsNullOrEmpty(_metadata.CurrentVideoId)
                     ? _metadata.CurrentVideoId
-                    : _metadata.DramaId;
+                    : _metadata.MediaId;
                 if (string.IsNullOrEmpty(shortVid))
                 {
                     metadata = null;
@@ -570,7 +570,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
         _dispatcherQueue.TryEnqueue(() =>
         {
             if (
-                string.IsNullOrEmpty(_metadata.DramaId)
+                string.IsNullOrEmpty(_metadata.MediaId)
                 || string.IsNullOrEmpty(_metadata.CurrentVideoId)
             )
             {
@@ -579,7 +579,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
 
             IsLiked =
                 _metadata.CurrentMediaType == MediaType.Drama
-                    ? _likeService.IsLiked(_metadata.DramaId, _metadata.CurrentVideoId)
+                    ? _likeService.IsLiked(_metadata.MediaId, _metadata.CurrentVideoId)
                     : _likeService.IsLiked(_metadata.CurrentVideoId, LikeType.ShortVideo);
         });
     }
@@ -588,7 +588,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
     {
         _dispatcherQueue.TryEnqueue(() =>
         {
-            if (string.IsNullOrEmpty(_metadata.DramaId))
+            if (string.IsNullOrEmpty(_metadata.MediaId))
             {
                 return;
             }
@@ -597,7 +597,7 @@ internal sealed partial class VideoInteractionViewModel : ViewModelBase, IDispos
             string favId =
                 _metadata.CurrentMediaType == MediaType.ShortVideo
                     ? _metadata.CurrentVideoId
-                    : _metadata.DramaId;
+                    : _metadata.MediaId;
             if (!string.IsNullOrEmpty(favId))
             {
                 IsFavorited = _favoriteService.IsFavorited(favId, favType);

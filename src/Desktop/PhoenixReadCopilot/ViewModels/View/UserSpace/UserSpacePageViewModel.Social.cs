@@ -97,7 +97,7 @@ internal sealed partial class UserSpacePageViewModel
                     }
                     else
                     {
-                        Videos.Add(new DramaItemViewModel(drama));
+                        Dramas.Add(new DramaItemViewModel(drama));
                     }
                     break;
                 case VideoAlbum album:

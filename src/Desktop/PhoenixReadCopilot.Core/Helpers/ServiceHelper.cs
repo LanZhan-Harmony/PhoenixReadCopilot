@@ -87,7 +87,7 @@ public static class ServiceHelper
         services.AddSingleton<ILikeService, LikeService>();
         services.AddSingleton<IPinService, PinService>();
         services.AddSingleton<IPlaybackMediaService, PlaybackMediaService>();
-        services.AddSingleton<IRankService, RankService>();
+        services.AddSingleton<ILeaderboardService, LeaderboardService>();
         services.AddSingleton<IRecommendService, RecommendService>();
         services.AddSingleton<IReservationService, ReservationService>();
         services.AddSingleton<ISearchService, SearchService>();

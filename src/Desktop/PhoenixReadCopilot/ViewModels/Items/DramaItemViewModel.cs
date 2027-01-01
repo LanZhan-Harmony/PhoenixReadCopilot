@@ -58,7 +58,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
     /// <summary>
     /// 初始起播剧集 ID.
     /// </summary>
-    public string? InitialEpisodeId { get; init; }
+    public string? InitialVideoId { get; init; }
 
     /// <summary>
     /// 初始起播进度（毫秒）.
@@ -203,7 +203,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
             PlayerDisplayMode localDisplayMode = ItemServices.Settings.DefaultPlayerDisplayMode;
             PlayableMedia localPlayable = PlayableMedia.FromLocalEntry(
                 LocalEntry,
-                InitialEpisodeId,
+                InitialVideoId,
                 InitialPositionMs
             );
             if (localDisplayMode == PlayerDisplayMode.NewWindow)
@@ -231,7 +231,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 
         ItemServices.Navigation.NavigateToOver(
             typeof(VideoPlayerPage),
-            PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
+            PlayableMedia.FromDrama(Drama, InitialVideoId, InitialPositionMs)
         );
     }
 
@@ -282,8 +282,8 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
 
         PlayableMedia playable = (
             LocalEntry is not null
-                ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
-                : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs)
+                ? PlayableMedia.FromLocalEntry(LocalEntry, InitialVideoId, InitialPositionMs)
+                : PlayableMedia.FromDrama(Drama, InitialVideoId, InitialPositionMs)
         ) with
         {
             IsIncognito = true,
@@ -312,8 +312,8 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
         }
 
         PlayableMedia playable = LocalEntry is not null
-            ? PlayableMedia.FromLocalEntry(LocalEntry, InitialEpisodeId, InitialPositionMs)
-            : PlayableMedia.FromDrama(Drama, InitialEpisodeId, InitialPositionMs);
+            ? PlayableMedia.FromLocalEntry(LocalEntry, InitialVideoId, InitialPositionMs)
+            : PlayableMedia.FromDrama(Drama, InitialVideoId, InitialPositionMs);
         new PlayerWindow().OpenPlayable(playable);
     }
 
@@ -376,7 +376,7 @@ internal partial class DramaItemViewModel : UserSpaceManageableItemViewModel
         }
 
         bool targetState = !IsFavorited;
-        string? videoId = InitialEpisodeId;
+        string? videoId = InitialVideoId;
         if (string.IsNullOrEmpty(videoId))
         {
             DramaDetails details = await ItemServices.Content.GetDramaDetailsAsync(Drama.Id);

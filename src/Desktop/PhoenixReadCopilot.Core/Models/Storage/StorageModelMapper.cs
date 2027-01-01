@@ -121,7 +121,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.ChapterCount,
+            ChapterCount = source.ChapterCount,
             IsComic = false,
         };
 
@@ -134,7 +134,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.ChapterCount,
+            ChapterCount = source.ChapterCount,
             IsComic = true,
         };
 
@@ -154,7 +154,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            ChapterCount = source.SerialCount,
+            ChapterCount = source.ChapterCount,
         };
 
     public static Comic ToComic(this StoredBook source) =>
@@ -165,7 +165,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            ChapterCount = source.SerialCount,
+            ChapterCount = source.ChapterCount,
         };
 
     public static BookHistoryItem ToBookHistoryItem(this StoredBook source) =>
@@ -182,7 +182,7 @@ public static class StorageModelMapper
             AuthorName = source.Author.Name,
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            SerialCount = source.ChapterCount,
+            ChapterCount = source.ChapterCount,
         };
 
     public static Audiobook ToApi(this StoredAudiobook source) =>
@@ -193,7 +193,7 @@ public static class StorageModelMapper
             Author = new PhoenixReadApi.User { Id = source.AuthorId, Name = source.AuthorName },
             CoverUrl = source.CoverUrl,
             Status = source.Status,
-            ChapterCount = source.SerialCount,
+            ChapterCount = source.ChapterCount,
         };
 
     public static StoredUser ToStored(this PhoenixReadApi.User source) =>

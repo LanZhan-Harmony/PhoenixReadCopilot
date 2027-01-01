@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.RegularExpressions;
+using PhoenixReadCopilot.Core.Compatibility;
 using PhoenixReadCopilot.Core.Enums;
 using PhoenixReadCopilot.Core.Helpers;
 using PhoenixReadCopilot.Core.Models.Download;
@@ -78,15 +79,15 @@ internal static class LocalDownloadStore
     /// <summary>
     /// 格式化固定宽度分集文件名（不含扩展名），保证资源管理器自然排序.
     /// </summary>
-    public static string FormatEpisodeStem(int index) => index > 0 ? index.ToString("D3") : "001";
+    public static string FormatItemStem(int index) => index > 0 ? index.ToString("D3") : "001";
 
     /// <summary>
     /// 线程安全地增量更新作品 metadata.json 与（针对短剧/合集）playlist.m3u8.
     /// </summary>
-    public static async Task UpsertEpisodeAsync(
+    public static async Task UpsertItemAsync(
         string folderPath,
         DownloadWorkInfo work,
-        LocalEpisodeMetadata? episode,
+        LocalItemMetadata? episode,
         string? coverFileName = null,
         CancellationToken cancellationToken = default
     )
@@ -120,9 +121,9 @@ internal static class LocalDownloadStore
             {
                 metadata.Description = work.Description;
             }
-            if (work.TotalEpisodeCount > 0)
+            if (work.TotalItemCount > 0)
             {
-                metadata.TotalEpisodeCount = work.TotalEpisodeCount;
+                metadata.TotalItemCount = work.TotalItemCount;
             }
             if (!string.IsNullOrWhiteSpace(coverFileName))
             {
@@ -132,40 +133,36 @@ internal static class LocalDownloadStore
 
             if (episode is not null)
             {
-                LocalEpisodeMetadata? existingEp = metadata.Episodes.FirstOrDefault(e =>
+                LocalItemMetadata? existingEp = metadata.Items.FirstOrDefault(e =>
                     work.MediaType == MediaType.Audiobook
                         ? e.ToneId == episode.ToneId
                             && (
-                                e.Index == episode.Index
+                                e.ItemNumber == episode.ItemNumber
                                 || (
-                                    !string.IsNullOrEmpty(episode.VideoId)
+                                    !string.IsNullOrEmpty(episode.ItemId)
                                     && string.Equals(
-                                        e.VideoId,
-                                        episode.VideoId,
+                                        e.ItemId,
+                                        episode.ItemId,
                                         StringComparison.Ordinal
                                     )
                                 )
                             )
-                        : e.Index == episode.Index
+                        : e.ItemNumber == episode.ItemNumber
                             || (
-                                !string.IsNullOrEmpty(episode.VideoId)
-                                && string.Equals(
-                                    e.VideoId,
-                                    episode.VideoId,
-                                    StringComparison.Ordinal
-                                )
+                                !string.IsNullOrEmpty(episode.ItemId)
+                                && string.Equals(e.ItemId, episode.ItemId, StringComparison.Ordinal)
                             )
                 );
 
                 if (existingEp is null)
                 {
-                    metadata.Episodes.Add(episode);
+                    metadata.Items.Add(episode);
                 }
                 else
                 {
-                    if (!string.IsNullOrWhiteSpace(episode.VideoId))
+                    if (!string.IsNullOrWhiteSpace(episode.ItemId))
                     {
-                        existingEp.VideoId = episode.VideoId;
+                        existingEp.ItemId = episode.ItemId;
                     }
                     if (!string.IsNullOrWhiteSpace(episode.Title))
                     {
@@ -201,7 +198,7 @@ internal static class LocalDownloadStore
                     }
                 }
 
-                metadata.Episodes.Sort((a, b) => a.Index.CompareTo(b.Index));
+                metadata.Items.Sort((a, b) => a.ItemNumber.CompareTo(b.ItemNumber));
             }
 
             string json = JsonAotSerializer.Serialize(metadata);
@@ -225,7 +222,7 @@ internal static class LocalDownloadStore
     public static async Task SavePostMetadataAsync(
         string folderPath,
         DownloadWorkInfo work,
-        IReadOnlyList<LocalEpisodeMetadata> imageItems,
+        IReadOnlyList<LocalItemMetadata> imageItems,
         string? coverFileName,
         CancellationToken cancellationToken = default
     )
@@ -244,9 +241,9 @@ internal static class LocalDownloadStore
                 Author = work.Author,
                 Description = work.Description,
                 CoverFileName = coverFileName ?? string.Empty,
-                TotalEpisodeCount = imageItems.Count,
+                TotalItemCount = imageItems.Count,
                 UpdatedAt = DateTimeOffset.UtcNow,
-                Episodes = [.. imageItems],
+                Items = [.. imageItems],
             };
 
             string json = JsonAotSerializer.Serialize(metadata);
@@ -290,19 +287,24 @@ internal static class LocalDownloadStore
                 continue;
             }
 
-            List<LocalEpisodeMetadata> available =
+            List<LocalItemMetadata> available =
             [
                 .. metadata
-                    .Episodes.Where(ep =>
+                    .Items.Where(ep =>
                         !string.IsNullOrWhiteSpace(ep.FileName)
                         && File.Exists(Path.Combine(dir, ep.FileName))
                     )
-                    .OrderBy(ep => ep.Index),
+                    .OrderBy(ep => ep.ItemNumber),
             ];
+
+            if (mediaType == MediaType.Post)
+            {
+                LegacyPostFileMigrator.MigrateMarkdownFile(dir);
+            }
 
             if (
                 available.Count == 0
-                && !(mediaType == MediaType.Post && File.Exists(Path.Combine(dir, "article.md")))
+                && !(mediaType == MediaType.Post && File.Exists(Path.Combine(dir, "post.md")))
             )
             {
                 continue;
@@ -337,17 +339,17 @@ internal static class LocalDownloadStore
         CancellationToken cancellationToken
     )
     {
-        List<LocalEpisodeMetadata> validEpisodes =
+        List<LocalItemMetadata> validItems =
         [
             .. metadata
-                .Episodes.Where(ep =>
+                .Items.Where(ep =>
                     !string.IsNullOrWhiteSpace(ep.FileName)
                     && File.Exists(Path.Combine(folderPath, ep.FileName))
                 )
-                .OrderBy(ep => ep.Index),
+                .OrderBy(ep => ep.ItemNumber),
         ];
 
-        if (validEpisodes.Count == 0)
+        if (validItems.Count == 0)
         {
             return;
         }
@@ -356,11 +358,11 @@ internal static class LocalDownloadStore
         sb.AppendLine("#EXTM3U");
         sb.AppendLine($"#PLAYLIST:{metadata.Title}");
 
-        foreach (LocalEpisodeMetadata ep in validEpisodes)
+        foreach (LocalItemMetadata ep in validItems)
         {
             int durationSec = ep.DurationMs > 0 ? (int)Math.Ceiling(ep.DurationMs / 1000.0) : -1;
             string epTitle = string.IsNullOrWhiteSpace(ep.Title)
-                ? "EpisodeNumberFormat".GetLocalized(ep.Index)
+                ? "EpisodeNumberFormat".GetLocalized(ep.ItemNumber)
                 : ep.Title.Replace('\r', ' ').Replace('\n', ' ');
             sb.AppendLine($"#EXTINF:{durationSec},{epTitle}");
             sb.AppendLine(ep.FileName);
@@ -385,6 +387,15 @@ internal static class LocalDownloadStore
         {
             string json = await File.ReadAllTextAsync(metaPath, Encoding.UTF8, cancellationToken)
                 .ConfigureAwait(false);
+            (string migratedJson, bool migrated) = LegacyJsonMigrator.MigrateLocalMediaMetadataJson(
+                json
+            );
+            if (migrated)
+            {
+                json = migratedJson;
+                await WriteAtomicTextAsync(metaPath, json, cancellationToken).ConfigureAwait(false);
+            }
+
             return JsonAotSerializer.Deserialize<LocalMediaMetadata>(json);
         }
         catch

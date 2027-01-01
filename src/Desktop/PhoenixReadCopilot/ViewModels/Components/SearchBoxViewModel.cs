@@ -33,7 +33,7 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
     /// <summary>
     /// 搜索建议.
     /// </summary>
-    public ObservableCollection<SearchSuggestItemViewModel> Suggestion { get; } = [];
+    public ObservableCollection<SearchSuggestionItemViewModel> Suggestion { get; } = [];
 
     public SearchBoxViewModel(
         ISearchService searchService,
@@ -89,7 +89,7 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(trimmed))
             {
                 Suggestion.Add(
-                    new SearchSuggestItemViewModel(_extraRegionId, _extraRegionName)
+                    new SearchSuggestionItemViewModel(_extraRegionId, _extraRegionName)
                     {
                         SearchContent = trimmed,
                         Keyword = trimmed,
@@ -187,17 +187,17 @@ internal sealed partial class SearchBoxViewModel : ViewModelBase
             return;
         }
 
-        SearchSuggestItemViewModel vm = !string.IsNullOrEmpty(_extraRegionId)
-            ? new SearchSuggestItemViewModel(_extraRegionId, _extraRegionName)
+        SearchSuggestionItemViewModel vm = !string.IsNullOrEmpty(_extraRegionId)
+            ? new SearchSuggestionItemViewModel(_extraRegionId, _extraRegionName)
             {
                 SearchContent = keyword,
                 Keyword = keyword,
             }
-            : new SearchSuggestItemViewModel(new SearchSuggestItem(keyword, keyword));
+            : new SearchSuggestionItemViewModel(new SearchSuggestionItem(keyword, keyword));
         Search(vm);
     }
 
-    public void Search(SearchSuggestItemViewModel vm)
+    public void Search(SearchSuggestionItemViewModel vm)
     {
         string keyword = vm.Keyword;
         if (string.IsNullOrEmpty(keyword))

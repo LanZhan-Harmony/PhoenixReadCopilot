@@ -12,7 +12,7 @@ public sealed record PlayableMedia(
     string Title = "",
     Uri? CoverUri = null,
     MediaType Type = MediaType.Drama,
-    string? InitialEpisodeId = null,
+    string? InitialVideoId = null,
     long? InitialPositionMs = null,
     Drama? Drama = null,
     VideoAlbum? VideoAlbum = null,
@@ -38,7 +38,7 @@ public sealed record PlayableMedia(
     /// </summary>
     public static PlayableMedia FromDrama(
         Drama drama,
-        string? initialEpisodeId = null,
+        string? initialVideoId = null,
         long? initialPositionMs = null
     ) =>
         new(
@@ -46,7 +46,7 @@ public sealed record PlayableMedia(
             drama.Title,
             ParseUri(drama.CoverUrl),
             MediaType.Drama,
-            initialEpisodeId,
+            initialVideoId,
             initialPositionMs,
             Drama: drama
         );
@@ -56,7 +56,7 @@ public sealed record PlayableMedia(
     /// </summary>
     public static PlayableMedia FromVideoAlbum(
         VideoAlbum album,
-        string? initialEpisodeId = null,
+        string? initialVideoId = null,
         long? initialPositionMs = null
     ) =>
         new(
@@ -64,7 +64,7 @@ public sealed record PlayableMedia(
             album.Title,
             ParseUri(album.CoverUrl),
             MediaType.VideoAlbum,
-            initialEpisodeId,
+            initialVideoId,
             initialPositionMs,
             VideoAlbum: album
         );
@@ -80,7 +80,7 @@ public sealed record PlayableMedia(
             video.Title,
             ParseUri(video.CoverUrl),
             MediaType.ShortVideo,
-            InitialEpisodeId: vid,
+            InitialVideoId: vid,
             InitialPositionMs: initialPositionMs,
             ShortVideo: video
         );
@@ -101,7 +101,7 @@ public sealed record PlayableMedia(
             current.Title,
             ParseUri(current.CoverUrl),
             MediaType.ShortVideo,
-            InitialEpisodeId: vid,
+            InitialVideoId: vid,
             InitialPositionMs: initialPositionMs,
             ShortVideo: current,
             ShortVideoPlaylist: playlist
@@ -119,7 +119,7 @@ public sealed record PlayableMedia(
             drama.Title,
             ParseUri(drama.CoverUrl),
             MediaType.ShortVideo,
-            InitialEpisodeId: firstId,
+            InitialVideoId: firstId,
             Drama: drama,
             TrailerVideoIds: drama.TrailerVideoIds
         );
@@ -130,7 +130,7 @@ public sealed record PlayableMedia(
     /// </summary>
     public static PlayableMedia FromLocalEntry(
         LocalLibraryEntry entry,
-        string? initialEpisodeId = null,
+        string? initialVideoId = null,
         long? initialPositionMs = null
     )
     {
@@ -144,7 +144,7 @@ public sealed record PlayableMedia(
             entry.Metadata.Title,
             coverUri,
             entry.Metadata.MediaType,
-            initialEpisodeId,
+            initialVideoId,
             initialPositionMs,
             LocalEntry: entry
         );

@@ -29,7 +29,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// <summary>
     /// 当前媒体 ID（短剧 ID / 合集 ID / 短视频 ID）.
     /// </summary>
-    public string DramaId { get; private set; } = string.Empty;
+    public string MediaId { get; private set; } = string.Empty;
 
     /// <summary>
     /// 当前播放视频 ID.
@@ -96,7 +96,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// <summary>
     /// 作品主标题.
     /// </summary>
-    public string DramaTitle =>
+    public string MediaTitle =>
         DramaDetails?.Drama?.Title
         ?? AlbumDetails?.Album?.Title
         ?? CurrentShortVideo?.Title
@@ -162,16 +162,16 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public partial string AuthorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial Uri? AuthorAvatar { get; set; }
+    public partial Uri? AuthorAvatarUri { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AuthorFollowText))]
-    public partial bool IsAuthorFollowed { get; set; }
+    public partial bool IsFollowingAuthor { get; set; }
 
     public bool HasAuthor => !IsLocalMode && !string.IsNullOrEmpty(AuthorName);
 
     public string AuthorFollowText =>
-        IsAuthorFollowed ? Strings.Resources.Following : Strings.Resources.Follow;
+        IsFollowingAuthor ? Strings.Resources.Following : Strings.Resources.Follow;
 
     /// <summary>
     /// 初始化媒体上下文.
@@ -179,7 +179,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void BeginMediaContext(PlayableMedia playable)
     {
         CurrentMediaType = playable.Type;
-        DramaId = playable.MediaId;
+        MediaId = playable.MediaId;
         LocalEntry = playable.LocalEntry;
         IsLocalMode = playable.LocalEntry is not null;
         IsIncognito = playable.IsIncognito;
@@ -274,7 +274,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void ApplyDramaView(Drama drama)
     {
-        DramaId = drama.Id;
+        MediaId = drama.Id;
         Title = drama.Title;
         DisplayTitle = drama.Title;
         Description = drama.Description;
@@ -299,7 +299,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void ApplyVideoAlbumView(VideoAlbum album)
     {
-        DramaId = album.Id;
+        MediaId = album.Id;
         Title = album.Title;
         DisplayTitle = album.Title;
         Description = album.Description;
@@ -375,8 +375,8 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     public void SetAuthorInfo(User author)
     {
         AuthorName = author.Name;
-        AuthorAvatar = UriHelper.TryCreateAbsolute(author.AvatarUrl);
-        IsAuthorFollowed =
+        AuthorAvatarUri = UriHelper.TryCreateAbsolute(author.AvatarUrl);
+        IsFollowingAuthor =
             !string.IsNullOrEmpty(author.Id) && _followService.IsFollowing(author.Id);
     }
 
@@ -415,7 +415,7 @@ internal sealed partial class VideoPlayerMetadataViewModel(
     /// </summary>
     public void Reset()
     {
-        DramaId = string.Empty;
+        MediaId = string.Empty;
         CurrentVideoId = string.Empty;
         LocalEntry = null;
         IsLocalMode = false;
@@ -435,8 +435,8 @@ internal sealed partial class VideoPlayerMetadataViewModel(
         TotalDurationText = string.Empty;
         IsAiGenerated = false;
         AuthorName = string.Empty;
-        AuthorAvatar = null;
-        IsAuthorFollowed = false;
+        AuthorAvatarUri = null;
+        IsFollowingAuthor = false;
         Credits = [];
         Tags = null;
         PlayCount = 0;

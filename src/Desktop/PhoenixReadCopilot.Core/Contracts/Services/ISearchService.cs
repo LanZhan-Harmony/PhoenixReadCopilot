@@ -39,7 +39,7 @@ public interface ISearchService
     /// <summary>
     /// 搜索图文讨论帖子.
     /// </summary>
-    Task<SearchPage<Post>> SearchDiscussionsAsync(
+    Task<SearchPage<Post>> SearchPostsAsync(
         string keyword,
         int offset = 0,
         int count = 20,

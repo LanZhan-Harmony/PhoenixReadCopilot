@@ -177,7 +177,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
     {
         if (
             _metadata.CurrentMediaType is not (MediaType.Drama or MediaType.VideoAlbum)
-            || string.IsNullOrEmpty(_metadata.DramaId)
+            || string.IsNullOrEmpty(_metadata.MediaId)
         )
         {
             return Task.FromResult<Drama?>(null);
@@ -189,7 +189,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
         }
 
         return _endRecommendTask ??= FetchEndRecommendationCoreAsync(
-            _metadata.DramaId,
+            _metadata.MediaId,
             _metadata.CurrentMediaType == MediaType.VideoAlbum,
             pageToken
         );
@@ -317,7 +317,7 @@ internal sealed partial class VideoPlayerPlaylistViewModel(
             );
             if (
                 !cancellationToken.IsCancellationRequested
-                && _metadata.DramaId == mediaId
+                && _metadata.MediaId == mediaId
                 && drama is not null
             )
             {

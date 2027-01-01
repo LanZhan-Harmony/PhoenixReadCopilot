@@ -68,7 +68,7 @@ internal sealed partial class CommunityPostItemViewModel(Post post) : ViewModelB
     {
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
+            ItemServices.Navigation.NavigateToOver(typeof(PostPage), Data);
         }
     }
 
@@ -78,8 +78,8 @@ internal sealed partial class CommunityPostItemViewModel(Post post) : ViewModelB
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(ArticlePage),
-                ArticleNavigationArgs.FromPost(Data, isIncognito: true)
+                typeof(PostPage),
+                PostNavigationArgs.FromPost(Data, isIncognito: true)
             );
         }
     }
@@ -89,7 +89,7 @@ internal sealed partial class CommunityPostItemViewModel(Post post) : ViewModelB
     {
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            StandaloneWindow.OpenArticle(ArticleNavigationArgs.FromPost(Data));
+            StandaloneWindow.OpenPost(PostNavigationArgs.FromPost(Data));
         }
     }
 

@@ -134,7 +134,7 @@ internal sealed class UserSpaceDeleteCoordinator(
 
         (string targetId, string? videoId, bool isLocal) = item switch
         {
-            DramaItemViewModel d => (d.Drama.Id, d.InitialEpisodeId, d.IsLocal),
+            DramaItemViewModel d => (d.Drama.Id, d.InitialVideoId, d.IsLocal),
             UserVideoAlbumItemViewModel a => (a.Id, null, a.IsLocal),
             UserShortVideoItemViewModel s => (s.Data.Id, s.Id, s.IsLocal),
             UserPostItemViewModel p => (p.Id, null, p.IsLocal),
@@ -224,7 +224,7 @@ internal sealed class UserSpaceDeleteCoordinator(
         {
             await likeService.SetDramaEpisodeLikeAsync(
                 d.Drama.Id,
-                d.InitialEpisodeId ?? string.Empty,
+                d.InitialVideoId ?? string.Empty,
                 active: false,
                 cancellationToken: ct
             );

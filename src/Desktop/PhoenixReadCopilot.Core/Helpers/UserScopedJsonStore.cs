@@ -13,7 +13,8 @@ public sealed class UserScopedJsonStore<TEntry>(
     ILogger logger,
     string category,
     string fileName,
-    Func<TEntry, string> idSelector
+    Func<TEntry, string> idSelector,
+    Func<string, (string Json, bool Migrated)>? jsonMigrator = null
 )
     where TEntry : class
 {
@@ -23,6 +24,7 @@ public sealed class UserScopedJsonStore<TEntry>(
     private readonly string _category = category;
     private readonly string _fileName = fileName;
     private readonly Func<TEntry, string> _idSelector = idSelector;
+    private readonly Func<string, (string Json, bool Migrated)>? _jsonMigrator = jsonMigrator;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private List<TEntry>? _items;
@@ -195,6 +197,16 @@ public sealed class UserScopedJsonStore<TEntry>(
             try
             {
                 string json = await File.ReadAllTextAsync(filePath, cancellationToken);
+                if (_jsonMigrator is not null)
+                {
+                    (string migratedJson, bool migrated) = _jsonMigrator(json);
+                    if (migrated)
+                    {
+                        json = migratedJson;
+                        await WriteAtomicTextAsync(filePath, json, cancellationToken);
+                    }
+                }
+
                 _items = JsonAotSerializer.Deserialize<List<TEntry>>(json) ?? [];
                 RebuildIds();
                 return;
@@ -220,11 +232,36 @@ public sealed class UserScopedJsonStore<TEntry>(
             }
 
             string json = JsonAotSerializer.Serialize(_items ?? []);
-            await File.WriteAllTextAsync(filePath, json, cancellationToken);
+            await WriteAtomicTextAsync(filePath, json, cancellationToken);
         }
         catch (Exception ex)
         {
             _logger.ZLogError(ex, $"保存用户索引文件失败: {filePath}");
+        }
+    }
+
+    private static async Task WriteAtomicTextAsync(
+        string targetPath,
+        string content,
+        CancellationToken cancellationToken
+    )
+    {
+        string tempPath = $"{targetPath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await File.WriteAllTextAsync(tempPath, content, cancellationToken);
+            File.Move(tempPath, targetPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try
+                {
+                    File.Delete(tempPath);
+                }
+                catch { }
+            }
         }
     }
 

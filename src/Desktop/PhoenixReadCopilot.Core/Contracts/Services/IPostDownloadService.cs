@@ -19,7 +19,7 @@ public interface IPostDownloadService
     string GetPostFolderPath(string title, string postId);
 
     /// <summary>
-    /// 下载图文帖子（保存图片、article.md 与 metadata.json）.
+    /// 下载图文帖子（保存图片、post.md 与 metadata.json）.
     /// </summary>
     Task<string?> DownloadPostAsync(Post post, CancellationToken cancellationToken = default);
 

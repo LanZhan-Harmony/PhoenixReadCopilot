@@ -40,7 +40,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     /// <summary>
     /// 剧评内容.
     /// </summary>
-    public string Content => Data.Text;
+    public string Text => Data.Text;
 
     /// <summary>
     /// 评分（10分制）.
@@ -65,7 +65,7 @@ internal sealed partial class UserReviewItemViewModel(UserReview review) : ViewM
     /// <summary>
     /// 格式化时间.
     /// </summary>
-    public string PublishTime
+    public string CreatedAtText
     {
         get
         {

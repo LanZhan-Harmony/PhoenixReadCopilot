@@ -39,12 +39,12 @@ internal static partial class Converter
         count > 0
             ? FormatHelper.FormatPlural(
                 count,
-                Resources.ComicEpisodeCountSingularFormat,
-                Resources.ComicEpisodeCountFormat
+                Resources.ComicChapterCountCompactSingularFormat,
+                Resources.ComicChapterCountCompactFormat
             )
             : string.Empty;
 
-    public static string ComicTotalReadStatText(long totalReadCount) =>
+    public static string TotalReadCountText(long totalReadCount) =>
         totalReadCount > 0
             ? string.Format(
                 Resources.ComicTotalReadCountFormat,

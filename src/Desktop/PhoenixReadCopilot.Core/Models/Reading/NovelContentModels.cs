@@ -8,7 +8,7 @@ public enum NovelParagraphKind
     Title = 0,
     Heading = 1,
     Body = 2,
-    AuthorSpeak = 3,
+    AuthorNote = 3,
 }
 
 /// <summary>
@@ -80,7 +80,7 @@ public sealed class NovelChapterDocument
     /// <summary>
     /// 作者说/本章附言.
     /// </summary>
-    public string AuthorSpeak { get; init; } = string.Empty;
+    public string AuthorNote { get; init; } = string.Empty;
 
     /// <summary>
     /// 正文字数统计.

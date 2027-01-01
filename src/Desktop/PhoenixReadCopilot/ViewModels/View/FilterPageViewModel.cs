@@ -6,7 +6,6 @@ using Microsoft.UI.Dispatching;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
-using PhoenixReadCopilot.Core.Models.Filter;
 using PhoenixReadCopilot.Pages;
 using PhoenixReadCopilot.Strings;
 using PhoenixReadCopilot.ViewModels.Items;
@@ -36,7 +35,7 @@ internal sealed partial class FilterPageViewModel(
     private CancellationTokenSource? _indexCts;
 
     [ObservableProperty]
-    public partial List<IndexFilterViewModel>? Filters { get; set; }
+    public partial List<ShortDramaFilterGroupViewModel>? Filters { get; set; }
 
     [ObservableProperty]
     public partial bool IsFilterLoading { get; set; }
@@ -96,20 +95,26 @@ internal sealed partial class FilterPageViewModel(
                 DramaType.LiveDrama,
                 ct
             );
-            List<IndexFilterViewModel> filterList = [];
+            List<ShortDramaFilterGroupViewModel> filterList = [];
             foreach (ShortDramaFilterGroup group in rows)
             {
                 string dimName = group.Name.StartsWith(Resources.FilterAll)
                     ? group.Name[2..]
                     : group.Name;
-                List<Condition> conditions =
+                List<ShortDramaFilterItem> items =
                 [
-                    new(group.Name, string.Empty),
-                    .. group.Items.Select(opt => new Condition(opt.Name, opt.Value)),
+                    new() { Name = group.Name, Value = string.Empty },
+                    .. group.Items,
                 ];
 
-                Filter filter = new(group.Key, dimName, conditions);
-                filterList.Add(new IndexFilterViewModel(filter, RequestForConditionChanged));
+                filterList.Add(
+                    new ShortDramaFilterGroupViewModel(
+                        group,
+                        dimName,
+                        items,
+                        RequestForConditionChanged
+                    )
+                );
             }
 
             _dispatcherQueue.TryEnqueue(() =>
@@ -153,14 +158,11 @@ internal sealed partial class FilterPageViewModel(
             Dictionary<string, IReadOnlyList<string>> selections = [];
             if (Filters is not null)
             {
-                foreach (IndexFilterViewModel f in Filters)
+                foreach (ShortDramaFilterGroupViewModel f in Filters)
                 {
-                    if (
-                        f.CurrentCondition is not null
-                        && !string.IsNullOrEmpty(f.CurrentCondition.Value)
-                    )
+                    if (f.SelectedItem is not null && !string.IsNullOrEmpty(f.SelectedItem.Value))
                     {
-                        selections[f.Key] = [f.CurrentCondition.Value];
+                        selections[f.Key] = [f.SelectedItem.Value];
                     }
                 }
             }

@@ -17,7 +17,7 @@ internal sealed class PageService : IPageService
     {
         // 顶级主页面配置
         Configure<HomePageViewModel, HomePage>();
-        Configure<RankPageViewModel, RankPage>();
+        Configure<LeaderboardPageViewModel, LeaderboardPage>();
         Configure<CalendarPageViewModel, CalendarPage>();
         Configure<FilterPageViewModel, FilterPage>();
         Configure<CommunityPageViewModel, CommunityPage>();
@@ -35,7 +35,7 @@ internal sealed class PageService : IPageService
         Configure<ComicPageViewModel, ComicPage>();
         Configure<AudiobookPageViewModel, AudiobookPage>();
         Configure<SearchPageViewModel, SearchPage>();
-        Configure<ArticlePageViewModel, ArticlePage>();
+        Configure<PostPageViewModel, PostPage>();
     }
 
     /// <inheritdoc/>

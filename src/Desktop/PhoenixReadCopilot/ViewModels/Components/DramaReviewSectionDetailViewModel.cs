@@ -273,7 +273,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     public partial double Rating { get; set; } = 5.0;
 
     [ObservableProperty]
-    public partial bool IsLoggedIn { get; set; }
+    public partial bool IsAuthenticated { get; set; }
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -324,10 +324,10 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
 
     public ObservableCollection<DramaReviewItemViewModel> Reviews { get; } = [];
 
-    public bool CanSendReview => IsLoggedIn && !IsSending;
+    public bool CanSendReview => IsAuthenticated && !IsSending;
 
     public string ReviewPlaceholderText =>
-        IsLoggedIn
+        IsAuthenticated
             ? Strings.Resources.DramaReviewPlaceholder
             : Strings.Resources.LoginRequiredToReview;
 
@@ -344,7 +344,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
 
     public void UpdateLoginState()
     {
-        IsLoggedIn = _authService.IsAuthenticated;
+        IsAuthenticated = _authService.IsAuthenticated;
         OnPropertyChanged(nameof(CanSendReview));
         OnPropertyChanged(nameof(ReviewPlaceholderText));
     }

@@ -292,19 +292,19 @@ public sealed partial class AppSettings : ObservableObject
     public partial bool IsAudiobookWindowMaximized { get; set; } = false;
 
     [ObservableProperty]
-    public partial int ArticleWindowPositionLeft { get; set; } = 0;
+    public partial int PostWindowPositionLeft { get; set; } = 0;
 
     [ObservableProperty]
-    public partial int ArticleWindowPositionTop { get; set; } = 0;
+    public partial int PostWindowPositionTop { get; set; } = 0;
 
     [ObservableProperty]
-    public partial double ArticleWindowWidth { get; set; } = 1120;
+    public partial double PostWindowWidth { get; set; } = 1120;
 
     [ObservableProperty]
-    public partial double ArticleWindowHeight { get; set; } = 760;
+    public partial double PostWindowHeight { get; set; } = 760;
 
     [ObservableProperty]
-    public partial bool IsArticleWindowMaximized { get; set; } = false;
+    public partial bool IsPostWindowMaximized { get; set; } = false;
 
     // ================= 小说阅读器 =================
     [ObservableProperty]
@@ -323,10 +323,10 @@ public sealed partial class AppSettings : ObservableObject
 
     // ================= 页面导航与栏宽 =================
     [ObservableProperty]
-    public partial double RankPageNavColumnWidth { get; set; } = 0;
+    public partial double LeaderboardPageNavColumnWidth { get; set; } = 0;
 
     [ObservableProperty]
-    public partial bool IsRankPageNavColumnManualHide { get; set; } = false;
+    public partial bool IsLeaderboardPageNavColumnManualHide { get; set; } = false;
 
     [ObservableProperty]
     public partial double CalendarPageNavColumnWidth { get; set; } = 0;
@@ -399,7 +399,7 @@ public sealed partial class AppSettings : ObservableObject
     public partial bool IsHomePageVisible { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool IsRankPageVisible { get; set; } = true;
+    public partial bool IsLeaderboardPageVisible { get; set; } = true;
 
     [ObservableProperty]
     public partial bool IsCalendarPageVisible { get; set; } = true;
@@ -462,7 +462,9 @@ public sealed partial class AppSettings : ObservableObject
     public double GetNavColumnWidth(string pageKey, double defaultValue) =>
         pageKey switch
         {
-            "RankPage" => RankPageNavColumnWidth <= 0 ? defaultValue : RankPageNavColumnWidth,
+            "LeaderboardPage" => LeaderboardPageNavColumnWidth <= 0
+                ? defaultValue
+                : LeaderboardPageNavColumnWidth,
             "CalendarPage" => CalendarPageNavColumnWidth <= 0
                 ? defaultValue
                 : CalendarPageNavColumnWidth,
@@ -501,8 +503,8 @@ public sealed partial class AppSettings : ObservableObject
     {
         switch (pageKey)
         {
-            case "RankPage":
-                RankPageNavColumnWidth = value;
+            case "LeaderboardPage":
+                LeaderboardPageNavColumnWidth = value;
                 break;
             case "CalendarPage":
                 CalendarPageNavColumnWidth = value;
@@ -549,7 +551,7 @@ public sealed partial class AppSettings : ObservableObject
     public bool GetNavColumnManualHide(string pageKey, bool defaultValue) =>
         pageKey switch
         {
-            "RankPage" => IsRankPageNavColumnManualHide,
+            "LeaderboardPage" => IsLeaderboardPageNavColumnManualHide,
             "CalendarPage" => IsCalendarPageNavColumnManualHide,
             "FilterPage" => IsFilterPageNavColumnManualHide,
             "NovelDiscoverPage" => IsNovelDiscoverPageNavColumnManualHide,
@@ -572,8 +574,8 @@ public sealed partial class AppSettings : ObservableObject
     {
         switch (pageKey)
         {
-            case "RankPage":
-                IsRankPageNavColumnManualHide = value;
+            case "LeaderboardPage":
+                IsLeaderboardPageNavColumnManualHide = value;
                 break;
             case "CalendarPage":
                 IsCalendarPageNavColumnManualHide = value;
@@ -623,7 +625,7 @@ public sealed partial class AppSettings : ObservableObject
         return name switch
         {
             "HomePage" => IsHomePageVisible,
-            "RankPage" => IsRankPageVisible,
+            "LeaderboardPage" => IsLeaderboardPageVisible,
             "CalendarPage" => IsCalendarPageVisible,
             "FilterPage" => IsFilterPageVisible,
             "CommunityPage" => IsCommunityPageVisible,

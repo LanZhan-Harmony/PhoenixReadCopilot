@@ -14,7 +14,7 @@ namespace PhoenixReadCopilot.ViewModels.Items;
 /// <summary>
 /// 讨论/图文搜索结果卡片视图模型.
 /// </summary>
-internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewModelBase
+internal sealed partial class SearchPostItemViewModel(Post post) : ViewModelBase
 {
     public Post Data { get; } = post;
     public string Id => Data.Id;
@@ -29,7 +29,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
     {
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            ItemServices.Navigation.NavigateToOver(typeof(ArticlePage), Data);
+            ItemServices.Navigation.NavigateToOver(typeof(PostPage), Data);
         }
     }
 
@@ -39,8 +39,8 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
         if (!string.IsNullOrEmpty(Data.Id))
         {
             ItemServices.Navigation.NavigateToOver(
-                typeof(ArticlePage),
-                ArticleNavigationArgs.FromPost(Data, isIncognito: true)
+                typeof(PostPage),
+                PostNavigationArgs.FromPost(Data, isIncognito: true)
             );
         }
     }
@@ -50,7 +50,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
     {
         if (!string.IsNullOrEmpty(Data.Id))
         {
-            StandaloneWindow.OpenArticle(ArticleNavigationArgs.FromPost(Data));
+            StandaloneWindow.OpenPost(PostNavigationArgs.FromPost(Data));
         }
     }
 
@@ -59,7 +59,7 @@ internal sealed partial class SearchDiscussionItemViewModel(Post post) : ViewMod
         ItemServices.AddToViewLaterAsync(
             Data,
             ViewLaterType.Post,
-            Ioc.Default.GetRequiredService<ILogger<SearchDiscussionItemViewModel>>()
+            Ioc.Default.GetRequiredService<ILogger<SearchPostItemViewModel>>()
         );
 
     [RelayCommand]

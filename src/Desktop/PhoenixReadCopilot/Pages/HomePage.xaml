@@ -25,7 +25,7 @@
                                ElementClearing="VideoRepeater_ElementClearing"
                                ElementPrepared="VideoRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource RecommendedDramaItemTemplate}"
-                               ItemsSource="{x:Bind RecommendVideos, Mode=OneWay}">
+                               ItemsSource="{x:Bind RecommendedDramas, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
@@ -41,7 +41,7 @@
                                ElementClearing="VideoRepeater_ElementClearing"
                                ElementPrepared="VideoRepeater_ElementPrepared"
                                ItemTemplate="{StaticResource RecommendedDramaItemTemplate}"
-                               ItemsSource="{x:Bind NewArrivalVideos, Mode=OneWay}">
+                               ItemsSource="{x:Bind NewArrivalDramas, Mode=OneWay}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout ItemsStretch="Uniform"
                                            MinColumnSpacing="4"
@@ -97,6 +97,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsVideoLoading, Mode=OneWay}"/>
+        <comp:LoadingWidget Text="{x:Bind strings:Resources.LoadingAndWait}" Visibility="{x:Bind ViewModel.IsDramaLoading, Mode=OneWay}"/>
     </Grid>
 </Page>

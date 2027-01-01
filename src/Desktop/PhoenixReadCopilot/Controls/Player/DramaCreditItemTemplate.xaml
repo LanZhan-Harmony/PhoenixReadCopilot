@@ -38,7 +38,7 @@
                         VerticalAlignment="Center"
                         Command="{x:Bind ToggleFollowCommand}"
                         Content="{x:Bind FollowButtonText, Mode=OneWay}"
-                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFollowed), Mode=OneWay}"/>
+                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFollowing), Mode=OneWay}"/>
             </Grid>
         </Button>
     </DataTemplate>

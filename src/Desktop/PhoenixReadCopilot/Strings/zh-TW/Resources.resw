@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Aborted" xml:space="preserve">
-    <value>操作已中止</value>
-  </data>
   <data name="About" xml:space="preserve">
     <value>關於</value>
   </data>
@@ -240,9 +237,6 @@
   <data name="DarkTheme" xml:space="preserve">
     <value>深色</value>
   </data>
-  <data name="DecodingError" xml:space="preserve">
-    <value>解碼失敗或正在切換片源</value>
-  </data>
   <data name="Default" xml:space="preserve">
     <value>預設</value>
   </data>
@@ -356,9 +350,6 @@
   </data>
   <data name="MyFollow" xml:space="preserve">
     <value>我的追蹤</value>
-  </data>
-  <data name="NetworkError" xml:space="preserve">
-    <value>網路連線錯誤，請稍後重試</value>
   </data>
   <data name="NoFans" xml:space="preserve">
     <value>該使用者還沒有粉絲</value>
@@ -528,9 +519,6 @@
   <data name="SingleFastForwardAndRewindSpanDescription" xml:space="preserve">
     <value>單次按下鍵盤左右方向鍵時的快轉/倒轉跳躍秒數（秒）</value>
   </data>
-  <data name="SourceNotSupported" xml:space="preserve">
-    <value>不支援此片源</value>
-  </data>
   <data name="Subtitle" xml:space="preserve">
     <value>字幕</value>
   </data>
@@ -545,24 +533,6 @@
   </data>
   <data name="BoardRecommend" xml:space="preserve">
     <value>推薦榜</value>
-  </data>
-  <data name="BoardHotPlay" xml:space="preserve">
-    <value>熱播榜</value>
-  </data>
-  <data name="BoardNewRelease" xml:space="preserve">
-    <value>新劇榜</value>
-  </data>
-  <data name="BoardHotSearch" xml:space="preserve">
-    <value>熱搜榜</value>
-  </data>
-  <data name="ChannelAll" xml:space="preserve">
-    <value>總榜</value>
-  </data>
-  <data name="ChannelFemale" xml:space="preserve">
-    <value>女頻</value>
-  </data>
-  <data name="ChannelMale" xml:space="preserve">
-    <value>男頻</value>
   </data>
   <data name="TimelineHasNoVideo" xml:space="preserve">
     <value>這一天沒有新上架的內容</value>
@@ -667,9 +637,6 @@
   </data>
   <data name="TopNavVisibilityDescription" xml:space="preserve">
     <value>是否顯示頂部導覽列（包括收藏／稍後觀看／觀看紀錄）</value>
-  </data>
-  <data name="CanNotSeek" xml:space="preserve">
-    <value>目前狀態不支援跳轉進度</value>
   </data>
   <data name="MTCBehavior" xml:space="preserve">
     <value>播放控制器顯示方式</value>
@@ -848,7 +815,7 @@
   <data name="CircleFeed" xml:space="preserve">
     <value>紅果圈</value>
   </data>
-  <data name="Article" xml:space="preserve">
+  <data name="Posts" xml:space="preserve">
     <value>圖文</value>
   </data>
   <data name="ShortVideo" xml:space="preserve">
@@ -1280,7 +1247,7 @@
   <data name="Comic" xml:space="preserve">
     <value>漫畫</value>
   </data>
-  <data name="ComicEpisodeCountFormat" xml:space="preserve">
+  <data name="ComicChapterCountCompactFormat" xml:space="preserve">
     <value>{0}話</value>
   </data>
   <data name="EpisodeCountCompactFormat" xml:space="preserve">
@@ -1484,7 +1451,7 @@
   <data name="ChapterCountSingularFormat" xml:space="preserve">
     <value>{0}章</value>
   </data>
-  <data name="ComicEpisodeCountSingularFormat" xml:space="preserve">
+  <data name="ComicChapterCountCompactSingularFormat" xml:space="preserve">
     <value>{0}話</value>
   </data>
   <data name="EpisodeCountCompactSingularFormat" xml:space="preserve">
@@ -1652,12 +1619,6 @@
   <data name="Pause" xml:space="preserve">
     <value>暫停</value>
   </data>
-  <data name="Back" xml:space="preserve">
-    <value>返回</value>
-  </data>
-  <data name="Navigation" xml:space="preserve">
-    <value>導覽</value>
-  </data>
   <data name="CancelReply" xml:space="preserve">
     <value>取消回覆</value>
   </data>
@@ -1727,12 +1688,6 @@
   <data name="BaseShortcutInfoTitle" xml:space="preserve">
     <value>快捷鍵需以 Ctrl、Alt、Shift 或 Windows 鍵開頭。</value>
   </data>
-  <data name="BaseShortcutWarningTitle" xml:space="preserve">
-    <value>可能與部分外文鍵盤的字元輸入衝突</value>
-  </data>
-  <data name="BaseShortcutWarningToolTip" xml:space="preserve">
-    <value>部分歐洲／國際鍵盤的右 Alt 鍵（Alt Gr）用於輸入特殊字元，而 Windows 會將 Ctrl + Alt 視作該鍵，可能影響這些鍵盤的正常輸入。常見的美式鍵盤不受影響。</value>
-  </data>
   <data name="ShortcutContentDialogTitle" xml:space="preserve">
     <value>設定快捷鍵</value>
   </data>
@@ -1765,39 +1720,6 @@
   </data>
   <data name="IncognitoPlaybackTooltip" xml:space="preserve">
     <value>無痕播放</value>
-  </data>
-  <data name="RankCategoryAll" xml:space="preserve">
-    <value>全部</value>
-  </data>
-  <data name="RankCategoryLiveDrama" xml:space="preserve">
-    <value>真人劇</value>
-  </data>
-  <data name="RankCategoryMotionComic" xml:space="preserve">
-    <value>漫劇</value>
-  </data>
-  <data name="RankCategoryAiDrama" xml:space="preserve">
-    <value>AI 劇</value>
-  </data>
-  <data name="RankCategorySeriesAlbum" xml:space="preserve">
-    <value>系列劇</value>
-  </data>
-  <data name="BoardPrestige" xml:space="preserve">
-    <value>臻果榜</value>
-  </data>
-  <data name="BoardReservation" xml:space="preserve">
-    <value>預約榜</value>
-  </data>
-  <data name="BoardChaseUpdate" xml:space="preserve">
-    <value>追更榜</value>
-  </data>
-  <data name="BoardMustWatch" xml:space="preserve">
-    <value>必看榜</value>
-  </data>
-  <data name="BoardMostFavorited" xml:space="preserve">
-    <value>收藏榜</value>
-  </data>
-  <data name="BoardNewSeason" xml:space="preserve">
-    <value>新季榜</value>
   </data>
   <data name="NovelCatalog" xml:space="preserve">
     <value>目錄</value>
@@ -1874,13 +1796,10 @@
   <data name="NovelPageIndicatorFormat" xml:space="preserve">
     <value>第{0}頁，共{1}頁</value>
   </data>
-  <data name="NovelChapterIndicatorFormat" xml:space="preserve">
-    <value>第{0}章，共{1}章</value>
-  </data>
   <data name="NovelScrollProgressFormat" xml:space="preserve">
     <value>第{0}章 · {1}%</value>
   </data>
-  <data name="NovelAuthorSpeak" xml:space="preserve">
+  <data name="NovelAuthorNote" xml:space="preserve">
     <value>作者說</value>
   </data>
   <data name="NovelCopyChapterTitle" xml:space="preserve">
@@ -1987,12 +1906,6 @@
   </data>
   <data name="NovelUseCustomTheme" xml:space="preserve">
     <value>使用自訂紙張主題</value>
-  </data>
-  <data name="NovelThemePreset" xml:space="preserve">
-    <value>預設主題</value>
-  </data>
-  <data name="NovelThemeSystem" xml:space="preserve">
-    <value>跟隨應用程式</value>
   </data>
   <data name="NovelThemeParchment" xml:space="preserve">
     <value>羊皮紙</value>
@@ -2158,14 +2071,8 @@
   <data name="NovelWordStatLabel" xml:space="preserve">
     <value>總字數</value>
   </data>
-  <data name="NovelSerialStatLabel" xml:space="preserve">
-    <value>總章節</value>
-  </data>
   <data name="NovelStatusStatLabel" xml:space="preserve">
     <value>連載狀態</value>
-  </data>
-  <data name="Completed" xml:space="preserve">
-    <value>已完成</value>
   </data>
   <data name="NovelFetchingChapterContent" xml:space="preserve">
     <value>正在取得章節內容...</value>
@@ -2293,12 +2200,6 @@
   <data name="ComicLastChapterTip" xml:space="preserve">
     <value>已經是最後一話了</value>
   </data>
-  <data name="ComicLoadingNextChapter" xml:space="preserve">
-    <value>正在載入下一話...</value>
-  </data>
-  <data name="ComicNoMoreChapters" xml:space="preserve">
-    <value>已讀完全部話次</value>
-  </data>
   <data name="ComicPageIndexFormat" xml:space="preserve">
     <value>{0} / {1}</value>
   </data>
@@ -2341,9 +2242,6 @@
   <data name="ComicTotalReadStatLabel" xml:space="preserve">
     <value>總閱讀量</value>
   </data>
-  <data name="ComicFavoriteStatLabel" xml:space="preserve">
-    <value>收藏人數</value>
-  </data>
   <data name="ComicUseGlobalSettings" xml:space="preserve">
     <value>使用全域設定</value>
   </data>
@@ -2373,9 +2271,6 @@
   </data>
   <data name="ComicMaxPixelWidthValue" xml:space="preserve">
     <value>最大顯示寬度</value>
-  </data>
-  <data name="ComicCanvasTheme" xml:space="preserve">
-    <value>畫布背景</value>
   </data>
   <data name="ComicCanvasSystem" xml:space="preserve">
     <value>透明</value>
@@ -2682,9 +2577,6 @@
   <data name="AudiobookReadAlongDescription" xml:space="preserve">
     <value>開啟原著小說並同步高亮朗讀位置</value>
   </data>
-  <data name="AudiobookSerialStatLabel" xml:space="preserve">
-    <value>總章數</value>
-  </data>
   <data name="AudiobookStatusStatLabel" xml:space="preserve">
     <value>連載狀態</value>
   </data>
@@ -2805,7 +2697,7 @@
   <data name="ViewIncognito" xml:space="preserve">
     <value>無痕檢視</value>
   </data>
-  <data name="ArticleIncognitoTooltip" xml:space="preserve">
+  <data name="PostIncognitoTooltip" xml:space="preserve">
     <value>無痕檢視中，不會上報歷史與統計</value>
   </data>
   <data name="Community" xml:space="preserve">

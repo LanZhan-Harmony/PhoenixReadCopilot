@@ -12,10 +12,10 @@
              mc:Ignorable="d">
 
     <UserControl.Resources>
-        <DataTemplate x:Key="BasicSearchItemTemplate" x:DataType="items:SearchSuggestItemViewModel">
+        <DataTemplate x:Key="BasicSearchItemTemplate" x:DataType="items:SearchSuggestionItemViewModel">
             <TextBlock Text="{x:Bind SearchContent}" TextTrimming="CharacterEllipsis"/>
         </DataTemplate>
-        <DataTemplate x:Key="RegionSearchItemTemplate" x:DataType="items:SearchSuggestItemViewModel">
+        <DataTemplate x:Key="RegionSearchItemTemplate" x:DataType="items:SearchSuggestionItemViewModel">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>

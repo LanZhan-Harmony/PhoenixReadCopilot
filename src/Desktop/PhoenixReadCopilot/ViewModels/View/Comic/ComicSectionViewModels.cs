@@ -73,7 +73,9 @@ internal sealed partial class ComicCatalogSectionViewModel(Action<int> onSelectC
         {
             ComicChapter ch = chapters[i];
             _allItems.Add(
-                new ComicChapterItemViewModel(ch, i, item => onSelectChapterIndex(item.Index))
+                new ComicChapterItemViewModel(ch, i, item =>
+                    onSelectChapterIndex(item.ChapterIndex)
+                )
                 {
                     IsCurrent = string.Equals(ch.Id, currentChapterId, StringComparison.Ordinal),
                     ShowThumbnail = showThumbnails,
@@ -164,7 +166,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     public partial string AuthorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string AuthorIntroduction { get; set; } = string.Empty;
+    public partial string AuthorDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string CopyrightOwner { get; set; } = string.Empty;
@@ -188,7 +190,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     public partial double Score { get; set; }
 
     [ObservableProperty]
-    public partial long ReadCount { get; set; }
+    public partial long ActiveReaderCount { get; set; }
 
     [ObservableProperty]
     public partial long TotalReadCount { get; set; }
@@ -197,7 +199,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     public partial long FavoriteCount { get; set; }
 
     [ObservableProperty]
-    public partial int SerialCount { get; set; }
+    public partial int ChapterCount { get; set; }
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = string.Empty;
@@ -227,7 +229,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     {
         ComicTitle = !string.IsNullOrWhiteSpace(comic.Title) ? comic.Title : comic.ShortTitle;
         AuthorName = comic.Author.Name;
-        AuthorIntroduction = comic.Author.Description;
+        AuthorDescription = comic.Author.Description;
         HasAuthor = !string.IsNullOrWhiteSpace(AuthorName);
         CopyrightOwner = comic.CopyrightOwner?.Trim() ?? string.Empty;
         HasCopyrightOwner = !string.IsNullOrWhiteSpace(CopyrightOwner);
@@ -238,10 +240,10 @@ internal sealed partial class ComicInfoSectionViewModel(
             : Resources.ComicNoDescription;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
         Score = comic.Score;
-        ReadCount = comic.ActiveReaderCount;
+        ActiveReaderCount = comic.ActiveReaderCount;
         TotalReadCount = comic.TotalReadCount;
         FavoriteCount = comic.FavoriteCount;
-        SerialCount = comic.ChapterCount;
+        ChapterCount = comic.ChapterCount;
         StatusText = comic.StatusText;
 
         Tags.Clear();
@@ -265,7 +267,7 @@ internal sealed partial class ComicInfoSectionViewModel(
     {
         ComicTitle = string.Empty;
         AuthorName = string.Empty;
-        AuthorIntroduction = string.Empty;
+        AuthorDescription = string.Empty;
         HasAuthor = false;
         CopyrightOwner = string.Empty;
         HasCopyrightOwner = false;
@@ -274,10 +276,10 @@ internal sealed partial class ComicInfoSectionViewModel(
         Description = string.Empty;
         CoverUri = null;
         Score = 0;
-        ReadCount = 0;
+        ActiveReaderCount = 0;
         TotalReadCount = 0;
         FavoriteCount = 0;
-        SerialCount = 0;
+        ChapterCount = 0;
         StatusText = string.Empty;
         Tags.Clear();
         IsFavorited = false;

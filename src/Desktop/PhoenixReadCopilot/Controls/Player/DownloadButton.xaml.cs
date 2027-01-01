@@ -116,22 +116,22 @@ internal sealed partial class DownloadButton : UserControl
     private DownloadWorkInfo CreateWorkInfo() =>
         new(
             MediaType: ViewModel!.CurrentMediaType,
-            MediaId: ViewModel.DramaId,
-            Title: ViewModel.DramaTitle,
+            MediaId: ViewModel.MediaId,
+            Title: ViewModel.MediaTitle,
             Author: ViewModel.AuthorName,
             Description: ViewModel.Description,
             CoverUri: ViewModel.CoverUri,
-            TotalEpisodeCount: ViewModel.Parts?.Count ?? 1
+            TotalItemCount: ViewModel.Parts?.Count ?? 1
         );
 
     private static DownloadEpisodeItem ToEpisodeItem(PlayerPartItem part, MediaType mediaType)
     {
-        int index = mediaType == MediaType.ShortVideo ? 1 : part.Number;
+        int number = mediaType == MediaType.ShortVideo ? 1 : part.Number;
         string title = string.IsNullOrWhiteSpace(part.Title)
-            ? string.Format(Strings.Resources.EpisodeNumberFormat, index)
+            ? string.Format(Strings.Resources.EpisodeNumberFormat, number)
             : part.Title;
         return new DownloadEpisodeItem(
-            Index: index,
+            Number: number,
             VideoId: part.VideoId,
             Title: title,
             DurationMs: (long)part.Duration.TotalMilliseconds
@@ -149,7 +149,7 @@ internal sealed partial class DownloadButton : UserControl
         if (part is null || string.IsNullOrWhiteSpace(part.VideoId))
         {
             _notificationService.ShowSystemNotification(
-                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.MediaTitle)
                     .Trim(),
                 message: Strings.Resources.FetchCurrentVideoInfoFailed
             );
@@ -210,7 +210,7 @@ internal sealed partial class DownloadButton : UserControl
         if (indices.Count == 0)
         {
             _notificationService.ShowSystemNotification(
-                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.MediaTitle)
                     .Trim(),
                 message: Strings.Resources.InvalidEpisodeSelectionFormatTip
             );
@@ -224,7 +224,7 @@ internal sealed partial class DownloadButton : UserControl
         if (selectedParts.Count == 0)
         {
             _notificationService.ShowSystemNotification(
-                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.DramaTitle)
+                title: string.Format(Strings.Resources.DownloadTipFormat, ViewModel.MediaTitle)
                     .Trim(),
                 message: Strings.Resources.NoMatchingEpisodesFound
             );
@@ -286,7 +286,7 @@ internal sealed partial class DownloadButton : UserControl
             _notificationService.ShowSystemNotification(
                 title: string.Format(
                         Strings.Resources.DanmakuDownloadTipFormat,
-                        ViewModel.DramaTitle
+                        ViewModel.MediaTitle
                     )
                     .Trim(),
                 message: Strings.Resources.FetchCurrentVideoInfoFailed

@@ -72,7 +72,7 @@ internal static partial class Converter
             )
             : string.Empty;
 
-    public static string NovelReadStatText(long readCount) =>
+    public static string ActiveReaderCountText(long readCount) =>
         readCount > 0
             ? string.Format(Resources.NovelReadCountFormat, FormatHelper.FormatCount(readCount))
             : string.Empty;

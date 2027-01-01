@@ -36,7 +36,7 @@
                                    ElementClearing="GridItemsRepeater_ElementClearing"
                                    ElementPrepared="GridItemsRepeater_ElementPrepared"
                                    ItemTemplate="{StaticResource UserDramaItemTemplate}"
-                                   ItemsSource="{x:Bind PageViewModel.Videos, Mode=OneWay}">
+                                   ItemsSource="{x:Bind PageViewModel.Dramas, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout ItemsStretch="Uniform"
                                                MinColumnSpacing="4"

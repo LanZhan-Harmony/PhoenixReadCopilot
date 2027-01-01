@@ -160,7 +160,7 @@ internal sealed partial class SearchVideoItemViewModel : ViewModelBase
                         Title,
                         CoverUri,
                         MediaType.ShortVideo,
-                        InitialEpisodeId: Id
+                        InitialVideoId: Id
                     )
             );
     }

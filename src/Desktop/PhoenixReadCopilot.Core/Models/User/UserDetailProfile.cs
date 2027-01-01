@@ -13,7 +13,7 @@ public sealed class UserDetailProfile
     /// <summary>
     /// 个性签名 / 简介.
     /// </summary>
-    public string Introduce { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否为 VIP 会员.

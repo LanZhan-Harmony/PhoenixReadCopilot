@@ -279,8 +279,7 @@ public sealed class DailyMediaStats
     /// <summary>
     /// 当日观看过的分集/视频 ID 集合.
     /// </summary>
-    public HashSet<string> WatchedEpisodeIds { get; set; } =
-    [with(StringComparer.OrdinalIgnoreCase)];
+    public HashSet<string> WatchedVideoIds { get; set; } = [with(StringComparer.OrdinalIgnoreCase)];
 }
 
 /// <summary>

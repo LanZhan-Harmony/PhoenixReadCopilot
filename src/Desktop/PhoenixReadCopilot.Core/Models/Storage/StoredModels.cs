@@ -31,7 +31,7 @@ public sealed class StoredHistoryIndex
     public string Id { get; init; } = string.Empty;
     public bool IsLocal { get; init; }
     public string VideoId { get; init; } = string.Empty;
-    public int EpisodeNumber { get; init; }
+    public int ItemNumber { get; init; }
     public long CurrentPositionMs { get; init; }
     public long DurationMs { get; init; }
     public long UpdatedAtUnixMilliseconds { get; init; }
@@ -103,7 +103,7 @@ public sealed class StoredBook
     public string AuthorName { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
-    public int SerialCount { get; init; }
+    public int ChapterCount { get; init; }
     public bool IsComic { get; init; }
 }
 
@@ -118,7 +118,7 @@ public sealed class StoredAudiobook
     public string AuthorName { get; init; } = string.Empty;
     public string CoverUrl { get; init; } = string.Empty;
     public ReleaseStatus Status { get; init; } = ReleaseStatus.Unknown;
-    public int SerialCount { get; init; }
+    public int ChapterCount { get; init; }
 }
 
 /// <summary>

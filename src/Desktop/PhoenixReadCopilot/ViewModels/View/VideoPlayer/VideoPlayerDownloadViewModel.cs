@@ -15,8 +15,8 @@ internal sealed class VideoPlayerDownloadViewModel(
     private readonly VideoPlayerPlaylistViewModel _playlist = playlist;
 
     public MediaType CurrentMediaType => _metadata.CurrentMediaType;
-    public string DramaId => _metadata.DramaId;
-    public string DramaTitle => _metadata.DramaTitle;
+    public string MediaId => _metadata.MediaId;
+    public string MediaTitle => _metadata.MediaTitle;
     public string AuthorName => _metadata.AuthorName;
     public string Description => _metadata.Description;
     public Uri? CoverUri => _metadata.CoverUri;

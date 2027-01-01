@@ -31,7 +31,7 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
 
     private readonly BookDiscoverChannel _channel;
     private readonly IDiscoverService _discoverService;
-    private readonly IRankService _rankService;
+    private readonly ILeaderboardService _leaderboardService;
     private readonly ILogger<NovelDiscoverPageViewModel> _logger;
     private readonly DispatcherQueue _dispatcherQueue;
 
@@ -173,7 +173,7 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
     public static NovelDiscoverPageViewModel Create(BookDiscoverChannel channel) =>
         new(
             Ioc.Default.GetRequiredService<IDiscoverService>(),
-            Ioc.Default.GetRequiredService<IRankService>(),
+            Ioc.Default.GetRequiredService<ILeaderboardService>(),
             Ioc.Default.GetRequiredService<ILogger<NovelDiscoverPageViewModel>>(),
             Ioc.Default.GetRequiredService<DispatcherQueue>(),
             Ioc.Default.GetRequiredService<ISettingsService>(),
@@ -182,7 +182,7 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
 
     public NovelDiscoverPageViewModel(
         IDiscoverService discoverService,
-        IRankService rankService,
+        ILeaderboardService leaderboardService,
         ILogger<NovelDiscoverPageViewModel> logger,
         DispatcherQueue dispatcherQueue,
         ISettingsService settingsService,
@@ -192,7 +192,7 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
     {
         _channel = channel;
         _discoverService = discoverService;
-        _rankService = rankService;
+        _leaderboardService = leaderboardService;
         _logger = logger;
         _dispatcherQueue = dispatcherQueue;
 
@@ -246,10 +246,10 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
             IReadOnlyList<NovelLeaderboardCategory> categories = _channel switch
             {
                 BookDiscoverChannel.Classic =>
-                    await _rankService.GetClassicLeaderboardCategoriesAsync(),
+                    await _leaderboardService.GetClassicLeaderboardCategoriesAsync(),
                 BookDiscoverChannel.Knowledge =>
-                    await _rankService.GetKnowledgeLeaderboardCategoriesAsync(),
-                _ => await _rankService.GetNovelLeaderboardCategoriesAsync(),
+                    await _leaderboardService.GetKnowledgeLeaderboardCategoriesAsync(),
+                _ => await _leaderboardService.GetNovelLeaderboardCategoriesAsync(),
             };
 
             _dispatcherQueue.TryEnqueue(() =>
@@ -595,19 +595,20 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
         {
             NovelLeaderboardPage page = _channel switch
             {
-                BookDiscoverChannel.Classic => await _rankService.GetClassicLeaderboardAsync(
+                BookDiscoverChannel.Classic => await _leaderboardService.GetClassicLeaderboardAsync(
                     categoryId: categoryId,
                     boardId: boardId,
                     sessionId: sessionId,
                     cancellationToken: ct
                 ),
-                BookDiscoverChannel.Knowledge => await _rankService.GetKnowledgeLeaderboardAsync(
-                    categoryId: categoryId,
-                    boardId: boardId,
-                    sessionId: sessionId,
-                    cancellationToken: ct
-                ),
-                _ => await _rankService.GetNovelLeaderboardAsync(
+                BookDiscoverChannel.Knowledge =>
+                    await _leaderboardService.GetKnowledgeLeaderboardAsync(
+                        categoryId: categoryId,
+                        boardId: boardId,
+                        sessionId: sessionId,
+                        cancellationToken: ct
+                    ),
+                _ => await _leaderboardService.GetNovelLeaderboardAsync(
                     categoryId: categoryId,
                     boardId: boardId,
                     audience: audience,

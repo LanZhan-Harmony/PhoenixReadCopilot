@@ -65,10 +65,10 @@
                         VerticalContentAlignment="Center"
                         Command="{x:Bind ToggleFollowCommand}"
                         CornerRadius="4"
-                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFollowed), Mode=OneWay}">
+                        Style="{x:Bind cvt:Converter.ActiveButtonStyle(IsFollowing), Mode=OneWay}">
                     <ic:SymbolIcon x:Name="FollowIcon"
                                    FontSize="16"
-                                   IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(IsFollowed), Mode=OneWay}"
+                                   IconVariant="{x:Bind cvt:Converter.BoolToIconVariant(IsFollowing), Mode=OneWay}"
                                    Symbol="Heart"
                                    ToolTipService.ToolTip="{x:Bind strings:Resources.Follow}"/>
                 </Button>
