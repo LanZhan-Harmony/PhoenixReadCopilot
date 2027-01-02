@@ -379,7 +379,7 @@
                                            Text="{x:Bind strings:Resources.SwitchToOnlineReading}"/>
                                 <TextBlock FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="{x:Bind strings:Resources.SwitchToOnlineReadingDescription}"
+                                           Text="{x:Bind strings:Resources.SwitchToOnlineDescription}"
                                            TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <ProgressRing Grid.Column="2"

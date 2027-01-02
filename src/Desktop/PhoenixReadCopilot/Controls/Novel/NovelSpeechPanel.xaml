@@ -50,7 +50,7 @@
                     <StackPanel Grid.Column="0"
                                 Orientation="Horizontal"
                                 Spacing="4">
-                        <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookRewind15}"
+                        <Button AutomationProperties.Name="{x:Bind strings:Resources.Rewind15Seconds}"
                                 Click="OnRewindClick"
                                 Style="{StaticResource CircleIconButtonStyle}">
                             <ic:SymbolIcon FontSize="14" Symbol="SkipBack15"/>
@@ -73,7 +73,7 @@
                                           IsHitTestVisible="False"
                                           Visibility="Collapsed"/>
                         </Grid>
-                        <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookForward15}"
+                        <Button AutomationProperties.Name="{x:Bind strings:Resources.Forward15Seconds}"
                                 Click="OnForwardClick"
                                 Style="{StaticResource CircleIconButtonStyle}">
                             <ic:SymbolIcon FontSize="14" Symbol="SkipForward15"/>
@@ -142,7 +142,7 @@
         </community:SettingsCard>
 
         <!--  自动连播下一章  -->
-        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookAutoPlayNextChapter}">
+        <community:SettingsCard Header="{x:Bind strings:Resources.AutoPlayNextChapter}">
             <ToggleSwitch x:Name="AutoNextToggle"
                           MinWidth="0"
                           OffContent=""
@@ -162,7 +162,7 @@
                     Click="OnOpenAudiobookPageClick">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <ic:SymbolIcon FontSize="14" Symbol="Headphones"/>
-                    <TextBlock Text="{x:Bind strings:Resources.AudiobookOpenPlayerPage}"/>
+                    <TextBlock Text="{x:Bind strings:Resources.OpenAudiobookPlayer}"/>
                 </StackPanel>
             </Button>
             <Button x:Name="StopButton"
@@ -174,7 +174,7 @@
                     <ic:SymbolIcon FontSize="14"
                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                    Symbol="RecordStop"/>
-                    <TextBlock Text="{x:Bind strings:Resources.AudiobookStopAndClose}"/>
+                    <TextBlock Text="{x:Bind strings:Resources.StopListening}"/>
                 </StackPanel>
             </Button>
         </Grid>

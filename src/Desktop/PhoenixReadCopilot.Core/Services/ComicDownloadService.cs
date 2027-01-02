@@ -508,7 +508,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
 
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: "ComicExportingCbzFormat".GetLocalized(details.Comic.Title),
+            headerTitle: "ExportingItemFormat".GetLocalized(details.Comic.Title),
             progressBarTitle: fileName,
             status: "ComicPreparingChapterDownloadFormat".GetLocalizedPlural(
                 chapters.Count,
@@ -547,9 +547,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
                     {
                         _notificationService.UpdateProgressNotification(
                             tag: tag,
-                            headerTitle: "ComicExportingCbzFormat".GetLocalized(
-                                details.Comic.Title
-                            ),
+                            headerTitle: "ExportingItemFormat".GetLocalized(details.Comic.Title),
                             progressBarTitle: fileName,
                             status: "ComicRetryingFailedChaptersFormat".GetLocalized(
                                 round,
@@ -604,7 +602,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
                                 done++;
                                 _notificationService.UpdateProgressNotification(
                                     tag: tag,
-                                    headerTitle: "ComicExportingCbzFormat".GetLocalized(
+                                    headerTitle: "ExportingItemFormat".GetLocalized(
                                         details.Comic.Title
                                     ),
                                     progressBarTitle: fileName,
@@ -651,7 +649,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             {
                 TryDeleteFile(tempPath);
                 _notificationService.ShowSystemNotification(
-                    title: "DownloadItemFailedFormat".GetLocalized(details.Comic.Title),
+                    title: "ExportItemFailedFormat".GetLocalized(details.Comic.Title),
                     message: "ComicExportNoChaptersLoaded".GetLocalized()
                 );
                 return null;
@@ -660,7 +658,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             File.Move(tempPath, outputPath, overwrite: true);
             string message =
                 failed.Count == 0
-                    ? "ComicCbzExportedFormat".GetLocalized(fileName)
+                    ? "FileExportedFormat".GetLocalized(fileName)
                     : "ComicPartialCbzExportedFormat".GetLocalized(
                         fileName,
                         done,
@@ -684,7 +682,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "ExportItemCancelledFormat".GetLocalized(details.Comic.Title),
-                message: "ComicExportCancelledFormat".GetLocalized(fileName)
+                message: "ExportCancelledFormat".GetLocalized(fileName)
             );
             return null;
         }
@@ -694,7 +692,7 @@ public sealed class ComicDownloadService : IComicDownloadService, IDisposable
             _logger.ZLogError(ex, $"导出 CBZ 失败: comicId={details.Comic.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "DownloadItemFailedFormat".GetLocalized(details.Comic.Title),
+                title: "ExportItemFailedFormat".GetLocalized(details.Comic.Title),
                 message: ex.Message
             );
             return null;

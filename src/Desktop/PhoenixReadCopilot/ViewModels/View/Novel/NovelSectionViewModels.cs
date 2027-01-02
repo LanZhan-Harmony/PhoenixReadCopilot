@@ -129,7 +129,7 @@ internal sealed partial class NovelInfoSectionViewModel(
 ) : ViewModelBase, INovelSectionViewModel
 {
     public NovelSectionType SectionType => NovelSectionType.Detail;
-    public string Title => Resources.NovelDetail;
+    public string Title => Resources.Details;
 
     public ObservableCollection<string> Tags { get; } = [];
 
@@ -214,7 +214,7 @@ internal sealed partial class NovelInfoSectionViewModel(
         UpdatedAtUnixSeconds = novel.UpdatedAtUnixSeconds;
         Description = !string.IsNullOrWhiteSpace(novel.Description)
             ? novel.Description.Trim()
-            : Resources.NovelNoDescription;
+            : Resources.NoDescription;
         CoverUri = Uri.TryCreate(novel.CoverUrl, UriKind.Absolute, out Uri? uri) ? uri : null;
         Score = novel.Score;
         ActiveReaderCount = novel.ActiveReaderCount;
@@ -318,7 +318,7 @@ internal sealed partial class NovelBookmarkSectionViewModel(
 ) : ViewModelBase, INovelSectionViewModel
 {
     public NovelSectionType SectionType => NovelSectionType.Bookmark;
-    public string Title => Resources.NovelBookmark;
+    public string Title => Resources.Bookmark;
 
     public ObservableCollection<NovelBookmarkItemViewModel> Items { get; } = [];
 

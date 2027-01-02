@@ -81,8 +81,8 @@ internal static partial class Converter
     public static string AudiobookTotalListenStatText(long count) =>
         FormatHelper.FormatCompactPlural(
             count,
-            Resources.AudiobookTotalListenStatSingularFormat,
-            Resources.AudiobookTotalListenStatFormat
+            Resources.TotalListenCountSingularFormat,
+            Resources.TotalListenCountFormat
         );
 
     public static string AudiobookFavoriteButtonText(bool isFavorited) =>

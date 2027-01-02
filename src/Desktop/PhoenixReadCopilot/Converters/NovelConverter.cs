@@ -51,7 +51,7 @@ internal static partial class Converter
             NovelThemePreset.Sepia => Resources.NovelThemeSepia,
             NovelThemePreset.Dark => Resources.NovelThemeDark,
             NovelThemePreset.White => Resources.NovelThemeWhite,
-            NovelThemePreset.Custom => Resources.NovelThemeCustom,
+            NovelThemePreset.Custom => Resources.Custom,
             _ => Resources.NovelThemeTransparent,
         };
 
@@ -69,14 +69,14 @@ internal static partial class Converter
         wordCount > 0
             ? FormatHelper.FormatCompactPlural(
                 wordCount,
-                Resources.NovelTotalWordCountSingularFormat,
-                Resources.NovelTotalWordCountFormat
+                Resources.WordCountSingularFormat,
+                Resources.WordCountFormat
             )
             : string.Empty;
 
     public static string ActiveReaderCountText(long readCount) =>
         readCount > 0
-            ? string.Format(Resources.NovelReadCountFormat, FormatHelper.FormatCount(readCount))
+            ? string.Format(Resources.ActiveReaderCountFormat, FormatHelper.FormatCount(readCount))
             : string.Empty;
 
     public static string NovelSerialStatText(int count) =>

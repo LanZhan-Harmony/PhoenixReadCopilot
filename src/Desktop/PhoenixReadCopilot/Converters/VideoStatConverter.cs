@@ -8,15 +8,15 @@ internal static partial class Converter
     public static string VideoPlayStatText(double count) =>
         FormatHelper.FormatCompactPlural(
             (long)count,
-            Resources.VideoPlayStatSingularFormat,
-            Resources.VideoPlayStatFormat
+            Resources.PlayCountSingularFormat,
+            Resources.PlayCountFormat
         );
 
     public static string VideoCommentStatText(double count) =>
         FormatHelper.FormatCompactPlural(
             (long)count,
-            Resources.CommentCountSingularFormat,
-            Resources.CommentCountFormat
+            Resources.CommentCountCompactSingularFormat,
+            Resources.CommentCountCompactFormat
         );
 
     public static string VideoHeatStatText(string? text) =>

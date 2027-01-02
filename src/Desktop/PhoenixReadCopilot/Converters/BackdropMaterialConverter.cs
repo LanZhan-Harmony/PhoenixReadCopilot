@@ -18,7 +18,7 @@ internal static partial class Converter
             BackdropMaterialType.AcrylicBase => Resources.MaterialAcrylicBase,
             BackdropMaterialType.AcrylicThin => Resources.MaterialAcrylicThin,
             BackdropMaterialType.Blur => Resources.MaterialBlur,
-            BackdropMaterialType.Transparent => Resources.MaterialTransparent,
+            BackdropMaterialType.Transparent => Resources.Transparent,
             BackdropMaterialType.Animated => Resources.MaterialAnimated,
             _ => Resources.MaterialDesktopAcrylic,
         };

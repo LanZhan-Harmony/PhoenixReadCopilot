@@ -779,7 +779,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         {
             await _novelStoreService.RemoveBookmarkAsync(_novelId, existing.Id);
             _notificationService.ShowInAppNotification(
-                Resources.NovelBookmarkRemoved,
+                Resources.BookmarkRemoved,
                 NotificationType.Information
             );
             return;
@@ -800,7 +800,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         };
         await _novelStoreService.AddBookmarkAsync(bookmark);
         _notificationService.ShowInAppNotification(
-            Resources.NovelBookmarkAdded,
+            Resources.BookmarkAdded,
             NotificationType.Success
         );
     }
@@ -1166,7 +1166,7 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
     {
         await _novelStoreService.RemoveBookmarkAsync(_novelId, bookmark.Id);
         _notificationService.ShowInAppNotification(
-            Resources.NovelBookmarkRemoved,
+            Resources.BookmarkRemoved,
             NotificationType.Information
         );
     }
@@ -1565,7 +1565,10 @@ internal sealed partial class NovelPageViewModel : LayoutPageViewModelBase
         DataPackage package = new();
         package.SetText(text);
         Clipboard.SetContent(package);
-        _notificationService.ShowInAppNotification(Resources.NovelCopied, NotificationType.Success);
+        _notificationService.ShowInAppNotification(
+            Resources.CopiedToClipboard,
+            NotificationType.Success
+        );
     }
 
     private void CancelAllPendingLoads()

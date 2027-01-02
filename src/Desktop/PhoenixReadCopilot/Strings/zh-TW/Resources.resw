@@ -171,9 +171,6 @@
   <data name="Filter" xml:space="preserve">
     <value>篩選</value>
   </data>
-  <data name="Clean" xml:space="preserve">
-    <value>清除</value>
-  </data>
   <data name="CleanLogger" xml:space="preserve">
     <value>清除日誌紀錄</value>
   </data>
@@ -234,7 +231,7 @@
   <data name="DanmakuSwitch" xml:space="preserve">
     <value>彈幕開關</value>
   </data>
-  <data name="DarkTheme" xml:space="preserve">
+  <data name="Dark" xml:space="preserve">
     <value>深色</value>
   </data>
   <data name="Default" xml:space="preserve">
@@ -318,7 +315,7 @@
   <data name="LatestReply" xml:space="preserve">
     <value>最新留言</value>
   </data>
-  <data name="LightTheme" xml:space="preserve">
+  <data name="Light" xml:space="preserve">
     <value>淺色</value>
   </data>
   <data name="Like" xml:space="preserve">
@@ -342,7 +339,7 @@
   <data name="Manual" xml:space="preserve">
     <value>手動</value>
   </data>
-  <data name="MoreReplyDisplay" xml:space="preserve">
+  <data name="ReplyCountFormat" xml:space="preserve">
     <value>共 {0} 則回覆</value>
   </data>
   <data name="MyFans" xml:space="preserve">
@@ -438,7 +435,7 @@
   <data name="Quality" xml:space="preserve">
     <value>畫質</value>
   </data>
-  <data name="Recommend" xml:space="preserve">
+  <data name="Recommended" xml:space="preserve">
     <value>推薦</value>
   </data>
   <data name="Refresh" xml:space="preserve">
@@ -573,9 +570,6 @@
   <data name="FailedToFollowUser" xml:space="preserve">
     <value>追蹤使用者失敗，請稍後再試</value>
   </data>
-  <data name="DownloadSetting" xml:space="preserve">
-    <value>下載</value>
-  </data>
   <data name="DownloadSettingDescription" xml:space="preserve">
     <value>控制下載的預設行為</value>
   </data>
@@ -698,9 +692,6 @@
   <data name="MpvProfileFast" xml:space="preserve">
     <value>快速</value>
   </data>
-  <data name="MpvProfileDefault" xml:space="preserve">
-    <value>預設</value>
-  </data>
   <data name="MpvProfileHighQuality" xml:space="preserve">
     <value>高品質</value>
   </data>
@@ -722,9 +713,6 @@
   <data name="MpvLogLevel" xml:space="preserve">
     <value>MPV 日誌等級</value>
   </data>
-  <data name="MpvHrSeekDefault" xml:space="preserve">
-    <value>預設</value>
-  </data>
   <data name="MpvHrSeekYes" xml:space="preserve">
     <value>總是精確跳轉</value>
   </data>
@@ -745,9 +733,6 @@
   </data>
   <data name="MpvLogWarn" xml:space="preserve">
     <value>警告</value>
-  </data>
-  <data name="MpvLogInfo" xml:space="preserve">
-    <value>資訊</value>
   </data>
   <data name="MpvLogVerbose" xml:space="preserve">
     <value>詳細</value>
@@ -809,14 +794,8 @@
   <data name="UserWorks" xml:space="preserve">
     <value>作品</value>
   </data>
-  <data name="UserReviews" xml:space="preserve">
-    <value>劇評</value>
-  </data>
   <data name="CircleFeed" xml:space="preserve">
     <value>紅果圈</value>
-  </data>
-  <data name="Posts" xml:space="preserve">
-    <value>圖文</value>
   </data>
   <data name="ShortVideo" xml:space="preserve">
     <value>短影片</value>
@@ -860,7 +839,7 @@
   <data name="MaterialBlur" xml:space="preserve">
     <value>模糊</value>
   </data>
-  <data name="MaterialTransparent" xml:space="preserve">
+  <data name="Transparent" xml:space="preserve">
     <value>透明</value>
   </data>
   <data name="MaterialAnimated" xml:space="preserve">
@@ -1122,7 +1101,7 @@
     <value>下載目前影片封面</value>
   </data>
   <data name="DownloadTipFormat" xml:space="preserve">
-    <value>下載提示 {0}</value>
+    <value>下載提示：{0}</value>
   </data>
   <data name="FetchCurrentVideoInfoFailed" xml:space="preserve">
     <value>未能取得目前影片資訊</value>
@@ -1134,7 +1113,7 @@
     <value>找不到符合的指定分集序號</value>
   </data>
   <data name="DanmakuDownloadTipFormat" xml:space="preserve">
-    <value>彈幕下載提示 {0}</value>
+    <value>彈幕下載提示：{0}</value>
   </data>
   <data name="CancelDownload" xml:space="preserve">
     <value>取消下載</value>
@@ -1195,6 +1174,12 @@
   </data>
   <data name="CommentCountFormat" xml:space="preserve">
     <value>{0} 則留言</value>
+  </data>
+  <data name="CommentCountCompactFormat" xml:space="preserve">
+    <value>{0} 留言</value>
+  </data>
+  <data name="CommentCountCompactSingularFormat" xml:space="preserve">
+    <value>{0} 留言</value>
   </data>
   <data name="CommentCountSingularFormat" xml:space="preserve">
     <value>{0} 則留言</value>
@@ -1347,7 +1332,7 @@
     <value>正在解析播放來源…</value>
   </data>
   <data name="DownloadItemFailedFormat" xml:space="preserve">
-    <value>下載失敗 {0}</value>
+    <value>下載失敗：{0}</value>
   </data>
   <data name="NoPlaybackSourceForItemFormat" xml:space="preserve">
     <value>{0} 找不到可用的播放來源</value>
@@ -1356,13 +1341,13 @@
     <value>正在下載影片…</value>
   </data>
   <data name="DownloadItemCompletedFormat" xml:space="preserve">
-    <value>下載完成 {0}</value>
+    <value>下載完成：{0}</value>
   </data>
   <data name="ItemDownloadCompletedExclaimFormat" xml:space="preserve">
     <value>{0} 下載完成！</value>
   </data>
   <data name="DownloadItemCancelledFormat" xml:space="preserve">
-    <value>已取消下載 {0}</value>
+    <value>已取消下載：{0}</value>
   </data>
   <data name="ItemDownloadCancelledCleanedFormat" xml:space="preserve">
     <value>{0} 下載已取消，未完成檔案已清理。</value>
@@ -1377,13 +1362,13 @@
     <value>無法寫入影片檔案</value>
   </data>
   <data name="CoverDownloadFailedFormat" xml:space="preserve">
-    <value>封面下載失敗 {0}</value>
+    <value>封面下載失敗：{0}</value>
   </data>
   <data name="CoverImageUrlNotFound" xml:space="preserve">
     <value>找不到封面圖片網址</value>
   </data>
   <data name="CoverDownloadCompletedFormat" xml:space="preserve">
-    <value>封面下載完成 {0}</value>
+    <value>封面下載完成：{0}</value>
   </data>
   <data name="CoverSavedToLocalSucceed" xml:space="preserve">
     <value>封面已成功儲存至本機！</value>
@@ -1398,22 +1383,22 @@
     <value>{0} 暫無彈幕資料</value>
   </data>
   <data name="DanmakuDownloadCompletedFormat" xml:space="preserve">
-    <value>彈幕下載完成 {0}</value>
+    <value>彈幕下載完成：{0}</value>
   </data>
   <data name="ItemDanmakuDownloadedFormat" xml:space="preserve">
     <value>{0} 彈幕已下載完成！</value>
   </data>
   <data name="DanmakuDownloadFailedFormat" xml:space="preserve">
-    <value>彈幕下載失敗 {0}</value>
+    <value>彈幕下載失敗：{0}</value>
   </data>
   <data name="DownloadItemDanmakuFailedWithReasonFormat" xml:space="preserve">
     <value>下載 {0} 彈幕失敗：{1}</value>
   </data>
   <data name="DownloadingDanmakuForItemFormat" xml:space="preserve">
-    <value>正在下載彈幕 {0}</value>
+    <value>正在下載彈幕：{0}</value>
   </data>
   <data name="DanmakuDownloadCancelledFormat" xml:space="preserve">
-    <value>已取消彈幕下載 {0}</value>
+    <value>已取消彈幕下載：{0}</value>
   </data>
   <data name="CurrentVideo" xml:space="preserve">
     <value>目前影片</value>
@@ -1424,7 +1409,7 @@
   <data name="UnlikeSucceed" xml:space="preserve">
     <value>已取消按讚</value>
   </data>
-  <data name="MoreReplyDisplaySingular" xml:space="preserve">
+  <data name="ReplyCountSingularFormat" xml:space="preserve">
     <value>共 {0} 則回覆</value>
   </data>
   <data name="EpisodeCountFormat" xml:space="preserve">
@@ -1472,7 +1457,7 @@
   <data name="SwitchToOnlinePlayback" xml:space="preserve">
     <value>線上播放</value>
   </data>
-  <data name="SwitchToOnlinePlaybackDescription" xml:space="preserve">
+  <data name="SwitchToOnlineDescription" xml:space="preserve">
     <value>切換線上來源以查看留言與互動</value>
   </data>
   <data name="OnlinePlaybackUnavailable" xml:space="preserve">
@@ -1486,9 +1471,6 @@
   </data>
   <data name="SwitchToOnlineReading" xml:space="preserve">
     <value>線上閱讀</value>
-  </data>
-  <data name="SwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>切換線上來源以查看留言與互動</value>
   </data>
   <data name="PostOnlineReadingUnavailable" xml:space="preserve">
     <value>目前圖文暫不支援線上閱讀</value>
@@ -1548,19 +1530,19 @@
     <value>{0} 集已下載完成！</value>
   </data>
   <data name="PartialEpisodesDownloadFailedFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 集，失敗分集：{2}</value>
+    <value>已完成 {0}/{1} 集，下載失敗的集數：{2}</value>
   </data>
   <data name="NumberListSeparator" xml:space="preserve">
     <value>、</value>
   </data>
   <data name="PartialEpisodesDownloadFailedSingularFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 集，失敗分集：{2}</value>
+    <value>已完成 {0}/{1} 集，下載失敗的集數：{2}</value>
   </data>
   <data name="KeptCompletedEpisodesCleanedFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成分集，未完成檔案已清理。</value>
+    <value>已保留 {0} 集，未完成的檔案已清理。</value>
   </data>
   <data name="KeptCompletedEpisodesCleanedSingularFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成分集，未完成檔案已清理。</value>
+    <value>已保留 {0} 集，未完成的檔案已清理。</value>
   </data>
   <data name="PreparingDanmakuDownloadFormat" xml:space="preserve">
     <value>正在準備下載 {0} 集的彈幕…</value>
@@ -1581,10 +1563,10 @@
     <value>已儲存 {0}/{1} 集的彈幕</value>
   </data>
   <data name="KeptDownloadedDanmakuCleanedFormat" xml:space="preserve">
-    <value>已保留 {0} 個已下載彈幕，未完成檔案已清理。</value>
+    <value>已保留 {0} 集的彈幕，未完成的檔案已清理。</value>
   </data>
   <data name="KeptDownloadedDanmakuCleanedSingularFormat" xml:space="preserve">
-    <value>已保留 {0} 個已下載彈幕，未完成檔案已清理。</value>
+    <value>已保留 {0} 集的彈幕，未完成的檔案已清理。</value>
   </data>
   <data name="ReplyInputPlaceholder" xml:space="preserve">
     <value>寫下你的回覆吧</value>
@@ -1715,11 +1697,8 @@
   <data name="Catalog" xml:space="preserve">
     <value>目錄</value>
   </data>
-  <data name="NovelDetail" xml:space="preserve">
+  <data name="Details" xml:space="preserve">
     <value>詳情</value>
-  </data>
-  <data name="NovelBookmark" xml:space="preserve">
-    <value>書籤</value>
   </data>
   <data name="NovelSameAuthor" xml:space="preserve">
     <value>同作者</value>
@@ -1732,15 +1711,6 @@
   </data>
   <data name="ToggleBookmark" xml:space="preserve">
     <value>新增或移除書籤</value>
-  </data>
-  <data name="NovelBookmarkAdded" xml:space="preserve">
-    <value>已新增書籤</value>
-  </data>
-  <data name="NovelBookmarkRemoved" xml:space="preserve">
-    <value>已移除書籤</value>
-  </data>
-  <data name="NovelNoBookmarks" xml:space="preserve">
-    <value>暫無書籤</value>
   </data>
   <data name="NovelNoBookmarksDescription" xml:space="preserve">
     <value>點擊頂欄書籤按鈕可儲存目前閱讀位置</value>
@@ -1763,19 +1733,16 @@
   <data name="NovelChapterLoadFailed" xml:space="preserve">
     <value>章節內容載入失敗</value>
   </data>
-  <data name="NovelRetry" xml:space="preserve">
-    <value>重試</value>
-  </data>
-  <data name="NovelPreviousChapter" xml:space="preserve">
+  <data name="PreviousChapter" xml:space="preserve">
     <value>上一章</value>
   </data>
-  <data name="NovelNextChapter" xml:space="preserve">
+  <data name="NextChapter" xml:space="preserve">
     <value>下一章</value>
   </data>
-  <data name="NovelPreviousPage" xml:space="preserve">
+  <data name="PreviousPage" xml:space="preserve">
     <value>上一頁</value>
   </data>
-  <data name="NovelNextPage" xml:space="preserve">
+  <data name="NextPage" xml:space="preserve">
     <value>下一頁</value>
   </data>
   <data name="NovelFirstChapterTip" xml:space="preserve">
@@ -1799,7 +1766,7 @@
   <data name="NovelCopyChapterContent" xml:space="preserve">
     <value>複製本章正文</value>
   </data>
-  <data name="NovelCopied" xml:space="preserve">
+  <data name="CopiedToClipboard" xml:space="preserve">
     <value>已複製到剪貼簿</value>
   </data>
   <data name="NovelJumpBack" xml:space="preserve">
@@ -1814,10 +1781,10 @@
   <data name="LocateCurrentChapter" xml:space="preserve">
     <value>定位目前章節</value>
   </data>
-  <data name="NovelWordCountFormat" xml:space="preserve">
+  <data name="WordCountCompactFormat" xml:space="preserve">
     <value>{0} 字</value>
   </data>
-  <data name="NovelWordCountSingularFormat" xml:space="preserve">
+  <data name="WordCountCompactSingularFormat" xml:space="preserve">
     <value>{0} 字</value>
   </data>
   <data name="AddToBookshelf" xml:space="preserve">
@@ -1832,7 +1799,7 @@
   <data name="NovelUseGlobalSettingsDescription" xml:space="preserve">
     <value>關閉後可為本書儲存獨立排版與主題</value>
   </data>
-  <data name="NovelTabFont" xml:space="preserve">
+  <data name="Font" xml:space="preserve">
     <value>字型</value>
   </data>
   <data name="NovelTabLayout" xml:space="preserve">
@@ -1841,11 +1808,8 @@
   <data name="NovelTabTheme" xml:space="preserve">
     <value>主題</value>
   </data>
-  <data name="NovelTabRead" xml:space="preserve">
+  <data name="Reading" xml:space="preserve">
     <value>閱讀</value>
-  </data>
-  <data name="NovelFontFamily" xml:space="preserve">
-    <value>字型</value>
   </data>
   <data name="NovelFontDefault" xml:space="preserve">
     <value>系統預設</value>
@@ -1913,7 +1877,7 @@
   <data name="NovelThemeWhite" xml:space="preserve">
     <value>純白</value>
   </data>
-  <data name="NovelThemeCustom" xml:space="preserve">
+  <data name="Custom" xml:space="preserve">
     <value>自訂</value>
   </data>
   <data name="NovelBackgroundColor" xml:space="preserve">
@@ -1961,7 +1925,7 @@
   <data name="NovelAudiobookNotSupported" xml:space="preserve">
     <value>聽書功能暫未支援，敬請期待</value>
   </data>
-  <data name="NovelNoDescription" xml:space="preserve">
+  <data name="NoDescription" xml:space="preserve">
     <value>暫無簡介</value>
   </data>
   <data name="RestoredProgressFormat" xml:space="preserve">
@@ -1970,7 +1934,7 @@
   <data name="NovelDramaAdaptation" xml:space="preserve">
     <value>改編短劇</value>
   </data>
-  <data name="NovelResetSettings" xml:space="preserve">
+  <data name="ResetSettings" xml:space="preserve">
     <value>恢復預設設定</value>
   </data>
   <data name="TotalChapterCountFormat" xml:space="preserve">
@@ -1979,13 +1943,13 @@
   <data name="TotalChapterCountSingularFormat" xml:space="preserve">
     <value>共 {0} 章</value>
   </data>
-  <data name="NovelReadCountFormat" xml:space="preserve">
+  <data name="ActiveReaderCountFormat" xml:space="preserve">
     <value>{0} 在讀</value>
   </data>
-  <data name="NovelTotalWordCountFormat" xml:space="preserve">
+  <data name="WordCountFormat" xml:space="preserve">
     <value>{0} 字</value>
   </data>
-  <data name="NovelTotalWordCountSingularFormat" xml:space="preserve">
+  <data name="WordCountSingularFormat" xml:space="preserve">
     <value>{0} 字</value>
   </data>
   <data name="DownloadCurrentChapter" xml:space="preserve">
@@ -2032,19 +1996,19 @@
   <data name="NovelNoMoreChapters" xml:space="preserve">
     <value>已讀到最新章節</value>
   </data>
-  <data name="NovelDownloadedChapterCountFormat" xml:space="preserve">
+  <data name="DownloadedChapterCountFormat" xml:space="preserve">
     <value>已下載 {0} 章</value>
   </data>
-  <data name="NovelDownloadedChapterCountSingularFormat" xml:space="preserve">
+  <data name="DownloadedChapterCountSingularFormat" xml:space="preserve">
     <value>已下載 {0} 章</value>
   </data>
-  <data name="NovelReadStatLabel" xml:space="preserve">
+  <data name="ReadStatLabel" xml:space="preserve">
     <value>在讀</value>
   </data>
-  <data name="NovelWordStatLabel" xml:space="preserve">
+  <data name="WordStatLabel" xml:space="preserve">
     <value>總字數</value>
   </data>
-  <data name="NovelStatusStatLabel" xml:space="preserve">
+  <data name="BookStatusStatLabel" xml:space="preserve">
     <value>連載狀態</value>
   </data>
   <data name="NovelFetchingChapterContent" xml:space="preserve">
@@ -2072,60 +2036,57 @@
     <value>{0} 章已下載完成！</value>
   </data>
   <data name="PartialChaptersDownloadFailedFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 章，失敗章節：{2}</value>
+    <value>已完成 {0}/{1} 章，下載失敗的章節：{2}</value>
   </data>
   <data name="PartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 章，失敗章節：{2}</value>
+    <value>已完成 {0}/{1} 章，下載失敗的章節：{2}</value>
   </data>
   <data name="KeptCompletedChaptersCleanedFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成章節，未完成檔案已清理。</value>
+    <value>已保留 {0} 章，未完成的檔案已清理。</value>
   </data>
   <data name="KeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成章節，未完成檔案已清理。</value>
+    <value>已保留 {0} 章，未完成的檔案已清理。</value>
   </data>
   <data name="RetryingFailedChaptersFormat" xml:space="preserve">
     <value>正在重試失敗章節（第 {0} 輪，剩餘 {1} 章）…</value>
   </data>
-  <data name="NovelExportingItemFormat" xml:space="preserve">
+  <data name="ExportingItemFormat" xml:space="preserve">
     <value>正在匯出 {0}</value>
   </data>
   <data name="ExportItemCompletedFormat" xml:space="preserve">
-    <value>匯出完成 {0}</value>
+    <value>匯出完成：{0}</value>
+  </data>
+  <data name="ExportItemFailedFormat" xml:space="preserve">
+    <value>匯出失敗：{0}</value>
   </data>
   <data name="ExportItemCancelledFormat" xml:space="preserve">
-    <value>已取消匯出 {0}</value>
+    <value>已取消匯出：{0}</value>
   </data>
-  <data name="NovelFileExportedFormat" xml:space="preserve">
+  <data name="FileExportedFormat" xml:space="preserve">
     <value>已匯出檔案：{0}</value>
   </data>
   <data name="NovelPartialChaptersExportedFormat" xml:space="preserve">
     <value>已匯出 {0}（{1}/{2} 章），缺失章節：{3}</value>
   </data>
-  <data name="NovelExportCancelledFormat" xml:space="preserve">
+  <data name="ExportCancelledFormat" xml:space="preserve">
     <value>{0} 匯出已取消。</value>
   </data>
   <data name="NovelExportNoChaptersLoaded" xml:space="preserve">
     <value>未取得可匯出的章節內容。</value>
   </data>
-  <data name="ComicDetail" xml:space="preserve">
-    <value>詳情</value>
-  </data>
-  <data name="ComicBookmark" xml:space="preserve">
+  <data name="Bookmark" xml:space="preserve">
     <value>書籤</value>
-  </data>
-  <data name="ComicRecommended" xml:space="preserve">
-    <value>推薦</value>
   </data>
   <data name="ComicRelatedNovel" xml:space="preserve">
     <value>相關小說</value>
   </data>
-  <data name="ComicBookmarkAdded" xml:space="preserve">
+  <data name="BookmarkAdded" xml:space="preserve">
     <value>已新增書籤</value>
   </data>
-  <data name="ComicBookmarkRemoved" xml:space="preserve">
+  <data name="BookmarkRemoved" xml:space="preserve">
     <value>已移除書籤</value>
   </data>
-  <data name="ComicNoBookmarks" xml:space="preserve">
+  <data name="NoBookmarks" xml:space="preserve">
     <value>暫無書籤</value>
   </data>
   <data name="ComicNoBookmarksDescription" xml:space="preserve">
@@ -2140,9 +2101,6 @@
   <data name="ComicNoRelatedNovels" xml:space="preserve">
     <value>暫無相關小說</value>
   </data>
-  <data name="ComicNoDescription" xml:space="preserve">
-    <value>暫無簡介</value>
-  </data>
   <data name="ComicLoadFailed" xml:space="preserve">
     <value>漫畫載入失敗</value>
   </data>
@@ -2151,9 +2109,6 @@
   </data>
   <data name="ComicImageLoadFailed" xml:space="preserve">
     <value>圖片載入失敗，點擊重試</value>
-  </data>
-  <data name="ComicRetry" xml:space="preserve">
-    <value>重試</value>
   </data>
   <data name="ComicPreviousChapter" xml:space="preserve">
     <value>上一話</value>
@@ -2179,9 +2134,6 @@
   <data name="ComicCopyChapterTitle" xml:space="preserve">
     <value>複製話次標題</value>
   </data>
-  <data name="ComicCopied" xml:space="preserve">
-    <value>已複製到剪貼簿</value>
-  </data>
   <data name="ComicLocateCurrent" xml:space="preserve">
     <value>定位目前話次</value>
   </data>
@@ -2194,19 +2146,19 @@
   <data name="ComicChapterCountSingularFormat" xml:space="preserve">
     <value>共 {0} 話</value>
   </data>
-  <data name="ComicTotalReadCountFormat" xml:space="preserve">
-    <value>{0} 次閱讀</value>
+  <data name="TotalReadCountFormat" xml:space="preserve">
+    <value>{0} 閱讀</value>
   </data>
-  <data name="ComicTotalReadCountSingularFormat" xml:space="preserve">
-    <value>{0} 次閱讀</value>
+  <data name="TotalReadCountSingularFormat" xml:space="preserve">
+    <value>{0} 閱讀</value>
   </data>
-  <data name="ComicFavoriteCountFormat" xml:space="preserve">
+  <data name="FavoriteCountFormat" xml:space="preserve">
     <value>{0} 收藏</value>
   </data>
-  <data name="ComicFavoriteCountSingularFormat" xml:space="preserve">
+  <data name="FavoriteCountSingularFormat" xml:space="preserve">
     <value>{0} 收藏</value>
   </data>
-  <data name="ComicTotalReadStatLabel" xml:space="preserve">
+  <data name="TotalReadStatLabel" xml:space="preserve">
     <value>總閱讀量</value>
   </data>
   <data name="ComicUseGlobalSettingsDescription" xml:space="preserve">
@@ -2214,9 +2166,6 @@
   </data>
   <data name="ComicTabDisplay" xml:space="preserve">
     <value>畫面</value>
-  </data>
-  <data name="ComicTabRead" xml:space="preserve">
-    <value>閱讀</value>
   </data>
   <data name="ComicWidthMode" xml:space="preserve">
     <value>顯示寬度模式</value>
@@ -2236,20 +2185,8 @@
   <data name="ComicMaxPixelWidthValue" xml:space="preserve">
     <value>最大顯示寬度</value>
   </data>
-  <data name="ComicCanvasSystem" xml:space="preserve">
-    <value>透明</value>
-  </data>
-  <data name="ComicCanvasLight" xml:space="preserve">
-    <value>淺色</value>
-  </data>
-  <data name="ComicCanvasDark" xml:space="preserve">
-    <value>深色</value>
-  </data>
   <data name="ComicCanvasBlack" xml:space="preserve">
     <value>純黑</value>
-  </data>
-  <data name="ComicCanvasCustom" xml:space="preserve">
-    <value>自訂</value>
   </data>
   <data name="ComicUseCustomCanvasTheme" xml:space="preserve">
     <value>使用自訂畫布背景</value>
@@ -2274,9 +2211,6 @@
   </data>
   <data name="ComicShowCatalogThumbnails" xml:space="preserve">
     <value>目錄顯示話次縮圖</value>
-  </data>
-  <data name="ComicResetSettings" xml:space="preserve">
-    <value>恢復預設設定</value>
   </data>
   <data name="ComicDownloadCurrentChapter" xml:space="preserve">
     <value>下載目前話</value>
@@ -2347,31 +2281,22 @@
     <value>{0} 話已下載完成！</value>
   </data>
   <data name="ComicPartialChaptersDownloadFailedFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 話，失敗話次：{2}</value>
+    <value>已完成 {0}/{1} 話，下載失敗的話次：{2}</value>
   </data>
   <data name="ComicPartialChaptersDownloadFailedSingularFormat" xml:space="preserve">
-    <value>已完成 {0}/{1} 話，失敗話次：{2}</value>
+    <value>已完成 {0}/{1} 話，下載失敗的話次：{2}</value>
   </data>
   <data name="ComicKeptCompletedChaptersCleanedFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成話次，未完成檔案已清理。</value>
+    <value>已保留 {0} 話，未完成的檔案已清理。</value>
   </data>
   <data name="ComicKeptCompletedChaptersCleanedSingularFormat" xml:space="preserve">
-    <value>已保留 {0} 個已完成話次，未完成檔案已清理。</value>
+    <value>已保留 {0} 話，未完成的檔案已清理。</value>
   </data>
   <data name="ComicRetryingFailedChaptersFormat" xml:space="preserve">
     <value>正在重試失敗話次（第 {0} 輪，剩餘 {1} 話）…</value>
   </data>
-  <data name="ComicExportingCbzFormat" xml:space="preserve">
-    <value>正在匯出 {0}</value>
-  </data>
-  <data name="ComicCbzExportedFormat" xml:space="preserve">
-    <value>已匯出檔案：{0}</value>
-  </data>
   <data name="ComicPartialCbzExportedFormat" xml:space="preserve">
     <value>已匯出 {0}（{1}/{2} 話），缺失話次：{3}</value>
-  </data>
-  <data name="ComicExportCancelledFormat" xml:space="preserve">
-    <value>{0} 匯出已取消。</value>
   </data>
   <data name="ComicExportNoChaptersLoaded" xml:space="preserve">
     <value>未取得可匯出的話次圖片。</value>
@@ -2382,7 +2307,7 @@
   <data name="AudiobookHumanVoiceLabel" xml:space="preserve">
     <value>真人講書</value>
   </data>
-  <data name="AudiobookAutoPlayNextChapter" xml:space="preserve">
+  <data name="AutoPlayNextChapter" xml:space="preserve">
     <value>自動連播下一章</value>
   </data>
   <data name="AudiobookAutoScrollSubtitle" xml:space="preserve">
@@ -2418,10 +2343,10 @@
   <data name="AudiobookEmptyCatalog" xml:space="preserve">
     <value>暫無音訊章節</value>
   </data>
-  <data name="AudiobookForward15" xml:space="preserve">
+  <data name="Forward15Seconds" xml:space="preserve">
     <value>快轉 15 秒</value>
   </data>
-  <data name="AudiobookRewind15" xml:space="preserve">
+  <data name="Rewind15Seconds" xml:space="preserve">
     <value>倒退 15 秒</value>
   </data>
   <data name="AudiobookListenStatFormat" xml:space="preserve">
@@ -2430,13 +2355,13 @@
   <data name="AudiobookListenStatLabel" xml:space="preserve">
     <value>在聽人數</value>
   </data>
-  <data name="AudiobookTotalListenStatFormat" xml:space="preserve">
-    <value>{0} 次收聽</value>
+  <data name="TotalListenCountFormat" xml:space="preserve">
+    <value>{0} 收聽</value>
   </data>
-  <data name="AudiobookTotalListenStatSingularFormat" xml:space="preserve">
-    <value>{0} 次收聽</value>
+  <data name="TotalListenCountSingularFormat" xml:space="preserve">
+    <value>{0} 收聽</value>
   </data>
-  <data name="AudiobookTotalListenStatLabel" xml:space="preserve">
+  <data name="TotalListenStatLabel" xml:space="preserve">
     <value>累計收聽量</value>
   </data>
   <data name="AudiobookLoadFailed" xml:space="preserve">
@@ -2447,12 +2372,6 @@
   </data>
   <data name="AudiobookMiniExpand" xml:space="preserve">
     <value>展開播控條</value>
-  </data>
-  <data name="AudiobookNextChapter" xml:space="preserve">
-    <value>下一章</value>
-  </data>
-  <data name="AudiobookPreviousChapter" xml:space="preserve">
-    <value>上一章</value>
   </data>
   <data name="AudiobookNoNarratorOthers" xml:space="preserve">
     <value>暫無主播其他作品</value>
@@ -2466,7 +2385,7 @@
   <data name="AudiobookNoTones" xml:space="preserve">
     <value>暫無可用音色</value>
   </data>
-  <data name="AudiobookOpenPlayerPage" xml:space="preserve">
+  <data name="OpenAudiobookPlayer" xml:space="preserve">
     <value>開啟聽書頁</value>
   </data>
   <data name="AudiobookPlayFailed" xml:space="preserve">
@@ -2478,17 +2397,11 @@
   <data name="AudiobookReadAlongDescription" xml:space="preserve">
     <value>開啟原著小說並同步高亮朗讀位置</value>
   </data>
-  <data name="AudiobookStatusStatLabel" xml:space="preserve">
-    <value>連載狀態</value>
-  </data>
-  <data name="AudiobookStopAndClose" xml:space="preserve">
+  <data name="StopListening" xml:space="preserve">
     <value>停止朗讀</value>
   </data>
   <data name="AudiobookSubtitleFontSize" xml:space="preserve">
     <value>字幕字型大小</value>
-  </data>
-  <data name="AudiobookTabInfo" xml:space="preserve">
-    <value>詳情</value>
   </data>
   <data name="AudiobookTabNarratorOthers" xml:space="preserve">
     <value>主播其他作品</value>
@@ -2511,14 +2424,8 @@
   <data name="AudiobookFetchingChapterMedia" xml:space="preserve">
     <value>正在解析音訊位址…</value>
   </data>
-  <data name="AudiobookDownloadingSingleProgressFormat" xml:space="preserve">
+  <data name="DownloadedFormat" xml:space="preserve">
     <value>已下載 {0}</value>
-  </data>
-  <data name="AudiobookSingleChapterDownloadedFormat" xml:space="preserve">
-    <value>已下載 {0}</value>
-  </data>
-  <data name="AudiobookSingleChapterDownloadFailedFormat" xml:space="preserve">
-    <value>下載失敗：{0}</value>
   </data>
   <data name="AudiobookBatchDownloadCompletedFormat" xml:space="preserve">
     <value>已完成 {0} 章下載</value>
@@ -2577,11 +2484,11 @@
   <data name="UpdateTime" xml:space="preserve">
     <value>更新時間</value>
   </data>
-  <data name="VideoPlayStatFormat" xml:space="preserve">
-    <value>{0} 次播放</value>
+  <data name="PlayCountFormat" xml:space="preserve">
+    <value>{0} 播放</value>
   </data>
-  <data name="VideoPlayStatSingularFormat" xml:space="preserve">
-    <value>{0} 次播放</value>
+  <data name="PlayCountSingularFormat" xml:space="preserve">
+    <value>{0} 播放</value>
   </data>
   <data name="VideoHeatStatFormat" xml:space="preserve">
     <value>{0} 熱度</value>

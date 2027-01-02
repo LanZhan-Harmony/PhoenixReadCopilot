@@ -171,19 +171,19 @@
                             VerticalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="6">
-                    <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookPreviousChapter}"
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.PreviousChapter}"
                             Command="{x:Bind ViewModel.PreviousChapterCommand, Mode=OneWay}"
                             IsEnabled="{x:Bind ViewModel.CanPreviousChapter, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookPreviousChapter}">
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.PreviousChapter}">
                         <ic:SymbolIcon FontSize="15" Symbol="Previous"/>
                     </Button>
 
                     <Button x:Name="RewindButton"
-                            AutomationProperties.Name="{x:Bind strings:Resources.AudiobookRewind15}"
+                            AutomationProperties.Name="{x:Bind strings:Resources.Rewind15Seconds}"
                             Command="{x:Bind ViewModel.SeekBack15Command, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookRewind15}">
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Rewind15Seconds}">
                         <ic:SymbolIcon FontSize="15" Symbol="SkipBack15"/>
                     </Button>
 
@@ -208,18 +208,18 @@
                     </Grid>
 
                     <Button x:Name="ForwardButton"
-                            AutomationProperties.Name="{x:Bind strings:Resources.AudiobookForward15}"
+                            AutomationProperties.Name="{x:Bind strings:Resources.Forward15Seconds}"
                             Command="{x:Bind ViewModel.SeekForward15Command, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookForward15}">
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Forward15Seconds}">
                         <ic:SymbolIcon FontSize="15" Symbol="SkipForward15"/>
                     </Button>
 
-                    <Button AutomationProperties.Name="{x:Bind strings:Resources.AudiobookNextChapter}"
+                    <Button AutomationProperties.Name="{x:Bind strings:Resources.NextChapter}"
                             Command="{x:Bind ViewModel.NextChapterCommand, Mode=OneWay}"
                             IsEnabled="{x:Bind ViewModel.CanNextChapter, Mode=OneWay}"
                             Style="{StaticResource CircleIconButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookNextChapter}">
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.NextChapter}">
                         <ic:SymbolIcon FontSize="15" Symbol="Next"/>
                     </Button>
                 </StackPanel>

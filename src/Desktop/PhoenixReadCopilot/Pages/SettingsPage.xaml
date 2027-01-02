@@ -152,7 +152,7 @@
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>
 
-                <community:SettingsExpander Description="{x:Bind strings:Resources.DownloadSettingDescription}" Header="{x:Bind strings:Resources.DownloadSetting}">
+                <community:SettingsExpander Description="{x:Bind strings:Resources.DownloadSettingDescription}" Header="{x:Bind strings:Resources.Download}">
                     <community:SettingsExpander.HeaderIcon>
                         <ic:SymbolIcon Symbol="ArrowDownload"/>
                     </community:SettingsExpander.HeaderIcon>
@@ -500,7 +500,7 @@
                         <community:SettingsCard Header="{x:Bind strings:Resources.CleanLogger}">
                             <Button x:Name="CleanLoggerButton"
                                     Command="{x:Bind ViewModel.CleanLoggerCommand}"
-                                    Content="{x:Bind strings:Resources.Clean}"/>
+                                    Content="{x:Bind strings:Resources.Clear}"/>
                         </community:SettingsCard>
                     </community:SettingsExpander.Items>
                 </community:SettingsExpander>

@@ -113,7 +113,7 @@
             <comp:EmptyHolder Description="{x:Bind strings:Resources.ComicChapterLoadFailed}" Symbol="Image"/>
             <Button HorizontalAlignment="Center"
                     Click="OnRetryChapterClick"
-                    Content="{x:Bind strings:Resources.ComicRetry}"/>
+                    Content="{x:Bind strings:Resources.Retry}"/>
         </StackPanel>
     </Grid>
 </UserControl>

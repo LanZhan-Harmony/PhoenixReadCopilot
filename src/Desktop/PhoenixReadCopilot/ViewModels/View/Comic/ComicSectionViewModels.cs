@@ -154,7 +154,7 @@ internal sealed partial class ComicInfoSectionViewModel(
 ) : ViewModelBase, IComicSectionViewModel
 {
     public ComicSectionType SectionType => ComicSectionType.Detail;
-    public string Title => Resources.ComicDetail;
+    public string Title => Resources.Details;
 
     public ObservableCollection<string> Tags { get; } = [];
 
@@ -236,7 +236,7 @@ internal sealed partial class ComicInfoSectionViewModel(
         UpdatedAtUnixSeconds = comic.UpdatedAtUnixSeconds;
         Description = !string.IsNullOrWhiteSpace(comic.Description)
             ? comic.Description.Trim()
-            : Resources.ComicNoDescription;
+            : Resources.NoDescription;
         CoverUri = UriHelper.TryCreateAbsolute(comic.CoverUrl);
         Score = comic.Score;
         ActiveReaderCount = comic.ActiveReaderCount;
@@ -338,7 +338,7 @@ internal sealed partial class ComicBookmarkSectionViewModel(
 ) : ViewModelBase, IComicSectionViewModel
 {
     public ComicSectionType SectionType => ComicSectionType.Bookmark;
-    public string Title => Resources.ComicBookmark;
+    public string Title => Resources.Bookmark;
 
     public ObservableCollection<ComicBookmarkItemViewModel> Items { get; } = [];
 
@@ -371,7 +371,7 @@ internal sealed partial class ComicRecommendedSectionViewModel(Action<Comic> onO
         IComicSectionViewModel
 {
     public ComicSectionType SectionType => ComicSectionType.Recommended;
-    public string Title => Resources.ComicRecommended;
+    public string Title => Resources.Recommended;
 
     public ObservableCollection<ComicRelatedItemViewModel> Items { get; } = [];
 

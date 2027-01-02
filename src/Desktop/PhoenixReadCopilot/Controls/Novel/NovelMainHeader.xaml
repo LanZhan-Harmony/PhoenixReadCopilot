@@ -75,22 +75,22 @@
                                 Width="32"
                                 Height="28"
                                 Padding="0"
-                                AutomationProperties.Name="{x:Bind strings:Resources.NovelPreviousChapter}"
+                                AutomationProperties.Name="{x:Bind strings:Resources.PreviousChapter}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Command="{x:Bind ViewModel.PreviousChapterCommand, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelPreviousChapter}">
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.PreviousChapter}">
                             <ic:SymbolIcon FontSize="12" Symbol="ChevronDoubleLeft"/>
                         </Button>
                         <Button Grid.Column="1"
                                 Width="32"
                                 Height="28"
                                 Padding="0"
-                                AutomationProperties.Name="{x:Bind strings:Resources.NovelPreviousPage}"
+                                AutomationProperties.Name="{x:Bind strings:Resources.PreviousPage}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Command="{x:Bind ViewModel.PreviousActionCommand, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelPreviousPage}">
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.PreviousPage}">
                             <ic:SymbolIcon FontSize="12" Symbol="ChevronLeft"/>
                         </Button>
                         <TextBlock Grid.Column="2"
@@ -105,22 +105,22 @@
                                 Width="32"
                                 Height="28"
                                 Padding="0"
-                                AutomationProperties.Name="{x:Bind strings:Resources.NovelNextPage}"
+                                AutomationProperties.Name="{x:Bind strings:Resources.NextPage}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Command="{x:Bind ViewModel.NextActionCommand, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelNextPage}">
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.NextPage}">
                             <ic:SymbolIcon FontSize="12" Symbol="ChevronRight"/>
                         </Button>
                         <Button Grid.Column="4"
                                 Width="32"
                                 Height="28"
                                 Padding="0"
-                                AutomationProperties.Name="{x:Bind strings:Resources.NovelNextChapter}"
+                                AutomationProperties.Name="{x:Bind strings:Resources.NextChapter}"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Command="{x:Bind ViewModel.NextChapterCommand, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind strings:Resources.NovelNextChapter}">
+                                ToolTipService.ToolTip="{x:Bind strings:Resources.NextChapter}">
                             <ic:SymbolIcon FontSize="12" Symbol="ChevronDoubleRight"/>
                         </Button>
                     </Grid>

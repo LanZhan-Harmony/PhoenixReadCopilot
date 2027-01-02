@@ -126,7 +126,7 @@ internal sealed partial class AudiobookCatalogSectionViewModel(
 /// 有声听书详情标签页视图模型.
 /// </summary>
 internal sealed partial class AudiobookInfoSectionViewModel(AudiobookPageViewModel owner)
-    : AudiobookSectionViewModelBase(AudiobookSectionType.Info, Resources.AudiobookTabInfo)
+    : AudiobookSectionViewModelBase(AudiobookSectionType.Info, Resources.Details)
 {
     public AudiobookPageViewModel Owner { get; } = owner;
 

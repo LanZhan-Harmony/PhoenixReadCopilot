@@ -29,7 +29,7 @@
                             Symbol="Eye"
                             Text="{x:Bind cvt:Converter.AudiobookTotalListenStatText(ViewModel.TotalListenCount), Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookTotalListenStatLabel}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.TotalListenStatLabel}"
                             Visibility="{x:Bind cvt:Converter.LongCountToVisibility(ViewModel.TotalListenCount), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"
@@ -43,7 +43,7 @@
                             Symbol="Info"
                             Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
                             TextBrush="{ThemeResource TextFillColorTertiaryBrush}"
-                            ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookStatusStatLabel}"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.BookStatusStatLabel}"
                             Visibility="{x:Bind cvt:Converter.StringToVisibility(ViewModel.StatusText), Mode=OneWay}"/>
         <comp:IconTextBlock VerticalAlignment="Center"
                             IconBrush="{ThemeResource TextFillColorSecondaryBrush}"

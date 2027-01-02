@@ -255,7 +255,7 @@ internal sealed partial class DramaReviewSectionDetailViewModel(
     private DramaReviewItemViewModel? _replyItem;
 
     /// <inheritdoc/>
-    public string Title => Strings.Resources.UserReviews;
+    public string Title => Strings.Resources.DramaReviews;
 
     [ObservableProperty]
     public partial string ReplyTarget { get; set; } = string.Empty;

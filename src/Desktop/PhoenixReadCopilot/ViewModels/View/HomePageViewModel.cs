@@ -119,7 +119,7 @@ internal sealed partial class HomePageViewModel : LayoutPageViewModelBase
 
         _recommendSection = new HomeSectionItemViewModel(
             HomeSectionType.Recommend,
-            Resources.Recommend,
+            Resources.Recommended,
             this
         );
         _newArrivalSection = new HomeSectionItemViewModel(

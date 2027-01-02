@@ -246,7 +246,7 @@ internal sealed partial class AudiobookMiniPlayerBar : UserControl
         else
         {
             ToolTipService.SetToolTip(CoverButton, _cachedTip);
-            AutomationProperties.SetName(CoverButton, Strings.Resources.AudiobookOpenPlayerPage);
+            AutomationProperties.SetName(CoverButton, Strings.Resources.OpenAudiobookPlayer);
         }
     }
 

@@ -38,7 +38,7 @@
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         HorizontalContentAlignment="Left"
-                        AutomationProperties.Name="{x:Bind strings:Resources.AudiobookOpenPlayerPage}"
+                        AutomationProperties.Name="{x:Bind strings:Resources.OpenAudiobookPlayer}"
                         Background="Transparent"
                         BorderThickness="0"
                         Click="OnOpenPageClick"
@@ -104,11 +104,11 @@
                         Height="22"
                         Padding="0"
                         VerticalAlignment="Center"
-                        AutomationProperties.Name="{x:Bind strings:Resources.AudiobookStopAndClose}"
+                        AutomationProperties.Name="{x:Bind strings:Resources.StopListening}"
                         Click="OnCloseClick"
                         CornerRadius="11"
                         Style="{StaticResource IconButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind strings:Resources.AudiobookStopAndClose}">
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.StopListening}">
                     <ic:SymbolIcon FontSize="10" Symbol="Dismiss"/>
                 </Button>
             </Grid>
@@ -133,7 +133,7 @@
                 Padding="0"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
-                AutomationProperties.Name="{x:Bind strings:Resources.AudiobookOpenPlayerPage}"
+                AutomationProperties.Name="{x:Bind strings:Resources.OpenAudiobookPlayer}"
                 Background="Transparent"
                 BorderBrush="Transparent"
                 BorderThickness="0"

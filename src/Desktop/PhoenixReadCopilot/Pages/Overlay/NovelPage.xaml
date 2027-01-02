@@ -122,7 +122,7 @@
             <comp:EmptyHolder Description="{x:Bind strings:Resources.NovelLoadFailed}" Symbol="Book"/>
             <Button HorizontalAlignment="Center"
                     Command="{x:Bind ViewModel.RetryLoadPageCommand, Mode=OneWay}"
-                    Content="{x:Bind strings:Resources.NovelRetry}"/>
+                    Content="{x:Bind strings:Resources.Retry}"/>
         </StackPanel>
     </Grid>
 </Page>

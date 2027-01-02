@@ -121,7 +121,7 @@
             <comp:EmptyHolder Description="{x:Bind strings:Resources.ComicLoadFailed}" Symbol="Image"/>
             <Button HorizontalAlignment="Center"
                     Command="{x:Bind ViewModel.RetryLoadPageCommand, Mode=OneWay}"
-                    Content="{x:Bind strings:Resources.ComicRetry}"/>
+                    Content="{x:Bind strings:Resources.Retry}"/>
         </StackPanel>
     </Grid>
 </Page>

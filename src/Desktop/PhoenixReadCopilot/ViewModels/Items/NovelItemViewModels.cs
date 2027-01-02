@@ -34,8 +34,8 @@ internal sealed partial class NovelChapterItemViewModel(
         chapter.WordCount > 0
             ? FormatHelper.FormatPlural(
                 chapter.WordCount,
-                Resources.NovelWordCountSingularFormat,
-                Resources.NovelWordCountFormat
+                Resources.WordCountCompactSingularFormat,
+                Resources.WordCountCompactFormat
             )
             : string.Empty;
 

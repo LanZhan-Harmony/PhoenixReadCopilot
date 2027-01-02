@@ -72,7 +72,7 @@
                     <SelectorBarItem x:Name="RecommendSelectorItem"
                                      Style="{StaticResource TokenViewSelectorBarItemStyle}"
                                      Tag="Recommend"
-                                     Text="{x:Bind strings:Resources.Recommend}">
+                                     Text="{x:Bind strings:Resources.Recommended}">
                         <SelectorBarItem.Icon>
                             <ic:SymbolIcon IconVariant="Filled" Symbol="RibbonStar"/>
                         </SelectorBarItem.Icon>

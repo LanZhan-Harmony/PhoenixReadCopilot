@@ -198,7 +198,7 @@ internal sealed partial class NovelDiscoverPageViewModel : LayoutPageViewModelBa
 
         _recommendSection = new NovelDiscoverSectionItemViewModel(
             RecommendSectionId,
-            Resources.Recommend,
+            Resources.Recommended,
             isRecommend: true,
             pageViewModel: this
         );

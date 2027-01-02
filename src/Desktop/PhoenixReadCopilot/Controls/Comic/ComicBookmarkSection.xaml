@@ -77,9 +77,9 @@
             </ScrollViewer>
         </comp:RevealFocusPanel>
 
-        <comp:EmptyHolder Description="{x:Bind strings:Resources.ComicNoBookmarksDescription}"
+        <comp:EmptyHolder Title="{x:Bind strings:Resources.NoBookmarks}"
+                          Description="{x:Bind strings:Resources.ComicNoBookmarksDescription}"
                           Symbol="Bookmark"
-                          Title="{x:Bind strings:Resources.ComicNoBookmarks}"
                           Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
     </Grid>
 </UserControl>

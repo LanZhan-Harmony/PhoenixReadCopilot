@@ -11,7 +11,7 @@ internal static partial class Converter
     public static string ReplyCommentText(long count) =>
         FormatHelper.FormatPlural(
             count,
-            Resources.MoreReplyDisplaySingular,
-            Resources.MoreReplyDisplay
+            Resources.ReplyCountSingularFormat,
+            Resources.ReplyCountFormat
         );
 }

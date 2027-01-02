@@ -518,13 +518,13 @@ internal sealed partial class UserSpacePageViewModel
                 // 评论
                 UserSpaceSectionItemViewModel reviewsSection = new(
                     "Reviews",
-                    Resources.UserReviews,
+                    Resources.DramaReviews,
                     Symbol.Comment
                 );
                 reviewsSection.SubTabs.Add(
                     new UserSpaceSubTabItemViewModel(
                         "Review",
-                        Resources.UserReviews,
+                        Resources.DramaReviews,
                         UserWorkSubTab.Review
                     )
                 );
@@ -615,7 +615,7 @@ internal sealed partial class UserSpacePageViewModel
                             Symbol.DesignIdeas
                         );
                         circleSection.SubTabs.Add(
-                            new UserSpaceSubTabItemViewModel("Post", Resources.Posts, "CirclePost")
+                            new UserSpaceSubTabItemViewModel("Post", Resources.Post, "CirclePost")
                         );
                         circleSection.SubTabs.Add(
                             new UserSpaceSubTabItemViewModel(

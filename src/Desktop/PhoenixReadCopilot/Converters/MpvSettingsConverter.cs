@@ -37,7 +37,7 @@ internal static partial class Converter
         mode switch
         {
             MpvProfileMode.Fast => Resources.MpvProfileFast,
-            MpvProfileMode.Default => Resources.MpvProfileDefault,
+            MpvProfileMode.Default => Resources.Default,
             MpvProfileMode.HighQuality => Resources.MpvProfileHighQuality,
             _ => Resources.MpvProfileFast,
         };
@@ -48,11 +48,11 @@ internal static partial class Converter
     public static string MpvHrSeekToText(MpvHrSeekMode mode) =>
         mode switch
         {
-            MpvHrSeekMode.Default => Resources.MpvHrSeekDefault,
+            MpvHrSeekMode.Default => Resources.Default,
             MpvHrSeekMode.Yes => Resources.MpvHrSeekYes,
             MpvHrSeekMode.No => Resources.MpvHrSeekNo,
             MpvHrSeekMode.Absolute => Resources.MpvHrSeekAbsolute,
-            _ => Resources.MpvHrSeekDefault,
+            _ => Resources.Default,
         };
 
     /// <summary>
@@ -65,7 +65,7 @@ internal static partial class Converter
             MpvLogVerbosity.Fatal => Resources.MpvLogFatal,
             MpvLogVerbosity.Error => Resources.MpvLogError,
             MpvLogVerbosity.Warn => Resources.MpvLogWarn,
-            MpvLogVerbosity.Info => Resources.MpvLogInfo,
+            MpvLogVerbosity.Info => Resources.Information,
             MpvLogVerbosity.V => Resources.MpvLogVerbose,
             MpvLogVerbosity.Debug => Resources.MpvLogDebug,
             _ => Resources.MpvLogWarn,

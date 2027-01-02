@@ -128,7 +128,7 @@
                                    Text="{x:Bind strings:Resources.SwitchToOnlinePlayback}"/>
                         <TextBlock FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="{x:Bind strings:Resources.SwitchToOnlinePlaybackDescription}"
+                                   Text="{x:Bind strings:Resources.SwitchToOnlineDescription}"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <ProgressRing Grid.Column="2"

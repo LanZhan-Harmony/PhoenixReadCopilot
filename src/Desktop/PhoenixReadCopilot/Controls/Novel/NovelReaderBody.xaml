@@ -96,10 +96,10 @@
                     Grid.Column="0"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Bottom"
-                    AutomationProperties.Name="{x:Bind strings:Resources.NovelPreviousPage}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.PreviousPage}"
                     Command="{x:Bind ViewModel.PreviousActionCommand, Mode=OneWay}"
                     Style="{StaticResource NovelPageNavButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind strings:Resources.NovelPreviousPage}">
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.PreviousPage}">
                 <ic:SymbolIcon FontSize="16" Symbol="ChevronLeft"/>
             </Button>
 
@@ -153,10 +153,10 @@
                 </Border>
 
                 <Button x:Name="BottomNextButton"
-                        AutomationProperties.Name="{x:Bind strings:Resources.NovelNextPage}"
+                        AutomationProperties.Name="{x:Bind strings:Resources.NextPage}"
                         Command="{x:Bind ViewModel.NextActionCommand, Mode=OneWay}"
                         Style="{StaticResource NovelPageNavButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind strings:Resources.NovelNextPage}">
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.NextPage}">
                     <ic:SymbolIcon FontSize="16" Symbol="ChevronRight"/>
                 </Button>
             </StackPanel>
@@ -172,7 +172,7 @@
             <comp:EmptyHolder Description="{x:Bind strings:Resources.NovelChapterLoadFailed}" Symbol="Warning"/>
             <Button HorizontalAlignment="Center"
                     Command="{x:Bind ViewModel.RetryLoadChapterCommand, Mode=OneWay}"
-                    Content="{x:Bind strings:Resources.NovelRetry}"/>
+                    Content="{x:Bind strings:Resources.Retry}"/>
         </StackPanel>
     </Grid>
 </UserControl>

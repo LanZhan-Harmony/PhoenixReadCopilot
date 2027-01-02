@@ -19,12 +19,12 @@ internal static partial class Converter
     public static string ComicCanvasThemeToText(ComicCanvasTheme theme) =>
         theme switch
         {
-            ComicCanvasTheme.System => Resources.ComicCanvasSystem,
-            ComicCanvasTheme.Light => Resources.ComicCanvasLight,
-            ComicCanvasTheme.Dark => Resources.ComicCanvasDark,
+            ComicCanvasTheme.System => Resources.Transparent,
+            ComicCanvasTheme.Light => Resources.Light,
+            ComicCanvasTheme.Dark => Resources.Dark,
             ComicCanvasTheme.Black => Resources.ComicCanvasBlack,
-            ComicCanvasTheme.Custom => Resources.ComicCanvasCustom,
-            _ => Resources.ComicCanvasSystem,
+            ComicCanvasTheme.Custom => Resources.Custom,
+            _ => Resources.Transparent,
         };
 
     public static string ComicWheelScrollSpeedText(double speed) => $"{speed:0.#}×";
@@ -52,8 +52,8 @@ internal static partial class Converter
         totalReadCount > 0
             ? FormatHelper.FormatCompactPlural(
                 totalReadCount,
-                Resources.ComicTotalReadCountSingularFormat,
-                Resources.ComicTotalReadCountFormat
+                Resources.TotalReadCountSingularFormat,
+                Resources.TotalReadCountFormat
             )
             : string.Empty;
 
@@ -61,8 +61,8 @@ internal static partial class Converter
         favoriteCount > 0
             ? FormatHelper.FormatCompactPlural(
                 favoriteCount,
-                Resources.ComicFavoriteCountSingularFormat,
-                Resources.ComicFavoriteCountFormat
+                Resources.FavoriteCountSingularFormat,
+                Resources.FavoriteCountFormat
             )
             : string.Empty;
 

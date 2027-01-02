@@ -11,8 +11,8 @@ internal static partial class Converter
     public static string AppThemeToText(AppTheme theme) =>
         theme switch
         {
-            AppTheme.Light => Resources.LightTheme,
-            AppTheme.Dark => Resources.DarkTheme,
+            AppTheme.Light => Resources.Light,
+            AppTheme.Dark => Resources.Dark,
             _ => Resources.SystemDefault,
         };
 }

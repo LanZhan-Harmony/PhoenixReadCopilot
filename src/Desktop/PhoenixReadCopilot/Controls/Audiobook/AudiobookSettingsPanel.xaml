@@ -53,7 +53,7 @@
                           OnContent=""/>
         </community:SettingsCard>
 
-        <community:SettingsCard Header="{x:Bind strings:Resources.AudiobookAutoPlayNextChapter}">
+        <community:SettingsCard Header="{x:Bind strings:Resources.AutoPlayNextChapter}">
             <ToggleSwitch MinWidth="0"
                           IsOn="{x:Bind ViewModel.AutoPlayNextChapter, Mode=TwoWay}"
                           OffContent=""

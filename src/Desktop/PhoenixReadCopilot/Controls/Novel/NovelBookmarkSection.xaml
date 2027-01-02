@@ -22,9 +22,9 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="items:NovelBookmarkItemViewModel">
-                            <Button HorizontalAlignment="Stretch"
+                            <Button Padding="12,10"
+                                    HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
-                                    Padding="12,10"
                                     AutomationProperties.Name="{x:Bind ChapterTitle}"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -80,9 +80,9 @@
             </ScrollViewer>
         </comp:RevealFocusPanel>
 
-        <comp:EmptyHolder Description="{x:Bind strings:Resources.NovelNoBookmarksDescription}"
+        <comp:EmptyHolder Title="{x:Bind strings:Resources.NoBookmarks}"
+                          Description="{x:Bind strings:Resources.NovelNoBookmarksDescription}"
                           Symbol="Bookmark"
-                          Title="{x:Bind strings:Resources.NovelNoBookmarks}"
                           Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"/>
     </Grid>
 </UserControl>

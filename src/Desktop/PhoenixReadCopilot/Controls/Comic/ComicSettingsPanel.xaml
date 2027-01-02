@@ -63,7 +63,7 @@
                 <comp:IconTextBlock IconSize="13"
                                     IconTextSpacing="6"
                                     Symbol="BookOpen"
-                                    Text="{x:Bind strings:Resources.ComicTabRead}"/>
+                                    Text="{x:Bind strings:Resources.Reading}"/>
             </RadioButton>
         </comp:UXRadioButtons>
 
@@ -223,6 +223,6 @@
         <Button Grid.Row="3"
                 HorizontalAlignment="Right"
                 Command="{x:Bind ViewModel.ResetToDefaultsCommand, Mode=OneWay}"
-                Content="{x:Bind strings:Resources.ComicResetSettings}"/>
+                Content="{x:Bind strings:Resources.ResetSettings}"/>
     </Grid>
 </UserControl>

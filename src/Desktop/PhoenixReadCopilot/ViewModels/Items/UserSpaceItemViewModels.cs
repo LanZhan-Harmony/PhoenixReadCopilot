@@ -378,8 +378,8 @@ internal sealed partial class UserBookItemViewModel : UserSpaceManageableItemVie
         BadgeText = localEntry is not null
             ? FormatHelper.FormatPlural(
                 localEntry.AvailableItems.Count,
-                Resources.NovelDownloadedChapterCountSingularFormat,
-                Resources.NovelDownloadedChapterCountFormat
+                Resources.DownloadedChapterCountSingularFormat,
+                Resources.DownloadedChapterCountFormat
             )
             : (
                 chapterNumber is > 0
@@ -582,8 +582,8 @@ internal sealed partial class UserAudiobookItemViewModel(
                 localEntry is not null
                     ? FormatHelper.FormatPlural(
                         localEntry.AvailableItems.Count,
-                        Resources.NovelDownloadedChapterCountSingularFormat,
-                        Resources.NovelDownloadedChapterCountFormat
+                        Resources.DownloadedChapterCountSingularFormat,
+                        Resources.DownloadedChapterCountFormat
                     )
                     : HistoryProgressFormatter.FormatBookStatusBadge(
                         audiobook.ChapterCount,

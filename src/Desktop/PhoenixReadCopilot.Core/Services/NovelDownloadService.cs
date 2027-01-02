@@ -460,7 +460,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             {
                 await _notificationService.RemoveNotificationAsync(tag);
                 _notificationService.ShowSystemNotification(
-                    title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                    title: "ExportItemFailedFormat".GetLocalized(details.Novel.Title),
                     message: "NovelExportNoChaptersLoaded".GetLocalized()
                 );
                 return null;
@@ -495,7 +495,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "ExportItemCancelledFormat".GetLocalized(details.Novel.Title),
-                message: "NovelExportCancelledFormat".GetLocalized(fileName)
+                message: "ExportCancelledFormat".GetLocalized(fileName)
             );
             return null;
         }
@@ -505,7 +505,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             _logger.ZLogError(ex, $"导出 EPUB 失败: novelId={details.Novel.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                title: "ExportItemFailedFormat".GetLocalized(details.Novel.Title),
                 message: ex.Message
             );
             return null;
@@ -551,7 +551,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             {
                 await _notificationService.RemoveNotificationAsync(tag);
                 _notificationService.ShowSystemNotification(
-                    title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                    title: "ExportItemFailedFormat".GetLocalized(details.Novel.Title),
                     message: "NovelExportNoChaptersLoaded".GetLocalized()
                 );
                 return null;
@@ -608,7 +608,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "ExportItemCancelledFormat".GetLocalized(details.Novel.Title),
-                message: "NovelExportCancelledFormat".GetLocalized(fileName)
+                message: "ExportCancelledFormat".GetLocalized(fileName)
             );
             return null;
         }
@@ -618,7 +618,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
             _logger.ZLogError(ex, $"导出 TXT 失败: novelId={details.Novel.Id}");
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
-                title: "DownloadItemFailedFormat".GetLocalized(details.Novel.Title),
+                title: "ExportItemFailedFormat".GetLocalized(details.Novel.Title),
                 message: ex.Message
             );
             return null;
@@ -714,7 +714,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
 
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: "NovelExportingItemFormat".GetLocalized(details.Novel.Title),
+            headerTitle: "ExportingItemFormat".GetLocalized(details.Novel.Title),
             progressBarTitle: fileName,
             status: "PreparingChapterDownloadFormat".GetLocalizedPlural(
                 total,
@@ -770,7 +770,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         {
             _notificationService.UpdateProgressNotification(
                 tag: tag,
-                headerTitle: "NovelExportingItemFormat".GetLocalized(details.Novel.Title),
+                headerTitle: "ExportingItemFormat".GetLocalized(details.Novel.Title),
                 progressBarTitle: fileName,
                 status: "RetryingFailedChaptersFormat".GetLocalized(round, remaining.Count),
                 progress: (double)ready / total,
@@ -859,7 +859,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
     ) =>
         _notificationService.UpdateProgressNotification(
             tag: tag,
-            headerTitle: "NovelExportingItemFormat".GetLocalized(title),
+            headerTitle: "ExportingItemFormat".GetLocalized(title),
             progressBarTitle: fileName,
             status: "DownloadedChaptersProgressFormat".GetLocalizedPlural(
                 total,
@@ -886,7 +886,7 @@ public sealed class NovelDownloadService : INovelDownloadService, IDisposable
         {
             _notificationService.ShowSystemNotification(
                 title: "ExportItemCompletedFormat".GetLocalized(bookTitle),
-                message: "NovelFileExportedFormat".GetLocalized(fileName),
+                message: "FileExportedFormat".GetLocalized(fileName),
                 folderPath: folderPath
             );
             return;

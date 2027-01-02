@@ -126,7 +126,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
                                     details.Audiobook.Title
                                 ),
                                 progressBarTitle: displayTitle,
-                                status: "AudiobookDownloadingSingleProgressFormat".GetLocalized(
+                                status: "DownloadedFormat".GetLocalized(
                                     $"{(int)Math.Clamp(p * 100d, 0d, 100d)}%"
                                 ),
                                 progress: Math.Clamp(p, 0d, 1d),
@@ -142,7 +142,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemCompletedFormat".GetLocalized(details.Audiobook.Title),
-                message: "AudiobookSingleChapterDownloadedFormat".GetLocalized(displayTitle),
+                message: "DownloadedFormat".GetLocalized(displayTitle),
                 folderPath: folderPath
             );
             OpenFolderIfConfigured(folderPath);
@@ -166,7 +166,7 @@ public sealed class AudiobookDownloadService : IAudiobookDownloadService, IDispo
             await _notificationService.RemoveNotificationAsync(tag);
             _notificationService.ShowSystemNotification(
                 title: "DownloadItemFailedFormat".GetLocalized(details.Audiobook.Title),
-                message: "AudiobookSingleChapterDownloadFailedFormat".GetLocalized(displayTitle)
+                message: displayTitle
             );
             return null;
         }

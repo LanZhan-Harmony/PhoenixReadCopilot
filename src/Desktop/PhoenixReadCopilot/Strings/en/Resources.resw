@@ -171,9 +171,6 @@
   <data name="Filter" xml:space="preserve">
     <value>Filter</value>
   </data>
-  <data name="Clean" xml:space="preserve">
-    <value>Clear</value>
-  </data>
   <data name="CleanLogger" xml:space="preserve">
     <value>Clear logs</value>
   </data>
@@ -234,7 +231,7 @@
   <data name="DanmakuSwitch" xml:space="preserve">
     <value>Danmaku</value>
   </data>
-  <data name="DarkTheme" xml:space="preserve">
+  <data name="Dark" xml:space="preserve">
     <value>Dark</value>
   </data>
   <data name="Default" xml:space="preserve">
@@ -318,7 +315,7 @@
   <data name="LatestReply" xml:space="preserve">
     <value>Latest comments</value>
   </data>
-  <data name="LightTheme" xml:space="preserve">
+  <data name="Light" xml:space="preserve">
     <value>Light</value>
   </data>
   <data name="Like" xml:space="preserve">
@@ -342,7 +339,7 @@
   <data name="Manual" xml:space="preserve">
     <value>Manual</value>
   </data>
-  <data name="MoreReplyDisplay" xml:space="preserve">
+  <data name="ReplyCountFormat" xml:space="preserve">
     <value>View {0} replies</value>
   </data>
   <data name="MyFans" xml:space="preserve">
@@ -438,8 +435,8 @@
   <data name="Quality" xml:space="preserve">
     <value>Quality</value>
   </data>
-  <data name="Recommend" xml:space="preserve">
-    <value>For You</value>
+  <data name="Recommended" xml:space="preserve">
+    <value>Recommended</value>
   </data>
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -573,9 +570,6 @@
   <data name="FailedToFollowUser" xml:space="preserve">
     <value>Failed to follow user, please try again later</value>
   </data>
-  <data name="DownloadSetting" xml:space="preserve">
-    <value>Download</value>
-  </data>
   <data name="DownloadSettingDescription" xml:space="preserve">
     <value>Configure default download behavior</value>
   </data>
@@ -698,9 +692,6 @@
   <data name="MpvProfileFast" xml:space="preserve">
     <value>Fast</value>
   </data>
-  <data name="MpvProfileDefault" xml:space="preserve">
-    <value>Default</value>
-  </data>
   <data name="MpvProfileHighQuality" xml:space="preserve">
     <value>High quality</value>
   </data>
@@ -722,9 +713,6 @@
   <data name="MpvLogLevel" xml:space="preserve">
     <value>MPV log level</value>
   </data>
-  <data name="MpvHrSeekDefault" xml:space="preserve">
-    <value>Default</value>
-  </data>
   <data name="MpvHrSeekYes" xml:space="preserve">
     <value>Always</value>
   </data>
@@ -745,9 +733,6 @@
   </data>
   <data name="MpvLogWarn" xml:space="preserve">
     <value>Warn</value>
-  </data>
-  <data name="MpvLogInfo" xml:space="preserve">
-    <value>Info</value>
   </data>
   <data name="MpvLogVerbose" xml:space="preserve">
     <value>Verbose</value>
@@ -809,14 +794,8 @@
   <data name="UserWorks" xml:space="preserve">
     <value>Works</value>
   </data>
-  <data name="UserReviews" xml:space="preserve">
-    <value>Reviews</value>
-  </data>
   <data name="CircleFeed" xml:space="preserve">
     <value>PhoenixRead Circle</value>
-  </data>
-  <data name="Posts" xml:space="preserve">
-    <value>Posts</value>
   </data>
   <data name="ShortVideo" xml:space="preserve">
     <value>Short Videos</value>
@@ -860,7 +839,7 @@
   <data name="MaterialBlur" xml:space="preserve">
     <value>Blur</value>
   </data>
-  <data name="MaterialTransparent" xml:space="preserve">
+  <data name="Transparent" xml:space="preserve">
     <value>Transparent</value>
   </data>
   <data name="MaterialAnimated" xml:space="preserve">
@@ -891,7 +870,7 @@
     <value>Collection</value>
   </data>
   <data name="Post" xml:space="preserve">
-    <value>Post</value>
+    <value>Posts</value>
   </data>
   <data name="Novel" xml:space="preserve">
     <value>Novel</value>
@@ -1196,6 +1175,12 @@
   <data name="CommentCountFormat" xml:space="preserve">
     <value>{0} comments</value>
   </data>
+  <data name="CommentCountCompactFormat" xml:space="preserve">
+    <value>{0} comments</value>
+  </data>
+  <data name="CommentCountCompactSingularFormat" xml:space="preserve">
+    <value>{0} comment</value>
+  </data>
   <data name="CommentCountSingularFormat" xml:space="preserve">
     <value>{0} comment</value>
   </data>
@@ -1236,7 +1221,7 @@
     <value>Comics</value>
   </data>
   <data name="ComicChapterCountCompactFormat" xml:space="preserve">
-    <value>{0} ch.</value>
+    <value>{0} chs.</value>
   </data>
   <data name="EpisodeCountCompactFormat" xml:space="preserve">
     <value>{0} eps</value>
@@ -1424,7 +1409,7 @@
   <data name="UnlikeSucceed" xml:space="preserve">
     <value>Like removed</value>
   </data>
-  <data name="MoreReplyDisplaySingular" xml:space="preserve">
+  <data name="ReplyCountSingularFormat" xml:space="preserve">
     <value>View {0} reply</value>
   </data>
   <data name="EpisodeCountFormat" xml:space="preserve">
@@ -1472,7 +1457,7 @@
   <data name="SwitchToOnlinePlayback" xml:space="preserve">
     <value>Play Online</value>
   </data>
-  <data name="SwitchToOnlinePlaybackDescription" xml:space="preserve">
+  <data name="SwitchToOnlineDescription" xml:space="preserve">
     <value>Switch to the online source to see comments and interactions</value>
   </data>
   <data name="OnlinePlaybackUnavailable" xml:space="preserve">
@@ -1486,9 +1471,6 @@
   </data>
   <data name="SwitchToOnlineReading" xml:space="preserve">
     <value>Read Online</value>
-  </data>
-  <data name="SwitchToOnlineReadingDescription" xml:space="preserve">
-    <value>Switch to the online source to see comments and interactions</value>
   </data>
   <data name="PostOnlineReadingUnavailable" xml:space="preserve">
     <value>Online reading is unavailable for this post</value>
@@ -1715,11 +1697,8 @@
   <data name="Catalog" xml:space="preserve">
     <value>Chapters</value>
   </data>
-  <data name="NovelDetail" xml:space="preserve">
+  <data name="Details" xml:space="preserve">
     <value>Details</value>
-  </data>
-  <data name="NovelBookmark" xml:space="preserve">
-    <value>Bookmarks</value>
   </data>
   <data name="NovelSameAuthor" xml:space="preserve">
     <value>Same author</value>
@@ -1732,15 +1711,6 @@
   </data>
   <data name="ToggleBookmark" xml:space="preserve">
     <value>Toggle bookmark</value>
-  </data>
-  <data name="NovelBookmarkAdded" xml:space="preserve">
-    <value>Bookmark added</value>
-  </data>
-  <data name="NovelBookmarkRemoved" xml:space="preserve">
-    <value>Bookmark removed</value>
-  </data>
-  <data name="NovelNoBookmarks" xml:space="preserve">
-    <value>No bookmarks</value>
   </data>
   <data name="NovelNoBookmarksDescription" xml:space="preserve">
     <value>Use the bookmark button to save your reading position</value>
@@ -1763,19 +1733,16 @@
   <data name="NovelChapterLoadFailed" xml:space="preserve">
     <value>Failed to load chapter content</value>
   </data>
-  <data name="NovelRetry" xml:space="preserve">
-    <value>Retry</value>
-  </data>
-  <data name="NovelPreviousChapter" xml:space="preserve">
+  <data name="PreviousChapter" xml:space="preserve">
     <value>Previous chapter</value>
   </data>
-  <data name="NovelNextChapter" xml:space="preserve">
+  <data name="NextChapter" xml:space="preserve">
     <value>Next chapter</value>
   </data>
-  <data name="NovelPreviousPage" xml:space="preserve">
+  <data name="PreviousPage" xml:space="preserve">
     <value>Previous page</value>
   </data>
-  <data name="NovelNextPage" xml:space="preserve">
+  <data name="NextPage" xml:space="preserve">
     <value>Next page</value>
   </data>
   <data name="NovelFirstChapterTip" xml:space="preserve">
@@ -1799,7 +1766,7 @@
   <data name="NovelCopyChapterContent" xml:space="preserve">
     <value>Copy chapter content</value>
   </data>
-  <data name="NovelCopied" xml:space="preserve">
+  <data name="CopiedToClipboard" xml:space="preserve">
     <value>Copied to clipboard</value>
   </data>
   <data name="NovelJumpBack" xml:space="preserve">
@@ -1814,10 +1781,10 @@
   <data name="LocateCurrentChapter" xml:space="preserve">
     <value>Locate current chapter</value>
   </data>
-  <data name="NovelWordCountFormat" xml:space="preserve">
+  <data name="WordCountCompactFormat" xml:space="preserve">
     <value>{0} chars</value>
   </data>
-  <data name="NovelWordCountSingularFormat" xml:space="preserve">
+  <data name="WordCountCompactSingularFormat" xml:space="preserve">
     <value>{0} char</value>
   </data>
   <data name="AddToBookshelf" xml:space="preserve">
@@ -1832,7 +1799,7 @@
   <data name="NovelUseGlobalSettingsDescription" xml:space="preserve">
     <value>Turn off to save per-book layout and theme</value>
   </data>
-  <data name="NovelTabFont" xml:space="preserve">
+  <data name="Font" xml:space="preserve">
     <value>Font</value>
   </data>
   <data name="NovelTabLayout" xml:space="preserve">
@@ -1841,11 +1808,8 @@
   <data name="NovelTabTheme" xml:space="preserve">
     <value>Theme</value>
   </data>
-  <data name="NovelTabRead" xml:space="preserve">
+  <data name="Reading" xml:space="preserve">
     <value>Reading</value>
-  </data>
-  <data name="NovelFontFamily" xml:space="preserve">
-    <value>Font family</value>
   </data>
   <data name="NovelFontDefault" xml:space="preserve">
     <value>System default</value>
@@ -1913,7 +1877,7 @@
   <data name="NovelThemeWhite" xml:space="preserve">
     <value>White</value>
   </data>
-  <data name="NovelThemeCustom" xml:space="preserve">
+  <data name="Custom" xml:space="preserve">
     <value>Custom</value>
   </data>
   <data name="NovelBackgroundColor" xml:space="preserve">
@@ -1961,7 +1925,7 @@
   <data name="NovelAudiobookNotSupported" xml:space="preserve">
     <value>Audiobook reader is coming soon</value>
   </data>
-  <data name="NovelNoDescription" xml:space="preserve">
+  <data name="NoDescription" xml:space="preserve">
     <value>No description</value>
   </data>
   <data name="RestoredProgressFormat" xml:space="preserve">
@@ -1970,7 +1934,7 @@
   <data name="NovelDramaAdaptation" xml:space="preserve">
     <value>Drama adaptation</value>
   </data>
-  <data name="NovelResetSettings" xml:space="preserve">
+  <data name="ResetSettings" xml:space="preserve">
     <value>Reset to defaults</value>
   </data>
   <data name="TotalChapterCountFormat" xml:space="preserve">
@@ -1979,13 +1943,13 @@
   <data name="TotalChapterCountSingularFormat" xml:space="preserve">
     <value>{0} chapter</value>
   </data>
-  <data name="NovelReadCountFormat" xml:space="preserve">
+  <data name="ActiveReaderCountFormat" xml:space="preserve">
     <value>{0} reading</value>
   </data>
-  <data name="NovelTotalWordCountFormat" xml:space="preserve">
+  <data name="WordCountFormat" xml:space="preserve">
     <value>{0} characters</value>
   </data>
-  <data name="NovelTotalWordCountSingularFormat" xml:space="preserve">
+  <data name="WordCountSingularFormat" xml:space="preserve">
     <value>{0} character</value>
   </data>
   <data name="DownloadCurrentChapter" xml:space="preserve">
@@ -2032,19 +1996,19 @@
   <data name="NovelNoMoreChapters" xml:space="preserve">
     <value>Reached the latest chapter</value>
   </data>
-  <data name="NovelDownloadedChapterCountFormat" xml:space="preserve">
+  <data name="DownloadedChapterCountFormat" xml:space="preserve">
     <value>{0} chapters downloaded</value>
   </data>
-  <data name="NovelDownloadedChapterCountSingularFormat" xml:space="preserve">
+  <data name="DownloadedChapterCountSingularFormat" xml:space="preserve">
     <value>{0} chapter downloaded</value>
   </data>
-  <data name="NovelReadStatLabel" xml:space="preserve">
+  <data name="ReadStatLabel" xml:space="preserve">
     <value>Reading</value>
   </data>
-  <data name="NovelWordStatLabel" xml:space="preserve">
+  <data name="WordStatLabel" xml:space="preserve">
     <value>Character count</value>
   </data>
-  <data name="NovelStatusStatLabel" xml:space="preserve">
+  <data name="BookStatusStatLabel" xml:space="preserve">
     <value>Status</value>
   </data>
   <data name="NovelFetchingChapterContent" xml:space="preserve">
@@ -2086,46 +2050,43 @@
   <data name="RetryingFailedChaptersFormat" xml:space="preserve">
     <value>Retrying failed chapters (round {0}, {1} remaining)…</value>
   </data>
-  <data name="NovelExportingItemFormat" xml:space="preserve">
+  <data name="ExportingItemFormat" xml:space="preserve">
     <value>Exporting {0}</value>
   </data>
   <data name="ExportItemCompletedFormat" xml:space="preserve">
     <value>Export completed: {0}</value>
   </data>
+  <data name="ExportItemFailedFormat" xml:space="preserve">
+    <value>Export failed: {0}</value>
+  </data>
   <data name="ExportItemCancelledFormat" xml:space="preserve">
     <value>Export cancelled: {0}</value>
   </data>
-  <data name="NovelFileExportedFormat" xml:space="preserve">
+  <data name="FileExportedFormat" xml:space="preserve">
     <value>Exported file: {0}</value>
   </data>
   <data name="NovelPartialChaptersExportedFormat" xml:space="preserve">
     <value>Exported {0} ({1}/{2} chapters). Missing: {3}</value>
   </data>
-  <data name="NovelExportCancelledFormat" xml:space="preserve">
+  <data name="ExportCancelledFormat" xml:space="preserve">
     <value>{0} export cancelled.</value>
   </data>
   <data name="NovelExportNoChaptersLoaded" xml:space="preserve">
     <value>No chapter content could be fetched for export.</value>
   </data>
-  <data name="ComicDetail" xml:space="preserve">
-    <value>Details</value>
-  </data>
-  <data name="ComicBookmark" xml:space="preserve">
+  <data name="Bookmark" xml:space="preserve">
     <value>Bookmarks</value>
-  </data>
-  <data name="ComicRecommended" xml:space="preserve">
-    <value>Recommended</value>
   </data>
   <data name="ComicRelatedNovel" xml:space="preserve">
     <value>Related Novels</value>
   </data>
-  <data name="ComicBookmarkAdded" xml:space="preserve">
+  <data name="BookmarkAdded" xml:space="preserve">
     <value>Bookmark added</value>
   </data>
-  <data name="ComicBookmarkRemoved" xml:space="preserve">
+  <data name="BookmarkRemoved" xml:space="preserve">
     <value>Bookmark removed</value>
   </data>
-  <data name="ComicNoBookmarks" xml:space="preserve">
+  <data name="NoBookmarks" xml:space="preserve">
     <value>No bookmarks</value>
   </data>
   <data name="ComicNoBookmarksDescription" xml:space="preserve">
@@ -2140,9 +2101,6 @@
   <data name="ComicNoRelatedNovels" xml:space="preserve">
     <value>No related novels</value>
   </data>
-  <data name="ComicNoDescription" xml:space="preserve">
-    <value>No description</value>
-  </data>
   <data name="ComicLoadFailed" xml:space="preserve">
     <value>Failed to load comic</value>
   </data>
@@ -2151,9 +2109,6 @@
   </data>
   <data name="ComicImageLoadFailed" xml:space="preserve">
     <value>Failed to load image, click to retry</value>
-  </data>
-  <data name="ComicRetry" xml:space="preserve">
-    <value>Retry</value>
   </data>
   <data name="ComicPreviousChapter" xml:space="preserve">
     <value>Previous chapter</value>
@@ -2179,9 +2134,6 @@
   <data name="ComicCopyChapterTitle" xml:space="preserve">
     <value>Copy chapter title</value>
   </data>
-  <data name="ComicCopied" xml:space="preserve">
-    <value>Copied to clipboard</value>
-  </data>
   <data name="ComicLocateCurrent" xml:space="preserve">
     <value>Locate current chapter</value>
   </data>
@@ -2194,19 +2146,19 @@
   <data name="ComicChapterCountSingularFormat" xml:space="preserve">
     <value>{0} chapter</value>
   </data>
-  <data name="ComicTotalReadCountFormat" xml:space="preserve">
+  <data name="TotalReadCountFormat" xml:space="preserve">
     <value>{0} reads</value>
   </data>
-  <data name="ComicTotalReadCountSingularFormat" xml:space="preserve">
+  <data name="TotalReadCountSingularFormat" xml:space="preserve">
     <value>{0} read</value>
   </data>
-  <data name="ComicFavoriteCountFormat" xml:space="preserve">
+  <data name="FavoriteCountFormat" xml:space="preserve">
     <value>{0} favorites</value>
   </data>
-  <data name="ComicFavoriteCountSingularFormat" xml:space="preserve">
+  <data name="FavoriteCountSingularFormat" xml:space="preserve">
     <value>{0} favorite</value>
   </data>
-  <data name="ComicTotalReadStatLabel" xml:space="preserve">
+  <data name="TotalReadStatLabel" xml:space="preserve">
     <value>Total reads</value>
   </data>
   <data name="ComicUseGlobalSettingsDescription" xml:space="preserve">
@@ -2214,9 +2166,6 @@
   </data>
   <data name="ComicTabDisplay" xml:space="preserve">
     <value>Display</value>
-  </data>
-  <data name="ComicTabRead" xml:space="preserve">
-    <value>Reading</value>
   </data>
   <data name="ComicWidthMode" xml:space="preserve">
     <value>Width mode</value>
@@ -2236,20 +2185,8 @@
   <data name="ComicMaxPixelWidthValue" xml:space="preserve">
     <value>Max display width</value>
   </data>
-  <data name="ComicCanvasSystem" xml:space="preserve">
-    <value>Transparent</value>
-  </data>
-  <data name="ComicCanvasLight" xml:space="preserve">
-    <value>Light</value>
-  </data>
-  <data name="ComicCanvasDark" xml:space="preserve">
-    <value>Dark</value>
-  </data>
   <data name="ComicCanvasBlack" xml:space="preserve">
     <value>Black</value>
-  </data>
-  <data name="ComicCanvasCustom" xml:space="preserve">
-    <value>Custom</value>
   </data>
   <data name="ComicUseCustomCanvasTheme" xml:space="preserve">
     <value>Use custom canvas background</value>
@@ -2274,9 +2211,6 @@
   </data>
   <data name="ComicShowCatalogThumbnails" xml:space="preserve">
     <value>Show thumbnails in chapter list</value>
-  </data>
-  <data name="ComicResetSettings" xml:space="preserve">
-    <value>Reset to defaults</value>
   </data>
   <data name="ComicDownloadCurrentChapter" xml:space="preserve">
     <value>Download current chapter</value>
@@ -2361,17 +2295,8 @@
   <data name="ComicRetryingFailedChaptersFormat" xml:space="preserve">
     <value>Retrying failed chapters (round {0}, {1} remaining)…</value>
   </data>
-  <data name="ComicExportingCbzFormat" xml:space="preserve">
-    <value>Exporting {0}</value>
-  </data>
-  <data name="ComicCbzExportedFormat" xml:space="preserve">
-    <value>Exported file: {0}</value>
-  </data>
   <data name="ComicPartialCbzExportedFormat" xml:space="preserve">
     <value>Exported {0} ({1}/{2} chapters). Missing: {3}</value>
-  </data>
-  <data name="ComicExportCancelledFormat" xml:space="preserve">
-    <value>{0} export cancelled.</value>
   </data>
   <data name="ComicExportNoChaptersLoaded" xml:space="preserve">
     <value>No chapter images were loaded for export.</value>
@@ -2382,7 +2307,7 @@
   <data name="AudiobookHumanVoiceLabel" xml:space="preserve">
     <value>Human narration</value>
   </data>
-  <data name="AudiobookAutoPlayNextChapter" xml:space="preserve">
+  <data name="AutoPlayNextChapter" xml:space="preserve">
     <value>Auto-play next chapter</value>
   </data>
   <data name="AudiobookAutoScrollSubtitle" xml:space="preserve">
@@ -2418,10 +2343,10 @@
   <data name="AudiobookEmptyCatalog" xml:space="preserve">
     <value>No audio chapters available</value>
   </data>
-  <data name="AudiobookForward15" xml:space="preserve">
+  <data name="Forward15Seconds" xml:space="preserve">
     <value>Forward 15s</value>
   </data>
-  <data name="AudiobookRewind15" xml:space="preserve">
+  <data name="Rewind15Seconds" xml:space="preserve">
     <value>Rewind 15s</value>
   </data>
   <data name="AudiobookListenStatFormat" xml:space="preserve">
@@ -2430,13 +2355,13 @@
   <data name="AudiobookListenStatLabel" xml:space="preserve">
     <value>Active listeners</value>
   </data>
-  <data name="AudiobookTotalListenStatFormat" xml:space="preserve">
+  <data name="TotalListenCountFormat" xml:space="preserve">
     <value>{0} listens</value>
   </data>
-  <data name="AudiobookTotalListenStatSingularFormat" xml:space="preserve">
+  <data name="TotalListenCountSingularFormat" xml:space="preserve">
     <value>{0} listen</value>
   </data>
-  <data name="AudiobookTotalListenStatLabel" xml:space="preserve">
+  <data name="TotalListenStatLabel" xml:space="preserve">
     <value>Total listens</value>
   </data>
   <data name="AudiobookLoadFailed" xml:space="preserve">
@@ -2447,12 +2372,6 @@
   </data>
   <data name="AudiobookMiniExpand" xml:space="preserve">
     <value>Expand mini player</value>
-  </data>
-  <data name="AudiobookNextChapter" xml:space="preserve">
-    <value>Next chapter</value>
-  </data>
-  <data name="AudiobookPreviousChapter" xml:space="preserve">
-    <value>Previous chapter</value>
   </data>
   <data name="AudiobookNoNarratorOthers" xml:space="preserve">
     <value>No other works from this narrator</value>
@@ -2466,7 +2385,7 @@
   <data name="AudiobookNoTones" xml:space="preserve">
     <value>No voices available</value>
   </data>
-  <data name="AudiobookOpenPlayerPage" xml:space="preserve">
+  <data name="OpenAudiobookPlayer" xml:space="preserve">
     <value>Open audiobook player</value>
   </data>
   <data name="AudiobookPlayFailed" xml:space="preserve">
@@ -2478,17 +2397,11 @@
   <data name="AudiobookReadAlongDescription" xml:space="preserve">
     <value>Open the novel with synced narration highlight</value>
   </data>
-  <data name="AudiobookStatusStatLabel" xml:space="preserve">
-    <value>Status</value>
-  </data>
-  <data name="AudiobookStopAndClose" xml:space="preserve">
+  <data name="StopListening" xml:space="preserve">
     <value>Stop listening</value>
   </data>
   <data name="AudiobookSubtitleFontSize" xml:space="preserve">
     <value>Subtitle size</value>
-  </data>
-  <data name="AudiobookTabInfo" xml:space="preserve">
-    <value>Details</value>
   </data>
   <data name="AudiobookTabNarratorOthers" xml:space="preserve">
     <value>More by this narrator</value>
@@ -2511,14 +2424,8 @@
   <data name="AudiobookFetchingChapterMedia" xml:space="preserve">
     <value>Resolving audio stream…</value>
   </data>
-  <data name="AudiobookDownloadingSingleProgressFormat" xml:space="preserve">
+  <data name="DownloadedFormat" xml:space="preserve">
     <value>Downloaded {0}</value>
-  </data>
-  <data name="AudiobookSingleChapterDownloadedFormat" xml:space="preserve">
-    <value>Downloaded {0}</value>
-  </data>
-  <data name="AudiobookSingleChapterDownloadFailedFormat" xml:space="preserve">
-    <value>Download failed: {0}</value>
   </data>
   <data name="AudiobookBatchDownloadCompletedFormat" xml:space="preserve">
     <value>Downloaded {0} chapters</value>
@@ -2577,10 +2484,10 @@
   <data name="UpdateTime" xml:space="preserve">
     <value>Updated</value>
   </data>
-  <data name="VideoPlayStatFormat" xml:space="preserve">
+  <data name="PlayCountFormat" xml:space="preserve">
     <value>{0} plays</value>
   </data>
-  <data name="VideoPlayStatSingularFormat" xml:space="preserve">
+  <data name="PlayCountSingularFormat" xml:space="preserve">
     <value>{0} play</value>
   </data>
   <data name="VideoHeatStatFormat" xml:space="preserve">

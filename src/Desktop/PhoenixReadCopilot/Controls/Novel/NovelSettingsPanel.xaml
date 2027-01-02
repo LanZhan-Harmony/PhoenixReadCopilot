@@ -58,7 +58,7 @@
                 <comp:IconTextBlock IconSize="13"
                                     IconTextSpacing="6"
                                     Symbol="TextFont"
-                                    Text="{x:Bind strings:Resources.NovelTabFont}"/>
+                                    Text="{x:Bind strings:Resources.Font}"/>
             </RadioButton>
             <RadioButton HorizontalAlignment="Stretch" Style="{StaticResource RadioButtonsBaseButtonStyle}">
                 <comp:IconTextBlock IconSize="13"
@@ -76,7 +76,7 @@
                 <comp:IconTextBlock IconSize="13"
                                     IconTextSpacing="6"
                                     Symbol="BookOpen"
-                                    Text="{x:Bind strings:Resources.NovelTabRead}"/>
+                                    Text="{x:Bind strings:Resources.Reading}"/>
             </RadioButton>
         </comp:UXRadioButtons>
 
@@ -84,7 +84,7 @@
             <Grid>
                 <!--  字体  -->
                 <StackPanel x:Name="FontPanel" Spacing="4">
-                    <community:SettingsCard Header="{x:Bind strings:Resources.NovelFontFamily}">
+                    <community:SettingsCard Header="{x:Bind strings:Resources.Font}">
                         <ComboBox MinWidth="160"
                                   MaxWidth="200"
                                   ItemsSource="{x:Bind ViewModel.AvailableFonts, Mode=OneWay}"
@@ -321,6 +321,6 @@
         <Button Grid.Row="3"
                 HorizontalAlignment="Right"
                 Command="{x:Bind ViewModel.ResetToDefaultsCommand, Mode=OneWay}"
-                Content="{x:Bind strings:Resources.NovelResetSettings}"/>
+                Content="{x:Bind strings:Resources.ResetSettings}"/>
     </Grid>
 </UserControl>

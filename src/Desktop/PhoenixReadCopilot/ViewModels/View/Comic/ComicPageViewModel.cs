@@ -598,7 +598,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         {
             await _comicStoreService.RemoveBookmarkAsync(_comicId, existing.Id);
             _notificationService.ShowInAppNotification(
-                Resources.ComicBookmarkRemoved,
+                Resources.BookmarkRemoved,
                 NotificationType.Information
             );
             return;
@@ -617,7 +617,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         };
         await _comicStoreService.AddBookmarkAsync(bookmark);
         _notificationService.ShowInAppNotification(
-            Resources.ComicBookmarkAdded,
+            Resources.BookmarkAdded,
             NotificationType.Success
         );
     }
@@ -1281,7 +1281,10 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
         DataPackage pkg = new();
         pkg.SetText(text);
         Clipboard.SetContent(pkg);
-        _notificationService.ShowInAppNotification(Resources.ComicCopied, NotificationType.Success);
+        _notificationService.ShowInAppNotification(
+            Resources.CopiedToClipboard,
+            NotificationType.Success
+        );
     }
 
     private void CancelAll()
