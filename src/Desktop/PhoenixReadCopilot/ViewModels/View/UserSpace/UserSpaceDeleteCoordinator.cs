@@ -63,6 +63,12 @@ internal sealed class UserSpaceDeleteCoordinator(
             }
         }
 
+        if (sectionId == "History")
+        {
+            await DeleteHistoryItemsAsync(subTab, items, cancellationToken);
+            return true;
+        }
+
         foreach (UserSpaceManageableItemViewModel item in items)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -81,9 +87,6 @@ internal sealed class UserSpaceDeleteCoordinator(
     {
         switch (sectionId)
         {
-            case "History":
-                await DeleteHistoryItemAsync(subTab, item, ct);
-                break;
             case "Favorite":
                 await DeleteFavoriteItemAsync(subTab, item, ct);
                 break;
@@ -122,9 +125,9 @@ internal sealed class UserSpaceDeleteCoordinator(
         }
     }
 
-    private async Task DeleteHistoryItemAsync(
+    private async Task DeleteHistoryItemsAsync(
         UserSpaceSubTabItemViewModel? subTab,
-        UserSpaceManageableItemViewModel item,
+        IReadOnlyList<UserSpaceManageableItemViewModel> items,
         CancellationToken ct
     )
     {
@@ -132,28 +135,51 @@ internal sealed class UserSpaceDeleteCoordinator(
             ? t
             : PhoenixContentType.Drama;
 
-        (string targetId, string? videoId, bool isLocal) = item switch
-        {
-            DramaItemViewModel d => (d.Drama.Id, d.InitialVideoId, d.IsLocal),
-            UserVideoAlbumItemViewModel a => (a.Id, null, a.IsLocal),
-            UserShortVideoItemViewModel s => (s.Data.Id, s.Id, s.IsLocal),
-            UserPostItemViewModel p => (p.Id, null, p.IsLocal),
-            UserBookItemViewModel b => (b.Id, null, b.IsLocal),
-            UserAudiobookItemViewModel ab => (ab.Id, null, ab.IsLocal),
-            _ => (string.Empty, null, false),
-        };
+        List<HistoryDeleteEntry> onlineEntries = [];
+        List<HistoryDeleteEntry> localEntries = [];
 
-        if (string.IsNullOrEmpty(targetId) && string.IsNullOrEmpty(videoId))
+        foreach (UserSpaceManageableItemViewModel item in items)
         {
-            return;
+            (string targetId, string? videoId, bool isLocal) = item switch
+            {
+                DramaItemViewModel d => (d.Drama.Id, d.InitialVideoId, d.IsLocal),
+                UserVideoAlbumItemViewModel a => (a.Id, null, a.IsLocal),
+                UserShortVideoItemViewModel s => (s.Data.Id, s.Id, s.IsLocal),
+                UserPostItemViewModel p => (p.Id, null, p.IsLocal),
+                UserBookItemViewModel b => (b.Id, null, b.IsLocal),
+                UserAudiobookItemViewModel ab => (ab.Id, null, ab.IsLocal),
+                _ => (string.Empty, null, false),
+            };
+
+            if (string.IsNullOrEmpty(targetId) && string.IsNullOrEmpty(videoId))
+            {
+                continue;
+            }
+
+            HistoryDeleteEntry entry = new()
+            {
+                ContentType = contentType,
+                TargetId = string.IsNullOrEmpty(targetId) ? videoId! : targetId,
+            };
+            if (isLocal)
+            {
+                localEntries.Add(entry);
+            }
+            else
+            {
+                onlineEntries.Add(entry);
+            }
         }
 
-        HistoryDeleteEntry entry = new()
+        if (onlineEntries.Count > 0)
         {
-            ContentType = contentType,
-            TargetId = string.IsNullOrEmpty(targetId) ? videoId! : targetId,
-        };
-        await historyService.DeleteHistoryAsync(entry, deleteOnline: !isLocal, ct);
+            await historyService.DeleteHistoryBatchAsync(onlineEntries, deleteOnline: true, ct);
+        }
+
+        if (localEntries.Count > 0)
+        {
+            await historyService.DeleteHistoryBatchAsync(localEntries, deleteOnline: false, ct);
+        }
     }
 
     private async Task DeleteFavoriteItemAsync(

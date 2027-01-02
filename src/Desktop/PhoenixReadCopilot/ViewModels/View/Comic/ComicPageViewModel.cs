@@ -1041,12 +1041,7 @@ internal sealed partial class ComicPageViewModel : LayoutPageViewModelBase
 
     private void UpdateSectionTabs(bool isLocalMode)
     {
-        List<IComicSectionViewModel> desired =
-        [
-            CatalogSection,
-            DetailSection,
-            BookmarkSection,
-        ];
+        List<IComicSectionViewModel> desired = [CatalogSection, DetailSection, BookmarkSection];
         if (!isLocalMode)
         {
             desired.Add(RecommendedSection);

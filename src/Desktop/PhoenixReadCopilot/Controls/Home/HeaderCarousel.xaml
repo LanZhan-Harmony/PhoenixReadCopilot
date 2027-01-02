@@ -60,14 +60,16 @@
                        FontWeight="Bold"
                        Foreground="{StaticResource DarkTextGradient}"
                        Text="{x:Bind strings:Resources.RecommendedForYou}"
-                       TextAlignment="Center"/>
+                       TextAlignment="Center"
+                       Visibility="Collapsed"/>
             <TextBlock x:Name="LightTitleTextBlock"
                        CharacterSpacing="48"
                        FontSize="40"
                        FontWeight="Bold"
                        Foreground="{StaticResource LightTextGradient}"
                        Text="{x:Bind strings:Resources.RecommendedForYou}"
-                       TextAlignment="Center"/>
+                       TextAlignment="Center"
+                       Visibility="Collapsed"/>
         </Grid>
     </Grid>
 </UserControl>

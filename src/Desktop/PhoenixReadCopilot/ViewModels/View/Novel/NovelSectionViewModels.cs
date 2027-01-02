@@ -37,8 +37,7 @@ internal sealed partial class NovelCatalogSectionViewModel(Action<int> onSelectC
 
     public ObservableCollection<NovelChapterItemViewModel> Items { get; } = [];
 
-    public List<string> SortOptions { get; } =
-    [Resources.SortAscending, Resources.SortDescending];
+    public List<string> SortOptions { get; } = [Resources.SortAscending, Resources.SortDescending];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedSortIndex))]

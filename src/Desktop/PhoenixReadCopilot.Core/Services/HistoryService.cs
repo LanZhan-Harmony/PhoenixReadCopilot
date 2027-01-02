@@ -1007,19 +1007,38 @@ public sealed class HistoryService : IHistoryService
         );
 
     /// <inheritdoc/>
-    public async Task DeleteHistoryAsync(
+    public Task DeleteHistoryAsync(
         HistoryDeleteEntry entry,
         bool deleteOnline = true,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(entry);
+        return DeleteHistoryBatchAsync([entry], deleteOnline, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public async Task DeleteHistoryBatchAsync(
+        IReadOnlyList<HistoryDeleteEntry> entries,
+        bool deleteOnline = true,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        List<HistoryDeleteEntry> validEntries =
+        [
+            .. entries.Where(e => e is not null && !string.IsNullOrWhiteSpace(e.TargetId)),
+        ];
+        if (validEntries.Count == 0)
+        {
+            return;
+        }
 
         if (deleteOnline)
         {
             try
             {
-                await _apiClient.DeleteHistoryAsync([entry], cancellationToken);
+                await _apiClient.DeleteHistoryAsync(validEntries, cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -1027,37 +1046,54 @@ public sealed class HistoryService : IHistoryService
             }
             catch (Exception ex)
             {
-                _logger.ZLogWarning(ex, $"删除在线历史记录失败: TargetId={entry.TargetId}");
+                _logger.ZLogWarning(ex, $"批量删除在线历史记录失败: Count={validEntries.Count}");
             }
         }
 
         bool isLocal = !deleteOnline;
-        string targetId = entry.TargetId;
+        HashSet<PhoenixContentType> affectedTypes = [];
 
-        switch (entry.ContentType)
+        foreach (
+            IGrouping<PhoenixContentType, HistoryDeleteEntry> group in validEntries.GroupBy(e =>
+                e.ContentType
+            )
+        )
         {
-            case PhoenixContentType.Drama:
-                await RemoveIndexAsync(_dramaStore, targetId, isLocal, cancellationToken);
-                break;
-            case PhoenixContentType.VideoAlbum:
-                await RemoveIndexAsync(_videoAlbumStore, targetId, isLocal, cancellationToken);
-                break;
-            case PhoenixContentType.ShortVideo:
-                await RemoveIndexAsync(_shortVideoStore, targetId, isLocal, cancellationToken);
-                break;
-            case PhoenixContentType.Post:
-                await RemoveIndexAsync(_postStore, targetId, isLocal, cancellationToken);
-                break;
-            case PhoenixContentType.Book:
-                await RemoveIndexAsync(_novelStore, targetId, isLocal, cancellationToken);
-                await RemoveIndexAsync(_comicStore, targetId, isLocal, cancellationToken);
-                break;
-            case PhoenixContentType.Audiobook:
-                await RemoveIndexAsync(_audiobookStore, targetId, isLocal, cancellationToken);
-                break;
+            HashSet<string> ids =
+            [
+                with(StringComparer.OrdinalIgnoreCase),
+                .. group.Select(e => e.TargetId),
+            ];
+            switch (group.Key)
+            {
+                case PhoenixContentType.Drama:
+                    await RemoveIndicesAsync(_dramaStore, ids, isLocal, cancellationToken);
+                    break;
+                case PhoenixContentType.VideoAlbum:
+                    await RemoveIndicesAsync(_videoAlbumStore, ids, isLocal, cancellationToken);
+                    break;
+                case PhoenixContentType.ShortVideo:
+                    await RemoveIndicesAsync(_shortVideoStore, ids, isLocal, cancellationToken);
+                    break;
+                case PhoenixContentType.Post:
+                    await RemoveIndicesAsync(_postStore, ids, isLocal, cancellationToken);
+                    break;
+                case PhoenixContentType.Book:
+                    await RemoveIndicesAsync(_novelStore, ids, isLocal, cancellationToken);
+                    await RemoveIndicesAsync(_comicStore, ids, isLocal, cancellationToken);
+                    break;
+                case PhoenixContentType.Audiobook:
+                    await RemoveIndicesAsync(_audiobookStore, ids, isLocal, cancellationToken);
+                    break;
+            }
+
+            affectedTypes.Add(group.Key);
         }
 
-        HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(entry.ContentType));
+        foreach (PhoenixContentType type in affectedTypes)
+        {
+            HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(type));
+        }
     }
 
     /// <inheritdoc/>
@@ -1399,17 +1435,16 @@ public sealed class HistoryService : IHistoryService
         HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(contentType));
     }
 
-    private static Task RemoveIndexAsync(
+    private static Task RemoveIndicesAsync(
         UserScopedJsonStore<StoredHistoryIndex> store,
-        string id,
+        HashSet<string> ids,
         bool? isLocal,
         CancellationToken ct
     ) =>
         store.MutateAsync(
             (items, _) =>
                 items.RemoveAll(x =>
-                    (isLocal is null || x.IsLocal == isLocal.Value)
-                    && string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)
+                    (isLocal is null || x.IsLocal == isLocal.Value) && ids.Contains(x.Id)
                 ) > 0,
             ct
         );

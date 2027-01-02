@@ -2,15 +2,14 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
-using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using PhoenixReadCopilot.Controls.Components;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Models.Settings;
-using PhoenixReadCopilot.Helpers.Animations;
 using PhoenixReadCopilot.ViewModels.Items;
 using Windows.Foundation;
 
@@ -38,7 +37,7 @@ internal sealed partial class HeaderCarousel : UserControl
     private INotifyCollectionChanged? _subscribedCollection;
     private HoverLight? _sharedHoverLight;
     private AmbLight? _sharedAmbLight;
-    private bool? _useLightTitle;
+    private Storyboard? _titleFade;
     private bool _isPaused;
 
     /// <summary>
@@ -83,7 +82,6 @@ internal sealed partial class HeaderCarousel : UserControl
     {
         IsAdvancedVisualEffectsEnabled = ReadEffectsEnabled();
         InitializeComponent();
-        ApplyTitleForegroundMode();
     }
 
     private bool ReadEffectsEnabled()
@@ -210,23 +208,13 @@ internal sealed partial class HeaderCarousel : UserControl
 
     private void ApplyTitleForegroundMode()
     {
-        if (!IsAdvancedVisualEffectsEnabled)
-        {
-            StopTitleFadeAndSnap();
-            TitleTextBlock.Visibility = Visibility.Visible;
-            DarkTitleTextBlock.Visibility = Visibility.Collapsed;
-            LightTitleTextBlock.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            TitleTextBlock.Visibility = Visibility.Collapsed;
-            DarkTitleTextBlock.Visibility = Visibility.Visible;
-            LightTitleTextBlock.Visibility = Visibility.Visible;
-            ApplyTitleGradient(
-                _useLightTitle ?? (ActualTheme == ElementTheme.Dark),
-                animate: false
-            );
-        }
+        bool enabled = IsAdvancedVisualEffectsEnabled;
+        TitleTextBlock.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        DarkTitleTextBlock.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        LightTitleTextBlock.Visibility = DarkTitleTextBlock.Visibility;
+
+        // 挂入视觉树后才能取得页面的实际主题，首帧和重新启用特效时直接显示目标文字。
+        ApplyTitleGradient(ActualTheme == ElementTheme.Dark, animate: false);
     }
 
     /// <summary>
@@ -243,7 +231,7 @@ internal sealed partial class HeaderCarousel : UserControl
         CancelPendingSelection();
         _selectionTimer.Stop();
         _deselectionTimer.Stop();
-        StopTitleFadeAndSnap();
+        StopTitleFade();
     }
 
     /// <summary>
@@ -425,67 +413,56 @@ internal sealed partial class HeaderCarousel : UserControl
         };
     }
 
-    private void StopTitleFadeAndSnap()
+    private void StopTitleFade()
     {
-        bool useLight = _useLightTitle ?? (ActualTheme == ElementTheme.Dark);
-        float targetDark = useLight ? 0f : 1f;
-        float targetLight = useLight ? 1f : 0f;
-
-        Visual? darkVisual = DarkTitleTextBlock.GetElementVisual();
-        Visual? lightVisual = LightTitleTextBlock.GetElementVisual();
-
-        // 同时同步 XAML Opacity 与 Visual.Opacity，避免 XAML 树连接/布局提交时用旧属性值覆盖 Visual.Opacity
-        darkVisual?.StopAnimation(nameof(Visual.Opacity));
-        lightVisual?.StopAnimation(nameof(Visual.Opacity));
-
-        DarkTitleTextBlock.Opacity = targetDark;
-        LightTitleTextBlock.Opacity = targetLight;
-
-        darkVisual?.Opacity = targetDark;
-        lightVisual?.Opacity = targetLight;
+        _titleFade?.Stop();
+        _titleFade = null;
     }
 
     private void ApplyTitleGradient(bool useLightGradient, bool animate)
     {
-        if (!IsAdvancedVisualEffectsEnabled)
-        {
-            _useLightTitle = useLightGradient;
-            return;
-        }
-
-        if (animate && _useLightTitle == useLightGradient)
-        {
-            return;
-        }
-
-        _useLightTitle = useLightGradient;
-        Visual? darkVisual = DarkTitleTextBlock.GetElementVisual();
-        Visual? lightVisual = LightTitleTextBlock.GetElementVisual();
-        if (darkVisual is null || lightVisual is null)
+        double targetLight = useLightGradient ? 1 : 0;
+        double targetDark = 1 - targetLight;
+        bool canAnimate = animate && IsLoaded && !_isPaused && IsAdvancedVisualEffectsEnabled;
+        if (
+            canAnimate
+            && LightTitleTextBlock.GetAnimationBaseValue(OpacityProperty) is double currentTarget
+            && currentTarget == targetLight
+        )
         {
             return;
         }
 
-        float targetDark = useLightGradient ? 0f : 1f;
-        float targetLight = useLightGradient ? 1f : 0f;
+        double fromLight = LightTitleTextBlock.Opacity;
+        double fromDark = DarkTitleTextBlock.Opacity;
+        StopTitleFade();
 
-        if (!animate)
+        // 先写入 XAML 基值，动画结束或被暂停时自动回到正确的透明度。
+        LightTitleTextBlock.Opacity = targetLight;
+        DarkTitleTextBlock.Opacity = targetDark;
+        if (!canAnimate)
         {
-            darkVisual.StopAnimation(nameof(Visual.Opacity));
-            lightVisual.StopAnimation(nameof(Visual.Opacity));
-            DarkTitleTextBlock.Opacity = targetDark;
-            LightTitleTextBlock.Opacity = targetLight;
-            darkVisual.Opacity = targetDark;
-            lightVisual.Opacity = targetLight;
             return;
         }
 
-        darkVisual.StartAnimation(
-            CompositionFactory.CreateFade(darkVisual.Compositor, targetDark, null, 500)
-        );
-        lightVisual.StartAnimation(
-            CompositionFactory.CreateFade(lightVisual.Compositor, targetLight, null, 500)
-        );
+        _titleFade = new Storyboard { FillBehavior = FillBehavior.Stop };
+        _titleFade.Children.Add(CreateTitleFade(LightTitleTextBlock, fromLight, targetLight));
+        _titleFade.Children.Add(CreateTitleFade(DarkTitleTextBlock, fromDark, targetDark));
+        _titleFade.Begin();
+    }
+
+    private static DoubleAnimation CreateTitleFade(TextBlock target, double from, double to)
+    {
+        DoubleAnimation fade = new()
+        {
+            From = from,
+            To = to,
+            Duration = TimeSpan.FromMilliseconds(500),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        };
+        Storyboard.SetTarget(fade, target);
+        Storyboard.SetTargetProperty(fade, nameof(Opacity));
+        return fade;
     }
 
     private void SubscribeToEvents()
@@ -730,14 +707,14 @@ internal sealed partial class HeaderCarousel : UserControl
         }
 
         bool? isLight = await tile.IsLightImageAsync();
+        if (!IsAdvancedVisualEffectsEnabled || !IsLoaded || tile != _selectedTile)
+        {
+            return;
+        }
+
         if (isLight.HasValue && !string.IsNullOrEmpty(url))
         {
             _luminanceCache[url] = isLight.Value;
-        }
-
-        if (!IsLoaded || tile != _selectedTile)
-        {
-            return;
         }
 
         bool useLight = isLight.HasValue ? !isLight.Value : ActualTheme == ElementTheme.Dark;

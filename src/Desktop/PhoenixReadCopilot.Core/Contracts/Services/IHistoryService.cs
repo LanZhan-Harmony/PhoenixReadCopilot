@@ -264,6 +264,15 @@ public interface IHistoryService
     );
 
     /// <summary>
+    /// 批量删除指定历史记录.
+    /// </summary>
+    Task DeleteHistoryBatchAsync(
+        IReadOnlyList<HistoryDeleteEntry> entries,
+        bool deleteOnline = true,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// 清空指定内容类型的历史记录.
     /// </summary>
     Task ClearHistoryAsync(

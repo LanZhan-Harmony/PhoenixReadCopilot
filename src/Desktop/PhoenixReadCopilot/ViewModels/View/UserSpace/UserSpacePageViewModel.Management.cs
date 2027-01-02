@@ -250,6 +250,17 @@ internal sealed partial class UserSpacePageViewModel
         RemoveItemsFromCollections(selected);
         IsSelectionMode = false;
         RefreshAllItemsManagementState();
+        if (SelectedSection.Id == "History")
+        {
+            _ = LoadSectionDataAsync(
+                SelectedSection,
+                SelectedSection.SelectedSubTab,
+                reset: true,
+                forceRefresh: true
+            );
+            return;
+        }
+
         CheckEmptyState(SelectedSection);
     }
 
