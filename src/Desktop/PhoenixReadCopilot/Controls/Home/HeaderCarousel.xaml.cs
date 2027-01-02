@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -20,14 +21,8 @@ internal sealed partial class HeaderCarousel : UserControl
     private const int MaxTileCount = 10;
 
     private readonly Random _random = new();
-    private readonly DispatcherTimer _selectionTimer = new()
-    {
-        Interval = TimeSpan.FromMilliseconds(4000),
-    };
-    private readonly DispatcherTimer _deselectionTimer = new()
-    {
-        Interval = TimeSpan.FromMilliseconds(3000),
-    };
+    private readonly DispatcherQueueTimer _selectionTimer;
+    private readonly DispatcherQueueTimer _deselectionTimer;
     private readonly List<int> _numbers = [];
     private readonly Dictionary<string, bool> _luminanceCache = [with(StringComparer.Ordinal)];
     private ISettingsService? _settingsService;
@@ -82,6 +77,14 @@ internal sealed partial class HeaderCarousel : UserControl
     {
         IsAdvancedVisualEffectsEnabled = ReadEffectsEnabled();
         InitializeComponent();
+
+        _selectionTimer = DispatcherQueue.CreateTimer();
+        _selectionTimer.Interval = TimeSpan.FromMilliseconds(4000);
+        _selectionTimer.IsRepeating = true;
+
+        _deselectionTimer = DispatcherQueue.CreateTimer();
+        _deselectionTimer.Interval = TimeSpan.FromMilliseconds(3000);
+        _deselectionTimer.IsRepeating = false;
     }
 
     private bool ReadEffectsEnabled()
@@ -531,7 +534,7 @@ internal sealed partial class HeaderCarousel : UserControl
         }
     }
 
-    private void SelectionTimer_Tick(object? sender, object e)
+    private void SelectionTimer_Tick(DispatcherQueueTimer sender, object args)
     {
         if (_isPaused)
         {
@@ -618,12 +621,10 @@ internal sealed partial class HeaderCarousel : UserControl
         }
     }
 
-    private void DeselectionTimer_Tick(object? sender, object e)
+    private void DeselectionTimer_Tick(DispatcherQueueTimer sender, object args)
     {
         _selectedTile?.IsSelected = false;
         _selectedTile = null;
-
-        _deselectionTimer.Stop();
     }
 
     private void ResetAndShuffle()

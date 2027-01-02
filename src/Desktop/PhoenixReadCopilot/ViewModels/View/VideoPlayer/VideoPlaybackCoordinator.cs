@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Xaml;
 using PhoenixReadApi;
 using PhoenixReadCopilot.Core.Contracts.Services;
 using PhoenixReadCopilot.Core.Enums;
@@ -48,7 +47,7 @@ internal sealed class VideoPlaybackCoordinator(
     private bool _isAdvancingEpisode;
     private bool _hasStartedPlayingCurrentLoad;
     private bool _isRecoveringPlayback;
-    private DispatcherTimer? _stallTimer;
+    private DispatcherQueueTimer? _stallTimer;
 
     /// <summary>
     /// 绑定播放器核心回调与播放列表事件.
@@ -338,7 +337,8 @@ internal sealed class VideoPlaybackCoordinator(
 
         if (_stallTimer is null)
         {
-            _stallTimer = new DispatcherTimer();
+            _stallTimer = _dispatcherQueue.CreateTimer();
+            _stallTimer.IsRepeating = false;
             _stallTimer.Tick += OnStallTimerTick;
         }
 
@@ -347,9 +347,8 @@ internal sealed class VideoPlaybackCoordinator(
         _stallTimer.Start();
     }
 
-    private void OnStallTimerTick(object? sender, object e)
+    private void OnStallTimerTick(DispatcherQueueTimer sender, object args)
     {
-        StopStallMonitor();
         if (
             _session.Metadata.IsLocalMode
             || _isAdvancingEpisode

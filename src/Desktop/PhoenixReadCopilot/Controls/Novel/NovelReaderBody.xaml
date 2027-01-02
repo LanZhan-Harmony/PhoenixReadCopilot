@@ -35,7 +35,8 @@
         <!--  1. 分页模式视口（非虚拟化横向链，保证 RichTextBlockOverflow 不断链且支持跨段跨页选区）  -->
         <Grid x:Name="PagedViewportHost"
               HorizontalAlignment="Stretch"
-              VerticalAlignment="Stretch">
+              VerticalAlignment="Stretch"
+              ManipulationMode="TranslateX">
             <Grid.Clip>
                 <RectangleGeometry x:Name="PagedClip"/>
             </Grid.Clip>

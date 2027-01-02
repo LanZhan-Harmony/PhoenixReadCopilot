@@ -37,7 +37,7 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     );
 
     private Rect _transportControlTriggerRect;
-    private DispatcherTimer? _cursorTimer;
+    private DispatcherQueueTimer? _cursorTimer;
 
     private bool _isHolding;
     private double _lastSpeed;
@@ -87,11 +87,13 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     {
         if (_cursorTimer is null)
         {
-            _cursorTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.5) };
+            _cursorTimer = DispatcherQueue.CreateTimer();
+            _cursorTimer.Interval = TimeSpan.FromSeconds(0.5);
+            _cursorTimer.IsRepeating = true;
             _cursorTimer.Tick += OnCursorTimerTick;
         }
 
-        if (!_cursorTimer.IsEnabled)
+        if (!_cursorTimer.IsRunning)
         {
             _cursorTimer.Start();
         }
@@ -101,7 +103,9 @@ internal sealed partial class PhoenixReadPlayer : UserControl
     {
         if (_cursorTimer is null)
         {
-            _cursorTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.5) };
+            _cursorTimer = DispatcherQueue.CreateTimer();
+            _cursorTimer.Interval = TimeSpan.FromSeconds(0.5);
+            _cursorTimer.IsRepeating = true;
             _cursorTimer.Tick += OnCursorTimerTick;
         }
 

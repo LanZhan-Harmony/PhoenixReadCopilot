@@ -58,8 +58,6 @@ internal sealed partial class NovelReaderBody : UserControl
         _resizeTimer.IsRepeating = false;
         _resizeTimer.Tick += OnResizeTimerTick;
 
-        InitializeInputTimers();
-
         // 启用合成线程 Translation 独立通道用于翻页位移动画
         PagedStripPanel.EnableTranslation(true);
 
@@ -67,6 +65,23 @@ internal sealed partial class NovelReaderBody : UserControl
         ScrollViewport.AddHandler(
             PointerWheelChangedEvent,
             new PointerEventHandler(OnScrollViewportPointerWheelChanged),
+            handledEventsToo: true
+        );
+
+        // RichTextBlock 可能将触摸指针/手势事件标记为已处理，使用 handledEventsToo 确保分页触摸滑动可响应
+        PagedViewportHost.AddHandler(
+            ManipulationStartedEvent,
+            new ManipulationStartedEventHandler(OnPagedManipulationStarted),
+            handledEventsToo: true
+        );
+        PagedViewportHost.AddHandler(
+            ManipulationDeltaEvent,
+            new ManipulationDeltaEventHandler(OnPagedManipulationDelta),
+            handledEventsToo: true
+        );
+        PagedViewportHost.AddHandler(
+            ManipulationCompletedEvent,
+            new ManipulationCompletedEventHandler(OnPagedManipulationCompleted),
             handledEventsToo: true
         );
     }
@@ -86,7 +101,7 @@ internal sealed partial class NovelReaderBody : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _resizeTimer.Stop();
-        StopInputTimers();
+        ResetInputState();
         ResetPagedVisual();
         CancelScrollLoads();
         DetachViewModel(ViewModel);
@@ -145,6 +160,7 @@ internal sealed partial class NovelReaderBody : UserControl
 
     private void OnChapterLoaded(object? sender, NovelChapterRenderRequest request)
     {
+        ResetTouchDragState();
         _currentDoc = request.Document;
         _pendingParagraphIndex = request.InitialParagraphIndex;
         _pendingCharOffset = request.InitialCharOffset;
@@ -157,6 +173,7 @@ internal sealed partial class NovelReaderBody : UserControl
 
     private void OnLayoutSettingsChanged(object? sender, EventArgs e)
     {
+        ResetTouchDragState();
         if (_currentDoc is not null)
         {
             (int p, int o, _) = CaptureCurrentAnchorSnapshot();
@@ -226,6 +243,7 @@ internal sealed partial class NovelReaderBody : UserControl
             return;
         }
 
+        ResetTouchDragState();
         (int p, int o, _) = CaptureCurrentAnchorSnapshot();
         _pendingParagraphIndex = p;
         _pendingCharOffset = o;

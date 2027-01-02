@@ -15,6 +15,7 @@ internal sealed partial class NovelReaderBody
 {
     private const int MaxPagedFrames = 500;
     private const double SlideDurationSeconds = 0.36d;
+    private const double DragSettleDurationSeconds = 0.24d;
     private const double FadeDurationSeconds = 0.28d;
 
     private readonly List<FrameworkElement> _pagedColumns = [];
@@ -427,6 +428,103 @@ internal sealed partial class NovelReaderBody
         ApplySpreadOffset(SurfaceRoot.ActualWidth, animate: true);
         ReportCurrentPagedPosition();
         ApplySpeechHighlight(_audiobookPlayback?.CurrentHighlight, animateFollow: false);
+    }
+
+    private void MoveSpreadFromDrag(int delta, double draggedOffsetX, bool fromSlideDrag)
+    {
+        if (ViewModel is null || delta == 0)
+        {
+            return;
+        }
+
+        double viewportWidth = SurfaceRoot.ActualWidth;
+        int next = _currentSpreadIndex + delta;
+        if (next < 0 || next >= _totalSpreads)
+        {
+            // 首/末页跨章前先回弹当前页，避免停留在阻尼偏移位置（例如已是首/末章或加载耗时）
+            if (fromSlideDrag && viewportWidth > 0)
+            {
+                SnapPagedDragBack(viewportWidth, draggedOffsetX);
+            }
+
+            if (next < 0)
+            {
+                _ = ViewModel.GoToPreviousChapterAsync(openAtLastPage: true);
+            }
+            else
+            {
+                _ = ViewModel.GoToNextChapterAsync();
+            }
+
+            return;
+        }
+
+        double startX = -_currentSpreadIndex * viewportWidth + draggedOffsetX;
+        _currentSpreadIndex = next;
+        if (fromSlideDrag && viewportWidth > 0)
+        {
+            double targetX = -_currentSpreadIndex * viewportWidth;
+            AnimatePagedTranslation(startX, targetX);
+        }
+        else
+        {
+            ApplySpreadOffset(viewportWidth, animate: true);
+        }
+
+        ReportCurrentPagedPosition();
+        ApplySpeechHighlight(_audiobookPlayback?.CurrentHighlight, animateFollow: false);
+    }
+
+    private void BeginPagedDrag()
+    {
+        if (PagedStripPanel.GetElementVisual() is not { } visual)
+        {
+            return;
+        }
+
+        StopPagedTranslation(visual);
+        visual.StopAnimation(nameof(Visual.Opacity));
+        visual.Opacity = 1f;
+    }
+
+    private void UpdatePagedDragOffset(double viewportWidth, double offsetX)
+    {
+        double targetX = -_currentSpreadIndex * viewportWidth + offsetX;
+        PagedStripPanel.SetTranslation(new Vector3((float)targetX, 0f, 0f));
+    }
+
+    private void SnapPagedDragBack(double viewportWidth, double draggedOffsetX)
+    {
+        double baseX = -_currentSpreadIndex * viewportWidth;
+        AnimatePagedTranslation(baseX + draggedOffsetX, baseX);
+    }
+
+    private void AnimatePagedTranslation(double startX, double targetX)
+    {
+        if (PagedStripPanel.GetElementVisual() is not { } visual)
+        {
+            return;
+        }
+
+        StopPagedTranslation(visual);
+        visual.StopAnimation(nameof(Visual.Opacity));
+        visual.Opacity = 1f;
+
+        Vector3 start = new((float)startX, 0f, 0f);
+        Vector3 target = new((float)targetX, 0f, 0f);
+        PagedStripPanel.SetTranslation(target);
+
+        if (Math.Abs(targetX - startX) < 0.5d)
+        {
+            return;
+        }
+
+        Vector3KeyFrameAnimation slideAnim = visual
+            .CreateVector3KeyFrameAnimation(CompositionFactory.TRANSLATION)
+            .AddKeyFrame(0f, start)
+            .AddKeyFrame(1f, target, CubicBezierPoints.FluentDecelerate)
+            .SetDuration(DragSettleDurationSeconds);
+        visual.StartAnimation(slideAnim);
     }
 
     private void ApplySpreadOffset(double viewportWidth, bool animate)

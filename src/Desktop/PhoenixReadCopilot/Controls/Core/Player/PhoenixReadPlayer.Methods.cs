@@ -149,7 +149,7 @@ internal sealed partial class PhoenixReadPlayer
         MeasureTransportTriggerRect();
     }
 
-    private void OnCursorTimerTick(object? sender, object e)
+    private void OnCursorTimerTick(DispatcherQueueTimer sender, object args)
     {
         _cursorStayTime += 0.5;
         _mtcStayTime += 0.5;
